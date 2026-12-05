@@ -109,6 +109,73 @@
       min-width: 84px;
     }
 
+    .split-top-arrow {
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.1;
+      padding: 1px 7px;
+      border-radius: 5px;
+      display: inline-block;
+    }
+
+    .split-top-arrow.rank-FAST {
+      animation: pulseFast 1.1s ease-in-out infinite;
+    }
+
+    .split-top-arrow.rank-MID-FAST {
+      animation: bounceUp 1.5s ease-in-out infinite;
+    }
+
+    .split-top-arrow.rank-MID {
+      animation: gentlePulse 2s ease-in-out infinite;
+    }
+
+    .split-top-arrow.rank-SLOW {
+      animation: bounceDown 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseFast {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+      }
+      50% {
+        transform: translateY(-2px) scale(1.16);
+      }
+    }
+
+    @keyframes bounceUp {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-2px);
+      }
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.65;
+      }
+    }
+
+    @keyframes bounceDown {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(2px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .split-top-arrow {
+        animation: none !important;
+      }
+    }
+
     .split-time {
       font-size: 0.8rem;
       font-weight: 700;
@@ -220,11 +287,13 @@
 
     function renderStageSplit(stageObj, fallbackText) {
       const timeText = (stageObj && stageObj.time_text) || fallbackText || "-";
+      const arrow = (stageObj && stageObj.arrow) || "•";
       const badge = (stageObj && stageObj.badge) || "-";
       const tier = (stageObj && stageObj.tier) || "NONE";
 
       return `
         <div class="split-box">
+          <span class="split-top-arrow rank-${tier}">${arrow}</span>
           <span class="split-time">${timeText}</span>
           <span class="split-rank rank-${tier}">${badge}</span>
         </div>
@@ -270,7 +339,7 @@
             <td class="ltr">${r.date_time || "-"}</td>
             <td><strong>${r.track || "-"}</strong></td>
             <td class="ltr"><strong>${r.dis_psf || r.distance || "-"}</strong></td>
-            <td><strong>${r.horse || "-"}</strong></td>
+            <td><strong>${r.horse_label || r.horse || "-"}</strong></td>
             <td class="ltr">${r.pds || "-"}</td>
             <td class="ltr">${r.jockey || "-"}</td>
             <td class="ltr">${r.jh ?? "-"}</td>
