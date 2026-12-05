@@ -1,256 +1,63 @@
 {
-  "updated_at": "2026-12-05T19:05:00+00:00",
-  "ranking_order": "fastest_to_slowest",
+  "updated_at": "2026-12-05T23:46:40.562028+00:00",
+  "ranking_order": "fastest_to_slowest_last_race",
+  "race_info": {
+    "date": "05/12/2026",
+    "track": "TURFOSTATS",
+    "time": "",
+    "conditions": "Course Galop - Analyse chronos & segments",
+    "distance": "",
+    "details": "Classement par lot (Dernière course) : temps le plus bas = plus rapide (600M / 400M / 200M)"
+  },
   "races": [
     {
-      "date_time": "05/12/2026 14:15",
-      "track": "CHANTILLY",
-      "dis_psf": "1200/PSF",
-      "horse": "AL HAKEEM",
-      "pds": "58.5",
+      "num": "1",
+      "horse": "AL BARQ",
+      "pds": "58.0",
       "jockey": "Barzalona",
-      "jh": "3",
-      "rest_days": "21j",
-      "arr_prt": "2/14",
-      "last_8_races": "2/14 5/12 1/10 3/11 4/13 2/9 6/14 1/8",
-      "last_600m": "35\"80",
-      "last_400m": "23\"40",
-      "last_200m": "11'34\"45",
-      "stage_600m": {
-        "time_text": "35\"80",
-        "seconds": 35.8,
-        "rank": 2,
-        "total": 5,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #2/5"
-      },
-      "stage_400m": {
-        "time_text": "23\"40",
-        "seconds": 23.4,
-        "rank": 2,
-        "total": 5,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #2/5"
-      },
-      "stage_200m": {
-        "time_text": "11'34\"45",
-        "seconds": 694.45,
-        "rank": 1,
-        "total": 5,
-        "arrow": "⚡",
-        "tier": "FAST",
-        "badge": "⚡ #1/5"
-      },
-      "positions_history": [
-        "600m:6 -> 400m:4 -> 200m:3 -> Fin:2",
-        "600m:8 -> 400m:5 -> 200m:7 -> Fin:2",
-        "600m:7 -> 400m:7 -> 200m:1 -> Fin:2",
-        "600m:9 -> 400m:4 -> 200m:3 -> Fin:2",
-        "600m:6 -> 400m:4 -> 200m:3 -> Fin:2"
-      ],
-      "positions_chain": "600m:6 -> 400m:4 -> 200m:3 -> Fin:2 | 600m:8 -> 400m:5 -> 200m:7 -> Fin:2 | 600m:7 -> 400m:7 -> 200m:1 -> Fin:2 | 600m:9 -> 400m:4 -> 200m:3 -> Fin:2 | 600m:6 -> 400m:4 -> 200m:3 -> Fin:2"
-    },
-    {
-      "date_time": "05/12/2026 14:50",
-      "track": "DEAUVILLE",
-      "dis_psf": "1600/PSF",
-      "horse": "ZAYYAN",
-      "pds": "57.0",
-      "jockey": "Soumillon",
-      "jh": "0",
-      "rest_days": "45j",
-      "arr_prt": "6/13",
-      "last_8_races": "6/13 2/12 3/11 1/9 4/14 5/10 2/8 3/12",
-      "last_600m": "36\"90",
-      "last_400m": "24\"30",
-      "last_200m": "12'08\"25",
-      "stage_600m": {
-        "time_text": "36\"90",
-        "seconds": 36.9,
-        "rank": 4,
-        "total": 5,
-        "arrow": "▼",
-        "tier": "SLOW",
-        "badge": "▼ #4/5"
-      },
-      "stage_400m": {
-        "time_text": "24\"30",
-        "seconds": 24.3,
-        "rank": 4,
-        "total": 5,
-        "arrow": "▼",
-        "tier": "SLOW",
-        "badge": "▼ #4/5"
-      },
-      "stage_200m": {
-        "time_text": "12'08\"25",
-        "seconds": 728.25,
-        "rank": 4,
-        "total": 5,
-        "arrow": "▼",
-        "tier": "SLOW",
-        "badge": "▼ #4/5"
-      },
-      "positions_history": [
-        "600m:3 -> 400m:5 -> 200m:2 -> Fin:6",
-        "600m:5 -> 400m:3 -> 200m:2 -> Fin:2",
-        "600m:8 -> 400m:6 -> 200m:4 -> Fin:3",
-        "600m:4 -> 400m:2 -> 200m:1 -> Fin:1",
-        "600m:7 -> 400m:5 -> 200m:4 -> Fin:4"
-      ],
-      "positions_chain": "600m:3 -> 400m:5 -> 200m:2 -> Fin:6 | 600m:5 -> 400m:3 -> 200m:2 -> Fin:2 | 600m:8 -> 400m:6 -> 200m:4 -> Fin:3 | 600m:4 -> 400m:2 -> 200m:1 -> Fin:1 | 600m:7 -> 400m:5 -> 200m:4 -> Fin:4"
-    },
-    {
-      "date_time": "05/12/2026 15:25",
-      "track": "SAINT-CLOUD",
-      "dis_psf": "1400/GAZ",
-      "horse": "EBN AL-NILE",
-      "pds": "59.0",
-      "jockey": "Guyon",
       "jh": "2",
-      "rest_days": "18j",
-      "arr_prt": "1/12",
-      "last_8_races": "1/12 3/14 2/11 4/10 1/9 2/13 5/12 1/10",
-      "last_600m": "35\"45",
-      "last_400m": "23\"15",
-      "last_200m": "11'41\"10",
-      "stage_600m": {
-        "time_text": "35\"45",
-        "seconds": 35.45,
-        "rank": 1,
-        "total": 5,
-        "arrow": "⚡",
-        "tier": "FAST",
-        "badge": "⚡ #1/5"
-      },
-      "stage_400m": {
-        "time_text": "23\"15",
-        "seconds": 23.15,
-        "rank": 1,
-        "total": 5,
-        "arrow": "⚡",
-        "tier": "FAST",
-        "badge": "⚡ #1/5"
-      },
-      "stage_200m": {
-        "time_text": "11'41\"10",
-        "seconds": 701.1,
-        "rank": 2,
-        "total": 5,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #2/5"
-      },
+      "rest_days": "19j",
+      "arr_prt": "1/14",
+      "last_8_races": "1/14 2/12 4/10 1/11 3/13 2/9 5/14 1/8",
+      "last_600m": "35\"10",
+      "last_400m": "23\"55",
+      "last_200m": "11'48\"20",
       "positions_history": [
-        "600m:5 -> 400m:3 -> 200m:1 -> Fin:1",
-        "600m:6 -> 400m:4 -> 200m:2 -> Fin:3",
-        "600m:4 -> 400m:2 -> 200m:2 -> Fin:2",
-        "600m:7 -> 400m:5 -> 200m:4 -> Fin:4",
-        "600m:3 -> 400m:2 -> 200m:1 -> Fin:1"
-      ],
-      "positions_chain": "600m:5 -> 400m:3 -> 200m:1 -> Fin:1 | 600m:6 -> 400m:4 -> 200m:2 -> Fin:3 | 600m:4 -> 400m:2 -> 200m:2 -> Fin:2 | 600m:7 -> 400m:5 -> 200m:4 -> Fin:4 | 600m:3 -> 400m:2 -> 200m:1 -> Fin:1"
-    },
-    {
-      "date_time": "05/12/2026 16:00",
-      "track": "LYON-PARILLY",
-      "dis_psf": "1800/PSF",
-      "horse": "RAAD AL-JAZEERA",
-      "pds": "56.5",
-      "jockey": "Pasquier",
-      "jh": "1",
-      "rest_days": "28j",
-      "arr_prt": "4/15",
-      "last_8_races": "4/15 1/12 6/14 2/10 3/11 5/13 1/9 4/12",
-      "last_600m": "36\"30",
-      "last_400m": "23\"85",
-      "last_200m": "11'52\"60",
-      "stage_600m": {
-        "time_text": "36\"30",
-        "seconds": 36.3,
-        "rank": 3,
-        "total": 5,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #3/5"
-      },
-      "stage_400m": {
-        "time_text": "23\"85",
-        "seconds": 23.85,
-        "rank": 3,
-        "total": 5,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #3/5"
-      },
-      "stage_200m": {
-        "time_text": "11'52\"60",
-        "seconds": 712.6,
-        "rank": 3,
-        "total": 5,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #3/5"
-      },
-      "positions_history": [
-        "600m:8 -> 400m:6 -> 200m:5 -> Fin:4",
         "600m:4 -> 400m:2 -> 200m:1 -> Fin:1",
-        "600m:9 -> 400m:8 -> 200m:7 -> Fin:6",
         "600m:5 -> 400m:3 -> 200m:2 -> Fin:2",
+        "600m:8 -> 400m:6 -> 200m:5 -> Fin:4",
+        "600m:3 -> 400m:2 -> 200m:1 -> Fin:1",
         "600m:6 -> 400m:4 -> 200m:3 -> Fin:3"
       ],
-      "positions_chain": "600m:8 -> 400m:6 -> 200m:5 -> Fin:4 | 600m:4 -> 400m:2 -> 200m:1 -> Fin:1 | 600m:9 -> 400m:8 -> 200m:7 -> Fin:6 | 600m:5 -> 400m:3 -> 200m:2 -> Fin:2 | 600m:6 -> 400m:4 -> 200m:3 -> Fin:3"
-    },
-    {
-      "date_time": "05/12/2026 16:35",
-      "track": "PAU",
-      "dis_psf": "1500/PSF",
-      "horse": "SAHARA STAR",
-      "pds": "57.5",
-      "jockey": "Mendizabal",
-      "jh": "4",
-      "rest_days": "14j",
-      "arr_prt": "8/14",
-      "last_8_races": "8/14 5/11 7/13 3/10 6/12 4/9 8/14 2/11",
-      "last_600m": "37\"40",
-      "last_400m": "24\"90",
-      "last_200m": "12'19\"80",
       "stage_600m": {
-        "time_text": "37\"40",
-        "seconds": 37.4,
-        "rank": 5,
-        "total": 5,
-        "arrow": "▼",
-        "tier": "SLOW",
-        "badge": "▼ #5/5"
+        "time_text": "35\"10",
+        "seconds": 35.1,
+        "rank": 1,
+        "total": 1,
+        "arrow": "⚡",
+        "tier": "FAST",
+        "badge": "⚡ #1/1"
       },
       "stage_400m": {
-        "time_text": "24\"90",
-        "seconds": 24.9,
-        "rank": 5,
-        "total": 5,
-        "arrow": "▼",
-        "tier": "SLOW",
-        "badge": "▼ #5/5"
+        "time_text": "23\"55",
+        "seconds": 23.55,
+        "rank": 1,
+        "total": 1,
+        "arrow": "⚡",
+        "tier": "FAST",
+        "badge": "⚡ #1/1"
       },
       "stage_200m": {
-        "time_text": "12'19\"80",
-        "seconds": 739.8,
-        "rank": 5,
-        "total": 5,
-        "arrow": "▼",
-        "tier": "SLOW",
-        "badge": "▼ #5/5"
+        "time_text": "11'48\"20",
+        "seconds": 708.2,
+        "rank": 1,
+        "total": 1,
+        "arrow": "⚡",
+        "tier": "FAST",
+        "badge": "⚡ #1/1"
       },
-      "positions_history": [
-        "600m:7 -> 400m:7 -> 200m:8 -> Fin:8",
-        "600m:6 -> 400m:6 -> 200m:5 -> Fin:5",
-        "600m:10 -> 400m:9 -> 200m:8 -> Fin:7",
-        "600m:4 -> 400m:3 -> 200m:3 -> Fin:3",
-        "600m:8 -> 400m:7 -> 200m:6 -> Fin:6"
-      ],
-      "positions_chain": "600m:7 -> 400m:7 -> 200m:8 -> Fin:8 | 600m:6 -> 400m:6 -> 200m:5 -> Fin:5 | 600m:10 -> 400m:9 -> 200m:8 -> Fin:7 | 600m:4 -> 400m:3 -> 200m:3 -> Fin:3 | 600m:8 -> 400m:7 -> 200m:6 -> Fin:6"
+      "horse_num": "#1",
+      "positions_chain": "600m:4 -> 400m:2 -> 200m:1 -> Fin:1 | 600m:5 -> 400m:3 -> 200m:2 -> Fin:2 | 600m:8 -> 400m:6 -> 200m:5 -> Fin:4 | 600m:3 -> 400m:2 -> 200m:1 -> Fin:1 | 600m:6 -> 400m:4 -> 200m:3 -> Fin:3"
     }
   ]
 }
