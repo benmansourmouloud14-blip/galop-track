@@ -12,6 +12,7 @@
       margin: 0;
       padding: 16px;
     }
+
     .header {
       display: flex;
       flex-wrap: wrap;
@@ -20,60 +21,109 @@
       gap: 10px;
       margin-bottom: 14px;
     }
+
     h1 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       margin: 0;
       color: #38bdf8;
+      line-height: 1.4;
     }
+
     .meta {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: #94a3b8;
     }
+
     input[type="search"] {
       width: 100%;
-      max-width: 340px;
-      padding: 8px 12px;
+      max-width: 380px;
+      box-sizing: border-box;
+      padding: 9px 12px;
       border-radius: 8px;
       border: 1px solid #334155;
       background: #1e293b;
       color: #f8fafc;
       margin-bottom: 14px;
+      font-size: 0.9rem;
     }
+
     .table-wrap {
       overflow-x: auto;
       border-radius: 10px;
       border: 1px solid #334155;
       background: #1e293b;
+      -webkit-overflow-scrolling: touch;
     }
+
     table {
       width: 100%;
       border-collapse: collapse;
       white-space: nowrap;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
+
     th, td {
-      padding: 10px 12px;
+      padding: 9px 11px;
       text-align: center;
       border-bottom: 1px solid #334155;
+      vertical-align: middle;
     }
+
     th {
       background: #020617;
       color: #38bdf8;
       font-weight: 600;
+      line-height: 1.35;
     }
+
     tr:hover {
       background: #273549;
     }
+
     .ltr {
       direction: ltr;
       unicode-bidi: isolate;
     }
+
     .badge {
-      background: #0ea5e922;
-      color: #38bdf8;
+      background: #0e7490;
+      color: #e0f2fe;
       padding: 3px 8px;
       border-radius: 6px;
       font-weight: 600;
+      display: inline-block;
+    }
+
+    .official-200m {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid #475569;
+      border-radius: 7px;
+      padding: 5px 8px;
+      min-width: 118px;
+    }
+
+    .official-meta {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .official-time {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    .pos-chain {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      direction: ltr;
+      unicode-bidi: isolate;
     }
   </style>
 </head>
@@ -83,7 +133,11 @@
     <div class="meta" id="updatedAt">جاري التحميل...</div>
   </div>
 
-  <input type="search" id="searchInput" placeholder="ابحث بالحـصان، المضمار، أو الفارس..." />
+  <input
+    type="search"
+    id="searchInput"
+    placeholder="ابحث بالحصان، المضمار، الفارس، أو التوقيت..."
+  />
 
   <div class="table-wrap">
     <table>
@@ -95,10 +149,13 @@
           <th>الحصان</th>
           <th>الفارس</th>
           <th>J/H</th>
-          <th>فترة الراحة</th>
+          <th>أيام الراحة</th>
           <th>السباق الأخير</th>
-          <th>آخر 8 سباقات (مركز/مشاركين)</th>
-          <th>آخر 200م (+/-100m)</th>
+          <th>آخر 8 سباقات<br />(مركز/مشاركين)</th>
+          <th>600m</th>
+          <th>400m</th>
+          <th>200m<br />(1200 / -/+100)</th>
+          <th>مراكز الجري</th>
         </tr>
       </thead>
       <tbody id="racesBody"></tbody>
@@ -108,52 +165,87 @@
   <script>
     let allRaces = [];
 
+    function renderOfficial200m(r) {
+      const refDist = r.ref_distance || (r.distance ? String(r.distance).replace(/m$/i, "") : "");
+      const margin = r.margin_note || "";
+      const officialVal = r.official_200m || r.last_200m || "-";
+
+      const metaLine = [refDist, margin].filter(Boolean).join(" • ");
+      return `
+        <div class="official-200m">
+          ${metaLine ? `<span class="official-meta">${metaLine}</span>` : ""}
+          <span class="official-time">${officialVal}</span>
+        </div>
+      `;
+    }
+
     function renderRows(races) {
       const tbody = document.getElementById("racesBody");
       if (!races.length) {
-        tbody.innerHTML = '<tr><td colspan="10">لا توجد بيانات مطابقة</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="13">لا توجد بيانات متاحة</td></tr>';
         return;
       }
 
-      tbody.innerHTML = races.map(r => `
-        <tr>
-          <td class="ltr">${r.date_time || "-"}</td>
-          <td><strong>${r.track || "-"}</strong></td>
-          <td class="ltr">${r.distance || "-"}</td>
-          <td><strong>${r.horse || "-"}</strong></td>
-          <td class="ltr">${r.jockey || "-"}</td>
-          <td>${r.jh ?? "-"}</td>
-          <td class="ltr"><span class="badge">${r.rest_days || "-"}</span></td>
-          <td class="ltr">${r.last_race || "-"}</td>
-          <td class="ltr">${r.last_8_races || "-"}</td>
-          <td class="ltr"><strong>${r.last_200m || "-"}</strong></td>
-        </tr>
-      `).join("");
-    }
-
-    async function loadData() {
-      try {
-        const res = await fetch("races.json?t=" + Date.now());
-        const data = await res.json();
-        allRaces = data.races || [];
-        document.getElementById("updatedAt").textContent =
-          "آخر تحديث: " + (data.updated_at ? new Date(data.updated_at).toLocaleString("fr-FR") : "-");
-        renderRows(allRaces);
-      } catch (e) {
-        document.getElementById("updatedAt").textContent = "تعذر تحميل races.json";
-      }
+      tbody.innerHTML = races
+        .map(
+          (r) => `
+          <tr>
+            <td class="ltr">${r.date_time || "-"}</td>
+            <td><strong>${r.track || "-"}</strong></td>
+            <td class="ltr"><strong>${r.distance || "-"}</strong></td>
+            <td><strong>${r.horse || "-"}</strong></td>
+            <td class="ltr">${r.jockey || "-"}</td>
+            <td class="ltr">${r.jh ?? "-"}</td>
+            <td class="ltr"><span class="badge">${r.rest_days || "-"}</span></td>
+            <td class="ltr">${r.last_race || "-"}</td>
+            <td class="ltr">${r.last_8_races || "-"}</td>
+            <td class="ltr">${r.last_600m || "-"}</td>
+            <td class="ltr">${r.last_400m || "-"}</td>
+            <td>${renderOfficial200m(r)}</td>
+            <td class="pos-chain">${r.positions_chain || "-"}</td>
+          </tr>
+        `
+        )
+        .join("");
     }
 
     document.getElementById("searchInput").addEventListener("input", (e) => {
       const q = e.target.value.trim().toLowerCase();
-      const filtered = allRaces.filter(r =>
-        [r.horse, r.track, r.jockey, r.date_time].some(v => String(v || "").toLowerCase().includes(q))
+      if (!q) {
+        renderRows(allRaces);
+        return;
+      }
+      const filtered = allRaces.filter((r) =>
+        Object.values(r).some((val) =>
+          String(val ?? "").toLowerCase().includes(q)
+        )
       );
       renderRows(filtered);
     });
 
-    loadData();
+    async function loadRaces() {
+      try {
+        const res = await fetch(`races.json?t=${Date.now()}`);
+        const data = await res.json();
+        allRaces = Array.isArray(data.races) ? data.races : [];
+
+        const updatedEl = document.getElementById("updatedAt");
+        if (data.updated_at) {
+          const dt = new Date(data.updated_at);
+          updatedEl.textContent = `آخر تحديث: ${dt.toLocaleString("fr-FR")}`;
+        } else {
+          updatedEl.textContent = "تم التحميل";
+        }
+
+        renderRows(allRaces);
+      } catch (err) {
+        document.getElementById("updatedAt").textContent = "تعذر تحميل البيانات";
+        document.getElementById("racesBody").innerHTML =
+          '<tr><td colspan="13">حدث خطأ أثناء قراءة races.json</td></tr>';
+      }
+    }
+
+    loadRaces();
   </script>
 </body>
 </html>
-
