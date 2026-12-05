@@ -119,6 +119,14 @@
       line-height: 1.25;
     }
 
+    th.group-header {
+      background: #082f49;
+      color: #7dd3fc;
+      font-size: 0.76rem;
+      letter-spacing: 0.3px;
+      border-bottom: 1px solid #0284c7;
+    }
+
     th.sortable-col {
       cursor: pointer;
       user-select: none;
@@ -341,18 +349,21 @@
     <table>
       <thead>
         <tr>
-          <th>N°</th>
-          <th>CHEVAL</th>
-          <th>PDS</th>
-          <th>JOC</th>
-          <th>J/H</th>
-          <th>REPOS</th>
-          <th>ARR/PRT</th>
-          <th>8 DERN.</th>
+          <th rowspan="2">N°</th>
+          <th rowspan="2">CHEVAL</th>
+          <th rowspan="2">PDS</th>
+          <th rowspan="2">JOC</th>
+          <th rowspan="2">J/H</th>
+          <th rowspan="2">REPOS</th>
+          <th rowspan="2">ARR/PRT</th>
+          <th rowspan="2">8 DERN.</th>
+          <th colspan="3" class="group-header">RÉSUMÉ DERNIÈRE COURSE / CHEVAL (RAPIDE → LENT)</th>
+          <th rowspan="2">POS 3<br />(5 dernières courses)</th>
+        </tr>
+        <tr>
           <th class="sortable-col" onclick="sortRacesByStage('stage_600m')">600M ↕<br />(Rapide → Lent)</th>
           <th class="sortable-col" onclick="sortRacesByStage('stage_400m')">400M ↕<br />(Rapide → Lent)</th>
           <th class="sortable-col" onclick="sortRacesByStage('stage_200m')">200M ↕<br />(Rapide → Lent)</th>
-          <th>POS 3<br />(5 dernières courses)</th>
         </tr>
       </thead>
       <tbody id="racesBody"></tbody>
