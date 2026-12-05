@@ -96,16 +96,23 @@ def normalize_history(history):
     return [str(item).strip() for item in history[:5] if str(item).strip()]
 
 
-def format_horse_label(race, index):
-    num = str(race.get("num", "")).strip() or str(index)
-    if not num.startswith("#"):
-        num = f"#{num}"
-    name = str(race.get("horse", "")).strip() or "-"
-    return f"{num} {name}"
+def format_horse_number(race, index):
+    raw_num = str(race.get("num", "")).strip() or str(index)
+    digits = re.sub(r"[^\d]", "", raw_num) or str(index)
+    return f"#{digits}"
 
 
 def main():
     now_iso = datetime.now(timezone.utc).isoformat()
+
+    race_info = {
+        "date": "05/12/2026",
+        "track": "CHANTILLY",
+        "time": "14:15",
+        "conditions": "Plat - 3 ans et plus - Classe 2 - PSF - Corde à droite",
+        "distance": "1200m / PSF",
+        "details": "5 partants testés • Classement 600M / 400M / 200M (Rapide → Lent)",
+    }
 
     raw_races = [
         {
@@ -233,7 +240,7 @@ def main():
     for idx, race in enumerate(raw_races, start=1):
         history = normalize_history(race.get("positions_history", []))
         race_copy = dict(race)
-        race_copy["horse_label"] = format_horse_label(race, idx)
+        race_copy["horse_num"] = format_horse_number(race, idx)
         race_copy["positions_history"] = history
         race_copy["positions_chain"] = " | ".join(history) if history else "-"
         formatted_races.append(race_copy)
@@ -241,6 +248,7 @@ def main():
     output = {
         "updated_at": now_iso,
         "ranking_order": "fastest_to_slowest",
+        "race_info": race_info,
         "races": formatted_races,
     }
 
