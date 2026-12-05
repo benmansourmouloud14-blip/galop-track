@@ -1,34 +1,11 @@
 {
+  "source_url": "https://turfostats.com/programme.php?id_course=830805",
   "race_info": {
     "date": "05/12/2026",
-    "track": "CHANTILLY",
-    "time": "14:15",
-    "conditions": "Plat - 3 ans et plus - Classe 2 - PSF - Corde à droite",
-    "distance": "1200m / PSF",
-    "details": "Résumé dernière course / cheval (Rapide → Lent)"
-  },
-  "races": [
-    {
-      "num": "1",
-      "horse": "AL BARQ",
-      "pds": "58.0",
-      "jockey": "Barzalona",
-      "jh": "2",
-      "rest_days": "19j",
-      "arr_prt": "1/14",
-      "last_8_races": "1/14 2/12 4/10 1/11 3/13 2/9 5/14 1/8",
-      "last_600m": "35\"10",
-      "last_400m": "23\"55",
-      "last_200m": "11'48\"20",
-      "positions_history": [
-        "600m:4 -> 400m:2 -> 200m:1 -> Fin:1",
-        "600m:5 -> 400m:3 -> 200m:2 -> Fin:2",
-        "600m:8 -> 400m:6 -> 200m:5 -> Fin:4",
-        "600m:3 -> 400m:2 -> 200m:1 -> Fin:1",
-        "600m:6 -> 400m:4 -> 200m:3 -> Fin:3"
-      ]
-    }
-  ]
+    "track": "TURFOSTATS",
+    "time": "",
+    "conditions": "Course Galop - Analyse chronos & segments",
+    "distance": "",
+    "details": "Classement par lot (Dernière course) : temps le plus bas = plus rapide (600M / 400M / 200M)"
+  }
 }
-
-
