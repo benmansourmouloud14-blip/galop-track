@@ -1,10 +1,24 @@
+import json
+import os
+import re
+import urllib.request
+from datetime import datetime, timezone
+from html import unescape
+
+
+def strip_race_prefix(val):
+    if not val:
+        return "-"
+    s = str(val).strip()
+    s = re.sub(r"^\s*\d+\s*-\s*/\s*", "", s)
+    return s.strip() or "-"
+
+
 def parse_flexible_time_to_seconds(time_str):
     if not time_str:
         return None
-    s = str(time_str).strip()
-    s = re.sub(r"^\s*\d+\s*-\s*/\s*", "", s)
+    s = strip_race_prefix(time_str)
 
-    # صيغة دقائق وثوانٍ وأجزاء: مثل 11'23"4 أو 11'37'5 أو 11'34"45
     m_three = re.search(r"(\d+)\s*'\s*(\d+)\s*['\"]\s*(\d+)", s)
     if m_three:
         mins = int(m_three.group(1))
@@ -13,7 +27,6 @@ def parse_flexible_time_to_seconds(time_str):
         frac = int(frac_str) / (10 ** len(frac_str))
         return mins * 60 + secs + frac
 
-    # صيغة ثوانٍ وأجزاء: مثل 35"80 أو 12"56'4
     m_two = re.search(r"(\d+)\s*\"\s*(\d+)(?:\s*['\"]\s*(\d+))?", s)
     if m_two:
         secs = int(m_two.group(1))
@@ -21,9 +34,287 @@ def parse_flexible_time_to_seconds(time_str):
         frac = int(frac_combined) / (10 ** len(frac_combined))
         return secs + frac
 
-    # صيغة رقمية مباشرة
     m_num = re.search(r"(\d+(?:\.\d+)?)", s)
     if m_num:
         return float(m_num.group(1))
 
     return None
+
+
+def clean_html_to_lines(html_text):
+    text = re.sub(r"<script\b[^>]*>.*?</script>", " ", html_text, flags=re.S | re.I)
+    text = re.sub(r"<style\b[^>]*>.*?</style>", " ", text, flags=re.S | re.I)
+    text = re.sub(r"</?(tr|div|p|li|br|h[1-6]|td|th)\b[^>]*>", "\n", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = unescape(text)
+    lines = []
+    for raw_line in text.splitlines():
+        cleaned = re.sub(r"\s+", " ", raw_line).strip()
+        if cleaned:
+            lines.append(cleaned)
+    return lines
+
+
+def extract_times_from_text(text):
+    pattern = r"(?:\d+\s*'\s*)?\d+\s*['\"]\s*\d+(?:\s*['\"]\s*\d+)?"
+    found = [m.strip() for m in re.findall(pattern, text or "")]
+    return found
+
+
+def parse_raw_lines_to_races(lines):
+    extracted = []
+    current = None
+
+    for line in lines:
+        # محاولة التقاط سطر يبدأ برقم حصان متبوع باسم حصان بأحرف لاتينية كبيرة
+        m_horse = re.match(r"^#?(\d{1,2})\s+([A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ0-9'\-\s\.]{1,30})$", line)
+        if m_horse:
+            if current and current.get("horse"):
+                extracted.append(current)
+            current = {
+                "num": m_horse.group(1),
+                "horse": m_horse.group(2).strip(),
+                "pds": "-",
+                "jockey": "-",
+                "jh": "-",
+                "rest_days": "-",
+                "arr_prt": "-",
+                "last_8_races": "-",
+                "last_600m": "-",
+                "last_400m": "-",
+                "last_200m": "-",
+                "positions_history": [],
+            }
+            continue
+
+        if current is None:
+            continue
+
+        # استخراج نتائج سابقة مثل 1/14 2/12
+        finish_tokens = re.findall(r"\b\d{1,2}\s*/\s*\d{1,2}\b", line)
+        if len(finish_tokens) >= 2 and current["last_8_races"] == "-":
+            current["last_8_races"] = " ".join(finish_tokens[:8])
+            if current["arr_prt"] == "-":
+                current["arr_prt"] = finish_tokens[0]
+
+        # استخراج أزمنة السرعة
+        times = extract_times_from_text(line)
+        if times:
+            if current["last_600m"] == "-":
+                current["last_600m"] = times[0]
+            if len(times) >= 2 and current["last_400m"] == "-":
+                current["last_400m"] = times[1]
+            if len(times) >= 3 and current["last_200m"] == "-":
+                current["last_200m"] = times[2]
+            elif len(times) == 1 and current["last_600m"] != "-" and current["last_200m"] == "-":
+                current["last_200m"] = times[0]
+
+        # استخراج سلسلة مراكز مثل 600m:4 -> 400m:2 -> 200m:1 -> Fin:1
+        if re.search(r"\b(?:600m|400m|200m|Fin)\s*:\s*\d+\b", line, flags=re.I):
+            if len(current["positions_history"]) < 5:
+                current["positions_history"].append(line)
+
+        # استخراج الوزن أو أيام الراحة
+        m_pds = re.search(r"\b(\d{2}(?:[.,]\d)?)\s*(?:kg)?\b", line, flags=re.I)
+        if m_pds and current["pds"] == "-":
+            val_pds = float(m_pds.group(1).replace(",", "."))
+            if 45.0 <= val_pds <= 75.0:
+                current["pds"] = f"{val_pds:.1f}"
+
+        m_rest = re.search(r"\b(\d{1,3})\s*j(?:ours)?\b", line, flags=re.I)
+        if m_rest and current["rest_days"] == "-":
+            current["rest_days"] = f"{m_rest.group(1)}j"
+
+    if current and current.get("horse"):
+        extracted.append(current)
+
+    return extracted
+
+
+def fetch_url_text(url):
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36"
+        },
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        raw_bytes = resp.read()
+        return raw_bytes.decode("utf-8", errors="ignore")
+
+
+def rank_last_race_batch(races, raw_key, out_key):
+    entries = []
+    for idx, r in enumerate(races):
+        clean_val = strip_race_prefix(r.get(raw_key, ""))
+        r[raw_key] = clean_val
+        sec = parse_flexible_time_to_seconds(clean_val)
+        entries.append((idx, clean_val, sec))
+
+    valid_entries = [e for e in entries if e[2] is not None]
+    valid_entries.sort(key=lambda item: item[2])
+
+    total_valid = len(valid_entries)
+    rank_map = {}
+
+    for pos_idx, (orig_idx, clean_val, sec) in enumerate(valid_entries, start=1):
+        if pos_idx == 1:
+            arrow = "⚡"
+            tier = "FAST"
+        elif pos_idx <= max(2, (total_valid + 1) // 2):
+            arrow = "▲"
+            tier = "MID-FAST"
+        elif pos_idx < total_valid:
+            arrow = "●"
+            tier = "MID"
+        else:
+            arrow = "▼"
+            tier = "SLOW"
+
+        rank_map[orig_idx] = {
+            "time_text": clean_val or "-",
+            "seconds": sec,
+            "rank": pos_idx,
+            "total": total_valid,
+            "arrow": arrow,
+            "tier": tier,
+            "badge": f"{arrow} #{pos_idx}/{total_valid}",
+        }
+
+    for idx, r in enumerate(races):
+        clean_val = str(r.get(raw_key, "")).strip() or "-"
+        r[out_key] = rank_map.get(
+            idx,
+            {
+                "time_text": clean_val,
+                "seconds": None,
+                "rank": None,
+                "total": total_valid,
+                "arrow": "▼",
+                "tier": "NONE",
+                "badge": "-",
+            },
+        )
+
+
+def normalize_history(history):
+    if not history:
+        return []
+    if isinstance(history, str):
+        parts = [p.strip() for p in history.split("|") if p.strip()]
+        return parts[:5]
+    return [str(item).strip() for item in history[:5] if str(item).strip()]
+
+
+def format_horse_number(race, index):
+    raw_num = str(race.get("num", "")).strip() or str(index)
+    digits = re.sub(r"[^\d]", "", raw_num) or str(index)
+    return f"#{digits}"
+
+
+def load_input_data(input_path="race_input.json", raw_text_path="race_raw.txt"):
+    default_race_info = {
+        "date": "05/12/2026",
+        "track": "CHANTILLY",
+        "time": "14:15",
+        "conditions": "Plat - 3 ans et plus - Classe 2 - PSF - Corde à droite",
+        "distance": "1200m / PSF",
+        "details": "Résumé dernière course / cheval (Rapide → Lent)",
+    }
+
+    default_races = [
+        {
+            "num": "1",
+            "horse": "AL BARQ",
+            "pds": "58.0",
+            "jockey": "Barzalona",
+            "jh": "2",
+            "rest_days": "19j",
+            "arr_prt": "1/14",
+            "last_8_races": "1/14 2/12 4/10 1/11 3/13 2/9 5/14 1/8",
+            "last_600m": '35"10',
+            "last_400m": '23"55',
+            "last_200m": '11\'48"20',
+            "positions_history": [
+                "600m:4 -> 400m:2 -> 200m:1 -> Fin:1",
+                "600m:5 -> 400m:3 -> 200m:2 -> Fin:2",
+                "600m:8 -> 400m:6 -> 200m:5 -> Fin:4",
+                "600m:3 -> 400m:2 -> 200m:1 -> Fin:1",
+                "600m:6 -> 400m:4 -> 200m:3 -> Fin:3",
+            ],
+        }
+    ]
+
+    race_info = dict(default_race_info)
+    races = None
+
+    if os.path.exists(input_path):
+        with open(input_path, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+
+        if isinstance(loaded, dict):
+            if isinstance(loaded.get("race_info"), dict):
+                race_info.update(loaded["race_info"])
+
+            source_url = str(loaded.get("source_url") or "").strip()
+            raw_text = str(loaded.get("raw_text") or "").strip()
+
+            if isinstance(loaded.get("races"), list) and loaded["races"]:
+                races = loaded["races"]
+            elif raw_text:
+                parsed = parse_raw_lines_to_races(clean_html_to_lines(raw_text))
+                if parsed:
+                    races = parsed
+            elif source_url:
+                try:
+                    html_or_text = fetch_url_text(source_url)
+                    parsed = parse_raw_lines_to_races(clean_html_to_lines(html_or_text))
+                    if parsed:
+                        races = parsed
+                except Exception:
+                    pass
+        elif isinstance(loaded, list) and loaded:
+            races = loaded
+
+    if not races and os.path.exists(raw_text_path):
+        with open(raw_text_path, "r", encoding="utf-8") as f:
+            parsed = parse_raw_lines_to_races(clean_html_to_lines(f.read()))
+            if parsed:
+                races = parsed
+
+    if not races:
+        races = default_races
+
+    return race_info, races
+
+
+def main():
+    now_iso = datetime.now(timezone.utc).isoformat()
+    race_info, raw_races = load_input_data("race_input.json", "race_raw.txt")
+
+    races_copy = [dict(r) for r in raw_races]
+    rank_last_race_batch(races_copy, "last_600m", "stage_600m")
+    rank_last_race_batch(races_copy, "last_400m", "stage_400m")
+    rank_last_race_batch(races_copy, "last_200m", "stage_200m")
+
+    formatted_races = []
+    for idx, race in enumerate(races_copy, start=1):
+        history = normalize_history(race.get("positions_history", []))
+        race["horse_num"] = format_horse_number(race, idx)
+        race["positions_history"] = history
+        race["positions_chain"] = " | ".join(history) if history else "-"
+        formatted_races.append(race)
+
+    output = {
+        "updated_at": now_iso,
+        "ranking_order": "fastest_to_slowest_last_race",
+        "race_info": race_info,
+        "races": formatted_races,
+    }
+
+    with open("races.json", "w", encoding="utf-8") as f:
+        json.dump(output, f, ensure_ascii=False, indent=2)
+
+
+if __name__ == "__main__":
+    main()
