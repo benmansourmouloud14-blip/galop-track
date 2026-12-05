@@ -1,1 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galop Track - تحليل السباقات</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 1.25rem;
+      margin: 0;
+      color: #38bdf8;
+    }
+    .meta {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+    input[type="search"] {
+      width: 100%;
+      max-width: 340px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      margin-bottom: 14px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: center;
+      border-bottom: 1px solid #334155;
+    }
+    th {
+      background: #020617;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    tr:hover {
+      background: #273549;
+    }
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .badge {
+      background: #0ea5e922;
+      color: #38bdf8;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>جدول تحليل سباقات الخيل (Galop Track)</h1>
+    <div class="meta" id="updatedAt">جاري التحميل...</div>
+  </div>
+
+  <input type="search" id="searchInput" placeholder="ابحث بالحـصان، المضمار، أو الفارس..." />
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>التاريخ والساعة</th>
+          <th>المضمار</th>
+          <th>المسافة</th>
+          <th>الحصان</th>
+          <th>الفارس</th>
+          <th>J/H</th>
+          <th>فترة الراحة</th>
+          <th>السباق الأخير</th>
+          <th>آخر 8 سباقات (مركز/مشاركين)</th>
+          <th>آخر 200م (+/-100m)</th>
+        </tr>
+      </thead>
+      <tbody id="racesBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let allRaces = [];
+
+    function renderRows(races) {
+      const tbody = document.getElementById("racesBody");
+      if (!races.length) {
+        tbody.innerHTML = '<tr><td colspan="10">لا توجد بيانات مطابقة</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = races.map(r => `
+        <tr>
+          <td class="ltr">${r.date_time || "-"}</td>
+          <td><strong>${r.track || "-"}</strong></td>
+          <td class="ltr">${r.distance || "-"}</td>
+          <td><strong>${r.horse || "-"}</strong></td>
+          <td class="ltr">${r.jockey || "-"}</td>
+          <td>${r.jh ?? "-"}</td>
+          <td class="ltr"><span class="badge">${r.rest_days || "-"}</span></td>
+          <td class="ltr">${r.last_race || "-"}</td>
+          <td class="ltr">${r.last_8_races || "-"}</td>
+          <td class="ltr"><strong>${r.last_200m || "-"}</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch("races.json?t=" + Date.now());
+        const data = await res.json();
+        allRaces = data.races || [];
+        document.getElementById("updatedAt").textContent =
+          "آخر تحديث: " + (data.updated_at ? new Date(data.updated_at).toLocaleString("fr-FR") : "-");
+        renderRows(allRaces);
+      } catch (e) {
+        document.getElementById("updatedAt").textContent = "تعذر تحميل races.json";
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const filtered = allRaces.filter(r =>
+        [r.horse, r.track, r.jockey, r.date_time].some(v => String(v || "").toLowerCase().includes(q))
+      );
+      renderRows(filtered);
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
 
