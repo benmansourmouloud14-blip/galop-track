@@ -3,10 +3,23 @@ import re
 from datetime import datetime, timezone
 
 
-def parse_time_to_seconds(time_str):
+def strip_race_prefix(val):
+    if not val:
+        return "-"
+    s = str(val).strip()
+    # إزالة البادئات مثل 4-/ أو 2-/ ليبقى التوقيت مستقلاً
+    s = re.sub(r"^\s*\d+\s*-\s*/\s*", "", s)
+    return s.strip() or "-"
+
+
+def parse_standard_time_to_seconds(time_str):
+    """
+    يحول التوقيت القياسي إلى ثوانٍ للمقارنة الدقيقة (الأقل = الأسرع):
+    - يدعم صيغة 11'34"45 أو 35"80 أو 23.40
+    """
     if not time_str:
         return None
-    s = str(time_str).strip()
+    s = strip_race_prefix(time_str)
 
     m_min_sec = re.search(r"(\d+)\s*'\s*(\d+)\s*\"(\d+)", s)
     if m_min_sec:
@@ -28,21 +41,17 @@ def parse_time_to_seconds(time_str):
     return None
 
 
-def clean_independent_time(val):
-    if not val:
-        return "-"
-    s = str(val).strip()
-    s = re.sub(r"^\s*\d+\s*-\s*/\s*", "", s)
-    return s.strip() or "-"
-
-
-def rank_stage_fastest_to_slowest(races, raw_key, out_key):
+def rank_last_race_batch(races, raw_key, out_key):
+    """
+    يصنف جميع الخيول دفعة واحدة في السباق الأخير حسب التوقيت القياسي:
+    الأقل توقيتاً يأخذ المرتبة 1 (الأسرع).
+    """
     entries = []
     for idx, r in enumerate(races):
-        raw_val = clean_independent_time(r.get(raw_key, ""))
-        r[raw_key] = raw_val
-        sec = parse_time_to_seconds(raw_val)
-        entries.append((idx, raw_val, sec))
+        clean_val = strip_race_prefix(r.get(raw_key, ""))
+        r[raw_key] = clean_val
+        sec = parse_standard_time_to_seconds(clean_val)
+        entries.append((idx, clean_val, sec))
 
     valid_entries = [e for e in entries if e[2] is not None]
     valid_entries.sort(key=lambda item: item[2])
@@ -50,7 +59,7 @@ def rank_stage_fastest_to_slowest(races, raw_key, out_key):
     total_valid = len(valid_entries)
     rank_map = {}
 
-    for pos_idx, (orig_idx, raw_val, sec) in enumerate(valid_entries, start=1):
+    for pos_idx, (orig_idx, clean_val, sec) in enumerate(valid_entries, start=1):
         if pos_idx == 1:
             arrow = "⚡"
             tier = "FAST"
@@ -65,7 +74,7 @@ def rank_stage_fastest_to_slowest(races, raw_key, out_key):
             tier = "SLOW"
 
         rank_map[orig_idx] = {
-            "time_text": raw_val or "-",
+            "time_text": clean_val or "-",
             "seconds": sec,
             "rank": pos_idx,
             "total": total_valid,
@@ -75,15 +84,15 @@ def rank_stage_fastest_to_slowest(races, raw_key, out_key):
         }
 
     for idx, r in enumerate(races):
-        raw_val = str(r.get(raw_key, "")).strip() or "-"
+        clean_val = str(r.get(raw_key, "")).strip() or "-"
         r[out_key] = rank_map.get(
             idx,
             {
-                "time_text": raw_val,
+                "time_text": clean_val,
                 "seconds": None,
                 "rank": None,
                 "total": total_valid,
-                "arrow": "•",
+                "arrow": "▼",
                 "tier": "NONE",
                 "badge": "-",
             },
@@ -111,15 +120,12 @@ def main():
         "time": "14:15",
         "conditions": "Plat - 3 ans et plus - Classe 2 - PSF - Corde à droite",
         "distance": "1200m / PSF",
-        "details": "5 partants testés • Classement 600M / 400M / 200M (Rapide → Lent)",
+        "details": "Classement par lot (Dernière course) : temps le plus bas = plus rapide (600M / 400M / 200M)",
     }
 
     raw_races = [
         {
             "num": "1",
-            "date_time": "05/12/2026 14:15",
-            "track": "CHANTILLY",
-            "dis_psf": "1200/PSF",
             "horse": "AL BARQ",
             "pds": "58.0",
             "jockey": "Barzalona",
@@ -140,9 +146,6 @@ def main():
         },
         {
             "num": "2",
-            "date_time": "05/12/2026 14:50",
-            "track": "DEAUVILLE",
-            "dis_psf": "1600/PSF",
             "horse": "RIH AL-SAHRA",
             "pds": "56.5",
             "jockey": "Soumillon",
@@ -163,9 +166,6 @@ def main():
         },
         {
             "num": "3",
-            "date_time": "05/12/2026 15:25",
-            "track": "SAINT-CLOUD",
-            "dis_psf": "1400/GAZ",
             "horse": "NAJM AL-LAYL",
             "pds": "59.5",
             "jockey": "Guyon",
@@ -186,9 +186,6 @@ def main():
         },
         {
             "num": "4",
-            "date_time": "05/12/2026 16:00",
-            "track": "LYON-PARILLY",
-            "dis_psf": "1800/PSF",
             "horse": "SHAMS AL-SHARQ",
             "pds": "57.0",
             "jockey": "Pasquier",
@@ -209,9 +206,6 @@ def main():
         },
         {
             "num": "5",
-            "date_time": "05/12/2026 16:35",
-            "track": "PAU",
-            "dis_psf": "1500/PSF",
             "horse": "AL-SULTAN",
             "pds": "58.5",
             "jockey": "Mendizabal",
@@ -232,9 +226,9 @@ def main():
         },
     ]
 
-    rank_stage_fastest_to_slowest(raw_races, "last_600m", "stage_600m")
-    rank_stage_fastest_to_slowest(raw_races, "last_400m", "stage_400m")
-    rank_stage_fastest_to_slowest(raw_races, "last_200m", "stage_200m")
+    rank_last_race_batch(raw_races, "last_600m", "stage_600m")
+    rank_last_race_batch(raw_races, "last_400m", "stage_400m")
+    rank_last_race_batch(raw_races, "last_200m", "stage_200m")
 
     formatted_races = []
     for idx, race in enumerate(raw_races, start=1):
@@ -247,7 +241,7 @@ def main():
 
     output = {
         "updated_at": now_iso,
-        "ranking_order": "fastest_to_slowest",
+        "ranking_order": "fastest_to_slowest_last_race",
         "race_info": race_info,
         "races": formatted_races,
     }
