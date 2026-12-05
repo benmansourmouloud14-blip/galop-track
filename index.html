@@ -34,6 +34,48 @@
       color: #94a3b8;
     }
 
+    .race-banner {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .race-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .info-chip {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .info-chip strong {
+      color: #38bdf8;
+    }
+
+    .race-conditions {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
     input[type="search"] {
       width: 100%;
       max-width: 380px;
@@ -84,6 +126,16 @@
     .ltr {
       direction: ltr;
       unicode-bidi: isolate;
+    }
+
+    .num-pill {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      display: inline-block;
     }
 
     .badge {
@@ -252,6 +304,11 @@
     <div class="meta" id="updatedAt">Chargement...</div>
   </div>
 
+  <div class="race-banner" id="raceBanner">
+    <div class="race-meta-row" id="raceMetaChips"></div>
+    <div class="race-conditions" id="raceConditions"></div>
+  </div>
+
   <input
     type="search"
     id="searchInput"
@@ -262,10 +319,11 @@
     <table>
       <thead>
         <tr>
+          <th>N°</th>
+          <th>CHEVAL</th>
           <th>DAT</th>
           <th>HIPP</th>
           <th>DIS/PSF</th>
-          <th>CHEVAL</th>
           <th>PDS</th>
           <th>JOC</th>
           <th>J/H</th>
@@ -284,6 +342,34 @@
 
   <script>
     let allRaces = [];
+
+    function renderRaceInfo(data) {
+      const info = data.race_info || {};
+      const firstRace = Array.isArray(data.races) && data.races.length ? data.races[0] : {};
+      const dtParts = String(firstRace.date_time || "").trim().split(/\s+/);
+
+      const dateVal = info.date || dtParts[0] || "-";
+      const trackVal = info.track || firstRace.track || "-";
+      const timeVal = info.time || dtParts[1] || "-";
+      const distVal = info.distance || firstRace.dis_psf || "-";
+      const condVal = info.conditions || "Conditions de course : Galop / Plat";
+      const detailsVal = info.details || "";
+
+      const chips = [
+        `<strong>Date:</strong> ${dateVal}`,
+        `<strong>Hippodrome:</strong> ${trackVal}`,
+        `<strong>Heure:</strong> ${timeVal}`,
+        `<strong>Dist:</strong> ${distVal}`,
+      ];
+
+      document.getElementById("raceMetaChips").innerHTML = chips
+        .map((c) => `<span class="info-chip">${c}</span>`)
+        .join("");
+
+      document.getElementById("raceConditions").textContent = detailsVal
+        ? `${condVal} • ${detailsVal}`
+        : condVal;
+    }
 
     function renderStageSplit(stageObj, fallbackText) {
       const timeText = (stageObj && stageObj.time_text) || fallbackText || "-";
@@ -328,18 +414,20 @@
     function renderRows(races) {
       const tbody = document.getElementById("racesBody");
       if (!races.length) {
-        tbody.innerHTML = '<tr><td colspan="14">Aucune donnée disponible</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="15">Aucune donnée disponible</td></tr>';
         return;
       }
 
       tbody.innerHTML = races
-        .map(
-          (r) => `
+        .map((r, idx) => {
+          const numDisplay = r.horse_num || (r.num ? `#${String(r.num).replace(/^#/, "")}` : `#${idx + 1}`);
+          return `
           <tr>
+            <td class="ltr"><span class="num-pill">${numDisplay}</span></td>
+            <td><strong>${r.horse || "-"}</strong></td>
             <td class="ltr">${r.date_time || "-"}</td>
             <td><strong>${r.track || "-"}</strong></td>
             <td class="ltr"><strong>${r.dis_psf || r.distance || "-"}</strong></td>
-            <td><strong>${r.horse_label || r.horse || "-"}</strong></td>
             <td class="ltr">${r.pds || "-"}</td>
             <td class="ltr">${r.jockey || "-"}</td>
             <td class="ltr">${r.jh ?? "-"}</td>
@@ -351,8 +439,8 @@
             <td>${renderStageSplit(r.stage_200m, r.last_200m || r.official_200m)}</td>
             <td>${renderPositionsHistory(r)}</td>
           </tr>
-        `
-        )
+        `;
+        })
         .join("");
     }
 
@@ -382,6 +470,8 @@
         const data = await res.json();
         allRaces = Array.isArray(data.races) ? data.races : [];
 
+        renderRaceInfo(data);
+
         const updatedEl = document.getElementById("updatedAt");
         if (data.updated_at) {
           const dt = new Date(data.updated_at);
@@ -394,7 +484,7 @@
       } catch (err) {
         document.getElementById("updatedAt").textContent = "Erreur de chargement";
         document.getElementById("racesBody").innerHTML =
-          '<tr><td colspan="14">Impossible de lire races.json</td></tr>';
+          '<tr><td colspan="15">Impossible de lire races.json</td></tr>';
       }
     }
 
