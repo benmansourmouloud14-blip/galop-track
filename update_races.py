@@ -4,17 +4,10 @@ from datetime import datetime, timezone
 
 
 def parse_time_to_seconds(time_str):
-    """
-    يحول صيغ التوقيت مثل:
-    - 35"80 -> 35.80 ثانية
-    - 11'34"45 -> 694.45 ثانية
-    - 23.40 -> 23.40 ثانية
-    """
     if not time_str:
         return None
     s = str(time_str).strip()
 
-    # صيغة دقائق'ثواني"أجزاء مثل 11'34"45
     m_min_sec = re.search(r"(\d+)\s*'\s*(\d+)\s*\"(\d+)", s)
     if m_min_sec:
         mins = int(m_min_sec.group(1))
@@ -22,14 +15,12 @@ def parse_time_to_seconds(time_str):
         hundredths = int(m_min_sec.group(3))
         return mins * 60 + secs + hundredths / 100.0
 
-    # صيغة ثواني"أجزاء مثل 35"80
     m_sec = re.search(r"(\d+)\s*\"(\d+)", s)
     if m_sec:
         secs = int(m_sec.group(1))
         hundredths = int(m_sec.group(2))
         return secs + hundredths / 100.0
 
-    # صيغة رقم عشري أو صحيح
     m_num = re.search(r"(\d+(?:\.\d+)?)", s)
     if m_num:
         return float(m_num.group(1))
@@ -38,9 +29,6 @@ def parse_time_to_seconds(time_str):
 
 
 def rank_stage_fastest_to_slowest(races, raw_key, out_key):
-    """
-    يرتب الخيول في مرحلة معينة (600m, 400m, 200m) من الأسرع (أقل زمن) إلى الأبطأ.
-    """
     entries = []
     for idx, r in enumerate(races):
         raw_val = str(r.get(raw_key, "")).strip()
@@ -48,7 +36,7 @@ def rank_stage_fastest_to_slowest(races, raw_key, out_key):
         entries.append((idx, raw_val, sec))
 
     valid_entries = [e for e in entries if e[2] is not None]
-    valid_entries.sort(key=lambda item: item[2])  # الأقل زمناً = الأسرع أولاً
+    valid_entries.sort(key=lambda item: item[2])
 
     total_valid = len(valid_entries)
     rank_map = {}
@@ -116,9 +104,7 @@ def main():
             "last_8_races": "2/14 5/12 1/10 3/11 4/13 2/9 6/14 1/8",
             "last_600m": '35"80',
             "last_400m": '23"40',
-            "ref_distance": "1200",
-            "margin_note": "-/+100",
-            "official_200m": '4-/ 11\'34"45',
+            "last_200m": '11"35',
             "positions_history": [
                 "600m:6 -> 400m:4 -> 200m:3 -> Fin:2",
                 "600m:8 -> 400m:5 -> 200m:7 -> Fin:2",
@@ -140,9 +126,7 @@ def main():
             "last_8_races": "6/13 2/12 3/11 1/9 4/14 5/10 2/8 3/12",
             "last_600m": '36"90',
             "last_400m": '24"30',
-            "ref_distance": "1600",
-            "margin_note": "-/+100",
-            "official_200m": '2-/ 12\'08"25',
+            "last_200m": '12"10',
             "positions_history": [
                 "600m:3 -> 400m:5 -> 200m:2 -> Fin:6",
                 "600m:5 -> 400m:3 -> 200m:2 -> Fin:2",
@@ -151,12 +135,77 @@ def main():
                 "600m:7 -> 400m:5 -> 200m:4 -> Fin:4",
             ],
         },
+        {
+            "date_time": "05/12/2026 15:25",
+            "track": "SAINT-CLOUD",
+            "dis_psf": "1400/GAZ",
+            "horse": "EBN AL-NILE",
+            "pds": "59.0",
+            "jockey": "Guyon",
+            "jh": "2",
+            "rest_days": "18j",
+            "arr_prt": "1/12",
+            "last_8_races": "1/12 3/14 2/11 4/10 1/9 2/13 5/12 1/10",
+            "last_600m": '35"45',
+            "last_400m": '23"15',
+            "last_200m": '11"18',
+            "positions_history": [
+                "600m:5 -> 400m:3 -> 200m:1 -> Fin:1",
+                "600m:6 -> 400m:4 -> 200m:2 -> Fin:3",
+                "600m:4 -> 400m:2 -> 200m:2 -> Fin:2",
+                "600m:7 -> 400m:5 -> 200m:4 -> Fin:4",
+                "600m:3 -> 400m:2 -> 200m:1 -> Fin:1",
+            ],
+        },
+        {
+            "date_time": "05/12/2026 16:00",
+            "track": "LYON-PARILLY",
+            "dis_psf": "1800/PSF",
+            "horse": "RAAD AL-JAZEERA",
+            "pds": "56.5",
+            "jockey": "Pasquier",
+            "jh": "1",
+            "rest_days": "28j",
+            "arr_prt": "4/15",
+            "last_8_races": "4/15 1/12 6/14 2/10 3/11 5/13 1/9 4/12",
+            "last_600m": '36"30',
+            "last_400m": '23"85',
+            "last_200m": '11"68',
+            "positions_history": [
+                "600m:8 -> 400m:6 -> 200m:5 -> Fin:4",
+                "600m:4 -> 400m:2 -> 200m:1 -> Fin:1",
+                "600m:9 -> 400m:8 -> 200m:7 -> Fin:6",
+                "600m:5 -> 400m:3 -> 200m:2 -> Fin:2",
+                "600m:6 -> 400m:4 -> 200m:3 -> Fin:3",
+            ],
+        },
+        {
+            "date_time": "05/12/2026 16:35",
+            "track": "PAU",
+            "dis_psf": "1500/PSF",
+            "horse": "SAHARA STAR",
+            "pds": "57.5",
+            "jockey": "Mendizabal",
+            "jh": "4",
+            "rest_days": "14j",
+            "arr_prt": "8/14",
+            "last_8_races": "8/14 5/11 7/13 3/10 6/12 4/9 8/14 2/11",
+            "last_600m": '37"40',
+            "last_400m": '24"90',
+            "last_200m": '12"55',
+            "positions_history": [
+                "600m:7 -> 400m:7 -> 200m:8 -> Fin:8",
+                "600m:6 -> 400m:6 -> 200m:5 -> Fin:5",
+                "600m:10 -> 400m:9 -> 200m:8 -> Fin:7",
+                "600m:4 -> 400m:3 -> 200m:3 -> Fin:3",
+                "600m:8 -> 400m:7 -> 200m:6 -> Fin:6",
+            ],
+        },
     ]
 
-    # تصنيف كل مرحلة من الأسرع إلى الأبطأ
     rank_stage_fastest_to_slowest(raw_races, "last_600m", "stage_600m")
     rank_stage_fastest_to_slowest(raw_races, "last_400m", "stage_400m")
-    rank_stage_fastest_to_slowest(raw_races, "official_200m", "stage_200m")
+    rank_stage_fastest_to_slowest(raw_races, "last_200m", "stage_200m")
 
     formatted_races = []
     for race in raw_races:
