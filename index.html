@@ -1,3 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galop Track - Analyse des Courses</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 14px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 1.15rem;
+      margin: 0;
+      color: #38bdf8;
+      line-height: 1.35;
+    }
+
+    .meta {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    input[type="search"] {
+      width: 100%;
+      max-width: 380px;
+      box-sizing: border-box;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: center;
+      border-bottom: 1px solid #334155;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #020617;
+      color: #38bdf8;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    tr:hover {
+      background: #273549;
+    }
+
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .badge {
+      background: #0e7490;
+      color: #e0f2fe;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .split-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 5px 8px;
+      min-width: 82px;
+    }
+
+    .split-time {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .split-rank {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .rank-FAST {
+      background: rgba(16, 185, 129, 0.22);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .rank-MID-FAST {
+      background: rgba(56, 189, 248, 0.2);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .rank-MID {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .rank-SLOW {
+      background: rgba(248, 113, 113, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+
+    .rank-NONE {
+      background: rgba(148, 163, 184, 0.15);
+      color: #94a3b8;
+    }
+
+    .official-200m {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid #475569;
+      border-radius: 7px;
+      padding: 5px 8px;
+      min-width: 125px;
+    }
+
+    .official-meta {
+      font-size: 0.71rem;
+      color: #94a3b8;
+    }
+
+    .official-time {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    .pos-history-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 7px 10px;
+      text-align: left;
+    }
+
+    .pos-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: #e2e8f0;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .pos-line:first-child {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Tableau d'analyse des courses (Galop Track)</h1>
+    <div class="meta" id="updatedAt">Chargement...</div>
+  </div>
+
+  <input
+    type="search"
+    id="searchInput"
+    placeholder="Rechercher un cheval, un hippodrome, un jockey..."
+  />
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>DAT</th>
+          <th>HIPP</th>
+          <th>DIS/PSF</th>
+          <th>CHEVAL</th>
+          <th>PDS</th>
+          <th>JOC</th>
+          <th>J/H</th>
+          <th>REPOS</th>
+          <th>ARR/PRT</th>
+          <th>8 DERN.</th>
+          <th>600M<br />(Rapide → Lent)</th>
+          <th>400M<br />(Rapide → Lent)</th>
+          <th>200M<br />(1200 / -/+100)</th>
+          <th>POS 3<br />(5 dernières courses)</th>
+        </tr>
+      </thead>
+      <tbody id="racesBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let allRaces = [];
+
+    function renderStageSplit(stageObj, fallbackText) {
+      const timeText = (stageObj && stageObj.time_text) || fallbackText || "-";
+      const badge = (stageObj && stageObj.badge) || "-";
+      const tier = (stageObj && stageObj.tier) || "NONE";
+
+      return `
+        <div class="split-box">
+          <span class="split-time">${timeText}</span>
+          <span class="split-rank rank-${tier}">${badge}</span>
+        </div>
+      `;
+    }
+
+    function renderOfficial200m(r) {
+      const refDist = r.ref_distance || "";
+      const margin = r.margin_note || "";
+      const officialVal = r.official_200m || r.last_200m || "-";
+      const st200 = r.stage_200m || {};
+      const badge = st200.badge || "-";
+      const tier = st200.tier || "NONE";
+
+      const metaLine = [refDist, margin].filter(Boolean).join(" • ");
+      return `
+        <div class="official-200m">
+          ${metaLine ? `<span class="official-meta">${metaLine}</span>` : ""}
+          <span class="official-time">${officialVal}</span>
+          <span class="split-rank rank-${tier}">${badge}</span>
+        </div>
+      `;
+    }
+
     function renderPositionsHistory(r) {
       let items = [];
       if (Array.isArray(r.positions_history) && r.positions_history.length > 0) {
@@ -22,3 +298,81 @@
         </div>
       `;
     }
+
+    function renderRows(races) {
+      const tbody = document.getElementById("racesBody");
+      if (!races.length) {
+        tbody.innerHTML = '<tr><td colspan="14">Aucune donnée disponible</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = races
+        .map(
+          (r) => `
+          <tr>
+            <td class="ltr">${r.date_time || "-"}</td>
+            <td><strong>${r.track || "-"}</strong></td>
+            <td class="ltr"><strong>${r.dis_psf || r.distance || "-"}</strong></td>
+            <td><strong>${r.horse || "-"}</strong></td>
+            <td class="ltr">${r.pds || "-"}</td>
+            <td class="ltr">${r.jockey || "-"}</td>
+            <td class="ltr">${r.jh ?? "-"}</td>
+            <td class="ltr"><span class="badge">${r.rest_days || "-"}</span></td>
+            <td class="ltr">${r.arr_prt || r.last_race || "-"}</td>
+            <td class="ltr">${r.last_8_races || "-"}</td>
+            <td>${renderStageSplit(r.stage_600m, r.last_600m)}</td>
+            <td>${renderStageSplit(r.stage_400m, r.last_400m)}</td>
+            <td>${renderOfficial200m(r)}</td>
+            <td>${renderPositionsHistory(r)}</td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) {
+        renderRows(allRaces);
+        return;
+      }
+      const filtered = allRaces.filter((r) =>
+        Object.values(r).some((val) => {
+          if (Array.isArray(val)) {
+            return val.some((item) => String(item ?? "").toLowerCase().includes(q));
+          }
+          if (val && typeof val === "object") {
+            return Object.values(val).some((v) => String(v ?? "").toLowerCase().includes(q));
+          }
+          return String(val ?? "").toLowerCase().includes(q);
+        })
+      );
+      renderRows(filtered);
+    });
+
+    async function loadRaces() {
+      try {
+        const res = await fetch(`races.json?t=${Date.now()}`);
+        const data = await res.json();
+        allRaces = Array.isArray(data.races) ? data.races : [];
+
+        const updatedEl = document.getElementById("updatedAt");
+        if (data.updated_at) {
+          const dt = new Date(data.updated_at);
+          updatedEl.textContent = `Dernière mise à jour : ${dt.toLocaleString("fr-FR")}`;
+        } else {
+          updatedEl.textContent = "Chargé";
+        }
+
+        renderRows(allRaces);
+      } catch (err) {
+        document.getElementById("updatedAt").textContent = "Erreur de chargement";
+        document.getElementById("racesBody").innerHTML =
+          '<tr><td colspan="14">Impossible de lire races.json</td></tr>';
+      }
+    }
+
+    loadRaces();
+  </script>
+</body>
+</html>
