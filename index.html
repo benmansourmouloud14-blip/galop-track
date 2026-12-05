@@ -151,31 +151,6 @@
       color: #94a3b8;
     }
 
-    .official-200m {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      direction: ltr;
-      unicode-bidi: isolate;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid #475569;
-      border-radius: 7px;
-      padding: 5px 10px;
-      min-width: 132px;
-    }
-
-    .official-meta {
-      font-size: 0.7rem;
-      color: #94a3b8;
-    }
-
-    .official-time {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #fbbf24;
-    }
-
     .pos-history-box {
       display: inline-flex;
       flex-direction: column;
@@ -232,7 +207,7 @@
           <th>8 DERN.</th>
           <th>600M<br />(Rapide → Lent)</th>
           <th>400M<br />(Rapide → Lent)</th>
-          <th>200M<br />(Dist / -/+100)</th>
+          <th>200M<br />(Rapide → Lent)</th>
           <th>POS 3<br />(5 dernières courses)</th>
         </tr>
       </thead>
@@ -251,24 +226,6 @@
       return `
         <div class="split-box">
           <span class="split-time">${timeText}</span>
-          <span class="split-rank rank-${tier}">${badge}</span>
-        </div>
-      `;
-    }
-
-    function renderOfficial200m(r) {
-      const refDist = r.ref_distance || "";
-      const margin = r.margin_note || "";
-      const officialVal = r.official_200m || r.last_200m || "-";
-      const st200 = r.stage_200m || {};
-      const badge = st200.badge || "-";
-      const tier = st200.tier || "NONE";
-
-      const metaLine = [refDist, margin].filter(Boolean).join(" • ");
-      return `
-        <div class="official-200m">
-          ${metaLine ? `<span class="official-meta">${metaLine}</span>` : ""}
-          <span class="official-time">${officialVal}</span>
           <span class="split-rank rank-${tier}">${badge}</span>
         </div>
       `;
@@ -322,7 +279,7 @@
             <td class="ltr">${r.last_8_races || "-"}</td>
             <td>${renderStageSplit(r.stage_600m, r.last_600m)}</td>
             <td>${renderStageSplit(r.stage_400m, r.last_400m)}</td>
-            <td>${renderOfficial200m(r)}</td>
+            <td>${renderStageSplit(r.stage_200m, r.last_200m || r.official_200m)}</td>
             <td>${renderPositionsHistory(r)}</td>
           </tr>
         `
