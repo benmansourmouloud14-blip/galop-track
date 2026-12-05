@@ -321,9 +321,6 @@
         <tr>
           <th>N°</th>
           <th>CHEVAL</th>
-          <th>DAT</th>
-          <th>HIPP</th>
-          <th>DIS/PSF</th>
           <th>PDS</th>
           <th>JOC</th>
           <th>J/H</th>
@@ -414,20 +411,19 @@
     function renderRows(races) {
       const tbody = document.getElementById("racesBody");
       if (!races.length) {
-        tbody.innerHTML = '<tr><td colspan="15">Aucune donnée disponible</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12">Aucune donnée disponible</td></tr>';
         return;
       }
 
       tbody.innerHTML = races
         .map((r, idx) => {
-          const numDisplay = r.horse_num || (r.num ? `#${String(r.num).replace(/^#/, "")}` : `#${idx + 1}`);
+          const numDisplay =
+            r.horse_num ||
+            (r.num ? `#${String(r.num).replace(/^#/, "")}` : `#${idx + 1}`);
           return `
           <tr>
             <td class="ltr"><span class="num-pill">${numDisplay}</span></td>
             <td><strong>${r.horse || "-"}</strong></td>
-            <td class="ltr">${r.date_time || "-"}</td>
-            <td><strong>${r.track || "-"}</strong></td>
-            <td class="ltr"><strong>${r.dis_psf || r.distance || "-"}</strong></td>
             <td class="ltr">${r.pds || "-"}</td>
             <td class="ltr">${r.jockey || "-"}</td>
             <td class="ltr">${r.jh ?? "-"}</td>
@@ -456,7 +452,9 @@
             return val.some((item) => String(item ?? "").toLowerCase().includes(q));
           }
           if (val && typeof val === "object") {
-            return Object.values(val).some((v) => String(v ?? "").toLowerCase().includes(q));
+            return Object.values(val).some((v) =>
+              String(v ?? "").toLowerCase().includes(q)
+            );
           }
           return String(val ?? "").toLowerCase().includes(q);
         })
@@ -484,7 +482,7 @@
       } catch (err) {
         document.getElementById("updatedAt").textContent = "Erreur de chargement";
         document.getElementById("racesBody").innerHTML =
-          '<tr><td colspan="15">Impossible de lire races.json</td></tr>';
+          '<tr><td colspan="12">Impossible de lire races.json</td></tr>';
       }
     }
 
