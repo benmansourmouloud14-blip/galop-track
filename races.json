@@ -1,4 +1,29 @@
 {
-  "updated_at": "2026-12-05T11:58:01.129862+00:00",
-  "races": []
+  "updated_at": "2026-12-05T12:29:06.633724+00:00",
+  "races": [
+    {
+      "date_time": "05/12/2026 - 14:15",
+      "track": "CHANTILLY",
+      "distance": "1200m",
+      "horse": "حصان أ",
+      "jockey": "M. Barzalona",
+      "jh": 3,
+      "rest_days": "21j",
+      "last_race": "2/14",
+      "last_8_races": "2/14 ـ 5/9 ـ 1/12 ـ 4/10",
+      "last_200m": "3/11.74"
+    },
+    {
+      "date_time": "05/12/2026 - 14:50",
+      "track": "DEAUVILLE",
+      "distance": "1600m",
+      "horse": "حصان ب",
+      "jockey": "C. Soumillon",
+      "jh": 0,
+      "rest_days": "45j",
+      "last_race": "6/12",
+      "last_8_races": "6/12 ـ 3/10",
+      "last_200m": "2/12.08"
+    }
+  ]
 }
