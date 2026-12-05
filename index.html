@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Galop Track - تحليل السباقات</title>
+  <title>Galop Track - Analyse des Courses</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -105,7 +105,7 @@
       border: 1px solid #475569;
       border-radius: 7px;
       padding: 5px 8px;
-      min-width: 118px;
+      min-width: 122px;
     }
 
     .official-meta {
@@ -129,33 +129,33 @@
 </head>
 <body>
   <div class="header">
-    <h1>جدول تحليل سباقات الخيل (Galop Track)</h1>
-    <div class="meta" id="updatedAt">جاري التحميل...</div>
+    <h1>Tableau d'analyse des courses (Galop Track)</h1>
+    <div class="meta" id="updatedAt">Chargement...</div>
   </div>
 
   <input
     type="search"
     id="searchInput"
-    placeholder="ابحث بالحصان، المضمار، الفارس، أو التوقيت..."
+    placeholder="Rechercher un cheval, un hippodrome, un jockey ou un temps..."
   />
 
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
-          <th>التاريخ والساعة</th>
-          <th>المضمار</th>
-          <th>المسافة</th>
-          <th>الحصان</th>
-          <th>الفارس</th>
+          <th>Date &amp; Heure</th>
+          <th>Hippodrome</th>
+          <th>Distance</th>
+          <th>Cheval</th>
+          <th>Jockey</th>
           <th>J/H</th>
-          <th>أيام الراحة</th>
-          <th>السباق الأخير</th>
-          <th>آخر 8 سباقات<br />(مركز/مشاركين)</th>
+          <th>Repos</th>
+          <th>Dernière course</th>
+          <th>8 dernières courses<br />(place/partants)</th>
           <th>600m</th>
           <th>400m</th>
           <th>200m<br />(1200 / -/+100)</th>
-          <th>مراكز الجري</th>
+          <th>Positions en course</th>
         </tr>
       </thead>
       <tbody id="racesBody"></tbody>
@@ -182,7 +182,7 @@
     function renderRows(races) {
       const tbody = document.getElementById("racesBody");
       if (!races.length) {
-        tbody.innerHTML = '<tr><td colspan="13">لا توجد بيانات متاحة</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="13">Aucune donnée disponible</td></tr>';
         return;
       }
 
@@ -232,16 +232,16 @@
         const updatedEl = document.getElementById("updatedAt");
         if (data.updated_at) {
           const dt = new Date(data.updated_at);
-          updatedEl.textContent = `آخر تحديث: ${dt.toLocaleString("fr-FR")}`;
+          updatedEl.textContent = `Dernière mise à jour : ${dt.toLocaleString("fr-FR")}`;
         } else {
-          updatedEl.textContent = "تم التحميل";
+          updatedEl.textContent = "Chargé";
         }
 
         renderRows(allRaces);
       } catch (err) {
-        document.getElementById("updatedAt").textContent = "تعذر تحميل البيانات";
+        document.getElementById("updatedAt").textContent = "Erreur de chargement";
         document.getElementById("racesBody").innerHTML =
-          '<tr><td colspan="13">حدث خطأ أثناء قراءة races.json</td></tr>';
+          '<tr><td colspan="13">Impossible de lire races.json</td></tr>';
       }
     }
 
