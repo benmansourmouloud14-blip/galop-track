@@ -1,29 +1,48 @@
 {
-  "updated_at": "2026-12-05T12:29:06.633724+00:00",
+  "updated_at": "2026-12-05T16:11:04.424327+00:00",
+  "discipline": "Galop / Plat (France)",
   "races": [
     {
+      "code": "PLAT_FR",
+      "country": "FR",
+      "race_type": "Galop / Plat",
       "date_time": "05/12/2026 - 14:15",
       "track": "CHANTILLY",
       "distance": "1200m",
-      "horse": "حصان أ",
+      "ref_distance": "1200",
+      "margin_note": "-/+100",
+      "horse": "AL HAKEEM",
       "jockey": "M. Barzalona",
-      "jh": 3,
+      "jh": "3",
       "rest_days": "21j",
       "last_race": "2/14",
-      "last_8_races": "2/14 ـ 5/9 ـ 1/12 ـ 4/10",
-      "last_200m": "3/11.74"
+      "last_8_races": "2/14 5/9",
+      "last_600m": "6 35\"80",
+      "last_400m": "4 23\"40",
+      "last_200m": "4-/ 11'34\"45",
+      "official_200m": "4-/ 11'34\"45",
+      "positions_chain": "600m:6 -> 400m:4 -> 200m:3 -> Fin:2"
     },
     {
+      "code": "PLAT_FR",
+      "country": "FR",
+      "race_type": "Galop / Plat",
       "date_time": "05/12/2026 - 14:50",
       "track": "DEAUVILLE",
       "distance": "1600m",
-      "horse": "حصان ب",
+      "ref_distance": "1600",
+      "margin_note": "-/+100",
+      "horse": "ZAYYAN",
       "jockey": "C. Soumillon",
-      "jh": 0,
+      "jh": "0",
       "rest_days": "45j",
-      "last_race": "6/12",
-      "last_8_races": "6/12 ـ 3/10",
-      "last_200m": "2/12.08"
+      "last_race": "6/13",
+      "last_8_races": "6/13",
+      "last_600m": "3 36\"90",
+      "last_400m": "5 24\"30",
+      "last_200m": "2-/ 12'08\"25",
+      "official_200m": "2-/ 12'08\"25",
+      "positions_chain": "600m:3 -> 400m:5 -> 200m:2 -> Fin:6"
     }
   ]
 }
