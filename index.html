@@ -605,7 +605,8 @@
       renderRows(applyCurrentSort(getFilteredRaces()));
     });
 
-    
+    async function loadRaces() {
+  try {
         const res = await fetch(`races.json?t=${Date.now()}`);
         const data = await res.json();
         allRaces = Array.isArray(data.races) ? data.races : [];
