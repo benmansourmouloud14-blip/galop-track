@@ -1,11 +1,26 @@
 {
-  "source_url": "https://turfostats.com/programme.php?id_course=830805",
   "race_info": {
-    "date": "05/12/2026",
+    "date": "06/12/2026",
     "track": "TURFOSTATS",
     "time": "",
     "conditions": "Course Galop - Analyse chronos & segments",
     "distance": "",
     "details": "Classement par lot (Dernière course) : temps le plus bas = plus rapide (600M / 400M / 200M)"
-  }
+  },
+  "races": [
+    {
+      "num": "1",
+      "horse": "NOM DU CHEVAL 1",
+      "pds": "58.0",
+      "jockey": "Jockey 1",
+      "jh": "1",
+      "rest_days": "15j",
+      "arr_prt": "1/12",
+      "last_8_races": "1/12 3/10 2/14",
+      "last_600m": "35\"20",
+      "last_400m": "23\"10",
+      "last_200m": "11\"80",
+      "positions_history": []
+    }
+  ]
 }
