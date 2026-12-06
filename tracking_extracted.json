@@ -10,7 +10,7 @@
   },
   "horses": [
     {
-      "number": null,
+      "number": 8,
       "horse": "OUT OF AFRICA",
       "jockey": "H. JOURNIAC",
       "rank": 1,
@@ -21,7 +21,7 @@
       "source_page": 2
     },
     {
-      "number": null,
+      "number": 3,
       "horse": "CENTRAL PARK WEST",
       "jockey": "T. TRULLIER",
       "rank": 2,
@@ -32,7 +32,7 @@
       "source_page": 3
     },
     {
-      "number": null,
+      "number": 2,
       "horse": "CHARENGO",
       "jockey": "T. BACHELOT",
       "rank": 3,
@@ -43,7 +43,7 @@
       "source_page": 4
     },
     {
-      "number": null,
+      "number": 5,
       "horse": "APAX",
       "jockey": "Mme M. VELON",
       "rank": 4,
@@ -54,7 +54,7 @@
       "source_page": 5
     },
     {
-      "number": null,
+      "number": 4,
       "horse": "LONGLAI",
       "jockey": "A. HAMELIN",
       "rank": 5,
@@ -65,7 +65,7 @@
       "source_page": 6
     },
     {
-      "number": null,
+      "number": 6,
       "horse": "CIEL DE PARIS",
       "jockey": "A. MADAMET",
       "rank": 6,
@@ -76,7 +76,7 @@
       "source_page": 7
     },
     {
-      "number": null,
+      "number": 10,
       "horse": "ZAKOSHA",
       "jockey": "M. MARQUETTE",
       "rank": 7,
@@ -87,7 +87,7 @@
       "source_page": 8
     },
     {
-      "number": null,
+      "number": 7,
       "horse": "MODERN SPIRIT",
       "jockey": "A. CRASTUS",
       "rank": 8,
@@ -98,7 +98,7 @@
       "source_page": 9
     },
     {
-      "number": null,
+      "number": 9,
       "horse": "BLUE HUNT",
       "jockey": "L. BOISSEAU",
       "rank": 9,
@@ -109,7 +109,7 @@
       "source_page": 10
     },
     {
-      "number": null,
+      "number": 1,
       "horse": "SAIDI EL FAL",
       "jockey": "L. PLOMMEE",
       "rank": 0,
