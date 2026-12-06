@@ -5,6 +5,12 @@ name: Update Galop Races
   workflow_dispatch:
   schedule:
     - cron: '0 5 * * *'
+  push:
+    paths:
+      - 'pdf_input/*.pdf'
+      - 'pdf_input/**/*.pdf'
+      - '.github/workflows/main.yml'
+      - 'extract_tracking.py'
 
 permissions:
   contents: write
@@ -22,14 +28,16 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Update races.json
+      - name: Update race data
         run: python update_races.py
 
-      - name: Install Tracking requirements and extract PDF
-        continue-on-error: true
+      - name: Install Tracking requirements
         run: |
+          python -m pip install --upgrade pip
           python -m pip install pdfplumber
-          python extract_tracking.py --download
+
+      - name: Extract all uploaded Tracking PDFs
+        run: python extract_tracking.py
 
       - name: Commit and push updated data
         run: |
@@ -42,5 +50,9 @@ jobs:
             git add tracking_extracted.json
           fi
 
-          git diff --staged --quiet || git commit -m "Update Galop and France Galop Tracking data"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "Update Galop and Tracking data"
+            git push
+          else
+            echo "No data changes to commit"
+          fi
