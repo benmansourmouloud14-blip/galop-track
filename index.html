@@ -630,6 +630,49 @@
     }
 
     loadRaces();
-  </script>
+  </script>async function loadRacesData() {
+  const cacheBuster = `t=${Date.now()}&r=${Math.random().toString(36).slice(2, 8)}`;
+  const url = `races.json?${cacheBuster}`;
+
+  try {
+    const response = await fetch(url, {
+      cache: "no-store",
+      headers: {
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        "Pragma": "no-cache"
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} - تعذر قراءة races.json`);
+    }
+
+    const data = await response.json();
+
+    if (!data || !Array.isArray(data.races)) {
+      throw new Error("صيغة races.json غير متوقعة أو خالية من قائمة الخيول");
+    }
+
+    // استدعاء دالة الرسم الموجودة في صفحتك مع البيانات الجديدة مباشرة
+    if (typeof renderDashboard === "function") {
+      renderDashboard(data);
+    } else if (typeof renderRaces === "function") {
+      renderRaces(data);
+    }
+
+    return data;
+  } catch (err) {
+    console.error("فشل تحديث البيانات:", err);
+    const metaEl = document.querySelector(".meta");
+    if (metaEl) {
+      metaEl.textContent = `تنبيه التحديث: ${err.message}`;
+    }
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadRacesData();
+});
+
 </body>
 </html>
