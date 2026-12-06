@@ -1,9 +1,10 @@
+
 name: Update Galop Races
 
-on:
+'on':
   workflow_dispatch:
   schedule:
-    - cron: "0 5 * * *"
+    - cron: '0 5 * * *'
 
 permissions:
   contents: write
@@ -12,16 +13,17 @@ jobs:
   run-script:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout 6
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
 
       - name: Update races.json
         run: python update_races.py
+
       - name: Commit and push updated data
         run: |
           git config user.name "github-actions[bot]"
@@ -29,4 +31,3 @@ jobs:
           git add races.json
           git diff --staged --quiet || git commit -m "Auto-update Galop races table"
           git push
-      
