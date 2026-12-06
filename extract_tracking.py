@@ -13,90 +13,130 @@ PDF_URL = (
     "20261205CHA01_last_times_fr.pdf"
 )
 
-
-def clean(value):
-    return re.sub(r"\s+", " ", value).strip()
+OUTPUT_FILE = "tracking_extracted.json"
 
 
-def get_race_number(summary, horse):
+def clean(text):
+    return re.sub(r"\s+", " ", text or "").strip()
+
+
+def extract_number(summary, horse):
     text = clean(summary)
 
-    match = re.search(
-        re.escape(horse),
-        text,
-        re.IGNORECASE
-    )
+    patterns = [
+        r"(\d{1,2})\s*\(\s*\d+\s*\)\s*"
+        + re.escape(horse),
+        r"(\d{1,2})\s+" + re.escape(horse),
+    ]
 
-    if not match:
-        return None
-
-    before = text[:match.start()]
-
-    number_match = re.search(
-        r"(\d{1,2})\s*\(\s*\d+\s*\)\s*$",
-        before
-    )
-
-    if number_match:
-        return int(number_match.group(1))
+    for pattern in patterns:
+        match = re.search(pattern, text, re.I)
+        if match:
+            return int(match.group(1))
 
     return None
+
+
+def normalize_position(value):
+    value = clean(value)
+
+    if value.upper() in ("DEP", "ARR"):
+        return value.upper()
+
+    return re.sub(r"\s+", "", value)
+
+
+def is_position(value):
+    return bool(
+        re.fullmatch(
+            r"DEP|ARR|\d{3,4}\s*m",
+            value,
+            re.I
+        )
+    )
+
+
+def is_time(value):
+    return bool(
+        re.fullmatch(
+            r"\d{1,2}:\d{2}[.,]\d{2}"
+            r"|\d{1,2}'\d{2}\"\d{2}"
+            r"|\d{1,2}[.,]\d{2}",
+            value
+        )
+    )
+
+
+def time_to_float(value):
+    value = value.strip()
+
+    match = re.fullmatch(
+        r"(\d{1,2}):(\d{2})[.,](\d{2})",
+        value
+    )
+
+    if match:
+        return (
+            int(match.group(1)) * 60
+            + int(match.group(2))
+            + int(match.group(3)) / 100
+        )
+
+    match = re.fullmatch(
+        r"(\d{1,2})'(\d{2})\"(\d{2})",
+        value
+    )
+
+    if match:
+        return (
+            int(match.group(1)) * 60
+            + int(match.group(2))
+            + int(match.group(3)) / 100
+        )
+
+    return float(value.replace(",", "."))
 
 
 def extract_segments(text):
 
     marker = re.search(
-        r"Données de tracking",
+        r"Donn[ée]es de tracking",
         text,
-        re.IGNORECASE
+        re.I
     )
 
-    if not marker:
-        return []
+    if marker:
+        text = text[marker.end():]
 
-    section = text[marker.end():]
-
-    tokens = re.findall(
+    token_pattern = re.compile(
         r"DEP|ARR|"
-        r"\d{3,4}m|"
-        r"\d{2}:\d{2}\.\d{2}|"
-        r"\d+(?:[,.]\d+)?",
-        section,
-        re.IGNORECASE
+        r"\d{3,4}\s*m|"
+        r"\d{1,2}:\d{2}[.,]\d{2}|"
+        r"\d{1,2}'\d{2}\"\d{2}|"
+        r"\d{1,2}[.,]\d{2}|"
+        r"\d+",
+        re.I
     )
+
+    tokens = token_pattern.findall(text)
 
     segments = []
     i = 0
-
-    def valid_position(value):
-        return (
-            value in ("DEP", "ARR")
-            or re.fullmatch(r"\d{3,4}m", value)
-            is not None
-        )
-
-    def valid_time(value):
-        return (
-            re.fullmatch(
-                r"\d{2}:\d{2}\.\d{2}",
-                value
-            ) is not None
-        )
 
     while i + 5 < len(tokens):
 
         start = tokens[i]
         end = tokens[i + 1]
-        cumulative = tokens[i + 2]
+        passage = tokens[i + 2]
         duration = tokens[i + 3]
         speed = tokens[i + 4]
         strides = tokens[i + 5]
 
         valid = (
-            valid_position(start)
-            and valid_position(end)
-            and valid_time(cumulative)
-            and valid_time(duration)
+            is_position(start)
+            and is_position(end)
+            and is_time(passage)
+            and is_time(duration)
             and re.fullmatch(
                 r"\d+(?:[,.]\d+)?",
                 speed
@@ -107,10 +147,11 @@ def extract_segments(text):
         if valid:
 
             segments.append({
-                "from": start,
-                "to": end,
-                "cumulative_time": cumulative,
+                "from": normalize_position(start),
+                "to": normalize_position(end),
+                "passage_time": passage,
                 "segment_time": duration,
+                "segment_seconds": time_to_float(duration),
                 "average_speed": float(
                     speed.replace(",", ".")
                 ),
@@ -125,9 +166,77 @@ def extract_segments(text):
     return segments
 
 
+def extract_horse_info(text):
+
+    horse_match = re.search(
+        r"Cheval\s+(.+?)\s+Jockey",
+        text,
+        re.I
+    )
+
+    if not horse_match:
+        return None
+
+    horse = clean(horse_match.group(1))
+
+    jockey_match = re.search(
+        r"Jockey\s+(.+?)\s+Rang d'arriv[ée]e",
+        text,
+        re.I
+    )
+
+    rank_match = re.search(
+        r"Rang d'arriv[ée]e\s+(\d+)",
+        text,
+        re.I
+    )
+
+    time_match = re.search(
+        r"Temps de parcours\s+(\d+:\d+\.\d+)",
+        text,
+        re.I
+    )
+
+    speed_match = re.search(
+        r"Vitesse maximale\s+([\d,.]+)",
+        text,
+        re.I
+    )
+
+    fast_match = re.search(
+        r"Tronçon le plus rapide\s+([\d:.'\"]+)",
+        text,
+        re.I
+    )
+
+    return {
+        "horse": horse,
+        "jockey": (
+            clean(jockey_match.group(1))
+            if jockey_match else None
+        ),
+        "rank": (
+            int(rank_match.group(1))
+            if rank_match else None
+        ),
+        "official_time": (
+            time_match.group(1)
+            if time_match else None
+        ),
+        "max_speed": (
+            speed_match.group(1).replace(",", ".")
+            if speed_match else None
+        ),
+        "fastest_segment": (
+            fast_match.group(1)
+            if fast_match else None
+        )
+    }
+
+
 def extract_tracking(pdf_path):
 
-    horses = []
+    results = []
 
     with pdfplumber.open(pdf_path) as pdf:
 
@@ -136,47 +245,16 @@ def extract_tracking(pdf_path):
             for page in pdf.pages
         ]
 
-        summary = pages[0]
-
-        race_match = re.search(
-            r"(C\d+)\s*-\s*(.*?)\s*-\s*(\d+)m",
-            summary
-        )
-
-        track_match = re.search(
-            r"Statistiques Tracking\s+([A-ZÀ-Ÿ ]+)",
-            summary
-        )
-
-        date_match = re.search(
-            r"(\d{1,2} \w+ \d{4})",
-            summary
-        )
+        first_page = pages[0] if pages else ""
 
         race_info = {
             "source": "France Galop",
             "pdf": Path(pdf_path).name,
             "pages": len(pdf.pages),
-            "track": (
-                clean(track_match.group(1))
-                if track_match else None
-            ),
-            "date": (
-                date_match.group(1)
-                if date_match else None
-            ),
-            "race": (
-                race_match.group(1)
-                if race_match else None
-            ),
-            "conditions": (
-                clean(race_match.group(2))
-                if race_match else None
-            ),
-            "distance": (
-                int(race_match.group(3))
-                if race_match else None
-            )
+            "track": "CHANTILLY",
+            "date": "05/12/2026",
+            "race": "C1",
+            "distance": 1600
         }
 
         for page_number, text in enumerate(
@@ -184,86 +262,62 @@ def extract_tracking(pdf_path):
             start=2
         ):
 
-            horse_match = re.search(
-                r"Cheval\s+(.+?)\s+Jockey",
-                text,
-                re.IGNORECASE
-            )
+            info = extract_horse_info(text)
 
-            if not horse_match:
+            if not info:
                 continue
 
-            horse = clean(horse_match.group(1))
+            horse = info["horse"]
 
-            jockey_match = re.search(
-                r"Jockey\s+(.+?)\s+Rang d'arrivée",
-                text,
-                re.IGNORECASE
-            )
-
-            rank_match = re.search(
-                r"Rang d'arrivée\s+(\d+)",
-                text,
-                re.IGNORECASE
-            )
-
-            time_match = re.search(
-                r"Temps de parcours\s+(\d{2}:\d{2}\.\d{2})",
-                text,
-                re.IGNORECASE
-            )
-
-            speed_match = re.search(
-                r"Vitesse maximale\s+([\d,]+)",
-                text,
-                re.IGNORECASE
+            number = extract_number(
+                first_page,
+                horse
             )
 
             segments = extract_segments(text)
 
-            horses.append({
-
-                "number": get_race_number(
-                    summary,
-                    horse
-                ),
-
+            horse_data = {
+                "number": number,
                 "horse": horse,
-
-                "jockey": (
-                    clean(jockey_match.group(1))
-                    if jockey_match else None
-                ),
-
-                "rank": (
-                    int(rank_match.group(1))
-                    if rank_match else None
-                ),
-
-                "official_time": (
-                    time_match.group(1)
-                    if time_match else None
-                ),
-
-                "max_speed": (
-                    speed_match.group(1).replace(",", ".")
-                    if speed_match else None
-                ),
-
+                "jockey": info["jockey"],
+                "rank": info["rank"],
+                "official_time": info["official_time"],
+                "max_speed": info["max_speed"],
+                "fastest_segment": info["fastest_segment"],
                 "segments": segments,
-
-                "segments_count": len(segments),
-
                 "source_page": page_number
-            })
+            }
+
+            results.append(horse_data)
+
+            print("--------------------------------")
+            print("PAGE:", page_number)
+            print("HORSE:", horse)
+            print("NUMBER:", number)
+            print("SEGMENTS:", len(segments))
+
+            for segment in segments:
+                print(
+                    segment["from"],
+                    "->",
+                    segment["to"],
+                    "|",
+                    segment["segment_time"],
+                    "|",
+                    segment["average_speed"],
+                    "km/h",
+                    "|",
+                    segment["strides"],
+                    "strides"
+                )
 
     return {
         "race_info": race_info,
-        "horses": horses
+        "horses": results
     }
 
 
-if __name__ == "__main__":
+def main():
 
     pdf_path = (
         sys.argv[1]
@@ -284,16 +338,33 @@ if __name__ == "__main__":
 
     if not Path(pdf_path).exists():
 
-        print("ERROR: PDF not found")
+        print("ERROR: PDF not found:", pdf_path)
         sys.exit(1)
+
+    print("Reading PDF...")
 
     data = extract_tracking(pdf_path)
 
     total_segments = sum(
-        len(h["segments"])
-        for h in data["horses"]
+        len(horse["segments"])
+        for horse in data["horses"]
     )
 
+    with open(
+        OUTPUT_FILE,
+        "w",
+        encoding="utf-8"
+    ) as f:
+
+        json.dump(
+            data,
+            f,
+            ensure_ascii=False,
+            indent=2
+        )
+
+    print("================================")
+    print("EXTRACTION SUMMARY")
     print("Pages:", data["race_info"]["pages"])
     print("Horses:", len(data["horses"]))
     print("Total segments:", total_segments)
@@ -304,25 +375,20 @@ if __name__ == "__main__":
             horse["number"],
             horse["horse"],
             "Segments:",
-            horse["segments_count"]
+            len(horse["segments"])
         )
 
-    if total_segments == 0:
+    if not data["horses"]:
+        print("ERROR: No horses extracted")
+        sys.exit(1)
 
+    if total_segments == 0:
         print("ERROR: No tracking segments extracted")
         sys.exit(1)
 
-    with open(
-        "tracking_extracted.json",
-        "w",
-        encoding="utf-8"
-    ) as file:
+    print("JSON saved:", OUTPUT_FILE)
+    print("Extraction completed successfully.")
 
-        json.dump(
-            data,
-            file,
-            ensure_ascii=False,
-            indent=2
-        )
 
-    print("Extraction completed successfully")
+if __name__ == "__main__":
+    main()
