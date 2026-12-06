@@ -1,7 +1,10 @@
 name: Update Galop Races
 
 on:
-  on: workflow_dispatch: schedule: - cron: "0 5 * * *"
+  on: 
+  workflow_dispatch: 
+  schedule:
+  - cron: "0 5 * * *"
 
 permissions:
   contents: write
