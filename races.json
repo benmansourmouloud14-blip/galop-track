@@ -1,4 +1,6 @@
 {
+  "updated_at": "2026-12-06T00:48:07.601044+00:00",
+  "ranking_order": "fastest_to_slowest_last_race",
   "race_info": {
     "date": "06/12/2026",
     "track": "TURFOSTATS",
@@ -17,10 +19,39 @@
       "rest_days": "",
       "arr_prt": "4.5",
       "last_8_races": "9p1p9p6p1p(25)9p9p6p8p",
-      "last_600m": "",
-      "last_400m": "",
-      "last_200m": "",
-      "positions_history": []
+      "last_600m": "-",
+      "last_400m": "-",
+      "last_200m": "-",
+      "positions_history": [],
+      "stage_600m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_400m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_200m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "horse_num": "#2",
+      "positions_chain": "-"
     },
     {
       "num": "3",
@@ -31,10 +62,39 @@
       "rest_days": "",
       "arr_prt": "3.9",
       "last_8_races": "1p2p3p2p5p3p1p0p0p5p",
-      "last_600m": "",
-      "last_400m": "",
-      "last_200m": "",
-      "positions_history": []
+      "last_600m": "-",
+      "last_400m": "-",
+      "last_200m": "-",
+      "positions_history": [],
+      "stage_600m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_400m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_200m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "horse_num": "#3",
+      "positions_chain": "-"
     },
     {
       "num": "4",
@@ -45,10 +105,39 @@
       "rest_days": "",
       "arr_prt": "17",
       "last_8_races": "7p0p8p4p(25)0p7p0p0p3p",
-      "last_600m": "",
-      "last_400m": "",
-      "last_200m": "",
-      "positions_history": []
+      "last_600m": "-",
+      "last_400m": "-",
+      "last_200m": "-",
+      "positions_history": [],
+      "stage_600m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_400m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_200m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "horse_num": "#4",
+      "positions_chain": "-"
     },
     {
       "num": "5",
@@ -59,10 +148,39 @@
       "rest_days": "",
       "arr_prt": "3.9",
       "last_8_races": "3p1p0p1p5p5p9p2p0p6p",
-      "last_600m": "",
-      "last_400m": "",
-      "last_200m": "",
-      "positions_history": []
+      "last_600m": "-",
+      "last_400m": "-",
+      "last_200m": "-",
+      "positions_history": [],
+      "stage_600m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_400m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_200m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "horse_num": "#5",
+      "positions_chain": "-"
     },
     {
       "num": "6",
@@ -73,10 +191,39 @@
       "rest_days": "",
       "arr_prt": "7.2",
       "last_8_races": "5p9p1p8p3p0p0p(25)1p5p",
-      "last_600m": "",
-      "last_400m": "",
-      "last_200m": "",
-      "positions_history": []
+      "last_600m": "-",
+      "last_400m": "-",
+      "last_200m": "-",
+      "positions_history": [],
+      "stage_600m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_400m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_200m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "horse_num": "#6",
+      "positions_chain": "-"
     },
     {
       "num": "7",
@@ -87,10 +234,39 @@
       "rest_days": "",
       "arr_prt": "22",
       "last_8_races": "1p8p8p0p1p6p5p6p0p8p",
-      "last_600m": "",
-      "last_400m": "",
-      "last_200m": "",
-      "positions_history": []
+      "last_600m": "-",
+      "last_400m": "-",
+      "last_200m": "-",
+      "positions_history": [],
+      "stage_600m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_400m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_200m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "horse_num": "#7",
+      "positions_chain": "-"
     },
     {
       "num": "8",
@@ -101,10 +277,39 @@
       "rest_days": "",
       "arr_prt": "14",
       "last_8_races": "3p4p0p4h1p3p1p2p(25)7h",
-      "last_600m": "",
-      "last_400m": "",
-      "last_200m": "",
-      "positions_history": []
+      "last_600m": "-",
+      "last_400m": "-",
+      "last_200m": "-",
+      "positions_history": [],
+      "stage_600m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_400m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_200m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "horse_num": "#8",
+      "positions_chain": "-"
     },
     {
       "num": "9",
@@ -115,10 +320,39 @@
       "rest_days": "",
       "arr_prt": "61",
       "last_8_races": "0p7p(25)3p3p4p0p3p8p1p",
-      "last_600m": "",
-      "last_400m": "",
-      "last_200m": "",
-      "positions_history": []
+      "last_600m": "-",
+      "last_400m": "-",
+      "last_200m": "-",
+      "positions_history": [],
+      "stage_600m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_400m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_200m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "horse_num": "#9",
+      "positions_chain": "-"
     },
     {
       "num": "10",
@@ -129,10 +363,39 @@
       "rest_days": "",
       "arr_prt": "9.1",
       "last_8_races": "7p3p7p4p2p6p8p0p1p0p",
-      "last_600m": "",
-      "last_400m": "",
-      "last_200m": "",
-      "positions_history": []
+      "last_600m": "-",
+      "last_400m": "-",
+      "last_200m": "-",
+      "positions_history": [],
+      "stage_600m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_400m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "stage_200m": {
+        "time_text": "-",
+        "seconds": null,
+        "rank": null,
+        "total": 0,
+        "arrow": "▼",
+        "tier": "NONE",
+        "badge": "-"
+      },
+      "horse_num": "#10",
+      "positions_chain": "-"
     }
   ]
 }
