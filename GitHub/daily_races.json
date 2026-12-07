@@ -1,1 +1,29 @@
+{
+  "races": [
+    {
+      "id": "r1_c1",
+      "reunion": "R1",
+      "track": "CHANTILLY",
+      "date": "lundi 7 décembre 2026",
+      "race": "C1",
+      "race_type": "Classe 1",
+      "distance": 1800,
+      "surface": "PSF",
+      "horses": [
+        { "number": 1, "horse": "LORENZO", "jockey": "T. TRULLIER" }
+      ]
+    },
+    {
+      "id": "r1_c2",
+      "reunion": "R1",
+      "track": "CHANTILLY",
+      "date": "lundi 7 décembre 2026",
+      "race": "C2",
+      "race_type": "Handicap",
+      "distance": 1900,
+      "surface": "PSF",
+      "horses": []
+    }
+  ]
+}
 
