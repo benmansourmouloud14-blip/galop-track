@@ -1,324 +1,298 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Galop Track</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Galop Track — 3 Hippodromes × 8 Courses</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
       margin: 0;
-      padding: 8px;
+      padding: 6px;
+      background: #0b1220;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
-    .header {
+    .header-bar {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    h1 {
-      font-size: 0.95rem;
-      margin: 0;
-      color: #38bdf8;
-    }
-
-    .meta {
-      font-size: 0.72rem;
+      padding: 4px 2px 6px 2px;
+      font-size: 12px;
       color: #94a3b8;
     }
-
-    input[type="search"] {
-      width: 100%;
-      padding: 6px 9px;
-      border-radius: 7px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
-      margin-bottom: 8px;
-      font-size: 0.8rem;
+    .header-title {
+      font-weight: 800;
+      color: #38bdf8;
+      font-size: 14px;
     }
-
+    .selector-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .pill-btn {
+      background: #162236;
+      color: #cbd5e1;
+      border: 1px solid #26354d;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+    .search-box {
+      width: 100%;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      border: 1px solid #26354d;
+      background: #131e32;
+      color: #f8fafc;
+      font-size: 12px;
+      outline: none;
+    }
+    .race-block {
+      margin-bottom: 12px;
+      border: 1px solid #24324a;
+      border-radius: 8px;
+      background: #10192b;
+      overflow: hidden;
+    }
+    .race-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #18253c;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      border-bottom: 1px solid #24324a;
+    }
+    .race-title {
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+    .race-sub {
+      color: #94a3b8;
+      font-size: 10.5px;
+    }
     .table-wrap {
       width: 100%;
       overflow-x: auto;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      -webkit-overflow-scrolling: touch;
     }
-
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.72rem;
-    }
-
-    th, td {
-      padding: 6px 5px;
-      text-align: center;
-      border-bottom: 1px solid #334155;
       white-space: nowrap;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
     }
-
-    th {
-      background: #020617;
-      color: #38bdf8;
+    thead {
+      background: #142034;
+      color: #93c5fd;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.3px;
+    }
+    th, td {
+      padding: 6px 6px;
+      border-bottom: 1px solid #1e2d46;
+      text-align: center;
+    }
+    th:nth-child(2), td:nth-child(2) {
+      text-align: left;
       font-weight: 700;
-      position: sticky;
-      top: 0;
+      color: #ffffff;
     }
-
-    tr:hover {
-      background: #273549;
+    tbody tr:nth-child(even) {
+      background: #131f35;
     }
-
-    .empty-row {
+    .num-cell {
+      font-weight: 800;
+      color: #93c5fd;
+    }
+    .ps-cell {
+      font-weight: 700;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+    .time-cell {
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .muted {
       color: #94a3b8;
-      padding: 14px 8px;
+    }
+    .empty-msg {
+      text-align: center;
+      padding: 18px;
+      color: #94a3b8;
+      background: #10192b;
+      border: 1px solid #24324a;
+      border-radius: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1>Galop Track</h1>
-    <div class="meta" id="updatedAt">-</div>
+  <div class="header-bar">
+    <span class="header-title">Galop Track</span>
+    <span id="metaInfo">-</span>
   </div>
 
-  <input
-    type="search"
-    id="searchInput"
-    placeholder="Filtrer..."
-  />
+  <div id="trackButtons" class="selector-group"></div>
 
-  <div class="table-wrap">
-    <table id="raceTable">
-      <thead>
-        <tr>
-          <th>N°</th>
-          <th>CHEVAL</th>
-          <th>PS RUN AR</th>
-          <th>600M</th>
-          <th>DIS</th>
-          <th>DAT</th>
-          <th>HIPP</th>
-          <th>JOK</th>
-          <th>POS/PAR</th>
-        </tr>
-      </thead>
-      <tbody id="racesBody"></tbody>
-    </table>
+  <input id="filterInput" class="search-box" type="text" placeholder="Filtrer cheval, jockey, course (C1..C8)..." />
+
+  <div id="racesContainer">
+    <div class="empty-msg">Chargement...</div>
   </div>
 
   <script>
-    let allRaces = [];
-    let raceInfo = {};
+    let tracksData = [];
+    let selectedTrackIdx = 0;
 
-    const MONTHS_FR = {
-      janvier: "01",
-      fevrier: "02",
-      février: "02",
-      mars: "03",
-      avril: "04",
-      mai: "05",
-      juin: "06",
-      juillet: "07",
-      aout: "08",
-      août: "08",
-      septembre: "09",
-      octobre: "10",
-      novembre: "11",
-      decembre: "12",
-      décembre: "12",
-    };
-
-    function valOrDash(v) {
-      if (v === undefined || v === null) return "-";
-      const s = String(v).trim();
-      return s === "" ? "-" : s;
-    }
-
-    function shortHipp(v) {
-      const s = valOrDash(v);
-      if (s === "-") return "-";
-      const clean = s.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, "").toUpperCase();
-      if (!clean) return s;
-      return clean.length > 3 ? clean.slice(0, 3) : clean;
-    }
-
-    function shortDate(v) {
-      const s = valOrDash(v);
-      if (s === "-") return "-";
-
-      const mSlash = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
-      if (mSlash) {
-        const d = mSlash[1].padStart(2, "0");
-        const m = mSlash[2].padStart(2, "0");
-        const y = mSlash[3].slice(-2);
-        return `${d}/${m}/${y}`;
-      }
-
-      const mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    function formatShortDate(rawDate) {
+      if (!rawDate || rawDate === "-") return "-";
+      const mIso = String(rawDate).match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
       if (mIso) {
-        const y = mIso[1].slice(-2);
-        const m = mIso[2].padStart(2, "0");
-        const d = mIso[3].padStart(2, "0");
-        return `${d}/${m}/${y}`;
+        return `${mIso[3].padStart(2, "0")}/${mIso[2].padStart(2, "0")}/${mIso[1].slice(-2)}`;
       }
-
-      const mFr = s.toLowerCase().match(/\b(\d{1,2})\s+([a-zà-öø-ÿ]+)\s+(\d{4})\b/);
-      if (mFr) {
-        const d = mFr[1].padStart(2, "0");
-        const m = MONTHS_FR[mFr[2]];
-        const y = mFr[3].slice(-2);
-        if (m) return `${d}/${m}/${y}`;
+      const mDmy = String(rawDate).match(/(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+      if (mDmy) {
+        return `${mDmy[1].padStart(2, "0")}/${mDmy[2].padStart(2, "0")}/${mDmy[3].slice(-2)}`;
       }
-
-      return s;
-    }
-
-    function getNum(r, index) {
-      if (r.horse_num) return valOrDash(r.horse_num);
-      if (r.num) return `#${String(r.num).replace(/^#/, "")}`;
-      return `#${index + 1}`;
-    }
-
-    function getCheval(r) {
-      return valOrDash(r.horse);
-    }
-
-    function getPsRunAr(r) {
-      const rawRun = r.pos_run || r.ps_run_ar || (Array.isArray(r.positions_history) && r.positions_history[0]) || "";
-      const runStr = String(rawRun).trim();
-      const arrVal = r.arr !== undefined && r.arr !== null ? String(r.arr).trim() : "";
-
-      const nums = runStr ? (runStr.match(/\d+/g) || []) : [];
-      if (nums.length > 0 && arrVal) {
-        return `${nums.join("  ")}  →  ${arrVal}`;
+      const months = {
+        janvier: "01", fevrier: "02", "février": "02", mars: "03", avril: "04",
+        mai: "05", juin: "06", juillet: "07", aout: "08", "août": "08",
+        septembre: "09", octobre: "10", novembre: "11", decembre: "12", "décembre": "12"
+      };
+      const mFr = String(rawDate).match(/(\d{1,2})\s+([A-Za-zÀ-ÖØ-öø-ÿ]+)\s+(\d{4})/);
+      if (mFr && months[mFr[2].toLowerCase()]) {
+        return `${mFr[1].padStart(2, "0")}/${months[mFr[2].toLowerCase()]}/${mFr[3].slice(-2)}`;
       }
-      if (nums.length > 0) {
-        return nums.join("  ");
-      }
-      if (runStr && arrVal) {
-        return `${runStr}  →  ${arrVal}`;
-      }
-      if (runStr) return runStr;
-      if (arrVal) return `→  ${arrVal}`;
-      return "-";
+      return String(rawDate);
     }
 
-    function get600m(r) {
-      if (r.stage_600m && r.stage_600m.time_text) return valOrDash(r.stage_600m.time_text);
-      if (r.last_600m) return valOrDash(r.last_600m);
-      return "-";
+    function renderTrackButtons() {
+      const container = document.getElementById("trackButtons");
+      container.innerHTML = "";
+      if (!tracksData.length) return;
+
+      tracksData.forEach((t, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "pill-btn" + (idx === selectedTrackIdx ? " active" : "");
+        btn.textContent = `${t.track} (${t.race_count}/8)`;
+        btn.onclick = () => {
+          selectedTrackIdx = idx;
+          renderTrackButtons();
+          renderTrackRaces();
+        };
+        container.appendChild(btn);
+      });
     }
 
-    function getDis(r, info) {
-      return valOrDash(r.distance || r.dis_psf || info.distance);
-    }
+    function renderTrackRaces() {
+      const container = document.getElementById("racesContainer");
+      const q = (document.getElementById("filterInput").value || "").trim().toLowerCase();
 
-    function getDat(r, info) {
-      return shortDate(r.date || info.date);
-    }
-
-    function getHipp(r, info) {
-      return shortHipp(r.track || info.track);
-    }
-
-    function getJok(r) {
-      return valOrDash(r.jockey);
-    }
-
-    function getPosPar(r) {
-      return valOrDash(r.arr_prt || r.last_race);
-    }
-
-    function renderRows(list) {
-      const tbody = document.getElementById("racesBody");
-      if (!Array.isArray(list) || list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="empty-row">-</td></tr>';
+      if (!tracksData.length) {
+        container.innerHTML = '<div class="empty-msg">Aucune donnée disponible (ajoutez vos PDF dans pdf_input)</div>';
         return;
       }
 
-      tbody.innerHTML = list
-        .map((r, idx) => `
+      const currentTrack = tracksData[selectedTrackIdx] || { races: [] };
+      const races = (currentTrack.races || []).slice(0, 8);
+
+      if (!races.length) {
+        container.innerHTML = '<div class="empty-msg">Aucune course disponible pour cet hippodrome</div>';
+        return;
+      }
+
+      const blocksHtml = races.map(race => {
+        const filteredHorses = (race.horses || []).filter(h => {
+          if (!q) return true;
+          return [h.horse, h.jockey, h.track, race.race_code, h.num]
+            .some(v => String(v || "").toLowerCase().includes(q));
+        });
+
+        if (q && !filteredHorses.length) return "";
+
+        const rowsHtml = filteredHorses.map(h => `
           <tr>
-            <td>${getNum(r, idx)}</td>
-            <td>${getCheval(r)}</td>
-            <td>${getPsRunAr(r)}</td>
-            <td>${get600m(r)}</td>
-            <td>${getDis(r, raceInfo)}</td>
-            <td>${getDat(r, raceInfo)}</td>
-            <td>${getHipp(r, raceInfo)}</td>
-            <td>${getJok(r)}</td>
-            <td>${getPosPar(r)}</td>
+            <td class="num-cell">${h.num || "-"}</td>
+            <td>${h.horse || "-"}</td>
+            <td class="ps-cell">${h.pos_run || "-"}</td>
+            <td class="time-cell">${h.last_600m || "-"}</td>
+            <td class="muted">${h.distance || race.distance || "-"}</td>
+            <td class="muted">${formatShortDate(h.race_date || race.date)}</td>
+            <td class="muted">${h.track || currentTrack.track || "-"}</td>
+            <td class="muted">${h.jockey || "-"}</td>
+            <td class="muted">${h.arr_prt || "-"}</td>
           </tr>
-        `)
-        .join("");
-    }
+        `).join("");
 
-    document.getElementById("searchInput").addEventListener("input", () => {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      if (!q) {
-        renderRows(allRaces);
-        return;
-      }
-      const filtered = allRaces.filter((r, idx) =>
-        [
-          getNum(r, idx),
-          getCheval(r),
-          getPsRunAr(r),
-          get600m(r),
-          getDis(r, raceInfo),
-          getDat(r, raceInfo),
-          getHipp(r, raceInfo),
-          getJok(r),
-          getPosPar(r),
-        ].some((cell) => String(cell).toLowerCase().includes(q))
-      );
-      renderRows(filtered);
-    });
+        return `
+          <section class="race-block">
+            <div class="race-header">
+              <span class="race-title">${currentTrack.track} — ${race.race_code || "-"}</span>
+              <span class="race-sub">${race.distance || "-"} · ${formatShortDate(race.date)} · ${filteredHorses.length} partants</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>N°</th>
+                    <th>CHEVAL</th>
+                    <th>PS RUN AR</th>
+                    <th>600M</th>
+                    <th>DIS</th>
+                    <th>DAT</th>
+                    <th>HIPP</th>
+                    <th>JOK</th>
+                    <th>POS/PAR</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml || '<tr><td colspan="9" class="empty-msg">Aucun cheval</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }).filter(Boolean).join("");
+
+      container.innerHTML = blocksHtml || '<div class="empty-msg">Aucun résultat correspondant au filtre</div>';
+    }
 
     async function loadRaces() {
       try {
-        const res = await fetch(`races.json?t=${Date.now()}`);
-        if (!res.ok) {
-          allRaces = [];
-          renderRows([]);
-          return;
-        }
+        const res = await fetch(`races.json?t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
-        raceInfo = (data && typeof data.race_info === "object" && data.race_info) || {};
-        allRaces = Array.isArray(data.races) ? data.races : [];
+        tracksData = Array.isArray(data.tracks) ? data.tracks : [];
+        if (selectedTrackIdx >= tracksData.length) selectedTrackIdx = 0;
 
-        const updatedEl = document.getElementById("updatedAt");
-        if (data && data.updated_at) {
-          const dt = new Date(data.updated_at);
-          updatedEl.textContent = isNaN(dt.getTime()) ? "-" : dt.toLocaleString("fr-FR");
-        } else {
-          updatedEl.textContent = "-";
-        }
-
-        renderRows(allRaces);
+        const dt = data.updated_at ? new Date(data.updated_at).toLocaleString("fr-FR") : "-";
+        document.getElementById("metaInfo").textContent = `${tracksData.length}/3 Hipp · ${dt}`;
+        renderTrackButtons();
+        renderTrackRaces();
       } catch (e) {
-        document.getElementById("updatedAt").textContent = "-";
-        renderRows([]);
+        document.getElementById("racesContainer").innerHTML =
+          '<div class="empty-msg">Erreur de chargement de races.json</div>';
       }
     }
 
-    renderRows([]);
+    document.getElementById("filterInput").addEventListener("input", renderTrackRaces);
     loadRaces();
-    setInterval(loadRaces, 60000);
+    setInterval(loadRaces, 30000);
   </script>
 </body>
 </html>
