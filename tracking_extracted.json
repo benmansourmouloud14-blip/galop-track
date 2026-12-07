@@ -1,9 +1,2171 @@
 {
   "source": "France Galop",
-  "race_count": 1,
-  "horse_count": 14,
-  "segment_count": 126,
+  "race_count": 2,
+  "horse_count": 30,
+  "segment_count": 334,
   "races": [
+    {
+      "race_info": {
+        "source": "France Galop",
+        "pdf": "20250515LON08_last_times_fr.pdf",
+        "date": "jeudi 15 mai 2025",
+        "track": "PARISLONGCHAMP",
+        "race": "C8",
+        "distance": 2600
+      },
+      "horses": [
+        {
+          "number": 15,
+          "horse": "AIRA",
+          "jockey": "Mme J. MAURER",
+          "rank": 1,
+          "official_time": "02:53.16",
+          "max_speed": "65,45",
+          "fastest_segment": "00:11.16",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:19.45",
+              "segment_time": "00:19.45",
+              "avg_speed": "37",
+              "strides": 30
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.96",
+              "segment_time": "00:13.50",
+              "avg_speed": "53,4",
+              "strides": 30
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:46.54",
+              "segment_time": "00:13.58",
+              "avg_speed": "55,8",
+              "strides": 32
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:59.61",
+              "segment_time": "00:13.06",
+              "avg_speed": "57,4",
+              "strides": 30
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:12.44",
+              "segment_time": "00:12.82",
+              "avg_speed": "56",
+              "strides": 29
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:25.56",
+              "segment_time": "00:13.12",
+              "avg_speed": "54,8",
+              "strides": 29
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:38.89",
+              "segment_time": "00:13.32",
+              "avg_speed": "53,9",
+              "strides": 29
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:53.12",
+              "segment_time": "00:14.22",
+              "avg_speed": "51,1",
+              "strides": 34
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:07.24",
+              "segment_time": "00:14.12",
+              "avg_speed": "50,9",
+              "strides": 22
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:19.24",
+              "segment_time": "00:12.00",
+              "avg_speed": "59,6",
+              "strides": 27
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:30.41",
+              "segment_time": "00:11.16",
+              "avg_speed": "64,7",
+              "strides": 15
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:41.60",
+              "segment_time": "00:11.18",
+              "avg_speed": "63,9",
+              "strides": 21
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:53.16",
+              "segment_time": "00:11.55",
+              "avg_speed": "62,5",
+              "strides": 15
+            }
+          ],
+          "source_page": 2,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval AIRA\nJockey Mme J. MAURER\nRang d'arrivée 1\nTemps de parcours 02:53.16 redk : 1'06\"60\nTronçon le plus rapide 00:11.16 (tronçon 600m - 400m)\nVitesse maximale 65,45 (tronçon 400m - 200m)\nVitesse moyenne 54,4\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.45\n00:19.45\n37\n30\n2400m\n2200m\n00:32.96\n00:13.50\n53,4\n30\n2200m\n2000m\n00:46.54\n00:13.58\n55,8\n32\n2000m\n1800m\n00:59.61\n00:13.06\n57,4\n30\n1800m\n1600m\n01:12.44\n00:12.82\n56\n29\n1600m\n1400m\n01:25.56\n00:13.12\n54,8\n29\n1400m\n1200m\n01:38.89\n00:13.32\n53,9\n29\n1200m\n1000m\n01:53.12\n00:14.22\n51,1\n34\n1000m\n800m\n02:07.24\n00:14.12\n50,9\n22\n800m\n600m\n02:19.24\n00:12.00\n59,6\n27\n600m\n400m\n02:30.41\n00:11.16\n64,7\n15\n400m\n200m\n02:41.60\n00:11.18\n63,9\n21\n200m\nARR\n02:53.16\n00:11.55\n62,5\n15\n15\n53,4\n16\n55,8\n14\n57,4\n11\n56\n10\n54,8\n10\n53,9\n10\n51,1\n16\n50,9\n12\n59,6\n1\n64,7\n1\n63,9\n1\n62,5\n1\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 1,
+          "horse": "SHAMSABAD",
+          "jockey": "Mme M. COLLOMB",
+          "rank": 2,
+          "official_time": "02:53.73",
+          "max_speed": "66,35",
+          "fastest_segment": "00:11.04",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:18.49",
+              "segment_time": "00:18.49",
+              "avg_speed": "38,7",
+              "strides": 26
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:31.93",
+              "segment_time": "00:13.44",
+              "avg_speed": "54",
+              "strides": 32
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:45.41",
+              "segment_time": "00:13.47",
+              "avg_speed": "56,7",
+              "strides": 33
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:58.51",
+              "segment_time": "00:13.09",
+              "avg_speed": "58,1",
+              "strides": 30
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:11.28",
+              "segment_time": "00:12.77",
+              "avg_speed": "56,6",
+              "strides": 28
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:24.57",
+              "segment_time": "00:13.28",
+              "avg_speed": "54,3",
+              "strides": 29
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:38.03",
+              "segment_time": "00:13.46",
+              "avg_speed": "53,6",
+              "strides": 30
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:51.92",
+              "segment_time": "00:13.89",
+              "avg_speed": "52",
+              "strides": 28
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:06.36",
+              "segment_time": "00:14.43",
+              "avg_speed": "52,7",
+              "strides": 31
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:20.03",
+              "segment_time": "00:13.67",
+              "avg_speed": "56,6",
+              "strides": 29
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.13",
+              "segment_time": "00:11.09",
+              "avg_speed": "65",
+              "strides": 26
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:42.18",
+              "segment_time": "00:11.04",
+              "avg_speed": "64,9",
+              "strides": 24
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:53.73",
+              "segment_time": "00:11.55",
+              "avg_speed": "62,5",
+              "strides": 28
+            }
+          ],
+          "source_page": 3,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval SHAMSABAD\nJockey Mme M. COLLOMB\nRang d'arrivée 2\nTemps de parcours 02:53.73 redk : 1'06\"80\nTronçon le plus rapide 00:11.04 (tronçon 400m - 200m)\nVitesse maximale 66,35 (tronçon 400m - 200m)\nVitesse moyenne 55\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.49\n00:18.49\n38,7\n26\n2400m\n2200m\n00:31.93\n00:13.44\n54\n32\n2200m\n2000m\n00:45.41\n00:13.47\n56,7\n33\n2000m\n1800m\n00:58.51\n00:13.09\n58,1\n30\n1800m\n1600m\n01:11.28\n00:12.77\n56,6\n28\n1600m\n1400m\n01:24.57\n00:13.28\n54,3\n29\n1400m\n1200m\n01:38.03\n00:13.46\n53,6\n30\n1200m\n1000m\n01:51.92\n00:13.89\n52\n28\n1000m\n800m\n02:06.36\n00:14.43\n52,7\n31\n800m\n600m\n02:20.03\n00:13.67\n56,6\n29\n600m\n400m\n02:31.13\n00:11.09\n65\n26\n400m\n200m\n02:42.18\n00:11.04\n64,9\n24\n200m\nARR\n02:53.73\n00:11.55\n62,5\n28\n1\n54\n1\n56,7\n3\n58,1\n2\n56,6\n1\n54,3\n2\n53,6\n2\n52\n2\n52,7\n2\n56,6\n2\n65\n2\n64,9\n2\n62,5\n2\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 2,
+          "horse": "ALROMY",
+          "jockey": "Mme L. SALTON",
+          "rank": 3,
+          "official_time": "02:53.93",
+          "max_speed": "69,26",
+          "fastest_segment": "00:10.76",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:18.85",
+              "segment_time": "00:18.85",
+              "avg_speed": "38,1",
+              "strides": 27
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.48",
+              "segment_time": "00:13.62",
+              "avg_speed": "52,9",
+              "strides": 35
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:45.86",
+              "segment_time": "00:13.37",
+              "avg_speed": "55,4",
+              "strides": 34
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:59.29",
+              "segment_time": "00:13.42",
+              "avg_speed": "54,3",
+              "strides": 34
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:12.28",
+              "segment_time": "00:12.99",
+              "avg_speed": "55,8",
+              "strides": 32
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:25.54",
+              "segment_time": "00:13.25",
+              "avg_speed": "54,5",
+              "strides": 31
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:38.85",
+              "segment_time": "00:13.31",
+              "avg_speed": "54",
+              "strides": 32
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:52.66",
+              "segment_time": "00:13.80",
+              "avg_speed": "52,2",
+              "strides": 32
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:07.12",
+              "segment_time": "00:14.46",
+              "avg_speed": "52,5",
+              "strides": 33
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:20.77",
+              "segment_time": "00:13.64",
+              "avg_speed": "56,5",
+              "strides": 28
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.67",
+              "segment_time": "00:10.89",
+              "avg_speed": "66,2",
+              "strides": 28
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:42.43",
+              "segment_time": "00:10.76",
+              "avg_speed": "67,2",
+              "strides": 23
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:53.93",
+              "segment_time": "00:11.50",
+              "avg_speed": "62,6",
+              "strides": 26
+            }
+          ],
+          "source_page": 4,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval ALROMY\nJockey Mme L. SALTON\nRang d'arrivée 3\nTemps de parcours 02:53.93 redk : 1'06\"90\nTronçon le plus rapide 00:10.76 (tronçon 400m - 200m)\nVitesse maximale 69,26 (tronçon 400m - 200m)\nVitesse moyenne 54,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.85\n00:18.85\n38,1\n27\n2400m\n2200m\n00:32.48\n00:13.62\n52,9\n35\n2200m\n2000m\n00:45.86\n00:13.37\n55,4\n34\n2000m\n1800m\n00:59.29\n00:13.42\n54,3\n34\n1800m\n1600m\n01:12.28\n00:12.99\n55,8\n32\n1600m\n1400m\n01:25.54\n00:13.25\n54,5\n31\n1400m\n1200m\n01:38.85\n00:13.31\n54\n32\n1200m\n1000m\n01:52.66\n00:13.80\n52,2\n32\n1000m\n800m\n02:07.12\n00:14.46\n52,5\n33\n800m\n600m\n02:20.77\n00:13.64\n56,5\n28\n600m\n400m\n02:31.67\n00:10.89\n66,2\n28\n400m\n200m\n02:42.43\n00:10.76\n67,2\n23\n200m\nARR\n02:53.93\n00:11.50\n62,6\n26\n8\n52,9\n10\n55,4\n8\n54,3\n8\n55,8\n9\n54,5\n9\n54\n9\n52,2\n10\n52,5\n11\n56,5\n12\n66,2\n10\n67,2\n4\n62,6\n3\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 11,
+          "horse": "FAL DARA",
+          "jockey": "Mme A. BAUDRON",
+          "rank": 4,
+          "official_time": "02:53.94",
+          "max_speed": "68,26",
+          "fastest_segment": "00:10.88",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:18.97",
+              "segment_time": "00:18.97",
+              "avg_speed": "37,8",
+              "strides": 30
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.42",
+              "segment_time": "00:13.44",
+              "avg_speed": "53,9",
+              "strides": 34
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:45.44",
+              "segment_time": "00:13.01",
+              "avg_speed": "56,3",
+              "strides": 31
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:58.75",
+              "segment_time": "00:13.31",
+              "avg_speed": "53,8",
+              "strides": 33
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:11.87",
+              "segment_time": "00:13.11",
+              "avg_speed": "54,8",
+              "strides": 31
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:25.24",
+              "segment_time": "00:13.37",
+              "avg_speed": "54",
+              "strides": 29
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:38.62",
+              "segment_time": "00:13.37",
+              "avg_speed": "53,9",
+              "strides": 31
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:52.46",
+              "segment_time": "00:13.84",
+              "avg_speed": "51,9",
+              "strides": 32
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:06.99",
+              "segment_time": "00:14.52",
+              "avg_speed": "51,8",
+              "strides": 33
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:20.76",
+              "segment_time": "00:13.77",
+              "avg_speed": "55,5",
+              "strides": 32
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.64",
+              "segment_time": "00:10.88",
+              "avg_speed": "66,3",
+              "strides": 26
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:42.56",
+              "segment_time": "00:10.92",
+              "avg_speed": "65,8",
+              "strides": 23
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:53.94",
+              "segment_time": "00:11.37",
+              "avg_speed": "63,4",
+              "strides": 28
+            }
+          ],
+          "source_page": 5,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval FAL DARA\nJockey Mme A. BAUDRON\nRang d'arrivée 4\nTemps de parcours 02:53.94 redk : 1'06\"90\nTronçon le plus rapide 00:10.88 (tronçon 600m - 400m)\nVitesse maximale 68,26 (tronçon 600m - 400m)\nVitesse moyenne 54,3\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.97\n00:18.97\n37,8\n30\n2400m\n2200m\n00:32.42\n00:13.44\n53,9\n34\n2200m\n2000m\n00:45.44\n00:13.01\n56,3\n31\n2000m\n1800m\n00:58.75\n00:13.31\n53,8\n33\n1800m\n1600m\n01:11.87\n00:13.11\n54,8\n31\n1600m\n1400m\n01:25.24\n00:13.37\n54\n29\n1400m\n1200m\n01:38.62\n00:13.37\n53,9\n31\n1200m\n1000m\n01:52.46\n00:13.84\n51,9\n32\n1000m\n800m\n02:06.99\n00:14.52\n51,8\n33\n800m\n600m\n02:20.76\n00:13.77\n55,5\n32\n600m\n400m\n02:31.64\n00:10.88\n66,3\n26\n400m\n200m\n02:42.56\n00:10.92\n65,8\n23\n200m\nARR\n02:53.94\n00:11.37\n63,4\n28\n10\n53,9\n8\n56,3\n4\n53,8\n4\n54,8\n7\n54\n7\n53,9\n7\n51,9\n7\n51,8\n10\n55,5\n11\n66,3\n9\n65,8\n7\n63,4\n4\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 10,
+          "horse": "ILLUSTRE BERE",
+          "jockey": "Mme A. PELTIER",
+          "rank": 5,
+          "official_time": "02:54.03",
+          "max_speed": "68,04",
+          "fastest_segment": "00:10.87",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:19.06",
+              "segment_time": "00:19.06",
+              "avg_speed": "37,7",
+              "strides": 28
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.55",
+              "segment_time": "00:13.49",
+              "avg_speed": "53,5",
+              "strides": 32
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:45.73",
+              "segment_time": "00:13.18",
+              "avg_speed": "56",
+              "strides": 31
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:58.93",
+              "segment_time": "00:13.19",
+              "avg_speed": "54,8",
+              "strides": 29
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:11.81",
+              "segment_time": "00:12.87",
+              "avg_speed": "56,3",
+              "strides": 30
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:25.22",
+              "segment_time": "00:13.41",
+              "avg_speed": "53,7",
+              "strides": 28
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:38.59",
+              "segment_time": "00:13.37",
+              "avg_speed": "53,6",
+              "strides": 30
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:52.43",
+              "segment_time": "00:13.83",
+              "avg_speed": "52,4",
+              "strides": 32
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:06.84",
+              "segment_time": "00:14.41",
+              "avg_speed": "52,6",
+              "strides": 31
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:20.54",
+              "segment_time": "00:13.69",
+              "avg_speed": "56,2",
+              "strides": 32
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.41",
+              "segment_time": "00:10.87",
+              "avg_speed": "66,4",
+              "strides": 26
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:42.40",
+              "segment_time": "00:10.98",
+              "avg_speed": "65,1",
+              "strides": 30
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:54.03",
+              "segment_time": "00:11.63",
+              "avg_speed": "62,3",
+              "strides": 27
+            }
+          ],
+          "source_page": 6,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval ILLUSTRE BERE\nJockey Mme A. PELTIER\nRang d'arrivée 5\nTemps de parcours 02:54.03 redk : 1'06\"94\nTronçon le plus rapide 00:10.87 (tronçon 600m - 400m)\nVitesse maximale 68,04 (tronçon 600m - 400m)\nVitesse moyenne 54,5\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.06\n00:19.06\n37,7\n28\n2400m\n2200m\n00:32.55\n00:13.49\n53,5\n32\n2200m\n2000m\n00:45.73\n00:13.18\n56\n31\n2000m\n1800m\n00:58.93\n00:13.19\n54,8\n29\n1800m\n1600m\n01:11.81\n00:12.87\n56,3\n30\n1600m\n1400m\n01:25.22\n00:13.41\n53,7\n28\n1400m\n1200m\n01:38.59\n00:13.37\n53,6\n30\n1200m\n1000m\n01:52.43\n00:13.83\n52,4\n32\n1000m\n800m\n02:06.84\n00:14.41\n52,6\n31\n800m\n600m\n02:20.54\n00:13.69\n56,2\n32\n600m\n400m\n02:31.41\n00:10.87\n66,4\n26\n400m\n200m\n02:42.40\n00:10.98\n65,1\n30\n200m\nARR\n02:54.03\n00:11.63\n62,3\n27\n12\n53,5\n11\n56\n7\n54,8\n5\n56,3\n5\n53,7\n6\n53,6\n6\n52,4\n6\n52,6\n7\n56,2\n10\n66,4\n6\n65,1\n3\n62,3\n5\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 4,
+          "horse": "BALGEES TIME",
+          "jockey": "Mme N. CAPUT",
+          "rank": 6,
+          "official_time": "02:54.12",
+          "max_speed": "65,92",
+          "fastest_segment": "00:11.16",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:19.58",
+              "segment_time": "00:19.58",
+              "avg_speed": "36,6",
+              "strides": 30
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.41",
+              "segment_time": "00:12.82",
+              "avg_speed": "56,6",
+              "strides": 33
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:46.03",
+              "segment_time": "00:13.61",
+              "avg_speed": "56,5",
+              "strides": 34
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:59.81",
+              "segment_time": "00:13.78",
+              "avg_speed": "56,7",
+              "strides": 45
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:11.89",
+              "segment_time": "00:12.07",
+              "avg_speed": "60,1",
+              "strides": 44
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:23.75",
+              "segment_time": "00:11.86",
+              "avg_speed": "60,9",
+              "strides": 40
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:37.52",
+              "segment_time": "00:13.76",
+              "avg_speed": "52,4",
+              "strides": 34
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:51.78",
+              "segment_time": "00:14.25",
+              "avg_speed": "50,4",
+              "strides": 32
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:06.29",
+              "segment_time": "00:14.51",
+              "avg_speed": "51,8",
+              "strides": 31
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:20.13",
+              "segment_time": "00:13.83",
+              "avg_speed": "55,6",
+              "strides": 33
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.36",
+              "segment_time": "00:11.23",
+              "avg_speed": "63,9",
+              "strides": 27
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:42.53",
+              "segment_time": "00:11.16",
+              "avg_speed": "64,7",
+              "strides": 27
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:54.12",
+              "segment_time": "00:11.59",
+              "avg_speed": "62",
+              "strides": 25
+            }
+          ],
+          "source_page": 7,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval BALGEES TIME\nJockey Mme N. CAPUT\nRang d'arrivée 6\nTemps de parcours 02:54.12 redk : 1'06\"96\nTronçon le plus rapide 00:11.16 (tronçon 400m - 200m)\nVitesse maximale 65,92 (tronçon 400m - 200m)\nVitesse moyenne 54,9\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.58\n00:19.58\n36,6\n30\n2400m\n2200m\n00:32.41\n00:12.82\n56,6\n33\n2200m\n2000m\n00:46.03\n00:13.61\n56,5\n34\n2000m\n1800m\n00:59.81\n00:13.78\n56,7\n45\n1800m\n1600m\n01:11.89\n00:12.07\n60,1\n44\n1600m\n1400m\n01:23.75\n00:11.86\n60,9\n40\n1400m\n1200m\n01:37.52\n00:13.76\n52,4\n34\n1200m\n1000m\n01:51.78\n00:14.25\n50,4\n32\n1000m\n800m\n02:06.29\n00:14.51\n51,8\n31\n800m\n600m\n02:20.13\n00:13.83\n55,6\n33\n600m\n400m\n02:31.36\n00:11.23\n63,9\n27\n400m\n200m\n02:42.53\n00:11.16\n64,7\n27\n200m\nARR\n02:54.12\n00:11.59\n62\n25\n16\n56,6\n7\n56,5\n9\n56,7\n13\n60,1\n8\n60,9\n1\n52,4\n1\n50,4\n1\n51,8\n1\n55,6\n4\n63,9\n4\n64,7\n6\n62\n6\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 14,
+          "horse": "SAMOA",
+          "jockey": "Mme C. MACCHIERALDO",
+          "rank": 7,
+          "official_time": "02:54.15",
+          "max_speed": "69,16",
+          "fastest_segment": "00:05.27",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:19.12",
+              "segment_time": "00:19.12",
+              "avg_speed": "37,6",
+              "strides": 29
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.86",
+              "segment_time": "00:13.73",
+              "avg_speed": "52,4",
+              "strides": 31
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:46.74",
+              "segment_time": "00:13.88",
+              "avg_speed": "54,3",
+              "strides": 32
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "01:00.05",
+              "segment_time": "00:13.30",
+              "avg_speed": "55,3",
+              "strides": 29
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:13.23",
+              "segment_time": "00:13.17",
+              "avg_speed": "55,2",
+              "strides": 27
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:26.20",
+              "segment_time": "00:12.97",
+              "avg_speed": "55,2",
+              "strides": 27
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:39.43",
+              "segment_time": "00:13.22",
+              "avg_speed": "54,8",
+              "strides": 29
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:53.04",
+              "segment_time": "00:13.61",
+              "avg_speed": "52,9",
+              "strides": 29
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:07.52",
+              "segment_time": "00:14.48",
+              "avg_speed": "52,3",
+              "strides": 32
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:26.57",
+              "segment_time": "00:19.04",
+              "avg_speed": "59,1",
+              "strides": 49
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.84",
+              "segment_time": "00:05.27",
+              "avg_speed": "68,5",
+              "strides": 14
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:42.67",
+              "segment_time": "00:10.83",
+              "avg_speed": "66,3",
+              "strides": 29
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:54.15",
+              "segment_time": "00:11.47",
+              "avg_speed": "62,9",
+              "strides": 31
+            }
+          ],
+          "source_page": 8,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval SAMOA\nJockey Mme C. MACCHIERALDO\nRang d'arrivée 7\nTemps de parcours 02:54.15 redk : 1'06\"97\nTronçon le plus rapide 00:05.27 (tronçon 600m - 400m)\nVitesse maximale 69,16 (tronçon 600m - 400m)\nVitesse moyenne 54,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.12\n00:19.12\n37,6\n29\n2400m\n2200m\n00:32.86\n00:13.73\n52,4\n31\n2200m\n2000m\n00:46.74\n00:13.88\n54,3\n32\n2000m\n1800m\n01:00.05\n00:13.30\n55,3\n29\n1800m\n1600m\n01:13.23\n00:13.17\n55,2\n27\n1600m\n1400m\n01:26.20\n00:12.97\n55,2\n27\n1400m\n1200m\n01:39.43\n00:13.22\n54,8\n29\n1200m\n1000m\n01:53.04\n00:13.61\n52,9\n29\n1000m\n800m\n02:07.52\n00:14.48\n52,3\n32\n800m\n600m\n02:26.57\n00:19.04\n59,1\n49\n600m\n400m\n02:31.84\n00:05.27\n68,5\n14\n400m\n200m\n02:42.67\n00:10.83\n66,3\n29\n200m\nARR\n02:54.15\n00:11.47\n62,9\n31\n13\n52,4\n14\n54,3\n16\n55,3\n16\n55,2\n16\n55,2\n16\n54,8\n16\n52,9\n14\n52,3\n16\n59,1\n16\n68,5\n13\n66,3\n8\n62,9\n7\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 13,
+          "horse": "MATGIWELL",
+          "jockey": "Mme D. LOPEZ LERET",
+          "rank": 8,
+          "official_time": "02:54.23",
+          "max_speed": "66,49",
+          "fastest_segment": "00:11.00",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:19.21",
+              "segment_time": "00:19.21",
+              "avg_speed": "37,5",
+              "strides": 23
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.93",
+              "segment_time": "00:13.71",
+              "avg_speed": "52,6",
+              "strides": 35
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:46.67",
+              "segment_time": "00:13.74",
+              "avg_speed": "53,5",
+              "strides": 31
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:59.96",
+              "segment_time": "00:13.29",
+              "avg_speed": "54,3",
+              "strides": 33
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:12.98",
+              "segment_time": "00:13.02",
+              "avg_speed": "55,4",
+              "strides": 29
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:26.03",
+              "segment_time": "00:13.04",
+              "avg_speed": "55,4",
+              "strides": 32
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:39.19",
+              "segment_time": "00:13.16",
+              "avg_speed": "54,5",
+              "strides": 26
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:52.85",
+              "segment_time": "00:13.65",
+              "avg_speed": "53",
+              "strides": 32
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:06.92",
+              "segment_time": "00:14.07",
+              "avg_speed": "53,6",
+              "strides": 14
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:20.49",
+              "segment_time": "00:13.56",
+              "avg_speed": "56,7",
+              "strides": 26
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.49",
+              "segment_time": "00:11.00",
+              "avg_speed": "65,5",
+              "strides": 21
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:42.70",
+              "segment_time": "00:11.21",
+              "avg_speed": "64,8",
+              "strides": 30
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:54.23",
+              "segment_time": "00:11.52",
+              "avg_speed": "62,3",
+              "strides": 21
+            }
+          ],
+          "source_page": 9,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval MATGIWELL\nJockey Mme D. LOPEZ LERET\nRang d'arrivée 8\nTemps de parcours 02:54.23 redk : 1'07\"00\nTronçon le plus rapide 00:11.00 (tronçon 600m - 400m)\nVitesse maximale 66,49 (tronçon 600m - 400m)\nVitesse moyenne 54,4\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.21\n00:19.21\n37,5\n23\n2400m\n2200m\n00:32.93\n00:13.71\n52,6\n35\n2200m\n2000m\n00:46.67\n00:13.74\n53,5\n31\n2000m\n1800m\n00:59.96\n00:13.29\n54,3\n33\n1800m\n1600m\n01:12.98\n00:13.02\n55,4\n29\n1600m\n1400m\n01:26.03\n00:13.04\n55,4\n32\n1400m\n1200m\n01:39.19\n00:13.16\n54,5\n26\n1200m\n1000m\n01:52.85\n00:13.65\n53\n32\n1000m\n800m\n02:06.92\n00:14.07\n53,6\n14\n800m\n600m\n02:20.49\n00:13.56\n56,7\n26\n600m\n400m\n02:31.49\n00:11.00\n65,5\n21\n400m\n200m\n02:42.70\n00:11.21\n64,8\n30\n200m\nARR\n02:54.23\n00:11.52\n62,3\n21\n14\n52,6\n15\n53,5\n15\n54,3\n15\n55,4\n15\n55,4\n15\n54,5\n14\n53\n12\n53,6\n9\n56,7\n8\n65,5\n7\n64,8\n9\n62,3\n8\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 3,
+          "horse": "GOLD PALACE",
+          "jockey": "Mme L. LENGLART",
+          "rank": 9,
+          "official_time": "02:54.42",
+          "max_speed": "67,72",
+          "fastest_segment": "00:10.87",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:19.02",
+              "segment_time": "00:19.02",
+              "avg_speed": "37,9",
+              "strides": 24
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.60",
+              "segment_time": "00:13.58",
+              "avg_speed": "53,2",
+              "strides": 30
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:46.27",
+              "segment_time": "00:13.66",
+              "avg_speed": "54,4",
+              "strides": 33
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:59.63",
+              "segment_time": "00:13.36",
+              "avg_speed": "54,9",
+              "strides": 32
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:12.73",
+              "segment_time": "00:13.09",
+              "avg_speed": "55,4",
+              "strides": 31
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:25.88",
+              "segment_time": "00:13.14",
+              "avg_speed": "54,6",
+              "strides": 30
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:39.18",
+              "segment_time": "00:13.30",
+              "avg_speed": "54,1",
+              "strides": 29
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:53.00",
+              "segment_time": "00:13.81",
+              "avg_speed": "52,3",
+              "strides": 31
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:07.41",
+              "segment_time": "00:14.41",
+              "avg_speed": "53,5",
+              "strides": 37
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:21.04",
+              "segment_time": "00:13.62",
+              "avg_speed": "57,2",
+              "strides": 32
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.91",
+              "segment_time": "00:10.87",
+              "avg_speed": "66,5",
+              "strides": 26
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:42.87",
+              "segment_time": "00:10.95",
+              "avg_speed": "65,4",
+              "strides": 26
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:54.42",
+              "segment_time": "00:11.55",
+              "avg_speed": "62,5",
+              "strides": 32
+            }
+          ],
+          "source_page": 10,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval GOLD PALACE\nJockey Mme L. LENGLART\nRang d'arrivée 9\nTemps de parcours 02:54.42 redk : 1'07\"07\nTronçon le plus rapide 00:10.87 (tronçon 600m - 400m)\nVitesse maximale 67,72 (tronçon 400m - 200m)\nVitesse moyenne 54,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.02\n00:19.02\n37,9\n24\n2400m\n2200m\n00:32.60\n00:13.58\n53,2\n30\n2200m\n2000m\n00:46.27\n00:13.66\n54,4\n33\n2000m\n1800m\n00:59.63\n00:13.36\n54,9\n32\n1800m\n1600m\n01:12.73\n00:13.09\n55,4\n31\n1600m\n1400m\n01:25.88\n00:13.14\n54,6\n30\n1400m\n1200m\n01:39.18\n00:13.30\n54,1\n29\n1200m\n1000m\n01:53.00\n00:13.81\n52,3\n31\n1000m\n800m\n02:07.41\n00:14.41\n53,5\n37\n800m\n600m\n02:21.04\n00:13.62\n57,2\n32\n600m\n400m\n02:31.91\n00:10.87\n66,5\n26\n400m\n200m\n02:42.87\n00:10.95\n65,4\n26\n200m\nARR\n02:54.42\n00:11.55\n62,5\n32\n11\n53,2\n12\n54,4\n11\n54,9\n12\n55,4\n13\n54,6\n13\n54,1\n13\n52,3\n13\n53,5\n14\n57,2\n15\n66,5\n15\n65,4\n13\n62,5\n9\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 12,
+          "horse": "PARABAK",
+          "jockey": "Mme P. MENGES",
+          "rank": 10,
+          "official_time": "02:54.42",
+          "max_speed": "66,17",
+          "fastest_segment": "00:11.06",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:18.77",
+              "segment_time": "00:18.77",
+              "avg_speed": "38,2",
+              "strides": 26
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.43",
+              "segment_time": "00:13.66",
+              "avg_speed": "53",
+              "strides": 33
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:46.30",
+              "segment_time": "00:13.87",
+              "avg_speed": "54,8",
+              "strides": 33
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:59.81",
+              "segment_time": "00:13.50",
+              "avg_speed": "55,3",
+              "strides": 30
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:12.76",
+              "segment_time": "00:12.94",
+              "avg_speed": "56,1",
+              "strides": 30
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:25.80",
+              "segment_time": "00:13.03",
+              "avg_speed": "55,1",
+              "strides": 31
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:39.08",
+              "segment_time": "00:13.28",
+              "avg_speed": "54,3",
+              "strides": 29
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:52.60",
+              "segment_time": "00:13.51",
+              "avg_speed": "53,5",
+              "strides": 30
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:06.86",
+              "segment_time": "00:14.26",
+              "avg_speed": "54,1",
+              "strides": 34
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:20.08",
+              "segment_time": "00:13.21",
+              "avg_speed": "59,2",
+              "strides": 33
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.14",
+              "segment_time": "00:11.06",
+              "avg_speed": "65,3",
+              "strides": 25
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:42.44",
+              "segment_time": "00:11.29",
+              "avg_speed": "63,8",
+              "strides": 26
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:54.42",
+              "segment_time": "00:11.98",
+              "avg_speed": "60",
+              "strides": 34
+            }
+          ],
+          "source_page": 11,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval PARABAK\nJockey Mme P. MENGES\nRang d'arrivée 10\nTemps de parcours 02:54.42 redk : 1'07\"07\nTronçon le plus rapide 00:11.06 (tronçon 600m - 400m)\nVitesse maximale 66,17 (tronçon 600m - 400m)\nVitesse moyenne 54,8\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.77\n00:18.77\n38,2\n26\n2400m\n2200m\n00:32.43\n00:13.66\n53\n33\n2200m\n2000m\n00:46.30\n00:13.87\n54,8\n33\n2000m\n1800m\n00:59.81\n00:13.50\n55,3\n30\n1800m\n1600m\n01:12.76\n00:12.94\n56,1\n30\n1600m\n1400m\n01:25.80\n00:13.03\n55,1\n31\n1400m\n1200m\n01:39.08\n00:13.28\n54,3\n29\n1200m\n1000m\n01:52.60\n00:13.51\n53,5\n30\n1000m\n800m\n02:06.86\n00:14.26\n54,1\n34\n800m\n600m\n02:20.08\n00:13.21\n59,2\n33\n600m\n400m\n02:31.14\n00:11.06\n65,3\n25\n400m\n200m\n02:42.44\n00:11.29\n63,8\n26\n200m\nARR\n02:54.42\n00:11.98\n60\n34\n6\n53\n9\n54,8\n12\n55,3\n14\n56,1\n14\n55,1\n12\n54,3\n12\n53,5\n9\n54,1\n8\n59,2\n3\n65,3\n3\n63,8\n5\n60\n10\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 9,
+          "horse": "STELLA MARINA",
+          "jockey": "Mme B. WEBER",
+          "rank": 11,
+          "official_time": "02:54.57",
+          "max_speed": "67,50",
+          "fastest_segment": "00:10.90",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:18.66",
+              "segment_time": "00:18.66",
+              "avg_speed": "38,5",
+              "strides": 28
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.37",
+              "segment_time": "00:13.70",
+              "avg_speed": "52,6",
+              "strides": 30
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:46.06",
+              "segment_time": "00:13.68",
+              "avg_speed": "54,7",
+              "strides": 32
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:59.41",
+              "segment_time": "00:13.35",
+              "avg_speed": "55,4",
+              "strides": 31
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:12.51",
+              "segment_time": "00:13.10",
+              "avg_speed": "55,5",
+              "strides": 30
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:25.63",
+              "segment_time": "00:13.11",
+              "avg_speed": "54,8",
+              "strides": 28
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:38.94",
+              "segment_time": "00:13.30",
+              "avg_speed": "54,1",
+              "strides": 26
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:52.73",
+              "segment_time": "00:13.79",
+              "avg_speed": "52,4",
+              "strides": 28
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:07.25",
+              "segment_time": "00:14.51",
+              "avg_speed": "52,6",
+              "strides": 31
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:20.91",
+              "segment_time": "00:13.66",
+              "avg_speed": "57",
+              "strides": 31
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.98",
+              "segment_time": "00:11.06",
+              "avg_speed": "64,8",
+              "strides": 26
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:42.88",
+              "segment_time": "00:10.90",
+              "avg_speed": "66,1",
+              "strides": 23
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:54.57",
+              "segment_time": "00:11.69",
+              "avg_speed": "61,6",
+              "strides": 27
+            }
+          ],
+          "source_page": 12,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval STELLA MARINA\nJockey Mme B. WEBER\nRang d'arrivée 11\nTemps de parcours 02:54.57 redk : 1'07\"13\nTronçon le plus rapide 00:10.90 (tronçon 400m - 200m)\nVitesse maximale 67,50 (tronçon 400m - 200m)\nVitesse moyenne 54,5\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.66\n00:18.66\n38,5\n28\n2400m\n2200m\n00:32.37\n00:13.70\n52,6\n30\n2200m\n2000m\n00:46.06\n00:13.68\n54,7\n32\n2000m\n1800m\n00:59.41\n00:13.35\n55,4\n31\n1800m\n1600m\n01:12.51\n00:13.10\n55,5\n30\n1600m\n1400m\n01:25.63\n00:13.11\n54,8\n28\n1400m\n1200m\n01:38.94\n00:13.30\n54,1\n26\n1200m\n1000m\n01:52.73\n00:13.79\n52,4\n28\n1000m\n800m\n02:07.25\n00:14.51\n52,6\n31\n800m\n600m\n02:20.91\n00:13.66\n57\n31\n600m\n400m\n02:31.98\n00:11.06\n64,8\n26\n400m\n200m\n02:42.88\n00:10.90\n66,1\n23\n200m\nARR\n02:54.57\n00:11.69\n61,6\n27\n3\n52,6\n6\n54,7\n10\n55,4\n9\n55,5\n11\n54,8\n11\n54,1\n11\n52,4\n11\n52,6\n13\n57\n13\n64,8\n16\n66,1\n14\n61,6\n12\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 5,
+          "horse": "LEXINGTON GOLD",
+          "jockey": "Mme L. LE GEAY",
+          "rank": 12,
+          "official_time": "02:54.52",
+          "max_speed": "65,20",
+          "fastest_segment": "00:11.18",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:18.70",
+              "segment_time": "00:18.70",
+              "avg_speed": "38,5",
+              "strides": 27
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.14",
+              "segment_time": "00:13.44",
+              "avg_speed": "53,5",
+              "strides": 33
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:45.19",
+              "segment_time": "00:13.04",
+              "avg_speed": "56,1",
+              "strides": 32
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:58.31",
+              "segment_time": "00:13.12",
+              "avg_speed": "55",
+              "strides": 30
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:11.35",
+              "segment_time": "00:13.03",
+              "avg_speed": "54,9",
+              "strides": 29
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:24.61",
+              "segment_time": "00:13.25",
+              "avg_speed": "54,5",
+              "strides": 28
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:38.10",
+              "segment_time": "00:13.48",
+              "avg_speed": "53,1",
+              "strides": 30
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:52.04",
+              "segment_time": "00:13.94",
+              "avg_speed": "51,9",
+              "strides": 31
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:06.51",
+              "segment_time": "00:14.47",
+              "avg_speed": "52,3",
+              "strides": 32
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:20.31",
+              "segment_time": "00:13.80",
+              "avg_speed": "55,6",
+              "strides": 36
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.49",
+              "segment_time": "00:11.18",
+              "avg_speed": "64",
+              "strides": 31
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:42.81",
+              "segment_time": "00:11.31",
+              "avg_speed": "64,1",
+              "strides": 26
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:54.52",
+              "segment_time": "00:11.70",
+              "avg_speed": "61,5",
+              "strides": 27
+            }
+          ],
+          "source_page": 13,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval LEXINGTON GOLD\nJockey Mme L. LE GEAY\nRang d'arrivée 12\nTemps de parcours 02:54.52 redk : 1'07\"13\nTronçon le plus rapide 00:11.18 (tronçon 600m - 400m)\nVitesse maximale 65,20 (tronçon 600m - 400m)\nVitesse moyenne 54,2\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.70\n00:18.70\n38,5\n27\n2400m\n2200m\n00:32.14\n00:13.44\n53,5\n33\n2200m\n2000m\n00:45.19\n00:13.04\n56,1\n32\n2000m\n1800m\n00:58.31\n00:13.12\n55\n30\n1800m\n1600m\n01:11.35\n00:13.03\n54,9\n29\n1600m\n1400m\n01:24.61\n00:13.25\n54,5\n28\n1400m\n1200m\n01:38.10\n00:13.48\n53,1\n30\n1200m\n1000m\n01:52.04\n00:13.94\n51,9\n31\n1000m\n800m\n02:06.51\n00:14.47\n52,3\n32\n800m\n600m\n02:20.31\n00:13.80\n55,6\n36\n600m\n400m\n02:31.49\n00:11.18\n64\n31\n400m\n200m\n02:42.81\n00:11.31\n64,1\n26\n200m\nARR\n02:54.52\n00:11.70\n61,5\n27\n4\n53,5\n3\n56,1\n1\n55\n1\n54,9\n2\n54,5\n3\n53,1\n3\n51,9\n3\n52,3\n3\n55,6\n6\n64\n8\n64,1\n12\n61,5\n11\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 16,
+          "horse": "TENDER WINNER",
+          "jockey": "Mme M. ROLLANDO",
+          "rank": 13,
+          "official_time": "02:54.78",
+          "max_speed": "65,02",
+          "fastest_segment": "00:11.23",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:18.63",
+              "segment_time": "00:18.63",
+              "avg_speed": "38,6",
+              "strides": 25
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.19",
+              "segment_time": "00:13.56",
+              "avg_speed": "53",
+              "strides": 33
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:45.58",
+              "segment_time": "00:13.38",
+              "avg_speed": "55,4",
+              "strides": 31
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:58.94",
+              "segment_time": "00:13.36",
+              "avg_speed": "54,8",
+              "strides": 30
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:11.81",
+              "segment_time": "00:12.87",
+              "avg_speed": "56,4",
+              "strides": 27
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:25.30",
+              "segment_time": "00:13.49",
+              "avg_speed": "53,5",
+              "strides": 28
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:38.64",
+              "segment_time": "00:13.33",
+              "avg_speed": "53,9",
+              "strides": 30
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:52.49",
+              "segment_time": "00:13.84",
+              "avg_speed": "52",
+              "strides": 29
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:06.80",
+              "segment_time": "00:14.31",
+              "avg_speed": "53,4",
+              "strides": 33
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:20.15",
+              "segment_time": "00:13.34",
+              "avg_speed": "58,5",
+              "strides": 33
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.38",
+              "segment_time": "00:11.23",
+              "avg_speed": "64",
+              "strides": 27
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:42.70",
+              "segment_time": "00:11.32",
+              "avg_speed": "64,1",
+              "strides": 29
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:54.78",
+              "segment_time": "00:12.07",
+              "avg_speed": "59,2",
+              "strides": 28
+            }
+          ],
+          "source_page": 14,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval TENDER WINNER\nJockey Mme M. ROLLANDO\nRang d'arrivée 13\nTemps de parcours 02:54.78 redk : 1'07\"21\nTronçon le plus rapide 00:11.23 (tronçon 600m - 400m)\nVitesse maximale 65,02 (tronçon 600m - 400m)\nVitesse moyenne 54,4\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.63\n00:18.63\n38,6\n25\n2400m\n2200m\n00:32.19\n00:13.56\n53\n33\n2200m\n2000m\n00:45.58\n00:13.38\n55,4\n31\n2000m\n1800m\n00:58.94\n00:13.36\n54,8\n30\n1800m\n1600m\n01:11.81\n00:12.87\n56,4\n27\n1600m\n1400m\n01:25.30\n00:13.49\n53,5\n28\n1400m\n1200m\n01:38.64\n00:13.33\n53,9\n30\n1200m\n1000m\n01:52.49\n00:13.84\n52\n29\n1000m\n800m\n02:06.80\n00:14.31\n53,4\n33\n800m\n600m\n02:20.15\n00:13.34\n58,5\n33\n600m\n400m\n02:31.38\n00:11.23\n64\n27\n400m\n200m\n02:42.70\n00:11.32\n64,1\n29\n200m\nARR\n02:54.78\n00:12.07\n59,2\n28\n2\n53\n4\n55,4\n5\n54,8\n6\n56,4\n6\n53,5\n8\n53,9\n8\n52\n8\n53,4\n6\n58,5\n5\n64\n5\n64,1\n10\n59,2\n13\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 6,
+          "horse": "CILANTRO",
+          "jockey": "Mme C. THELIER-MELE",
+          "rank": 14,
+          "official_time": "02:54.94",
+          "max_speed": "68,00",
+          "fastest_segment": "00:10.82",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:18.91",
+              "segment_time": "00:18.91",
+              "avg_speed": "38,1",
+              "strides": 28
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.65",
+              "segment_time": "00:13.74",
+              "avg_speed": "52,4",
+              "strides": 33
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:46.46",
+              "segment_time": "00:13.80",
+              "avg_speed": "54,6",
+              "strides": 32
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:59.43",
+              "segment_time": "00:12.96",
+              "avg_speed": "57",
+              "strides": 9
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:12.65",
+              "segment_time": "00:13.22",
+              "avg_speed": "54,1",
+              "strides": 17
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:25.89",
+              "segment_time": "00:13.23",
+              "avg_speed": "54,3",
+              "strides": 33
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:39.22",
+              "segment_time": "00:13.32",
+              "avg_speed": "54,3",
+              "strides": 29
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:53.09",
+              "segment_time": "00:13.87",
+              "avg_speed": "51,7",
+              "strides": 30
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:07.52",
+              "segment_time": "00:14.43",
+              "avg_speed": "52,2",
+              "strides": 32
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:20.93",
+              "segment_time": "00:13.40",
+              "avg_speed": "56,6",
+              "strides": 30
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.75",
+              "segment_time": "00:10.82",
+              "avg_speed": "66,5",
+              "strides": 21
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:42.74",
+              "segment_time": "00:10.99",
+              "avg_speed": "65,5",
+              "strides": 26
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:54.94",
+              "segment_time": "00:12.19",
+              "avg_speed": "59",
+              "strides": 33
+            }
+          ],
+          "source_page": 15,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval CILANTRO\nJockey Mme C. THELIER-MELE\nRang d'arrivée 14\nTemps de parcours 02:54.94 redk : 1'07\"27\nTronçon le plus rapide 00:10.82 (tronçon 600m - 400m)\nVitesse maximale 68,00 (tronçon 600m - 400m)\nVitesse moyenne 54,2\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.91\n00:18.91\n38,1\n28\n2400m\n2200m\n00:32.65\n00:13.74\n52,4\n33\n2200m\n2000m\n00:46.46\n00:13.80\n54,6\n32\n2000m\n1800m\n00:59.43\n00:12.96\n57\n9\n1800m\n1600m\n01:12.65\n00:13.22\n54,1\n17\n1600m\n1400m\n01:25.89\n00:13.23\n54,3\n33\n1400m\n1200m\n01:39.22\n00:13.32\n54,3\n29\n1200m\n1000m\n01:53.09\n00:13.87\n51,7\n30\n1000m\n800m\n02:07.52\n00:14.43\n52,2\n32\n800m\n600m\n02:20.93\n00:13.40\n56,6\n30\n600m\n400m\n02:31.75\n00:10.82\n66,5\n21\n400m\n200m\n02:42.74\n00:10.99\n65,5\n26\n200m\nARR\n02:54.94\n00:12.19\n59\n33\n9\n52,4\n13\n54,6\n13\n57\n10\n54,1\n12\n54,3\n14\n54,3\n15\n51,7\n15\n52,2\n15\n56,6\n14\n66,5\n11\n65,5\n11\n59\n14\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 7,
+          "horse": "QATAR RIVER",
+          "jockey": "Mme R. VALAIS",
+          "rank": 15,
+          "official_time": "02:55.34",
+          "max_speed": "64,73",
+          "fastest_segment": "00:11.24",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:18.71",
+              "segment_time": "00:18.71",
+              "avg_speed": "38,5",
+              "strides": 28
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.08",
+              "segment_time": "00:13.36",
+              "avg_speed": "53,7",
+              "strides": 33
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:45.68",
+              "segment_time": "00:13.59",
+              "avg_speed": "56,4",
+              "strides": 32
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:58.95",
+              "segment_time": "00:13.27",
+              "avg_speed": "58",
+              "strides": 31
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:11.56",
+              "segment_time": "00:12.61",
+              "avg_speed": "57,7",
+              "strides": 32
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:24.93",
+              "segment_time": "00:13.36",
+              "avg_speed": "54,1",
+              "strides": 30
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:38.32",
+              "segment_time": "00:13.39",
+              "avg_speed": "53,8",
+              "strides": 31
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:52.25",
+              "segment_time": "00:13.92",
+              "avg_speed": "51,8",
+              "strides": 31
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:06.61",
+              "segment_time": "00:14.35",
+              "avg_speed": "53,2",
+              "strides": 33
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:20.53",
+              "segment_time": "00:13.92",
+              "avg_speed": "55,5",
+              "strides": 31
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.77",
+              "segment_time": "00:11.24",
+              "avg_speed": "63,8",
+              "strides": 28
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:43.13",
+              "segment_time": "00:11.35",
+              "avg_speed": "63,6",
+              "strides": 28
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:55.34",
+              "segment_time": "00:12.20",
+              "avg_speed": "59",
+              "strides": 29
+            }
+          ],
+          "source_page": 16,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval QATAR RIVER\nJockey Mme R. VALAIS\nRang d'arrivée 15\nTemps de parcours 02:55.34 redk : 1'07\"44\nTronçon le plus rapide 00:11.24 (tronçon 600m - 400m)\nVitesse maximale 64,73 (tronçon 600m - 400m)\nVitesse moyenne 54,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.71\n00:18.71\n38,5\n28\n2400m\n2200m\n00:32.08\n00:13.36\n53,7\n33\n2200m\n2000m\n00:45.68\n00:13.59\n56,4\n32\n2000m\n1800m\n00:58.95\n00:13.27\n58\n31\n1800m\n1600m\n01:11.56\n00:12.61\n57,7\n32\n1600m\n1400m\n01:24.93\n00:13.36\n54,1\n30\n1400m\n1200m\n01:38.32\n00:13.39\n53,8\n31\n1200m\n1000m\n01:52.25\n00:13.92\n51,8\n31\n1000m\n800m\n02:06.61\n00:14.35\n53,2\n33\n800m\n600m\n02:20.53\n00:13.92\n55,5\n31\n600m\n400m\n02:31.77\n00:11.24\n63,8\n28\n400m\n200m\n02:43.13\n00:11.35\n63,6\n28\n200m\nARR\n02:55.34\n00:12.20\n59\n29\n5\n53,7\n2\n56,4\n6\n58\n7\n57,7\n3\n54,1\n5\n53,8\n5\n51,8\n5\n53,2\n4\n55,5\n9\n63,8\n12\n63,6\n15\n59\n15\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "number": 8,
+          "horse": "POWER GIRL",
+          "jockey": "Mme J. LAQUAI",
+          "rank": 16,
+          "official_time": "02:55.71",
+          "max_speed": "64,51",
+          "fastest_segment": "00:11.40",
+          "segments": [
+            {
+              "segment": "DEP-2400m",
+              "from": "DEP",
+              "to": "2400m",
+              "cumulative_time": "00:18.83",
+              "segment_time": "00:18.83",
+              "avg_speed": "38,2",
+              "strides": 27
+            },
+            {
+              "segment": "2400m-2200m",
+              "from": "2400m",
+              "to": "2200m",
+              "cumulative_time": "00:32.32",
+              "segment_time": "00:13.49",
+              "avg_speed": "53,5",
+              "strides": 33
+            },
+            {
+              "segment": "2200m-2000m",
+              "from": "2200m",
+              "to": "2000m",
+              "cumulative_time": "00:45.40",
+              "segment_time": "00:13.08",
+              "avg_speed": "56,4",
+              "strides": 36
+            },
+            {
+              "segment": "2000m-1800m",
+              "from": "2000m",
+              "to": "1800m",
+              "cumulative_time": "00:58.57",
+              "segment_time": "00:13.16",
+              "avg_speed": "54,5",
+              "strides": 29
+            },
+            {
+              "segment": "1800m-1600m",
+              "from": "1800m",
+              "to": "1600m",
+              "cumulative_time": "01:11.59",
+              "segment_time": "00:13.02",
+              "avg_speed": "55,2",
+              "strides": 31
+            },
+            {
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "01:24.91",
+              "segment_time": "00:13.31",
+              "avg_speed": "54,5",
+              "strides": 31
+            },
+            {
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "01:38.32",
+              "segment_time": "00:13.41",
+              "avg_speed": "53,6",
+              "strides": 33
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "01:52.19",
+              "segment_time": "00:13.87",
+              "avg_speed": "51,6",
+              "strides": 31
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "02:06.74",
+              "segment_time": "00:14.54",
+              "avg_speed": "51,9",
+              "strides": 32
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "02:20.47",
+              "segment_time": "00:13.72",
+              "avg_speed": "55,4",
+              "strides": 33
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "02:31.87",
+              "segment_time": "00:11.40",
+              "avg_speed": "63,1",
+              "strides": 28
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "02:43.33",
+              "segment_time": "00:11.46",
+              "avg_speed": "63,1",
+              "strides": 25
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "02:55.71",
+              "segment_time": "00:12.37",
+              "avg_speed": "58,2",
+              "strides": 28
+            }
+          ],
+          "source_page": 17,
+          "original_text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval POWER GIRL\nJockey Mme J. LAQUAI\nRang d'arrivée 16\nTemps de parcours 02:55.71 redk : 1'07\"56\nTronçon le plus rapide 00:11.40 (tronçon 600m - 400m)\nVitesse maximale 64,51 (tronçon 400m - 200m)\nVitesse moyenne 53,8\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.83\n00:18.83\n38,2\n27\n2400m\n2200m\n00:32.32\n00:13.49\n53,5\n33\n2200m\n2000m\n00:45.40\n00:13.08\n56,4\n36\n2000m\n1800m\n00:58.57\n00:13.16\n54,5\n29\n1800m\n1600m\n01:11.59\n00:13.02\n55,2\n31\n1600m\n1400m\n01:24.91\n00:13.31\n54,5\n31\n1400m\n1200m\n01:38.32\n00:13.41\n53,6\n33\n1200m\n1000m\n01:52.19\n00:13.87\n51,6\n31\n1000m\n800m\n02:06.74\n00:14.54\n51,9\n32\n800m\n600m\n02:20.47\n00:13.72\n55,4\n33\n600m\n400m\n02:31.87\n00:11.40\n63,1\n28\n400m\n200m\n02:43.33\n00:11.46\n63,1\n25\n200m\nARR\n02:55.71\n00:12.37\n58,2\n28\n7\n53,5\n5\n56,4\n2\n54,5\n3\n55,2\n4\n54,5\n4\n53,6\n4\n51,6\n4\n51,9\n5\n55,4\n7\n63,1\n14\n63,1\n16\n58,2\n16\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        }
+      ],
+      "pages": [
+        {
+          "page": 1,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nTronçons de 200m DEP - 1000m 1000m - 800m 800m - 600m 600m - 400m 400m - 200m 200m - ARR\nTemps passage en tête\nDurée du tronçon\n01:51.78\n01:51.78\n02:06.29\n00:14.51\n02:19.24\n00:12.95\n02:30.41\n00:11.16\n02:41.60\n00:11.18\n02:53.16\n00:11.55\nPartant\n(corde) Cheval\nArrivée\nofficielle\nVitesse\nMax\n200m les\nplus rapides T1 T2 T3 T4 T5 T6\nTemps\nofficiel\nDerniers\n600m\nParcouru\nvs. 1er\n15\n(12)\nAIRA\nMme J. MAURER\n1 65,45\nT5\n00:11.16\nT4\n01:53.12\n01:53.12\n16 02:07.24\n00:14.12\n12 02:19.24\n00:12.00\n1 02:30.41\n00:11.16\n1 02:41.60\n00:11.18\n1 02:53.16\n00:11.55\n2'53\"16 00:33.91\n1\n(14)\nSHAMSABAD\nMme M. COLLOMB\n2 66,35\nT5\n00:11.04\nT5\n01:51.92\n01:51.92\n2 02:06.36\n00:14.43\n2 02:20.03\n00:13.67\n2 02:31.13\n00:11.09\n2 02:42.18\n00:11.04\n2 02:53.73\n00:11.55\n2'53\"70 00:33.69 34,90\n2\n(7)\nALROMY\nMme L. SALTON\n3 69,26\nT5\n00:10.76\nT5\n01:52.66\n01:52.66\n10 02:07.12\n00:14.46\n11 02:20.77\n00:13.64\n12 02:31.67\n00:10.89\n10 02:42.43\n00:10.76\n4 02:53.93\n00:11.50\n2'53\"95 00:33.16 17,91\n11\n(1)\nFAL DARA\nMme A. BAUDRON\n4 68,26\nT4\n00:10.88\nT4\n01:52.46\n01:52.46\n7 02:06.99\n00:14.52\n10 02:20.76\n00:13.77\n11 02:31.64\n00:10.88\n9 02:42.56\n00:10.92\n7 02:53.94\n00:11.37\n2'53\"96 00:33.18 6,83\n10\n(2)\nILLUSTRE BERE\nMme A. PELTIER\n5 68,04\nT4\n00:10.87\nT4\n01:52.43\n01:52.43\n6 02:06.84\n00:14.41\n7 02:20.54\n00:13.69\n10 02:31.41\n00:10.87\n6 02:42.40\n00:10.98\n3 02:54.03\n00:11.63\n2'54\"05 00:33.49 13,95\n4\n(16)\nBALGEES TIME\nMme N. CAPUT\n6 65,92\nT5\n00:11.16\nT5\n01:51.78\n01:51.78\n1 02:06.29\n00:14.51\n1 02:20.13\n00:13.83\n4 02:31.36\n00:11.23\n4 02:42.53\n00:11.16\n6 02:54.12\n00:11.59\n2'54\"12 00:33.99 38,06\n14\n(10)\nSAMOA\nMme C. MACCHIERALDO\n7 69,16\nT4\n00:05.27\nT4\n01:53.04\n01:53.04\n14 02:07.52\n00:14.48\n16 02:26.57\n00:19.04\n16 02:31.84\n00:05.27\n13 02:42.67\n00:10.83\n8 02:54.15\n00:11.47\n2'54\"14 00:27.58 21,52\n13\n(6)\nMATGIWELL\nMme D. LOPEZ LERET\n8 66,49\nT4\n00:11.00\nT4\n01:52.85\n01:52.85\n12 02:06.92\n00:14.07\n9 02:20.49\n00:13.56\n8 02:31.49\n00:11.00\n7 02:42.70\n00:11.21\n9 02:54.23\n00:11.52\n2'54\"20 00:33.74 13,20\n3\n(8)\nGOLD PALACE\nMme L. LENGLART\n9 67,72\nT5\n00:10.87\nT4\n01:53.00\n01:53.00\n13 02:07.41\n00:14.41\n14 02:21.04\n00:13.62\n15 02:31.91\n00:10.87\n15 02:42.87\n00:10.95\n13 02:54.42\n00:11.55\n2'54\"39 00:33.38 24,97\n12\n(13)\nPARABAK\nMme P. MENGES\n10 66,17\nT4\n00:11.06\nT4\n01:52.60\n01:52.60\n9 02:06.86\n00:14.26\n8 02:20.08\n00:13.21\n3 02:31.14\n00:11.06\n3 02:42.44\n00:11.29\n5 02:54.42\n00:11.98\n2'54\"40 00:34.34 35,46\n9\n(9)\nSTELLA MARINA\nMme B. WEBER\n11 67,50\nT5\n00:10.90\nT5\n01:52.73\n01:52.73\n11 02:07.25\n00:14.51\n13 02:20.91\n00:13.66\n13 02:31.98\n00:11.06\n16 02:42.88\n00:10.90\n14 02:54.57\n00:11.69\n2'54\"55 00:33.65 25,74\n5\n(3)\nLEXINGTON GOLD\nMme L. LE GEAY\n12 65,20\nT4\n00:11.18\nT4\n01:52.04\n01:52.04\n3 02:06.51\n00:14.47\n3 02:20.31\n00:13.80\n6 02:31.49\n00:11.18\n8 02:42.81\n00:11.31\n12 02:54.52\n00:11.70\n2'54\"55 00:34.20 8,84\n16\n(5)\nTENDER WINNER\nMme M. ROLLANDO\n13 65,02\nT4\n00:11.23\nT4\n01:52.49\n01:52.49\n8 02:06.80\n00:14.31\n6 02:20.15\n00:13.34\n5 02:31.38\n00:11.23\n5 02:42.70\n00:11.32\n10 02:54.78\n00:12.07\n2'54\"75 00:34.63 21,96\n6\n(11)\nCILANTRO\nMme C. THELIER-MELE\n14 68,00\nT4\n00:10.82\nT4\n01:53.09\n01:53.09\n15 02:07.52\n00:14.43\n15 02:20.93\n00:13.40\n14 02:31.75\n00:10.82\n11 02:42.74\n00:10.99\n11 02:54.94\n00:12.19\n2'54\"92 00:34.01 14,84\n7\n(15)\nQATAR RIVER\nMme R. VALAIS\n15 64,73\nT4\n00:11.24\nT4\n01:52.25\n01:52.25\n5 02:06.61\n00:14.35\n4 02:20.53\n00:13.92\n9 02:31.77\n00:11.24\n12 02:43.13\n00:11.35\n15 02:55.34\n00:12.20\n2'55\"35 00:34.80 39,05\n8\n(4)\nPOWER GIRL\nMme J. LAQUAI\n16 64,51\nT5\n00:11.40\nT4\n01:52.19\n01:52.19\n4 02:06.74\n00:14.54\n5 02:20.47\n00:13.72\n7 02:31.87\n00:11.40\n14 02:43.33\n00:11.46\n16 02:55.71\n00:12.37\n2'55\"68 00:35.24 8,15\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 2,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval AIRA\nJockey Mme J. MAURER\nRang d'arrivée 1\nTemps de parcours 02:53.16 redk : 1'06\"60\nTronçon le plus rapide 00:11.16 (tronçon 600m - 400m)\nVitesse maximale 65,45 (tronçon 400m - 200m)\nVitesse moyenne 54,4\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.45\n00:19.45\n37\n30\n2400m\n2200m\n00:32.96\n00:13.50\n53,4\n30\n2200m\n2000m\n00:46.54\n00:13.58\n55,8\n32\n2000m\n1800m\n00:59.61\n00:13.06\n57,4\n30\n1800m\n1600m\n01:12.44\n00:12.82\n56\n29\n1600m\n1400m\n01:25.56\n00:13.12\n54,8\n29\n1400m\n1200m\n01:38.89\n00:13.32\n53,9\n29\n1200m\n1000m\n01:53.12\n00:14.22\n51,1\n34\n1000m\n800m\n02:07.24\n00:14.12\n50,9\n22\n800m\n600m\n02:19.24\n00:12.00\n59,6\n27\n600m\n400m\n02:30.41\n00:11.16\n64,7\n15\n400m\n200m\n02:41.60\n00:11.18\n63,9\n21\n200m\nARR\n02:53.16\n00:11.55\n62,5\n15\n15\n53,4\n16\n55,8\n14\n57,4\n11\n56\n10\n54,8\n10\n53,9\n10\n51,1\n16\n50,9\n12\n59,6\n1\n64,7\n1\n63,9\n1\n62,5\n1\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 3,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval SHAMSABAD\nJockey Mme M. COLLOMB\nRang d'arrivée 2\nTemps de parcours 02:53.73 redk : 1'06\"80\nTronçon le plus rapide 00:11.04 (tronçon 400m - 200m)\nVitesse maximale 66,35 (tronçon 400m - 200m)\nVitesse moyenne 55\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.49\n00:18.49\n38,7\n26\n2400m\n2200m\n00:31.93\n00:13.44\n54\n32\n2200m\n2000m\n00:45.41\n00:13.47\n56,7\n33\n2000m\n1800m\n00:58.51\n00:13.09\n58,1\n30\n1800m\n1600m\n01:11.28\n00:12.77\n56,6\n28\n1600m\n1400m\n01:24.57\n00:13.28\n54,3\n29\n1400m\n1200m\n01:38.03\n00:13.46\n53,6\n30\n1200m\n1000m\n01:51.92\n00:13.89\n52\n28\n1000m\n800m\n02:06.36\n00:14.43\n52,7\n31\n800m\n600m\n02:20.03\n00:13.67\n56,6\n29\n600m\n400m\n02:31.13\n00:11.09\n65\n26\n400m\n200m\n02:42.18\n00:11.04\n64,9\n24\n200m\nARR\n02:53.73\n00:11.55\n62,5\n28\n1\n54\n1\n56,7\n3\n58,1\n2\n56,6\n1\n54,3\n2\n53,6\n2\n52\n2\n52,7\n2\n56,6\n2\n65\n2\n64,9\n2\n62,5\n2\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 4,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval ALROMY\nJockey Mme L. SALTON\nRang d'arrivée 3\nTemps de parcours 02:53.93 redk : 1'06\"90\nTronçon le plus rapide 00:10.76 (tronçon 400m - 200m)\nVitesse maximale 69,26 (tronçon 400m - 200m)\nVitesse moyenne 54,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.85\n00:18.85\n38,1\n27\n2400m\n2200m\n00:32.48\n00:13.62\n52,9\n35\n2200m\n2000m\n00:45.86\n00:13.37\n55,4\n34\n2000m\n1800m\n00:59.29\n00:13.42\n54,3\n34\n1800m\n1600m\n01:12.28\n00:12.99\n55,8\n32\n1600m\n1400m\n01:25.54\n00:13.25\n54,5\n31\n1400m\n1200m\n01:38.85\n00:13.31\n54\n32\n1200m\n1000m\n01:52.66\n00:13.80\n52,2\n32\n1000m\n800m\n02:07.12\n00:14.46\n52,5\n33\n800m\n600m\n02:20.77\n00:13.64\n56,5\n28\n600m\n400m\n02:31.67\n00:10.89\n66,2\n28\n400m\n200m\n02:42.43\n00:10.76\n67,2\n23\n200m\nARR\n02:53.93\n00:11.50\n62,6\n26\n8\n52,9\n10\n55,4\n8\n54,3\n8\n55,8\n9\n54,5\n9\n54\n9\n52,2\n10\n52,5\n11\n56,5\n12\n66,2\n10\n67,2\n4\n62,6\n3\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 5,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval FAL DARA\nJockey Mme A. BAUDRON\nRang d'arrivée 4\nTemps de parcours 02:53.94 redk : 1'06\"90\nTronçon le plus rapide 00:10.88 (tronçon 600m - 400m)\nVitesse maximale 68,26 (tronçon 600m - 400m)\nVitesse moyenne 54,3\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.97\n00:18.97\n37,8\n30\n2400m\n2200m\n00:32.42\n00:13.44\n53,9\n34\n2200m\n2000m\n00:45.44\n00:13.01\n56,3\n31\n2000m\n1800m\n00:58.75\n00:13.31\n53,8\n33\n1800m\n1600m\n01:11.87\n00:13.11\n54,8\n31\n1600m\n1400m\n01:25.24\n00:13.37\n54\n29\n1400m\n1200m\n01:38.62\n00:13.37\n53,9\n31\n1200m\n1000m\n01:52.46\n00:13.84\n51,9\n32\n1000m\n800m\n02:06.99\n00:14.52\n51,8\n33\n800m\n600m\n02:20.76\n00:13.77\n55,5\n32\n600m\n400m\n02:31.64\n00:10.88\n66,3\n26\n400m\n200m\n02:42.56\n00:10.92\n65,8\n23\n200m\nARR\n02:53.94\n00:11.37\n63,4\n28\n10\n53,9\n8\n56,3\n4\n53,8\n4\n54,8\n7\n54\n7\n53,9\n7\n51,9\n7\n51,8\n10\n55,5\n11\n66,3\n9\n65,8\n7\n63,4\n4\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 6,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval ILLUSTRE BERE\nJockey Mme A. PELTIER\nRang d'arrivée 5\nTemps de parcours 02:54.03 redk : 1'06\"94\nTronçon le plus rapide 00:10.87 (tronçon 600m - 400m)\nVitesse maximale 68,04 (tronçon 600m - 400m)\nVitesse moyenne 54,5\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.06\n00:19.06\n37,7\n28\n2400m\n2200m\n00:32.55\n00:13.49\n53,5\n32\n2200m\n2000m\n00:45.73\n00:13.18\n56\n31\n2000m\n1800m\n00:58.93\n00:13.19\n54,8\n29\n1800m\n1600m\n01:11.81\n00:12.87\n56,3\n30\n1600m\n1400m\n01:25.22\n00:13.41\n53,7\n28\n1400m\n1200m\n01:38.59\n00:13.37\n53,6\n30\n1200m\n1000m\n01:52.43\n00:13.83\n52,4\n32\n1000m\n800m\n02:06.84\n00:14.41\n52,6\n31\n800m\n600m\n02:20.54\n00:13.69\n56,2\n32\n600m\n400m\n02:31.41\n00:10.87\n66,4\n26\n400m\n200m\n02:42.40\n00:10.98\n65,1\n30\n200m\nARR\n02:54.03\n00:11.63\n62,3\n27\n12\n53,5\n11\n56\n7\n54,8\n5\n56,3\n5\n53,7\n6\n53,6\n6\n52,4\n6\n52,6\n7\n56,2\n10\n66,4\n6\n65,1\n3\n62,3\n5\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 7,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval BALGEES TIME\nJockey Mme N. CAPUT\nRang d'arrivée 6\nTemps de parcours 02:54.12 redk : 1'06\"96\nTronçon le plus rapide 00:11.16 (tronçon 400m - 200m)\nVitesse maximale 65,92 (tronçon 400m - 200m)\nVitesse moyenne 54,9\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.58\n00:19.58\n36,6\n30\n2400m\n2200m\n00:32.41\n00:12.82\n56,6\n33\n2200m\n2000m\n00:46.03\n00:13.61\n56,5\n34\n2000m\n1800m\n00:59.81\n00:13.78\n56,7\n45\n1800m\n1600m\n01:11.89\n00:12.07\n60,1\n44\n1600m\n1400m\n01:23.75\n00:11.86\n60,9\n40\n1400m\n1200m\n01:37.52\n00:13.76\n52,4\n34\n1200m\n1000m\n01:51.78\n00:14.25\n50,4\n32\n1000m\n800m\n02:06.29\n00:14.51\n51,8\n31\n800m\n600m\n02:20.13\n00:13.83\n55,6\n33\n600m\n400m\n02:31.36\n00:11.23\n63,9\n27\n400m\n200m\n02:42.53\n00:11.16\n64,7\n27\n200m\nARR\n02:54.12\n00:11.59\n62\n25\n16\n56,6\n7\n56,5\n9\n56,7\n13\n60,1\n8\n60,9\n1\n52,4\n1\n50,4\n1\n51,8\n1\n55,6\n4\n63,9\n4\n64,7\n6\n62\n6\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 8,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval SAMOA\nJockey Mme C. MACCHIERALDO\nRang d'arrivée 7\nTemps de parcours 02:54.15 redk : 1'06\"97\nTronçon le plus rapide 00:05.27 (tronçon 600m - 400m)\nVitesse maximale 69,16 (tronçon 600m - 400m)\nVitesse moyenne 54,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.12\n00:19.12\n37,6\n29\n2400m\n2200m\n00:32.86\n00:13.73\n52,4\n31\n2200m\n2000m\n00:46.74\n00:13.88\n54,3\n32\n2000m\n1800m\n01:00.05\n00:13.30\n55,3\n29\n1800m\n1600m\n01:13.23\n00:13.17\n55,2\n27\n1600m\n1400m\n01:26.20\n00:12.97\n55,2\n27\n1400m\n1200m\n01:39.43\n00:13.22\n54,8\n29\n1200m\n1000m\n01:53.04\n00:13.61\n52,9\n29\n1000m\n800m\n02:07.52\n00:14.48\n52,3\n32\n800m\n600m\n02:26.57\n00:19.04\n59,1\n49\n600m\n400m\n02:31.84\n00:05.27\n68,5\n14\n400m\n200m\n02:42.67\n00:10.83\n66,3\n29\n200m\nARR\n02:54.15\n00:11.47\n62,9\n31\n13\n52,4\n14\n54,3\n16\n55,3\n16\n55,2\n16\n55,2\n16\n54,8\n16\n52,9\n14\n52,3\n16\n59,1\n16\n68,5\n13\n66,3\n8\n62,9\n7\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 9,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval MATGIWELL\nJockey Mme D. LOPEZ LERET\nRang d'arrivée 8\nTemps de parcours 02:54.23 redk : 1'07\"00\nTronçon le plus rapide 00:11.00 (tronçon 600m - 400m)\nVitesse maximale 66,49 (tronçon 600m - 400m)\nVitesse moyenne 54,4\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.21\n00:19.21\n37,5\n23\n2400m\n2200m\n00:32.93\n00:13.71\n52,6\n35\n2200m\n2000m\n00:46.67\n00:13.74\n53,5\n31\n2000m\n1800m\n00:59.96\n00:13.29\n54,3\n33\n1800m\n1600m\n01:12.98\n00:13.02\n55,4\n29\n1600m\n1400m\n01:26.03\n00:13.04\n55,4\n32\n1400m\n1200m\n01:39.19\n00:13.16\n54,5\n26\n1200m\n1000m\n01:52.85\n00:13.65\n53\n32\n1000m\n800m\n02:06.92\n00:14.07\n53,6\n14\n800m\n600m\n02:20.49\n00:13.56\n56,7\n26\n600m\n400m\n02:31.49\n00:11.00\n65,5\n21\n400m\n200m\n02:42.70\n00:11.21\n64,8\n30\n200m\nARR\n02:54.23\n00:11.52\n62,3\n21\n14\n52,6\n15\n53,5\n15\n54,3\n15\n55,4\n15\n55,4\n15\n54,5\n14\n53\n12\n53,6\n9\n56,7\n8\n65,5\n7\n64,8\n9\n62,3\n8\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 10,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval GOLD PALACE\nJockey Mme L. LENGLART\nRang d'arrivée 9\nTemps de parcours 02:54.42 redk : 1'07\"07\nTronçon le plus rapide 00:10.87 (tronçon 600m - 400m)\nVitesse maximale 67,72 (tronçon 400m - 200m)\nVitesse moyenne 54,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.02\n00:19.02\n37,9\n24\n2400m\n2200m\n00:32.60\n00:13.58\n53,2\n30\n2200m\n2000m\n00:46.27\n00:13.66\n54,4\n33\n2000m\n1800m\n00:59.63\n00:13.36\n54,9\n32\n1800m\n1600m\n01:12.73\n00:13.09\n55,4\n31\n1600m\n1400m\n01:25.88\n00:13.14\n54,6\n30\n1400m\n1200m\n01:39.18\n00:13.30\n54,1\n29\n1200m\n1000m\n01:53.00\n00:13.81\n52,3\n31\n1000m\n800m\n02:07.41\n00:14.41\n53,5\n37\n800m\n600m\n02:21.04\n00:13.62\n57,2\n32\n600m\n400m\n02:31.91\n00:10.87\n66,5\n26\n400m\n200m\n02:42.87\n00:10.95\n65,4\n26\n200m\nARR\n02:54.42\n00:11.55\n62,5\n32\n11\n53,2\n12\n54,4\n11\n54,9\n12\n55,4\n13\n54,6\n13\n54,1\n13\n52,3\n13\n53,5\n14\n57,2\n15\n66,5\n15\n65,4\n13\n62,5\n9\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 11,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval PARABAK\nJockey Mme P. MENGES\nRang d'arrivée 10\nTemps de parcours 02:54.42 redk : 1'07\"07\nTronçon le plus rapide 00:11.06 (tronçon 600m - 400m)\nVitesse maximale 66,17 (tronçon 600m - 400m)\nVitesse moyenne 54,8\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.77\n00:18.77\n38,2\n26\n2400m\n2200m\n00:32.43\n00:13.66\n53\n33\n2200m\n2000m\n00:46.30\n00:13.87\n54,8\n33\n2000m\n1800m\n00:59.81\n00:13.50\n55,3\n30\n1800m\n1600m\n01:12.76\n00:12.94\n56,1\n30\n1600m\n1400m\n01:25.80\n00:13.03\n55,1\n31\n1400m\n1200m\n01:39.08\n00:13.28\n54,3\n29\n1200m\n1000m\n01:52.60\n00:13.51\n53,5\n30\n1000m\n800m\n02:06.86\n00:14.26\n54,1\n34\n800m\n600m\n02:20.08\n00:13.21\n59,2\n33\n600m\n400m\n02:31.14\n00:11.06\n65,3\n25\n400m\n200m\n02:42.44\n00:11.29\n63,8\n26\n200m\nARR\n02:54.42\n00:11.98\n60\n34\n6\n53\n9\n54,8\n12\n55,3\n14\n56,1\n14\n55,1\n12\n54,3\n12\n53,5\n9\n54,1\n8\n59,2\n3\n65,3\n3\n63,8\n5\n60\n10\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 12,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval STELLA MARINA\nJockey Mme B. WEBER\nRang d'arrivée 11\nTemps de parcours 02:54.57 redk : 1'07\"13\nTronçon le plus rapide 00:10.90 (tronçon 400m - 200m)\nVitesse maximale 67,50 (tronçon 400m - 200m)\nVitesse moyenne 54,5\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.66\n00:18.66\n38,5\n28\n2400m\n2200m\n00:32.37\n00:13.70\n52,6\n30\n2200m\n2000m\n00:46.06\n00:13.68\n54,7\n32\n2000m\n1800m\n00:59.41\n00:13.35\n55,4\n31\n1800m\n1600m\n01:12.51\n00:13.10\n55,5\n30\n1600m\n1400m\n01:25.63\n00:13.11\n54,8\n28\n1400m\n1200m\n01:38.94\n00:13.30\n54,1\n26\n1200m\n1000m\n01:52.73\n00:13.79\n52,4\n28\n1000m\n800m\n02:07.25\n00:14.51\n52,6\n31\n800m\n600m\n02:20.91\n00:13.66\n57\n31\n600m\n400m\n02:31.98\n00:11.06\n64,8\n26\n400m\n200m\n02:42.88\n00:10.90\n66,1\n23\n200m\nARR\n02:54.57\n00:11.69\n61,6\n27\n3\n52,6\n6\n54,7\n10\n55,4\n9\n55,5\n11\n54,8\n11\n54,1\n11\n52,4\n11\n52,6\n13\n57\n13\n64,8\n16\n66,1\n14\n61,6\n12\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 13,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval LEXINGTON GOLD\nJockey Mme L. LE GEAY\nRang d'arrivée 12\nTemps de parcours 02:54.52 redk : 1'07\"13\nTronçon le plus rapide 00:11.18 (tronçon 600m - 400m)\nVitesse maximale 65,20 (tronçon 600m - 400m)\nVitesse moyenne 54,2\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.70\n00:18.70\n38,5\n27\n2400m\n2200m\n00:32.14\n00:13.44\n53,5\n33\n2200m\n2000m\n00:45.19\n00:13.04\n56,1\n32\n2000m\n1800m\n00:58.31\n00:13.12\n55\n30\n1800m\n1600m\n01:11.35\n00:13.03\n54,9\n29\n1600m\n1400m\n01:24.61\n00:13.25\n54,5\n28\n1400m\n1200m\n01:38.10\n00:13.48\n53,1\n30\n1200m\n1000m\n01:52.04\n00:13.94\n51,9\n31\n1000m\n800m\n02:06.51\n00:14.47\n52,3\n32\n800m\n600m\n02:20.31\n00:13.80\n55,6\n36\n600m\n400m\n02:31.49\n00:11.18\n64\n31\n400m\n200m\n02:42.81\n00:11.31\n64,1\n26\n200m\nARR\n02:54.52\n00:11.70\n61,5\n27\n4\n53,5\n3\n56,1\n1\n55\n1\n54,9\n2\n54,5\n3\n53,1\n3\n51,9\n3\n52,3\n3\n55,6\n6\n64\n8\n64,1\n12\n61,5\n11\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 14,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval TENDER WINNER\nJockey Mme M. ROLLANDO\nRang d'arrivée 13\nTemps de parcours 02:54.78 redk : 1'07\"21\nTronçon le plus rapide 00:11.23 (tronçon 600m - 400m)\nVitesse maximale 65,02 (tronçon 600m - 400m)\nVitesse moyenne 54,4\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.63\n00:18.63\n38,6\n25\n2400m\n2200m\n00:32.19\n00:13.56\n53\n33\n2200m\n2000m\n00:45.58\n00:13.38\n55,4\n31\n2000m\n1800m\n00:58.94\n00:13.36\n54,8\n30\n1800m\n1600m\n01:11.81\n00:12.87\n56,4\n27\n1600m\n1400m\n01:25.30\n00:13.49\n53,5\n28\n1400m\n1200m\n01:38.64\n00:13.33\n53,9\n30\n1200m\n1000m\n01:52.49\n00:13.84\n52\n29\n1000m\n800m\n02:06.80\n00:14.31\n53,4\n33\n800m\n600m\n02:20.15\n00:13.34\n58,5\n33\n600m\n400m\n02:31.38\n00:11.23\n64\n27\n400m\n200m\n02:42.70\n00:11.32\n64,1\n29\n200m\nARR\n02:54.78\n00:12.07\n59,2\n28\n2\n53\n4\n55,4\n5\n54,8\n6\n56,4\n6\n53,5\n8\n53,9\n8\n52\n8\n53,4\n6\n58,5\n5\n64\n5\n64,1\n10\n59,2\n13\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 15,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval CILANTRO\nJockey Mme C. THELIER-MELE\nRang d'arrivée 14\nTemps de parcours 02:54.94 redk : 1'07\"27\nTronçon le plus rapide 00:10.82 (tronçon 600m - 400m)\nVitesse maximale 68,00 (tronçon 600m - 400m)\nVitesse moyenne 54,2\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.91\n00:18.91\n38,1\n28\n2400m\n2200m\n00:32.65\n00:13.74\n52,4\n33\n2200m\n2000m\n00:46.46\n00:13.80\n54,6\n32\n2000m\n1800m\n00:59.43\n00:12.96\n57\n9\n1800m\n1600m\n01:12.65\n00:13.22\n54,1\n17\n1600m\n1400m\n01:25.89\n00:13.23\n54,3\n33\n1400m\n1200m\n01:39.22\n00:13.32\n54,3\n29\n1200m\n1000m\n01:53.09\n00:13.87\n51,7\n30\n1000m\n800m\n02:07.52\n00:14.43\n52,2\n32\n800m\n600m\n02:20.93\n00:13.40\n56,6\n30\n600m\n400m\n02:31.75\n00:10.82\n66,5\n21\n400m\n200m\n02:42.74\n00:10.99\n65,5\n26\n200m\nARR\n02:54.94\n00:12.19\n59\n33\n9\n52,4\n13\n54,6\n13\n57\n10\n54,1\n12\n54,3\n14\n54,3\n15\n51,7\n15\n52,2\n15\n56,6\n14\n66,5\n11\n65,5\n11\n59\n14\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 16,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval QATAR RIVER\nJockey Mme R. VALAIS\nRang d'arrivée 15\nTemps de parcours 02:55.34 redk : 1'07\"44\nTronçon le plus rapide 00:11.24 (tronçon 600m - 400m)\nVitesse maximale 64,73 (tronçon 600m - 400m)\nVitesse moyenne 54,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.71\n00:18.71\n38,5\n28\n2400m\n2200m\n00:32.08\n00:13.36\n53,7\n33\n2200m\n2000m\n00:45.68\n00:13.59\n56,4\n32\n2000m\n1800m\n00:58.95\n00:13.27\n58\n31\n1800m\n1600m\n01:11.56\n00:12.61\n57,7\n32\n1600m\n1400m\n01:24.93\n00:13.36\n54,1\n30\n1400m\n1200m\n01:38.32\n00:13.39\n53,8\n31\n1200m\n1000m\n01:52.25\n00:13.92\n51,8\n31\n1000m\n800m\n02:06.61\n00:14.35\n53,2\n33\n800m\n600m\n02:20.53\n00:13.92\n55,5\n31\n600m\n400m\n02:31.77\n00:11.24\n63,8\n28\n400m\n200m\n02:43.13\n00:11.35\n63,6\n28\n200m\nARR\n02:55.34\n00:12.20\n59\n29\n5\n53,7\n2\n56,4\n6\n58\n7\n57,7\n3\n54,1\n5\n53,8\n5\n51,8\n5\n53,2\n4\n55,5\n9\n63,8\n12\n63,6\n15\n59\n15\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        },
+        {
+          "page": 17,
+          "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval POWER GIRL\nJockey Mme J. LAQUAI\nRang d'arrivée 16\nTemps de parcours 02:55.71 redk : 1'07\"56\nTronçon le plus rapide 00:11.40 (tronçon 600m - 400m)\nVitesse maximale 64,51 (tronçon 400m - 200m)\nVitesse moyenne 53,8\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.83\n00:18.83\n38,2\n27\n2400m\n2200m\n00:32.32\n00:13.49\n53,5\n33\n2200m\n2000m\n00:45.40\n00:13.08\n56,4\n36\n2000m\n1800m\n00:58.57\n00:13.16\n54,5\n29\n1800m\n1600m\n01:11.59\n00:13.02\n55,2\n31\n1600m\n1400m\n01:24.91\n00:13.31\n54,5\n31\n1400m\n1200m\n01:38.32\n00:13.41\n53,6\n33\n1200m\n1000m\n01:52.19\n00:13.87\n51,6\n31\n1000m\n800m\n02:06.74\n00:14.54\n51,9\n32\n800m\n600m\n02:20.47\n00:13.72\n55,4\n33\n600m\n400m\n02:31.87\n00:11.40\n63,1\n28\n400m\n200m\n02:43.33\n00:11.46\n63,1\n25\n200m\nARR\n02:55.71\n00:12.37\n58,2\n28\n7\n53,5\n5\n56,4\n2\n54,5\n3\n55,2\n4\n54,5\n4\n53,6\n4\n51,6\n4\n51,9\n5\n55,4\n7\n63,1\n14\n63,1\n16\n58,2\n16\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+        }
+      ]
+    },
     {
       "race_info": {
         "source": "France Galop",
@@ -1398,63 +3560,71 @@
   "pages": [
     {
       "page": 1,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nTronçons de 200m DEP - 1000m 1000m - 800m 800m - 600m 600m - 400m 400m - 200m 200m - ARR\nTemps passage en tête\nDurée du tronçon\n00:51.95\n00:51.95\n01:04.26\n00:12.31\n01:17.08\n00:12.82\n01:29.52\n00:12.43\n01:41.22\n00:11.69\n01:53.08\n00:11.86\nPartant\n(corde) Cheval\nArrivée\nofficielle\nVitesse\nMax\n200m les\nplus rapides T1 T2 T3 T4 T5 T6\nTemps\nofficiel\nDerniers\n600m\nParcouru\nvs. 1er\n1\n(4)\nLORENZO\nT. TRULLIER\n1 63,68\nT6\n00:11.46\nT6\n00:52.53\n00:52.53\n8 01:04.86\n00:12.33\n8 01:17.76\n00:12.89\n7 01:30.10\n00:12.34\n9 01:41.61\n00:11.50\n4 01:53.08\n00:11.46\n1'53\"08 00:35.31\n8\n(13)\nGADZART\nS. PASQUIER\n2 62,14\nT5\n00:11.69\nT5\n00:51.95\n00:51.95\n1 01:04.26\n00:12.31\n1 01:17.08\n00:12.82\n1 01:29.52\n00:12.43\n1 01:41.22\n00:11.69\n1 01:53.15\n00:11.93\n1'53\"15 00:36.06 -2,53\n2\n(5)\nDICTYNNA\nM. LERNER\n3 62,68\nT5\n00:11.57\nT5\n00:52.52\n00:52.52\n7 01:04.78\n00:12.25\n7 01:17.79\n00:13.01\n8 01:29.90\n00:12.10\n6 01:41.47\n00:11.57\n2 01:53.19\n00:11.71\n1'53\"19 00:35.39 2,27\n11\n(8)\nEGERIA\nA. HAMELIN\n4 62,82\nT5\n00:11.61\nT5\n00:52.88\n00:52.88\n10 01:05.13\n00:12.25\n11 01:18.04\n00:12.90\n10 01:30.05\n00:12.01\n7 01:41.66\n00:11.61\n6 01:53.39\n00:11.72\n1'53\"39 00:35.35 0,27\n9\n(9)\nGRACELLO\nL. BOISSEAU\n5 61,78\nT5\n00:11.76\nT5\n00:52.15\n00:52.15\n3 01:04.52\n00:12.37\n3 01:17.39\n00:12.87\n3 01:29.78\n00:12.39\n4 01:41.54\n00:11.76\n3 01:53.43\n00:11.88\n1'53\"43 00:36.03 -2,92\n6\n(3)\nDAME PHEDRE\nT. BACHELOT\n6 62,14\nT5\n00:11.81\nT5\n00:52.30\n00:52.30\n5 01:04.60\n00:12.29\n5 01:17.41\n00:12.81\n4 01:29.86\n00:12.45\n5 01:41.68\n00:11.81\n7 01:53.52\n00:11.84\n00:36.10 -0,73\n3\n(2)\nLUCKY VOWS\nMme C. COLLET-VIDAL\n7 62,24\nT6\n00:11.71\nT6\n00:52.45\n00:52.45\n6 01:04.77\n00:12.32\n6 01:17.66\n00:12.88\n6 01:30.09\n00:12.42\n8 01:41.85\n00:11.76\n9 01:53.57\n00:11.71\n00:35.90 -2,58\n13\n(12)\nFONTANA DI TREVI\nMme F. VALLE SKAR\n8 63,36\nT5\n00:11.50\nT5\n00:53.41\n00:53.41\n14 01:05.77\n00:12.36\n14 01:18.58\n00:12.80\n14 01:30.71\n00:12.13\n14 01:42.21\n00:11.50\n11 01:53.79\n00:11.57\n00:35.20 2,95\n4\n(1)\nFELICIE D'OR\nT. PICCONE\n9 62,03\nT5\n00:11.67\nT5\n00:52.89\n00:52.89\n11 01:05.10\n00:12.20\n9 01:18.03\n00:12.93\n9 01:30.33\n00:12.29\n10 01:42.01\n00:11.67\n10 01:53.87\n00:11.86\n00:35.83 -0,23\n12\n(11)\nDIAMANTE\nR. MANGIONE\n10 61,85\nT6\n00:11.79\nT5\n00:53.08\n00:53.08\n12 01:05.38\n00:12.30\n12 01:18.35\n00:12.96\n13 01:30.44\n00:12.09\n11 01:42.24\n00:11.79\n12 01:54.34\n00:12.09\n00:35.98 1,13\n10\n(14)\nTOOCOOLTOBECOOL\nM. GRANDIN\n11 60,41\nT5\n00:12.09\nT5\n00:52.06\n00:52.06\n2 01:04.35\n00:12.29\n2 01:17.22\n00:12.86\n2 01:29.69\n00:12.47\n2 01:41.79\n00:12.09\n8 01:54.63\n00:12.83\n00:37.40 0,25\n5\n(10)\nARIZONA'S VICTORIA\nP. BAZIRE\n12 61,67\nT5\n00:11.77\nT5\n00:53.21\n00:53.21\n13 01:05.39\n00:12.17\n13 01:18.25\n00:12.86\n12 01:30.48\n00:12.22\n12 01:42.26\n00:11.77\n13 01:54.72\n00:12.45\n00:36.46 -3,60\n14\n(7)\nULTIMO MINUTO\nMme L. BAILS\n13 60,98\nT5\n00:11.90\nT5\n00:52.29\n00:52.29\n4 01:04.53\n00:12.24\n4 01:17.52\n00:12.99\n5 01:29.75\n00:12.22\n3 01:41.65\n00:11.90\n5 01:54.83\n00:13.17\n00:37.30 1,16\n7\n(6)\nLE TROCA\nM.Z . SAHEBJAN\n14 61,70\nT5\n00:11.80\nT5\n00:52.74\n00:52.74\n9 01:05.12\n00:12.37\n10 01:18.17\n00:13.05\n11 01:30.65\n00:12.47\n13 01:42.45\n00:11.80\n14 01:55.14\n00:12.68\n00:36.96 4,03\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nTronçons de 200m DEP - 1000m 1000m - 800m 800m - 600m 600m - 400m 400m - 200m 200m - ARR\nTemps passage en tête\nDurée du tronçon\n01:51.78\n01:51.78\n02:06.29\n00:14.51\n02:19.24\n00:12.95\n02:30.41\n00:11.16\n02:41.60\n00:11.18\n02:53.16\n00:11.55\nPartant\n(corde) Cheval\nArrivée\nofficielle\nVitesse\nMax\n200m les\nplus rapides T1 T2 T3 T4 T5 T6\nTemps\nofficiel\nDerniers\n600m\nParcouru\nvs. 1er\n15\n(12)\nAIRA\nMme J. MAURER\n1 65,45\nT5\n00:11.16\nT4\n01:53.12\n01:53.12\n16 02:07.24\n00:14.12\n12 02:19.24\n00:12.00\n1 02:30.41\n00:11.16\n1 02:41.60\n00:11.18\n1 02:53.16\n00:11.55\n2'53\"16 00:33.91\n1\n(14)\nSHAMSABAD\nMme M. COLLOMB\n2 66,35\nT5\n00:11.04\nT5\n01:51.92\n01:51.92\n2 02:06.36\n00:14.43\n2 02:20.03\n00:13.67\n2 02:31.13\n00:11.09\n2 02:42.18\n00:11.04\n2 02:53.73\n00:11.55\n2'53\"70 00:33.69 34,90\n2\n(7)\nALROMY\nMme L. SALTON\n3 69,26\nT5\n00:10.76\nT5\n01:52.66\n01:52.66\n10 02:07.12\n00:14.46\n11 02:20.77\n00:13.64\n12 02:31.67\n00:10.89\n10 02:42.43\n00:10.76\n4 02:53.93\n00:11.50\n2'53\"95 00:33.16 17,91\n11\n(1)\nFAL DARA\nMme A. BAUDRON\n4 68,26\nT4\n00:10.88\nT4\n01:52.46\n01:52.46\n7 02:06.99\n00:14.52\n10 02:20.76\n00:13.77\n11 02:31.64\n00:10.88\n9 02:42.56\n00:10.92\n7 02:53.94\n00:11.37\n2'53\"96 00:33.18 6,83\n10\n(2)\nILLUSTRE BERE\nMme A. PELTIER\n5 68,04\nT4\n00:10.87\nT4\n01:52.43\n01:52.43\n6 02:06.84\n00:14.41\n7 02:20.54\n00:13.69\n10 02:31.41\n00:10.87\n6 02:42.40\n00:10.98\n3 02:54.03\n00:11.63\n2'54\"05 00:33.49 13,95\n4\n(16)\nBALGEES TIME\nMme N. CAPUT\n6 65,92\nT5\n00:11.16\nT5\n01:51.78\n01:51.78\n1 02:06.29\n00:14.51\n1 02:20.13\n00:13.83\n4 02:31.36\n00:11.23\n4 02:42.53\n00:11.16\n6 02:54.12\n00:11.59\n2'54\"12 00:33.99 38,06\n14\n(10)\nSAMOA\nMme C. MACCHIERALDO\n7 69,16\nT4\n00:05.27\nT4\n01:53.04\n01:53.04\n14 02:07.52\n00:14.48\n16 02:26.57\n00:19.04\n16 02:31.84\n00:05.27\n13 02:42.67\n00:10.83\n8 02:54.15\n00:11.47\n2'54\"14 00:27.58 21,52\n13\n(6)\nMATGIWELL\nMme D. LOPEZ LERET\n8 66,49\nT4\n00:11.00\nT4\n01:52.85\n01:52.85\n12 02:06.92\n00:14.07\n9 02:20.49\n00:13.56\n8 02:31.49\n00:11.00\n7 02:42.70\n00:11.21\n9 02:54.23\n00:11.52\n2'54\"20 00:33.74 13,20\n3\n(8)\nGOLD PALACE\nMme L. LENGLART\n9 67,72\nT5\n00:10.87\nT4\n01:53.00\n01:53.00\n13 02:07.41\n00:14.41\n14 02:21.04\n00:13.62\n15 02:31.91\n00:10.87\n15 02:42.87\n00:10.95\n13 02:54.42\n00:11.55\n2'54\"39 00:33.38 24,97\n12\n(13)\nPARABAK\nMme P. MENGES\n10 66,17\nT4\n00:11.06\nT4\n01:52.60\n01:52.60\n9 02:06.86\n00:14.26\n8 02:20.08\n00:13.21\n3 02:31.14\n00:11.06\n3 02:42.44\n00:11.29\n5 02:54.42\n00:11.98\n2'54\"40 00:34.34 35,46\n9\n(9)\nSTELLA MARINA\nMme B. WEBER\n11 67,50\nT5\n00:10.90\nT5\n01:52.73\n01:52.73\n11 02:07.25\n00:14.51\n13 02:20.91\n00:13.66\n13 02:31.98\n00:11.06\n16 02:42.88\n00:10.90\n14 02:54.57\n00:11.69\n2'54\"55 00:33.65 25,74\n5\n(3)\nLEXINGTON GOLD\nMme L. LE GEAY\n12 65,20\nT4\n00:11.18\nT4\n01:52.04\n01:52.04\n3 02:06.51\n00:14.47\n3 02:20.31\n00:13.80\n6 02:31.49\n00:11.18\n8 02:42.81\n00:11.31\n12 02:54.52\n00:11.70\n2'54\"55 00:34.20 8,84\n16\n(5)\nTENDER WINNER\nMme M. ROLLANDO\n13 65,02\nT4\n00:11.23\nT4\n01:52.49\n01:52.49\n8 02:06.80\n00:14.31\n6 02:20.15\n00:13.34\n5 02:31.38\n00:11.23\n5 02:42.70\n00:11.32\n10 02:54.78\n00:12.07\n2'54\"75 00:34.63 21,96\n6\n(11)\nCILANTRO\nMme C. THELIER-MELE\n14 68,00\nT4\n00:10.82\nT4\n01:53.09\n01:53.09\n15 02:07.52\n00:14.43\n15 02:20.93\n00:13.40\n14 02:31.75\n00:10.82\n11 02:42.74\n00:10.99\n11 02:54.94\n00:12.19\n2'54\"92 00:34.01 14,84\n7\n(15)\nQATAR RIVER\nMme R. VALAIS\n15 64,73\nT4\n00:11.24\nT4\n01:52.25\n01:52.25\n5 02:06.61\n00:14.35\n4 02:20.53\n00:13.92\n9 02:31.77\n00:11.24\n12 02:43.13\n00:11.35\n15 02:55.34\n00:12.20\n2'55\"35 00:34.80 39,05\n8\n(4)\nPOWER GIRL\nMme J. LAQUAI\n16 64,51\nT5\n00:11.40\nT4\n01:52.19\n01:52.19\n4 02:06.74\n00:14.54\n5 02:20.47\n00:13.72\n7 02:31.87\n00:11.40\n14 02:43.33\n00:11.46\n16 02:55.71\n00:12.37\n2'55\"68 00:35.24 8,15\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 2,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval LORENZO\nJockey T. TRULLIER\nRang d'arrivée 1\nTemps de parcours 01:53.08 redk : 1'02\"82\nTronçon le plus rapide 00:11.46 (tronçon 200m - ARR)\nVitesse maximale 63,68 (tronçon 200m - ARR)\nVitesse moyenne 57,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.54\n00:15.54\n47,7\n29\n1600m\n1400m\n00:28.07\n00:12.52\n57,9\n29\n1400m\n1200m\n00:40.31\n00:12.24\n58,6\n27\n1200m\n1000m\n00:52.53\n00:12.21\n59\n27\n1000m\n800m\n01:04.86\n00:12.33\n58,7\n27\n800m\n600m\n01:17.76\n00:12.89\n56,4\n28\n600m\n400m\n01:30.10\n00:12.34\n58,5\n27\n400m\n200m\n01:41.61\n00:11.50\n62,6\n27\n200m\nARR\n01:53.08\n00:11.46\n62,5\n26\n9\n57,9\n8\n58,6\n8\n59\n8\n58,7\n8\n56,4\n7\n58,5\n9\n62,6\n4\n62,5\n1\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval AIRA\nJockey Mme J. MAURER\nRang d'arrivée 1\nTemps de parcours 02:53.16 redk : 1'06\"60\nTronçon le plus rapide 00:11.16 (tronçon 600m - 400m)\nVitesse maximale 65,45 (tronçon 400m - 200m)\nVitesse moyenne 54,4\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.45\n00:19.45\n37\n30\n2400m\n2200m\n00:32.96\n00:13.50\n53,4\n30\n2200m\n2000m\n00:46.54\n00:13.58\n55,8\n32\n2000m\n1800m\n00:59.61\n00:13.06\n57,4\n30\n1800m\n1600m\n01:12.44\n00:12.82\n56\n29\n1600m\n1400m\n01:25.56\n00:13.12\n54,8\n29\n1400m\n1200m\n01:38.89\n00:13.32\n53,9\n29\n1200m\n1000m\n01:53.12\n00:14.22\n51,1\n34\n1000m\n800m\n02:07.24\n00:14.12\n50,9\n22\n800m\n600m\n02:19.24\n00:12.00\n59,6\n27\n600m\n400m\n02:30.41\n00:11.16\n64,7\n15\n400m\n200m\n02:41.60\n00:11.18\n63,9\n21\n200m\nARR\n02:53.16\n00:11.55\n62,5\n15\n15\n53,4\n16\n55,8\n14\n57,4\n11\n56\n10\n54,8\n10\n53,9\n10\n51,1\n16\n50,9\n12\n59,6\n1\n64,7\n1\n63,9\n1\n62,5\n1\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 3,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval GADZART\nJockey S. PASQUIER\nRang d'arrivée 2\nTemps de parcours 01:53.15 redk : 1'02\"86\nTronçon le plus rapide 00:11.69 (tronçon 400m - 200m)\nVitesse maximale 62,14 (tronçon 400m - 200m)\nVitesse moyenne 57,5\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.27\n00:15.27\n48,9\n29\n1600m\n1400m\n00:27.54\n00:12.27\n58,4\n28\n1400m\n1200m\n00:39.73\n00:12.18\n59,2\n27\n1200m\n1000m\n00:51.95\n00:12.21\n58,8\n27\n1000m\n800m\n01:04.26\n00:12.31\n58,2\n28\n800m\n600m\n01:17.08\n00:12.82\n56,2\n28\n600m\n400m\n01:29.52\n00:12.43\n58\n28\n400m\n200m\n01:41.22\n00:11.69\n61,6\n27\n200m\nARR\n01:53.15\n00:11.93\n60,5\n28\n3\n58,4\n1\n59,2\n1\n58,8\n1\n58,2\n1\n56,2\n1\n58\n1\n61,6\n1\n60,5\n2\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval SHAMSABAD\nJockey Mme M. COLLOMB\nRang d'arrivée 2\nTemps de parcours 02:53.73 redk : 1'06\"80\nTronçon le plus rapide 00:11.04 (tronçon 400m - 200m)\nVitesse maximale 66,35 (tronçon 400m - 200m)\nVitesse moyenne 55\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.49\n00:18.49\n38,7\n26\n2400m\n2200m\n00:31.93\n00:13.44\n54\n32\n2200m\n2000m\n00:45.41\n00:13.47\n56,7\n33\n2000m\n1800m\n00:58.51\n00:13.09\n58,1\n30\n1800m\n1600m\n01:11.28\n00:12.77\n56,6\n28\n1600m\n1400m\n01:24.57\n00:13.28\n54,3\n29\n1400m\n1200m\n01:38.03\n00:13.46\n53,6\n30\n1200m\n1000m\n01:51.92\n00:13.89\n52\n28\n1000m\n800m\n02:06.36\n00:14.43\n52,7\n31\n800m\n600m\n02:20.03\n00:13.67\n56,6\n29\n600m\n400m\n02:31.13\n00:11.09\n65\n26\n400m\n200m\n02:42.18\n00:11.04\n64,9\n24\n200m\nARR\n02:53.73\n00:11.55\n62,5\n28\n1\n54\n1\n56,7\n3\n58,1\n2\n56,6\n1\n54,3\n2\n53,6\n2\n52\n2\n52,7\n2\n56,6\n2\n65\n2\n64,9\n2\n62,5\n2\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 4,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval DICTYNNA\nJockey M. LERNER\nRang d'arrivée 3\nTemps de parcours 01:53.19 redk : 1'02\"88\nTronçon le plus rapide 00:11.57 (tronçon 400m - 200m)\nVitesse maximale 62,68 (tronçon 400m - 200m)\nVitesse moyenne 57,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.50\n00:15.50\n48\n30\n1600m\n1400m\n00:27.97\n00:12.47\n57,9\n30\n1400m\n1200m\n00:40.27\n00:12.29\n58,6\n28\n1200m\n1000m\n00:52.52\n00:12.25\n58,7\n27\n1000m\n800m\n01:04.78\n00:12.25\n58,6\n28\n800m\n600m\n01:17.79\n00:13.01\n56,2\n29\n600m\n400m\n01:29.90\n00:12.10\n59,9\n29\n400m\n200m\n01:41.47\n00:11.57\n62,4\n28\n200m\nARR\n01:53.19\n00:11.71\n61,4\n28\n8\n57,9\n7\n58,6\n7\n58,7\n7\n58,6\n7\n56,2\n8\n59,9\n6\n62,4\n2\n61,4\n3\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval ALROMY\nJockey Mme L. SALTON\nRang d'arrivée 3\nTemps de parcours 02:53.93 redk : 1'06\"90\nTronçon le plus rapide 00:10.76 (tronçon 400m - 200m)\nVitesse maximale 69,26 (tronçon 400m - 200m)\nVitesse moyenne 54,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.85\n00:18.85\n38,1\n27\n2400m\n2200m\n00:32.48\n00:13.62\n52,9\n35\n2200m\n2000m\n00:45.86\n00:13.37\n55,4\n34\n2000m\n1800m\n00:59.29\n00:13.42\n54,3\n34\n1800m\n1600m\n01:12.28\n00:12.99\n55,8\n32\n1600m\n1400m\n01:25.54\n00:13.25\n54,5\n31\n1400m\n1200m\n01:38.85\n00:13.31\n54\n32\n1200m\n1000m\n01:52.66\n00:13.80\n52,2\n32\n1000m\n800m\n02:07.12\n00:14.46\n52,5\n33\n800m\n600m\n02:20.77\n00:13.64\n56,5\n28\n600m\n400m\n02:31.67\n00:10.89\n66,2\n28\n400m\n200m\n02:42.43\n00:10.76\n67,2\n23\n200m\nARR\n02:53.93\n00:11.50\n62,6\n26\n8\n52,9\n10\n55,4\n8\n54,3\n8\n55,8\n9\n54,5\n9\n54\n9\n52,2\n10\n52,5\n11\n56,5\n12\n66,2\n10\n67,2\n4\n62,6\n3\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 5,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval EGERIA\nJockey A. HAMELIN\nRang d'arrivée 4\nTemps de parcours 01:53.39 redk : 1'02\"99\nTronçon le plus rapide 00:11.61 (tronçon 400m - 200m)\nVitesse maximale 62,82 (tronçon 400m - 200m)\nVitesse moyenne 57,5\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.69\n00:15.69\n47,4\n30\n1600m\n1400m\n00:28.22\n00:12.52\n57,4\n28\n1400m\n1200m\n00:40.50\n00:12.27\n58,8\n27\n1200m\n1000m\n00:52.88\n00:12.38\n58,4\n28\n1000m\n800m\n01:05.13\n00:12.25\n58,5\n27\n800m\n600m\n01:18.04\n00:12.90\n56,1\n28\n600m\n400m\n01:30.05\n00:12.01\n60,2\n29\n400m\n200m\n01:41.66\n00:11.61\n62,4\n28\n200m\nARR\n01:53.39\n00:11.72\n61,1\n27\n11\n57,4\n11\n58,8\n10\n58,4\n10\n58,5\n11\n56,1\n10\n60,2\n7\n62,4\n6\n61,1\n4\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval FAL DARA\nJockey Mme A. BAUDRON\nRang d'arrivée 4\nTemps de parcours 02:53.94 redk : 1'06\"90\nTronçon le plus rapide 00:10.88 (tronçon 600m - 400m)\nVitesse maximale 68,26 (tronçon 600m - 400m)\nVitesse moyenne 54,3\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.97\n00:18.97\n37,8\n30\n2400m\n2200m\n00:32.42\n00:13.44\n53,9\n34\n2200m\n2000m\n00:45.44\n00:13.01\n56,3\n31\n2000m\n1800m\n00:58.75\n00:13.31\n53,8\n33\n1800m\n1600m\n01:11.87\n00:13.11\n54,8\n31\n1600m\n1400m\n01:25.24\n00:13.37\n54\n29\n1400m\n1200m\n01:38.62\n00:13.37\n53,9\n31\n1200m\n1000m\n01:52.46\n00:13.84\n51,9\n32\n1000m\n800m\n02:06.99\n00:14.52\n51,8\n33\n800m\n600m\n02:20.76\n00:13.77\n55,5\n32\n600m\n400m\n02:31.64\n00:10.88\n66,3\n26\n400m\n200m\n02:42.56\n00:10.92\n65,8\n23\n200m\nARR\n02:53.94\n00:11.37\n63,4\n28\n10\n53,9\n8\n56,3\n4\n53,8\n4\n54,8\n7\n54\n7\n53,9\n7\n51,9\n7\n51,8\n10\n55,5\n11\n66,3\n9\n65,8\n7\n63,4\n4\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 6,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval GRACELLO\nJockey L. BOISSEAU\nRang d'arrivée 5\nTemps de parcours 01:53.43 redk : 1'03\"01\nTronçon le plus rapide 00:11.76 (tronçon 400m - 200m)\nVitesse maximale 61,78 (tronçon 400m - 200m)\nVitesse moyenne 57,3\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.20\n00:15.20\n49\n31\n1600m\n1400m\n00:27.60\n00:12.39\n58,1\n30\n1400m\n1200m\n00:39.94\n00:12.33\n58,2\n30\n1200m\n1000m\n00:52.15\n00:12.21\n58,8\n28\n1000m\n800m\n01:04.52\n00:12.37\n58,2\n29\n800m\n600m\n01:17.39\n00:12.87\n56\n30\n600m\n400m\n01:29.78\n00:12.39\n58,4\n30\n400m\n200m\n01:41.54\n00:11.76\n60,9\n30\n200m\nARR\n01:53.43\n00:11.88\n60,7\n29\n1\n58,1\n2\n58,2\n3\n58,8\n3\n58,2\n3\n56\n3\n58,4\n4\n60,9\n3\n60,7\n5\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval ILLUSTRE BERE\nJockey Mme A. PELTIER\nRang d'arrivée 5\nTemps de parcours 02:54.03 redk : 1'06\"94\nTronçon le plus rapide 00:10.87 (tronçon 600m - 400m)\nVitesse maximale 68,04 (tronçon 600m - 400m)\nVitesse moyenne 54,5\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.06\n00:19.06\n37,7\n28\n2400m\n2200m\n00:32.55\n00:13.49\n53,5\n32\n2200m\n2000m\n00:45.73\n00:13.18\n56\n31\n2000m\n1800m\n00:58.93\n00:13.19\n54,8\n29\n1800m\n1600m\n01:11.81\n00:12.87\n56,3\n30\n1600m\n1400m\n01:25.22\n00:13.41\n53,7\n28\n1400m\n1200m\n01:38.59\n00:13.37\n53,6\n30\n1200m\n1000m\n01:52.43\n00:13.83\n52,4\n32\n1000m\n800m\n02:06.84\n00:14.41\n52,6\n31\n800m\n600m\n02:20.54\n00:13.69\n56,2\n32\n600m\n400m\n02:31.41\n00:10.87\n66,4\n26\n400m\n200m\n02:42.40\n00:10.98\n65,1\n30\n200m\nARR\n02:54.03\n00:11.63\n62,3\n27\n12\n53,5\n11\n56\n7\n54,8\n5\n56,3\n5\n53,7\n6\n53,6\n6\n52,4\n6\n52,6\n7\n56,2\n10\n66,4\n6\n65,1\n3\n62,3\n5\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 7,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval DAME PHEDRE\nJockey T. BACHELOT\nRang d'arrivée 6\nTemps de parcours 01:53.52\nTronçon le plus rapide 00:11.81 (tronçon 400m - 200m)\nVitesse maximale 62,14 (tronçon 400m - 200m)\nVitesse moyenne 57,4\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.33\n00:15.33\n48,4\n30\n1600m\n1400m\n00:27.80\n00:12.46\n58\n28\n1400m\n1200m\n00:40.13\n00:12.33\n58,3\n28\n1200m\n1000m\n00:52.30\n00:12.17\n59,3\n27\n1000m\n800m\n01:04.60\n00:12.29\n58,3\n28\n800m\n600m\n01:17.41\n00:12.81\n56,5\n28\n600m\n400m\n01:29.86\n00:12.45\n57,9\n28\n400m\n200m\n01:41.68\n00:11.81\n61,4\n28\n200m\nARR\n01:53.52\n00:11.84\n60,8\n27\n4\n58\n5\n58,3\n5\n59,3\n5\n58,3\n5\n56,5\n4\n57,9\n5\n61,4\n7\n60,8\n6\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval BALGEES TIME\nJockey Mme N. CAPUT\nRang d'arrivée 6\nTemps de parcours 02:54.12 redk : 1'06\"96\nTronçon le plus rapide 00:11.16 (tronçon 400m - 200m)\nVitesse maximale 65,92 (tronçon 400m - 200m)\nVitesse moyenne 54,9\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.58\n00:19.58\n36,6\n30\n2400m\n2200m\n00:32.41\n00:12.82\n56,6\n33\n2200m\n2000m\n00:46.03\n00:13.61\n56,5\n34\n2000m\n1800m\n00:59.81\n00:13.78\n56,7\n45\n1800m\n1600m\n01:11.89\n00:12.07\n60,1\n44\n1600m\n1400m\n01:23.75\n00:11.86\n60,9\n40\n1400m\n1200m\n01:37.52\n00:13.76\n52,4\n34\n1200m\n1000m\n01:51.78\n00:14.25\n50,4\n32\n1000m\n800m\n02:06.29\n00:14.51\n51,8\n31\n800m\n600m\n02:20.13\n00:13.83\n55,6\n33\n600m\n400m\n02:31.36\n00:11.23\n63,9\n27\n400m\n200m\n02:42.53\n00:11.16\n64,7\n27\n200m\nARR\n02:54.12\n00:11.59\n62\n25\n16\n56,6\n7\n56,5\n9\n56,7\n13\n60,1\n8\n60,9\n1\n52,4\n1\n50,4\n1\n51,8\n1\n55,6\n4\n63,9\n4\n64,7\n6\n62\n6\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 8,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval LUCKY VOWS\nJockey Mme C. COLLET-VIDAL\nRang d'arrivée 7\nTemps de parcours 01:53.57\nTronçon le plus rapide 00:11.71 (tronçon 200m - ARR)\nVitesse maximale 62,24 (tronçon 200m - ARR)\nVitesse moyenne 57,3\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.22\n00:15.22\n48,8\n30\n1600m\n1400m\n00:27.85\n00:12.63\n56,9\n29\n1400m\n1200m\n00:40.25\n00:12.40\n58,1\n29\n1200m\n1000m\n00:52.45\n00:12.20\n58,9\n28\n1000m\n800m\n01:04.77\n00:12.32\n58,6\n28\n800m\n600m\n01:17.66\n00:12.88\n55,5\n30\n600m\n400m\n01:30.09\n00:12.42\n58,5\n29\n400m\n200m\n01:41.85\n00:11.76\n60,9\n29\n200m\nARR\n01:53.57\n00:11.71\n61,7\n29\n2\n56,9\n6\n58,1\n6\n58,9\n6\n58,6\n6\n55,5\n6\n58,5\n8\n60,9\n9\n61,7\n7\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval SAMOA\nJockey Mme C. MACCHIERALDO\nRang d'arrivée 7\nTemps de parcours 02:54.15 redk : 1'06\"97\nTronçon le plus rapide 00:05.27 (tronçon 600m - 400m)\nVitesse maximale 69,16 (tronçon 600m - 400m)\nVitesse moyenne 54,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.12\n00:19.12\n37,6\n29\n2400m\n2200m\n00:32.86\n00:13.73\n52,4\n31\n2200m\n2000m\n00:46.74\n00:13.88\n54,3\n32\n2000m\n1800m\n01:00.05\n00:13.30\n55,3\n29\n1800m\n1600m\n01:13.23\n00:13.17\n55,2\n27\n1600m\n1400m\n01:26.20\n00:12.97\n55,2\n27\n1400m\n1200m\n01:39.43\n00:13.22\n54,8\n29\n1200m\n1000m\n01:53.04\n00:13.61\n52,9\n29\n1000m\n800m\n02:07.52\n00:14.48\n52,3\n32\n800m\n600m\n02:26.57\n00:19.04\n59,1\n49\n600m\n400m\n02:31.84\n00:05.27\n68,5\n14\n400m\n200m\n02:42.67\n00:10.83\n66,3\n29\n200m\nARR\n02:54.15\n00:11.47\n62,9\n31\n13\n52,4\n14\n54,3\n16\n55,3\n16\n55,2\n16\n55,2\n16\n54,8\n16\n52,9\n14\n52,3\n16\n59,1\n16\n68,5\n13\n66,3\n8\n62,9\n7\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 9,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval FONTANA DI TREVI\nJockey Mme F. VALLE SKAR\nRang d'arrivée 8\nTemps de parcours 01:53.79\nTronçon le plus rapide 00:11.50 (tronçon 400m - 200m)\nVitesse maximale 63,36 (tronçon 400m - 200m)\nVitesse moyenne 57,3\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:16.08\n00:16.08\n46,4\n32\n1600m\n1400m\n00:28.64\n00:12.55\n57,2\n29\n1400m\n1200m\n00:40.98\n00:12.33\n58,8\n29\n1200m\n1000m\n00:53.41\n00:12.43\n58\n28\n1000m\n800m\n01:05.77\n00:12.36\n58,5\n28\n800m\n600m\n01:18.58\n00:12.80\n56,7\n29\n600m\n400m\n01:30.71\n00:12.13\n59,6\n28\n400m\n200m\n01:42.21\n00:11.50\n62,6\n28\n200m\nARR\n01:53.79\n00:11.57\n62,4\n28\n14\n57,2\n14\n58,8\n14\n58\n14\n58,5\n14\n56,7\n14\n59,6\n14\n62,6\n11\n62,4\n8\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval MATGIWELL\nJockey Mme D. LOPEZ LERET\nRang d'arrivée 8\nTemps de parcours 02:54.23 redk : 1'07\"00\nTronçon le plus rapide 00:11.00 (tronçon 600m - 400m)\nVitesse maximale 66,49 (tronçon 600m - 400m)\nVitesse moyenne 54,4\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.21\n00:19.21\n37,5\n23\n2400m\n2200m\n00:32.93\n00:13.71\n52,6\n35\n2200m\n2000m\n00:46.67\n00:13.74\n53,5\n31\n2000m\n1800m\n00:59.96\n00:13.29\n54,3\n33\n1800m\n1600m\n01:12.98\n00:13.02\n55,4\n29\n1600m\n1400m\n01:26.03\n00:13.04\n55,4\n32\n1400m\n1200m\n01:39.19\n00:13.16\n54,5\n26\n1200m\n1000m\n01:52.85\n00:13.65\n53\n32\n1000m\n800m\n02:06.92\n00:14.07\n53,6\n14\n800m\n600m\n02:20.49\n00:13.56\n56,7\n26\n600m\n400m\n02:31.49\n00:11.00\n65,5\n21\n400m\n200m\n02:42.70\n00:11.21\n64,8\n30\n200m\nARR\n02:54.23\n00:11.52\n62,3\n21\n14\n52,6\n15\n53,5\n15\n54,3\n15\n55,4\n15\n55,4\n15\n54,5\n14\n53\n12\n53,6\n9\n56,7\n8\n65,5\n7\n64,8\n9\n62,3\n8\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 10,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval FELICIE D'OR\nJockey T. PICCONE\nRang d'arrivée 9\nTemps de parcours 01:53.87\nTronçon le plus rapide 00:11.67 (tronçon 400m - 200m)\nVitesse maximale 62,03 (tronçon 400m - 200m)\nVitesse moyenne 57,2\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.59\n00:15.59\n47,7\n30\n1600m\n1400m\n00:28.08\n00:12.49\n57,7\n29\n1400m\n1200m\n00:40.56\n00:12.48\n57,8\n29\n1200m\n1000m\n00:52.89\n00:12.32\n58,3\n29\n1000m\n800m\n01:05.10\n00:12.20\n58,8\n28\n800m\n600m\n01:18.03\n00:12.93\n55,8\n30\n600m\n400m\n01:30.33\n00:12.29\n59\n30\n400m\n200m\n01:42.01\n00:11.67\n61,8\n29\n200m\nARR\n01:53.87\n00:11.86\n60,8\n28\n10\n57,7\n10\n57,8\n11\n58,3\n11\n58,8\n9\n55,8\n9\n59\n10\n61,8\n10\n60,8\n9\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval GOLD PALACE\nJockey Mme L. LENGLART\nRang d'arrivée 9\nTemps de parcours 02:54.42 redk : 1'07\"07\nTronçon le plus rapide 00:10.87 (tronçon 600m - 400m)\nVitesse maximale 67,72 (tronçon 400m - 200m)\nVitesse moyenne 54,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:19.02\n00:19.02\n37,9\n24\n2400m\n2200m\n00:32.60\n00:13.58\n53,2\n30\n2200m\n2000m\n00:46.27\n00:13.66\n54,4\n33\n2000m\n1800m\n00:59.63\n00:13.36\n54,9\n32\n1800m\n1600m\n01:12.73\n00:13.09\n55,4\n31\n1600m\n1400m\n01:25.88\n00:13.14\n54,6\n30\n1400m\n1200m\n01:39.18\n00:13.30\n54,1\n29\n1200m\n1000m\n01:53.00\n00:13.81\n52,3\n31\n1000m\n800m\n02:07.41\n00:14.41\n53,5\n37\n800m\n600m\n02:21.04\n00:13.62\n57,2\n32\n600m\n400m\n02:31.91\n00:10.87\n66,5\n26\n400m\n200m\n02:42.87\n00:10.95\n65,4\n26\n200m\nARR\n02:54.42\n00:11.55\n62,5\n32\n11\n53,2\n12\n54,4\n11\n54,9\n12\n55,4\n13\n54,6\n13\n54,1\n13\n52,3\n13\n53,5\n14\n57,2\n15\n66,5\n15\n65,4\n13\n62,5\n9\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 11,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval DIAMANTE\nJockey R. MANGIONE\nRang d'arrivée 10\nTemps de parcours 01:54.34\nTronçon le plus rapide 00:11.79 (tronçon 400m - 200m)\nVitesse maximale 61,85 (tronçon 200m - ARR)\nVitesse moyenne 57\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.77\n00:15.77\n47,3\n29\n1600m\n1400m\n00:28.36\n00:12.58\n57,3\n28\n1400m\n1200m\n00:40.76\n00:12.40\n58,1\n27\n1200m\n1000m\n00:53.08\n00:12.31\n58,5\n27\n1000m\n800m\n01:05.38\n00:12.30\n58,7\n26\n800m\n600m\n01:18.35\n00:12.96\n55,7\n28\n600m\n400m\n01:30.44\n00:12.09\n59,9\n27\n400m\n200m\n01:42.24\n00:11.79\n61,1\n27\n200m\nARR\n01:54.34\n00:12.09\n59,5\n26\n12\n57,3\n13\n58,1\n12\n58,5\n12\n58,7\n12\n55,7\n13\n59,9\n11\n61,1\n12\n59,5\n10\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval PARABAK\nJockey Mme P. MENGES\nRang d'arrivée 10\nTemps de parcours 02:54.42 redk : 1'07\"07\nTronçon le plus rapide 00:11.06 (tronçon 600m - 400m)\nVitesse maximale 66,17 (tronçon 600m - 400m)\nVitesse moyenne 54,8\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.77\n00:18.77\n38,2\n26\n2400m\n2200m\n00:32.43\n00:13.66\n53\n33\n2200m\n2000m\n00:46.30\n00:13.87\n54,8\n33\n2000m\n1800m\n00:59.81\n00:13.50\n55,3\n30\n1800m\n1600m\n01:12.76\n00:12.94\n56,1\n30\n1600m\n1400m\n01:25.80\n00:13.03\n55,1\n31\n1400m\n1200m\n01:39.08\n00:13.28\n54,3\n29\n1200m\n1000m\n01:52.60\n00:13.51\n53,5\n30\n1000m\n800m\n02:06.86\n00:14.26\n54,1\n34\n800m\n600m\n02:20.08\n00:13.21\n59,2\n33\n600m\n400m\n02:31.14\n00:11.06\n65,3\n25\n400m\n200m\n02:42.44\n00:11.29\n63,8\n26\n200m\nARR\n02:54.42\n00:11.98\n60\n34\n6\n53\n9\n54,8\n12\n55,3\n14\n56,1\n14\n55,1\n12\n54,3\n12\n53,5\n9\n54,1\n8\n59,2\n3\n65,3\n3\n63,8\n5\n60\n10\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 12,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval TOOCOOLTOBECOOL\nJockey M. GRANDIN\nRang d'arrivée 11\nTemps de parcours 01:54.63\nTronçon le plus rapide 00:12.09 (tronçon 400m - 200m)\nVitesse maximale 60,41 (tronçon 400m - 200m)\nVitesse moyenne 56,8\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.38\n00:15.38\n48,5\n32\n1600m\n1400m\n00:27.61\n00:12.22\n58,9\n30\n1400m\n1200m\n00:39.85\n00:12.24\n58,7\n30\n1200m\n1000m\n00:52.06\n00:12.21\n59,5\n29\n1000m\n800m\n01:04.35\n00:12.29\n57,9\n29\n800m\n600m\n01:17.22\n00:12.86\n56,5\n30\n600m\n400m\n01:29.69\n00:12.47\n58,2\n30\n400m\n200m\n01:41.79\n00:12.09\n59,5\n30\n200m\nARR\n01:54.63\n00:12.83\n56\n30\n5\n58,9\n3\n58,7\n2\n59,5\n2\n57,9\n2\n56,5\n2\n58,2\n2\n59,5\n8\n56\n11\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval STELLA MARINA\nJockey Mme B. WEBER\nRang d'arrivée 11\nTemps de parcours 02:54.57 redk : 1'07\"13\nTronçon le plus rapide 00:10.90 (tronçon 400m - 200m)\nVitesse maximale 67,50 (tronçon 400m - 200m)\nVitesse moyenne 54,5\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.66\n00:18.66\n38,5\n28\n2400m\n2200m\n00:32.37\n00:13.70\n52,6\n30\n2200m\n2000m\n00:46.06\n00:13.68\n54,7\n32\n2000m\n1800m\n00:59.41\n00:13.35\n55,4\n31\n1800m\n1600m\n01:12.51\n00:13.10\n55,5\n30\n1600m\n1400m\n01:25.63\n00:13.11\n54,8\n28\n1400m\n1200m\n01:38.94\n00:13.30\n54,1\n26\n1200m\n1000m\n01:52.73\n00:13.79\n52,4\n28\n1000m\n800m\n02:07.25\n00:14.51\n52,6\n31\n800m\n600m\n02:20.91\n00:13.66\n57\n31\n600m\n400m\n02:31.98\n00:11.06\n64,8\n26\n400m\n200m\n02:42.88\n00:10.90\n66,1\n23\n200m\nARR\n02:54.57\n00:11.69\n61,6\n27\n3\n52,6\n6\n54,7\n10\n55,4\n9\n55,5\n11\n54,8\n11\n54,1\n11\n52,4\n11\n52,6\n13\n57\n13\n64,8\n16\n66,1\n14\n61,6\n12\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 13,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval ARIZONA'S VICTORIA\nJockey P. BAZIRE\nRang d'arrivée 12\nTemps de parcours 01:54.72\nTronçon le plus rapide 00:11.77 (tronçon 400m - 200m)\nVitesse maximale 61,67 (tronçon 400m - 200m)\nVitesse moyenne 56,7\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.92\n00:15.92\n46,7\n32\n1600m\n1400m\n00:28.34\n00:12.41\n57,9\n28\n1400m\n1200m\n00:40.84\n00:12.49\n57,6\n29\n1200m\n1000m\n00:53.21\n00:12.37\n58,2\n29\n1000m\n800m\n01:05.39\n00:12.17\n58,9\n28\n800m\n600m\n01:18.25\n00:12.86\n55,4\n29\n600m\n400m\n01:30.48\n00:12.22\n59,5\n30\n400m\n200m\n01:42.26\n00:11.77\n61,3\n29\n200m\nARR\n01:54.72\n00:12.45\n57,7\n28\n13\n57,9\n12\n57,6\n13\n58,2\n13\n58,9\n13\n55,4\n12\n59,5\n12\n61,3\n13\n57,7\n12\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval LEXINGTON GOLD\nJockey Mme L. LE GEAY\nRang d'arrivée 12\nTemps de parcours 02:54.52 redk : 1'07\"13\nTronçon le plus rapide 00:11.18 (tronçon 600m - 400m)\nVitesse maximale 65,20 (tronçon 600m - 400m)\nVitesse moyenne 54,2\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.70\n00:18.70\n38,5\n27\n2400m\n2200m\n00:32.14\n00:13.44\n53,5\n33\n2200m\n2000m\n00:45.19\n00:13.04\n56,1\n32\n2000m\n1800m\n00:58.31\n00:13.12\n55\n30\n1800m\n1600m\n01:11.35\n00:13.03\n54,9\n29\n1600m\n1400m\n01:24.61\n00:13.25\n54,5\n28\n1400m\n1200m\n01:38.10\n00:13.48\n53,1\n30\n1200m\n1000m\n01:52.04\n00:13.94\n51,9\n31\n1000m\n800m\n02:06.51\n00:14.47\n52,3\n32\n800m\n600m\n02:20.31\n00:13.80\n55,6\n36\n600m\n400m\n02:31.49\n00:11.18\n64\n31\n400m\n200m\n02:42.81\n00:11.31\n64,1\n26\n200m\nARR\n02:54.52\n00:11.70\n61,5\n27\n4\n53,5\n3\n56,1\n1\n55\n1\n54,9\n2\n54,5\n3\n53,1\n3\n51,9\n3\n52,3\n3\n55,6\n6\n64\n8\n64,1\n12\n61,5\n11\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 14,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval ULTIMO MINUTO\nJockey Mme L. BAILS\nRang d'arrivée 13\nTemps de parcours 01:54.83\nTronçon le plus rapide 00:11.90 (tronçon 400m - 200m)\nVitesse maximale 60,98 (tronçon 400m - 200m)\nVitesse moyenne 56,8\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.45\n00:15.45\n48\n30\n1600m\n1400m\n00:27.78\n00:12.33\n58,8\n29\n1400m\n1200m\n00:40.08\n00:12.30\n58,6\n27\n1200m\n1000m\n00:52.29\n00:12.21\n58,9\n27\n1000m\n800m\n01:04.53\n00:12.24\n58,3\n28\n800m\n600m\n01:17.52\n00:12.99\n56,3\n28\n600m\n400m\n01:29.75\n00:12.22\n59,1\n29\n400m\n200m\n01:41.65\n00:11.90\n60,5\n27\n200m\nARR\n01:54.83\n00:13.17\n54,8\n29\n7\n58,8\n4\n58,6\n4\n58,9\n4\n58,3\n4\n56,3\n5\n59,1\n3\n60,5\n5\n54,8\n13\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval TENDER WINNER\nJockey Mme M. ROLLANDO\nRang d'arrivée 13\nTemps de parcours 02:54.78 redk : 1'07\"21\nTronçon le plus rapide 00:11.23 (tronçon 600m - 400m)\nVitesse maximale 65,02 (tronçon 600m - 400m)\nVitesse moyenne 54,4\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.63\n00:18.63\n38,6\n25\n2400m\n2200m\n00:32.19\n00:13.56\n53\n33\n2200m\n2000m\n00:45.58\n00:13.38\n55,4\n31\n2000m\n1800m\n00:58.94\n00:13.36\n54,8\n30\n1800m\n1600m\n01:11.81\n00:12.87\n56,4\n27\n1600m\n1400m\n01:25.30\n00:13.49\n53,5\n28\n1400m\n1200m\n01:38.64\n00:13.33\n53,9\n30\n1200m\n1000m\n01:52.49\n00:13.84\n52\n29\n1000m\n800m\n02:06.80\n00:14.31\n53,4\n33\n800m\n600m\n02:20.15\n00:13.34\n58,5\n33\n600m\n400m\n02:31.38\n00:11.23\n64\n27\n400m\n200m\n02:42.70\n00:11.32\n64,1\n29\n200m\nARR\n02:54.78\n00:12.07\n59,2\n28\n2\n53\n4\n55,4\n5\n54,8\n6\n56,4\n6\n53,5\n8\n53,9\n8\n52\n8\n53,4\n6\n58,5\n5\n64\n5\n64,1\n10\n59,2\n13\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     },
     {
       "page": 15,
-      "text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval LE TROCA\nJockey M.Z . SAHEBJAN\nRang d'arrivée 14\nTemps de parcours 01:55.14\nTronçon le plus rapide 00:11.80 (tronçon 400m - 200m)\nVitesse maximale 61,70 (tronçon 400m - 200m)\nVitesse moyenne 56,7\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.43\n00:15.43\n48,1\n30\n1600m\n1400m\n00:28.07\n00:12.64\n57,3\n30\n1400m\n1200m\n00:40.39\n00:12.31\n58,5\n28\n1200m\n1000m\n00:52.74\n00:12.35\n58,4\n28\n1000m\n800m\n01:05.12\n00:12.37\n58,6\n28\n800m\n600m\n01:18.17\n00:13.05\n56,3\n29\n600m\n400m\n01:30.65\n00:12.47\n57,7\n29\n400m\n200m\n01:42.45\n00:11.80\n61\n28\n200m\nARR\n01:55.14\n00:12.68\n56,7\n29\n6\n57,3\n9\n58,5\n9\n58,4\n9\n58,6\n10\n56,3\n11\n57,7\n13\n61\n14\n56,7\n14\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval CILANTRO\nJockey Mme C. THELIER-MELE\nRang d'arrivée 14\nTemps de parcours 02:54.94 redk : 1'07\"27\nTronçon le plus rapide 00:10.82 (tronçon 600m - 400m)\nVitesse maximale 68,00 (tronçon 600m - 400m)\nVitesse moyenne 54,2\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.91\n00:18.91\n38,1\n28\n2400m\n2200m\n00:32.65\n00:13.74\n52,4\n33\n2200m\n2000m\n00:46.46\n00:13.80\n54,6\n32\n2000m\n1800m\n00:59.43\n00:12.96\n57\n9\n1800m\n1600m\n01:12.65\n00:13.22\n54,1\n17\n1600m\n1400m\n01:25.89\n00:13.23\n54,3\n33\n1400m\n1200m\n01:39.22\n00:13.32\n54,3\n29\n1200m\n1000m\n01:53.09\n00:13.87\n51,7\n30\n1000m\n800m\n02:07.52\n00:14.43\n52,2\n32\n800m\n600m\n02:20.93\n00:13.40\n56,6\n30\n600m\n400m\n02:31.75\n00:10.82\n66,5\n21\n400m\n200m\n02:42.74\n00:10.99\n65,5\n26\n200m\nARR\n02:54.94\n00:12.19\n59\n33\n9\n52,4\n13\n54,6\n13\n57\n10\n54,1\n12\n54,3\n14\n54,3\n15\n51,7\n15\n52,2\n15\n56,6\n14\n66,5\n11\n65,5\n11\n59\n14\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+    },
+    {
+      "page": 16,
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval QATAR RIVER\nJockey Mme R. VALAIS\nRang d'arrivée 15\nTemps de parcours 02:55.34 redk : 1'07\"44\nTronçon le plus rapide 00:11.24 (tronçon 600m - 400m)\nVitesse maximale 64,73 (tronçon 600m - 400m)\nVitesse moyenne 54,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.71\n00:18.71\n38,5\n28\n2400m\n2200m\n00:32.08\n00:13.36\n53,7\n33\n2200m\n2000m\n00:45.68\n00:13.59\n56,4\n32\n2000m\n1800m\n00:58.95\n00:13.27\n58\n31\n1800m\n1600m\n01:11.56\n00:12.61\n57,7\n32\n1600m\n1400m\n01:24.93\n00:13.36\n54,1\n30\n1400m\n1200m\n01:38.32\n00:13.39\n53,8\n31\n1200m\n1000m\n01:52.25\n00:13.92\n51,8\n31\n1000m\n800m\n02:06.61\n00:14.35\n53,2\n33\n800m\n600m\n02:20.53\n00:13.92\n55,5\n31\n600m\n400m\n02:31.77\n00:11.24\n63,8\n28\n400m\n200m\n02:43.13\n00:11.35\n63,6\n28\n200m\nARR\n02:55.34\n00:12.20\n59\n29\n5\n53,7\n2\n56,4\n6\n58\n7\n57,7\n3\n54,1\n5\n53,8\n5\n51,8\n5\n53,2\n4\n55,5\n9\n63,8\n12\n63,6\n15\n59\n15\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
+    },
+    {
+      "page": 17,
+      "text": "Statistiques Tracking\nPARISLONGCHAMP\nC8 - PRIX DES DEESSES - HANDICAP CHALLENGE - 2600m\njeudi 15 mai 2025 - 20:52\nRedk du 1er: 1'06\"60\nCheval POWER GIRL\nJockey Mme J. LAQUAI\nRang d'arrivée 16\nTemps de parcours 02:55.71 redk : 1'07\"56\nTronçon le plus rapide 00:11.40 (tronçon 600m - 400m)\nVitesse maximale 64,51 (tronçon 400m - 200m)\nVitesse moyenne 53,8\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n2400m\n00:18.83\n00:18.83\n38,2\n27\n2400m\n2200m\n00:32.32\n00:13.49\n53,5\n33\n2200m\n2000m\n00:45.40\n00:13.08\n56,4\n36\n2000m\n1800m\n00:58.57\n00:13.16\n54,5\n29\n1800m\n1600m\n01:11.59\n00:13.02\n55,2\n31\n1600m\n1400m\n01:24.91\n00:13.31\n54,5\n31\n1400m\n1200m\n01:38.32\n00:13.41\n53,6\n33\n1200m\n1000m\n01:52.19\n00:13.87\n51,6\n31\n1000m\n800m\n02:06.74\n00:14.54\n51,9\n32\n800m\n600m\n02:20.47\n00:13.72\n55,4\n33\n600m\n400m\n02:31.87\n00:11.40\n63,1\n28\n400m\n200m\n02:43.33\n00:11.46\n63,1\n25\n200m\nARR\n02:55.71\n00:12.37\n58,2\n28\n7\n53,5\n5\n56,4\n2\n54,5\n3\n55,2\n4\n54,5\n4\n53,6\n4\n51,6\n4\n51,9\n5\n55,4\n7\n63,1\n14\n63,1\n16\n58,2\n16\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
     }
   ]
 }
