@@ -1,40 +1,45 @@
-name: Update Galop Races
+name: Update Synthese Data
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
     paths:
-      - 'pdf_input/**'
-  workflow_dispatch:
+      - "tracking_extracted.json"
+      - "races.json"
+      - "race_input.json"
+      - "merge_and_build.py"
+      - "update_races.py"
+      - "pdf_input/**"
 
 permissions:
   contents: write
 
 jobs:
-  run-script:
+  build-synthese:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install pypdf
+      - name: Install dependencies
         run: pip install pypdf
 
-      - name: Update races and tracking data
+      - name: Run race updaters and build data/synthese.json
         run: |
           if [ -f update_races.py ]; then python update_races.py; fi
-          if [ -f extract_tracking.py ]; then python extract_tracking.py; fi
+          if [ -f merge_and_build.py ]; then python merge_and_build.py; fi
 
-      - name: Commit and push updated data
+      - name: Commit and push data/synthese.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --staged --quiet || git commit -m "Auto-update PDF tracking data and races"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "Update data/synthese.json"
+            git push
+          fi
