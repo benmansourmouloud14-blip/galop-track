@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Galop Track</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background: #0f172a;
       color: #f8fafc;
       margin: 0;
-      padding: 12px;
+      padding: 8px;
     }
 
     .header {
@@ -19,50 +23,48 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     h1 {
-      font-size: 1.05rem;
+      font-size: 0.95rem;
       margin: 0;
       color: #38bdf8;
     }
 
     .meta {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       color: #94a3b8;
     }
 
     input[type="search"] {
       width: 100%;
-      max-width: 340px;
-      box-sizing: border-box;
-      padding: 7px 10px;
-      border-radius: 8px;
+      padding: 6px 9px;
+      border-radius: 7px;
       border: 1px solid #334155;
       background: #1e293b;
       color: #f8fafc;
-      margin-bottom: 10px;
-      font-size: 0.85rem;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
     }
 
     .table-wrap {
+      width: 100%;
       overflow-x: auto;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid #334155;
       background: #1e293b;
       -webkit-overflow-scrolling: touch;
     }
 
     table {
-      width: max-content;
-      min-width: 100%;
+      width: 100%;
       border-collapse: collapse;
-      font-size: 0.82rem;
+      font-size: 0.72rem;
     }
 
     th, td {
-      padding: 7px 9px;
+      padding: 6px 5px;
       text-align: center;
       border-bottom: 1px solid #334155;
       white-space: nowrap;
@@ -73,27 +75,34 @@
       background: #020617;
       color: #38bdf8;
       font-weight: 700;
+      position: sticky;
+      top: 0;
     }
 
     tr:hover {
       background: #273549;
+    }
+
+    .empty-row {
+      color: #94a3b8;
+      padding: 14px 8px;
     }
   </style>
 </head>
 <body>
   <div class="header">
     <h1>Galop Track</h1>
-    <div class="meta" id="updatedAt">Chargement...</div>
+    <div class="meta" id="updatedAt">-</div>
   </div>
 
   <input
     type="search"
     id="searchInput"
-    placeholder="Rechercher..."
+    placeholder="Filtrer..."
   />
 
   <div class="table-wrap">
-    <table>
+    <table id="raceTable">
       <thead>
         <tr>
           <th>N°</th>
@@ -112,67 +121,74 @@
 
   <script>
     let allRaces = [];
-    let globalInfo = {};
+    let raceInfo = {};
 
-    function getPosRunText(r) {
-      if (r.pos_run) return String(r.pos_run);
-      if (Array.isArray(r.positions_history) && r.positions_history.length) {
-        return String(r.positions_history[0]);
+    function valOrDash(v) {
+      if (v === undefined || v === null) return "-";
+      const s = String(v).trim();
+      return s === "" ? "-" : s;
+    }
+
+    function getPosRun(r) {
+      if (r.pos_run) return valOrDash(r.pos_run);
+      if (Array.isArray(r.positions_history) && r.positions_history.length > 0) {
+        return valOrDash(r.positions_history[0]);
       }
       return "-";
     }
 
-    function get600mText(r) {
-      if (r.stage_600m && r.stage_600m.time_text) return String(r.stage_600m.time_text);
-      if (r.last_600m) return String(r.last_600m);
+    function get600m(r) {
+      if (r.stage_600m && r.stage_600m.time_text) return valOrDash(r.stage_600m.time_text);
+      if (r.last_600m) return valOrDash(r.last_600m);
       return "-";
     }
 
-    function getDisText(r, info) {
-      return String(r.distance || r.dis_psf || info.distance || "-");
+    function getDis(r, info) {
+      return valOrDash(r.distance || r.dis_psf || info.distance);
     }
 
-    function getDatText(r, info) {
-      return String(r.date || info.date || "-");
+    function getDat(r, info) {
+      return valOrDash(r.date || info.date);
     }
 
-    function getHippText(r, info) {
-      return String(r.track || info.track || "-");
+    function getHipp(r, info) {
+      return valOrDash(r.track || info.track);
     }
 
-    function getJokText(r) {
-      return String(r.jockey || "-");
+    function getJok(r) {
+      return valOrDash(r.jockey);
     }
 
-    function getPosParText(r) {
-      if (r.arr_prt) return String(r.arr_prt);
-      if (r.last_race) return String(r.last_race);
-      return "-";
+    function getPosPar(r) {
+      return valOrDash(r.arr_prt || r.last_race);
     }
 
-    function renderRows(races) {
+    function getNum(r, index) {
+      if (r.horse_num) return valOrDash(r.horse_num);
+      if (r.num) return `#${String(r.num).replace(/^#/, "")}`;
+      return `#${index + 1}`;
+    }
+
+    function renderRows(list) {
       const tbody = document.getElementById("racesBody");
-      if (!races.length) {
-        tbody.innerHTML = '<tr><td colspan="8">-</td></tr>';
+      if (!Array.isArray(list) || list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-row">-</td></tr>';
         return;
       }
 
-      tbody.innerHTML = races
-        .map((r, idx) => {
-          const numVal = r.horse_num || (r.num ? `#${String(r.num).replace(/^#/, "")}` : `#${idx + 1}`);
-          return `
-            <tr>
-              <td>${numVal}</td>
-              <td>${getPosRunText(r)}</td>
-              <td>${get600mText(r)}</td>
-              <td>${getDisText(r, globalInfo)}</td>
-              <td>${getDatText(r, globalInfo)}</td>
-              <td>${getHippText(r, globalInfo)}</td>
-              <td>${getJokText(r)}</td>
-              <td>${getPosParText(r)}</td>
-            </tr>
-          `;
-        })
+      tbody.innerHTML = list
+        .map((r, idx) => `
+          <tr>
+            <td>${getNum(r, idx)}</td>
+            <td>${getPosRun(r)}</td>
+            <td>${get600m(r)}</td>
+            <td>${getDis(r, raceInfo)}</td>
+            <td>${getDat(r, raceInfo)}</td>
+            <td>${getHipp(r, raceInfo)}</td>
+            <td>${getJok(r)}</td>
+            <td>${getPosPar(r)}</td>
+          </tr>
+        `)
         .join("");
     }
 
@@ -182,18 +198,17 @@
         renderRows(allRaces);
         return;
       }
-      const filtered = allRaces.filter((r) =>
+      const filtered = allRaces.filter((r, idx) =>
         [
-          r.num,
-          r.horse_num,
-          getPosRunText(r),
-          get600mText(r),
-          getDisText(r, globalInfo),
-          getDatText(r, globalInfo),
-          getHippText(r, globalInfo),
-          getJokText(r),
-          getPosParText(r),
-        ].some((v) => String(v ?? "").toLowerCase().includes(q))
+          getNum(r, idx),
+          getPosRun(r),
+          get600m(r),
+          getDis(r, raceInfo),
+          getDat(r, raceInfo),
+          getHipp(r, raceInfo),
+          getJok(r),
+          getPosPar(r),
+        ].some((cell) => String(cell).toLowerCase().includes(q))
       );
       renderRows(filtered);
     });
@@ -201,26 +216,31 @@
     async function loadRaces() {
       try {
         const res = await fetch(`races.json?t=${Date.now()}`);
+        if (!res.ok) {
+          allRaces = [];
+          renderRows([]);
+          return;
+        }
         const data = await res.json();
-        globalInfo = data.race_info || {};
+        raceInfo = (data && typeof data.race_info === "object" && data.race_info) || {};
         allRaces = Array.isArray(data.races) ? data.races : [];
 
         const updatedEl = document.getElementById("updatedAt");
-        if (data.updated_at) {
+        if (data && data.updated_at) {
           const dt = new Date(data.updated_at);
-          updatedEl.textContent = dt.toLocaleString("fr-FR");
+          updatedEl.textContent = isNaN(dt.getTime()) ? "-" : dt.toLocaleString("fr-FR");
         } else {
           updatedEl.textContent = "-";
         }
 
         renderRows(allRaces);
-      } catch (err) {
+      } catch (e) {
         document.getElementById("updatedAt").textContent = "-";
-        document.getElementById("racesBody").innerHTML =
-          '<tr><td colspan="8">-</td></tr>';
+        renderRows([]);
       }
     }
 
+    renderRows([]);
     loadRaces();
     setInterval(loadRaces, 60000);
   </script>
