@@ -1,229 +1,143 @@
-import glob
-import json
-import os
-import re
-from pypdf import PdfReader
-
-PDF_DIR = "pdf_input"
-OUTPUT_JSON = "tracking_extracted.json"
-
-TIME_RE = re.compile(r"^\d{2}:\d{2}\.\d{2}$")
-SPEED_RE = re.compile(r"^\d+(?:,\d+)?$")
-INT_RE = re.compile(r"^\d+$")
-POINT_RE = re.compile(r"^(?:DEP|\d+m|ARR)$", re.IGNORECASE)
-
-
-def extract_pages_text(pdf_path: str) -> list[dict]:
-    reader = PdfReader(pdf_path)
-    pages = []
-    for idx, page in enumerate(reader.pages, start=1):
-        txt = page.extract_text() or ""
-        pages.append({"page": idx, "text": txt})
-    return pages
+MONTHS_FR_NUM = {
+    "janvier": 1,
+    "fevrier": 2,
+    "février": 2,
+    "mars": 3,
+    "avril": 4,
+    "mai": 5,
+    "juin": 6,
+    "juillet": 7,
+    "aout": 8,
+    "août": 8,
+    "septembre": 9,
+    "octobre": 10,
+    "novembre": 11,
+    "decembre": 12,
+    "décembre": 12,
+}
 
 
-def parse_race_info(text: str, pdf_filename: str) -> dict:
-    track = None
-    m_track = re.search(
-        r"Statistiques Tracking\s*\n\s*([A-ZÀ-Ÿ\-\s']+?)\s*\n",
-        text,
-        re.MULTILINE,
-    )
-    if m_track:
-        track = m_track.group(1).strip()
-
-    date_val = None
-    m_date = re.search(
-        r"((?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+\d{1,2}\s+[a-zà-ÿ]+\s+\d{4})",
-        text,
-        re.IGNORECASE,
-    )
-    if m_date:
-        date_val = m_date.group(1).strip()
-
-    race_code = None
-    distance = None
-    m_race_dist = re.search(
-        r"\b(C\d+|G\d+|Listed|L)\b.*?(\d{3,4})\s*m",
-        text,
-        re.IGNORECASE | re.DOTALL,
-    )
-    if m_race_dist:
-        race_code = m_race_dist.group(1).upper()
-        distance = int(m_race_dist.group(2))
-
-    return {
-        "source": "France Galop",
-        "pdf": pdf_filename,
-        "date": date_val,
-        "track": track,
-        "race": race_code,
-        "distance": distance,
-    }
-
-
-def parse_horse_numbers_from_page1(page1_text: str) -> dict[str, int]:
-    numbers = {}
-    lines = [re.sub(r"\s+", " ", ln).strip() for ln in page1_text.splitlines() if ln.strip()]
-    for i, ln in enumerate(lines):
-        if re.match(r"^\d{1,2}$", ln) and i + 2 < len(lines):
-            if re.match(r"^\(\d+\)$", lines[i + 1]):
-                horse_name = lines[i + 2].upper()
-                numbers[horse_name] = int(ln)
-    return numbers
-
-
-def parse_segments_from_text(text: str) -> list[dict]:
-    """
-    يستخرج المقاطع من الكتل العمودية في صفحات tracking لـ France Galop:
-    كل مقطع يظهر بعد "Position en course" كـ:
-    from_pt -> to_pt -> cumulative_time -> segment_time -> avg_speed -> strides
-    """
-    lines = [re.sub(r"\s+", " ", ln).strip() for ln in text.splitlines() if ln.strip()]
-
-    start_idx = 0
-    for idx, ln in enumerate(lines):
-        if ln.lower() == "course" and idx > 0 and lines[idx - 1].lower() == "en":
-            start_idx = idx + 1
-            break
-
-    segments = []
-    i = start_idx
-    n = len(lines)
-
-    while i + 5 < n:
-        p_from = lines[i]
-        p_to = lines[i + 1]
-        t_cum = lines[i + 2]
-        t_seg = lines[i + 3]
-        spd = lines[i + 4]
-        strides = lines[i + 5]
-
-        if (
-            POINT_RE.match(p_from)
-            and POINT_RE.match(p_to)
-            and TIME_RE.match(t_cum)
-            and TIME_RE.match(t_seg)
-            and SPEED_RE.match(spd)
-            and INT_RE.match(strides)
-        ):
-            segments.append({
-                "segment": f"{p_from}-{p_to}",
-                "from": p_from,
-                "to": p_to,
-                "cumulative_time": t_cum,
-                "segment_time": t_seg,
-                "avg_speed": spd,
-                "strides": int(strides),
-            })
-            i += 6
-        else:
-            i += 1
-
-    return segments
-
-
-def parse_horse_page(page_obj: dict, numbers_map: dict[str, int]) -> dict | None:
-    text = page_obj["text"]
-    if "Données de tracking" not in text:
+def _parse_race_date_key(date_val):
+    if not date_val:
+        return None
+    s = str(date_val).strip()
+    if not s or s == "-":
         return None
 
-    m_horse = re.search(r"\bCheval\s+([^\n]+)", text)
-    if not m_horse:
-        return None
+    m_iso = re.search(r"\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b", s)
+    if m_iso:
+        try:
+            return (int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3)))
+        except ValueError:
+            pass
 
-    horse_name = re.sub(r"\s+", " ", m_horse.group(1)).strip()
+    m_dmy = re.search(r"\b(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})\b", s)
+    if m_dmy:
+        try:
+            y_raw = int(m_dmy.group(3))
+            year = 2000 + y_raw if y_raw < 100 else y_raw
+            return (year, int(m_dmy.group(2)), int(m_dmy.group(1)))
+        except ValueError:
+            pass
 
-    m_jockey = re.search(r"\bJockey\s+([^\n]+)", text)
-    jockey = re.sub(r"\s+", " ", m_jockey.group(1)).strip() if m_jockey else None
+    m_fr = re.search(r"\b(\d{1,2})\s+([A-Za-zÀ-ÖØ-öø-ÿ]+)\s+(\d{4})\b", s)
+    if m_fr:
+        month = MONTHS_FR_NUM.get(m_fr.group(2).lower())
+        if month:
+            try:
+                return (int(m_fr.group(3)), month, int(m_fr.group(1)))
+            except ValueError:
+                pass
 
-    m_rank = re.search(r"\bRang d'arrivée\s+(\d+)", text)
-    rank = int(m_rank.group(1)) if m_rank else None
-
-    m_time = re.search(r"\bTemps de parcours\s+([0-9:.]+)", text)
-    official_time = m_time.group(1).strip() if m_time else None
-
-    m_max_spd = re.search(r"\bVitesse maximale\s+([0-9,.\s]+)", text)
-    max_speed = None
-    if m_max_spd:
-        m_num = re.search(r"(\d+[,\.]\d+)", m_max_spd.group(1))
-        if m_num:
-            max_speed = m_num.group(1)
-
-    m_fast_seg = re.search(r"\bTronçon le plus rapide\s+([0-9:.]+)", text)
-    fastest_segment = m_fast_seg.group(1).strip() if m_fast_seg else None
-
-    segments = parse_segments_from_text(text)
-    number = numbers_map.get(horse_name.upper())
-
-    return {
-        "number": number,
-        "horse": horse_name,
-        "jockey": jockey,
-        "rank": rank,
-        "official_time": official_time,
-        "max_speed": max_speed,
-        "fastest_segment": fastest_segment,
-        "segments": segments,
-        "source_page": page_obj["page"],
-        "original_text": text,
-    }
+    return None
 
 
-def find_pdf_files() -> list[str]:
-    pdfs = []
-    if os.path.isdir(PDF_DIR):
-        pdfs.extend(sorted(glob.glob(os.path.join(PDF_DIR, "*.pdf"))))
-    if not pdfs:
-        pdfs.extend(sorted(glob.glob("*.pdf")))
-    return pdfs
+def _select_latest_race_entry(races_list):
+    best_entry = None
+    best_sort_key = None
 
-
-def main() -> None:
-    pdf_files = find_pdf_files()
-    races = []
-    total_horses = 0
-    total_segments = 0
-
-    for pdf_path in pdf_files:
-        pages = extract_pages_text(pdf_path)
-        if not pages:
+    for idx, entry in enumerate(races_list):
+        if not isinstance(entry, dict):
             continue
+        t_info = entry.get("race_info") if isinstance(entry.get("race_info"), dict) else {}
+        parsed_date = _parse_race_date_key(t_info.get("date"))
+        sort_key = (1 if parsed_date else 0, parsed_date or (0, 0, 0), idx)
 
-        first_text = pages[0]["text"]
-        race_info = parse_race_info(first_text, os.path.basename(pdf_path))
-        numbers_map = parse_horse_numbers_from_page1(first_text)
+        if best_sort_key is None or sort_key >= best_sort_key:
+            best_sort_key = sort_key
+            best_entry = entry
 
-        horses = []
-        for p in pages:
-            horse_data = parse_horse_page(p, numbers_map)
-            if horse_data:
-                horses.append(horse_data)
-                total_horses += 1
-                total_segments += len(horse_data["segments"])
+    return best_entry or {}
 
-        races.append({
-            "race_info": race_info,
-            "horses": horses,
-            "pages": pages,
+
+def load_from_tracking_extracted(tracking_path="tracking_extracted.json"):
+    if not os.path.exists(tracking_path):
+        return None, None
+
+    try:
+        with open(tracking_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception:
+        return None, None
+
+    if not isinstance(data, dict):
+        return None, None
+
+    races_list = data.get("races")
+    if not isinstance(races_list, list) or not races_list:
+        return None, None
+
+    first_race = _select_latest_race_entry(races_list)
+    t_info = first_race.get("race_info") if isinstance(first_race.get("race_info"), dict) else {}
+    t_horses = first_race.get("horses") if isinstance(first_race.get("horses"), list) else []
+
+    if not t_horses:
+        return None, None
+
+    dist_val = t_info.get("distance")
+    distance_str = f"{dist_val}m" if dist_val else "-"
+
+    race_info = {
+        "date": t_info.get("date") or "-",
+        "track": t_info.get("track") or "-",
+        "time": "-",
+        "conditions": f"{t_info.get('source') or 'France Galop'} - {t_info.get('race') or '-'}",
+        "distance": distance_str,
+        "details": "Données de tracking France Galop (200m splits)",
+    }
+
+    mapped_races = []
+    for idx, h in enumerate(t_horses, start=1):
+        if not isinstance(h, dict):
+            continue
+        segments = h.get("segments") if isinstance(h.get("segments"), list) else []
+        rank_val = h.get("rank")
+        total_horses = len(t_horses)
+        arr_prt = f"{rank_val}/{total_horses}" if rank_val else "-"
+        ps_run_ar = _extract_t4_t5_arr(segments, rank_val)
+
+        mapped_races.append({
+            "num": str(h.get("number") or idx),
+            "horse": str(h.get("horse") or "-").strip(),
+            "pos_run": ps_run_ar,
+            "pds": "-",
+            "jockey": str(h.get("jockey") or "-").strip(),
+            "jh": "-",
+            "rest_days": "-",
+            "arr_prt": arr_prt,
+            "rank": rank_val,
+            "official_time": h.get("official_time") or "-",
+            "max_speed": h.get("max_speed") or "-",
+            "fastest_segment": h.get("fastest_segment") or "-",
+            "last_8_races": "-",
+            "last_600m": _sum_last_segments(segments, 3),
+            "last_400m": _sum_last_segments(segments, 2),
+            "last_200m": _sum_last_segments(segments, 1),
+            "positions_history": [],
+            "segments": segments,
         })
 
-    result = {
-        "source": "France Galop",
-        "race_count": len(races),
-        "horse_count": total_horses,
-        "segment_count": total_segments,
-        "races": races,
-        "pages": races[0]["pages"] if races else [],
-    }
+    if not mapped_races:
+        return None, None
 
-    with open(OUTPUT_JSON, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
-
-    print(
-        f"Done: {len(races)} races, {total_horses} horses, {total_segments} segments -> {OUTPUT_JSON}"
-    )
-
-
-if __name__ == "__main__":
-    main()
+    return race_info, mapped_races
