@@ -9,25 +9,44 @@ def clean(value):
     return str(value).strip()
 
 
+def get_races(data):
+    # Format with multiple races
+    if isinstance(data.get("races"), list):
+        return data["races"]
+
+    # Format with one race
+    if isinstance(data.get("horses"), list):
+        return [{
+            "race_info": data.get("race_info", {}),
+            "horses": data["horses"]
+        }]
+
+    return []
+
+
 def make_row(horse):
     segments = horse.get("segments") or []
 
-    segment_text = []
+    segment_lines = []
+
     for seg in segments:
-        segment_text.append(
+        segment_lines.append(
             f'{clean(seg.get("from"))} → '
             f'{clean(seg.get("to"))}: '
-            f'{clean(seg.get("segment_time"))}'
+            f'{clean(seg.get("segment_time"))} '
+            f'(cumul: {clean(seg.get("cumulative_time"))}, '
+            f'vitesse: {clean(seg.get("avg_speed"))})'
         )
 
     details = [
         f'Jockey: {clean(horse.get("jockey"))}',
-        f'Rang: {clean(horse.get("rank"))}',
-        f'Temps: {clean(horse.get("official_time"))}',
-        f'Vitesse max: {clean(horse.get("max_speed"))}',
+        f'Arrivée: {clean(horse.get("rank"))}',
+        f'Temps officiel: {clean(horse.get("official_time"))}',
+        f'Vitesse maximale: {clean(horse.get("max_speed"))}',
         f'Tronçon rapide: {clean(horse.get("fastest_segment"))}',
-        'Segments: ' + (
-            " | ".join(segment_text) if segment_text else "-"
+        'Tracking: ' + (
+            " | ".join(segment_lines)
+            if segment_lines else "-"
         )
     ]
 
@@ -55,56 +74,82 @@ def main():
     with source.open(encoding="utf-8") as f:
         data = json.load(f)
 
-    info = data.get("race_info", {})
-    horses = data.get("horses", [])
+    source_races = get_races(data)
+    output_races = []
 
-    if not horses:
+    for item in source_races:
+        info = item.get("race_info") or {}
+        horses = item.get("horses") or []
+
+        rows = [
+            make_row(h)
+            for h in horses
+            if isinstance(h, dict)
+            and h.get("horse")
+        ]
+
+        if not rows:
+            print(
+                "Skipped race without horse data:",
+                info.get("race", "-")
+            )
+            continue
+
+        race_id = "_".join([
+            clean(info.get("date")),
+            clean(info.get("track")),
+            clean(info.get("race"))
+        ]).replace(" ", "_")
+
+        race = {
+            "id": race_id,
+            "header": {
+                "track": clean(info.get("track")),
+                "date": clean(info.get("date")),
+                "race": clean(info.get("race")),
+                "distance": (
+                    str(info["distance"]) + "m"
+                    if info.get("distance") is not None
+                    else "-"
+                ),
+                "race_type": "-",
+                "surface": "-"
+            },
+            "rows": rows
+        }
+
+        output_races.append(race)
+
+    if not output_races:
         raise ValueError(
-            "Aucun cheval extrait. Synthese non generee."
+            "Aucun cheval valide dans les courses."
         )
 
-    rows = [
-        make_row(h)
-        for h in horses
-        if isinstance(h, dict)
-    ]
+    output_dir = Path("data")
+    output_dir.mkdir(exist_ok=True)
 
-    if not rows:
-        raise ValueError("Aucune ligne valide.")
-
-    race = {
-        "id": clean(info.get("race")),
-        "reunion": clean(info.get("reunion")),
-        "header": {
-            "track": clean(info.get("track")),
-            "date": clean(info.get("date")),
-            "race": clean(info.get("race")),
-            "distance": (
-                str(info["distance"]) + "m"
-                if info.get("distance") else "-"
-            ),
-            "race_type": "-",
-            "surface": "-"
-        },
-        "rows": rows
+    result = {
+        "races": output_races
     }
 
-    output = Path("data")
-    output.mkdir(exist_ok=True)
+    destination = output_dir / "synthese.json"
 
-    with (output / "synthese.json").open(
-        "w", encoding="utf-8"
-    ) as f:
+    with destination.open("w", encoding="utf-8") as f:
         json.dump(
-            {"races": [race]},
+            result,
             f,
             ensure_ascii=False,
             indent=2
         )
 
+    total_horses = sum(
+        len(r["rows"]) for r in output_races
+    )
+
     print("Synthese generated successfully.")
-    print("Horses:", len(rows))
-    print("Output: data/synthese.json")
+    print("Races:", len(output_races))
+    print("Horses:", total_horses)
+    print("Output:", destination)
 
 
 if __name__ == "__main__":
