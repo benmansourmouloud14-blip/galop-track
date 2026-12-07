@@ -1,3 +1,31 @@
 {
-  "races": []
+  "races": [
+    {
+      "track": "PARISLONGCHAMP",
+      "reunion": "R1",
+      "race_code": "C8",
+      "date": "15 mai 2025",
+      "distance": "2600m",
+      "source_pdf": "20250515LON08_last_times_fr.pdf",
+      "horses": []
+    },
+    {
+      "track": "CHANTILLY",
+      "reunion": "R1",
+      "race_code": "C5",
+      "date": "5 décembre 2026",
+      "distance": "1800m",
+      "source_pdf": "20261205CHA05_last_times_fr.pdf",
+      "horses": []
+    },
+    {
+      "track": "-",
+      "reunion": "R1",
+      "race_code": "2026_12_07_0604",
+      "date": "7 décembre 2026",
+      "distance": "800m",
+      "source_pdf": "2026_12_07_0604.pdf",
+      "horses": []
+    }
+  ]
 }
