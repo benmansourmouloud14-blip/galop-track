@@ -1,0 +1,360 @@
+{
+  "races": [
+    {
+      "id": "jeudi_15_mai_2025_PARISLONGCHAMP_C8",
+      "header": {
+        "track": "PARISLONGCHAMP",
+        "date": "jeudi 15 mai 2025",
+        "race": "C8",
+        "distance": "2600m",
+        "race_type": "-",
+        "surface": "-"
+      },
+      "rows": [
+        {
+          "N°": "15",
+          "CHEVAL": "AIRA",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme J. MAURER | Arrivée: 1 | Temps officiel: 02:53.16 | Vitesse maximale: 65,45 | Tronçon rapide: 00:11.16 | Tracking: DEP → 2400m: 00:19.45 (cumul: 00:19.45, vitesse: 37) | 2400m → 2200m: 00:13.50 (cumul: 00:32.96, vitesse: 53,4) | 2200m → 2000m: 00:13.58 (cumul: 00:46.54, vitesse: 55,8) | 2000m → 1800m: 00:13.06 (cumul: 00:59.61, vitesse: 57,4) | 1800m → 1600m: 00:12.82 (cumul: 01:12.44, vitesse: 56) | 1600m → 1400m: 00:13.12 (cumul: 01:25.56, vitesse: 54,8) | 1400m → 1200m: 00:13.32 (cumul: 01:38.89, vitesse: 53,9) | 1200m → 1000m: 00:14.22 (cumul: 01:53.12, vitesse: 51,1) | 1000m → 800m: 00:14.12 (cumul: 02:07.24, vitesse: 50,9) | 800m → 600m: 00:12.00 (cumul: 02:19.24, vitesse: 59,6) | 600m → 400m: 00:11.16 (cumul: 02:30.41, vitesse: 64,7) | 400m → 200m: 00:11.18 (cumul: 02:41.60, vitesse: 63,9) | 200m → ARR: 00:11.55 (cumul: 02:53.16, vitesse: 62,5)"
+        },
+        {
+          "N°": "1",
+          "CHEVAL": "SHAMSABAD",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme M. COLLOMB | Arrivée: 2 | Temps officiel: 02:53.73 | Vitesse maximale: 66,35 | Tronçon rapide: 00:11.04 | Tracking: DEP → 2400m: 00:18.49 (cumul: 00:18.49, vitesse: 38,7) | 2400m → 2200m: 00:13.44 (cumul: 00:31.93, vitesse: 54) | 2200m → 2000m: 00:13.47 (cumul: 00:45.41, vitesse: 56,7) | 2000m → 1800m: 00:13.09 (cumul: 00:58.51, vitesse: 58,1) | 1800m → 1600m: 00:12.77 (cumul: 01:11.28, vitesse: 56,6) | 1600m → 1400m: 00:13.28 (cumul: 01:24.57, vitesse: 54,3) | 1400m → 1200m: 00:13.46 (cumul: 01:38.03, vitesse: 53,6) | 1200m → 1000m: 00:13.89 (cumul: 01:51.92, vitesse: 52) | 1000m → 800m: 00:14.43 (cumul: 02:06.36, vitesse: 52,7) | 800m → 600m: 00:13.67 (cumul: 02:20.03, vitesse: 56,6) | 600m → 400m: 00:11.09 (cumul: 02:31.13, vitesse: 65) | 400m → 200m: 00:11.04 (cumul: 02:42.18, vitesse: 64,9) | 200m → ARR: 00:11.55 (cumul: 02:53.73, vitesse: 62,5)"
+        },
+        {
+          "N°": "2",
+          "CHEVAL": "ALROMY",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme L. SALTON | Arrivée: 3 | Temps officiel: 02:53.93 | Vitesse maximale: 69,26 | Tronçon rapide: 00:10.76 | Tracking: DEP → 2400m: 00:18.85 (cumul: 00:18.85, vitesse: 38,1) | 2400m → 2200m: 00:13.62 (cumul: 00:32.48, vitesse: 52,9) | 2200m → 2000m: 00:13.37 (cumul: 00:45.86, vitesse: 55,4) | 2000m → 1800m: 00:13.42 (cumul: 00:59.29, vitesse: 54,3) | 1800m → 1600m: 00:12.99 (cumul: 01:12.28, vitesse: 55,8) | 1600m → 1400m: 00:13.25 (cumul: 01:25.54, vitesse: 54,5) | 1400m → 1200m: 00:13.31 (cumul: 01:38.85, vitesse: 54) | 1200m → 1000m: 00:13.80 (cumul: 01:52.66, vitesse: 52,2) | 1000m → 800m: 00:14.46 (cumul: 02:07.12, vitesse: 52,5) | 800m → 600m: 00:13.64 (cumul: 02:20.77, vitesse: 56,5) | 600m → 400m: 00:10.89 (cumul: 02:31.67, vitesse: 66,2) | 400m → 200m: 00:10.76 (cumul: 02:42.43, vitesse: 67,2) | 200m → ARR: 00:11.50 (cumul: 02:53.93, vitesse: 62,6)"
+        },
+        {
+          "N°": "11",
+          "CHEVAL": "FAL DARA",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme A. BAUDRON | Arrivée: 4 | Temps officiel: 02:53.94 | Vitesse maximale: 68,26 | Tronçon rapide: 00:10.88 | Tracking: DEP → 2400m: 00:18.97 (cumul: 00:18.97, vitesse: 37,8) | 2400m → 2200m: 00:13.44 (cumul: 00:32.42, vitesse: 53,9) | 2200m → 2000m: 00:13.01 (cumul: 00:45.44, vitesse: 56,3) | 2000m → 1800m: 00:13.31 (cumul: 00:58.75, vitesse: 53,8) | 1800m → 1600m: 00:13.11 (cumul: 01:11.87, vitesse: 54,8) | 1600m → 1400m: 00:13.37 (cumul: 01:25.24, vitesse: 54) | 1400m → 1200m: 00:13.37 (cumul: 01:38.62, vitesse: 53,9) | 1200m → 1000m: 00:13.84 (cumul: 01:52.46, vitesse: 51,9) | 1000m → 800m: 00:14.52 (cumul: 02:06.99, vitesse: 51,8) | 800m → 600m: 00:13.77 (cumul: 02:20.76, vitesse: 55,5) | 600m → 400m: 00:10.88 (cumul: 02:31.64, vitesse: 66,3) | 400m → 200m: 00:10.92 (cumul: 02:42.56, vitesse: 65,8) | 200m → ARR: 00:11.37 (cumul: 02:53.94, vitesse: 63,4)"
+        },
+        {
+          "N°": "10",
+          "CHEVAL": "ILLUSTRE BERE",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme A. PELTIER | Arrivée: 5 | Temps officiel: 02:54.03 | Vitesse maximale: 68,04 | Tronçon rapide: 00:10.87 | Tracking: DEP → 2400m: 00:19.06 (cumul: 00:19.06, vitesse: 37,7) | 2400m → 2200m: 00:13.49 (cumul: 00:32.55, vitesse: 53,5) | 2200m → 2000m: 00:13.18 (cumul: 00:45.73, vitesse: 56) | 2000m → 1800m: 00:13.19 (cumul: 00:58.93, vitesse: 54,8) | 1800m → 1600m: 00:12.87 (cumul: 01:11.81, vitesse: 56,3) | 1600m → 1400m: 00:13.41 (cumul: 01:25.22, vitesse: 53,7) | 1400m → 1200m: 00:13.37 (cumul: 01:38.59, vitesse: 53,6) | 1200m → 1000m: 00:13.83 (cumul: 01:52.43, vitesse: 52,4) | 1000m → 800m: 00:14.41 (cumul: 02:06.84, vitesse: 52,6) | 800m → 600m: 00:13.69 (cumul: 02:20.54, vitesse: 56,2) | 600m → 400m: 00:10.87 (cumul: 02:31.41, vitesse: 66,4) | 400m → 200m: 00:10.98 (cumul: 02:42.40, vitesse: 65,1) | 200m → ARR: 00:11.63 (cumul: 02:54.03, vitesse: 62,3)"
+        },
+        {
+          "N°": "4",
+          "CHEVAL": "BALGEES TIME",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme N. CAPUT | Arrivée: 6 | Temps officiel: 02:54.12 | Vitesse maximale: 65,92 | Tronçon rapide: 00:11.16 | Tracking: DEP → 2400m: 00:19.58 (cumul: 00:19.58, vitesse: 36,6) | 2400m → 2200m: 00:12.82 (cumul: 00:32.41, vitesse: 56,6) | 2200m → 2000m: 00:13.61 (cumul: 00:46.03, vitesse: 56,5) | 2000m → 1800m: 00:13.78 (cumul: 00:59.81, vitesse: 56,7) | 1800m → 1600m: 00:12.07 (cumul: 01:11.89, vitesse: 60,1) | 1600m → 1400m: 00:11.86 (cumul: 01:23.75, vitesse: 60,9) | 1400m → 1200m: 00:13.76 (cumul: 01:37.52, vitesse: 52,4) | 1200m → 1000m: 00:14.25 (cumul: 01:51.78, vitesse: 50,4) | 1000m → 800m: 00:14.51 (cumul: 02:06.29, vitesse: 51,8) | 800m → 600m: 00:13.83 (cumul: 02:20.13, vitesse: 55,6) | 600m → 400m: 00:11.23 (cumul: 02:31.36, vitesse: 63,9) | 400m → 200m: 00:11.16 (cumul: 02:42.53, vitesse: 64,7) | 200m → ARR: 00:11.59 (cumul: 02:54.12, vitesse: 62)"
+        },
+        {
+          "N°": "14",
+          "CHEVAL": "SAMOA",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme C. MACCHIERALDO | Arrivée: 7 | Temps officiel: 02:54.15 | Vitesse maximale: 69,16 | Tronçon rapide: 00:05.27 | Tracking: DEP → 2400m: 00:19.12 (cumul: 00:19.12, vitesse: 37,6) | 2400m → 2200m: 00:13.73 (cumul: 00:32.86, vitesse: 52,4) | 2200m → 2000m: 00:13.88 (cumul: 00:46.74, vitesse: 54,3) | 2000m → 1800m: 00:13.30 (cumul: 01:00.05, vitesse: 55,3) | 1800m → 1600m: 00:13.17 (cumul: 01:13.23, vitesse: 55,2) | 1600m → 1400m: 00:12.97 (cumul: 01:26.20, vitesse: 55,2) | 1400m → 1200m: 00:13.22 (cumul: 01:39.43, vitesse: 54,8) | 1200m → 1000m: 00:13.61 (cumul: 01:53.04, vitesse: 52,9) | 1000m → 800m: 00:14.48 (cumul: 02:07.52, vitesse: 52,3) | 800m → 600m: 00:19.04 (cumul: 02:26.57, vitesse: 59,1) | 600m → 400m: 00:05.27 (cumul: 02:31.84, vitesse: 68,5) | 400m → 200m: 00:10.83 (cumul: 02:42.67, vitesse: 66,3) | 200m → ARR: 00:11.47 (cumul: 02:54.15, vitesse: 62,9)"
+        },
+        {
+          "N°": "13",
+          "CHEVAL": "MATGIWELL",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme D. LOPEZ LERET | Arrivée: 8 | Temps officiel: 02:54.23 | Vitesse maximale: 66,49 | Tronçon rapide: 00:11.00 | Tracking: DEP → 2400m: 00:19.21 (cumul: 00:19.21, vitesse: 37,5) | 2400m → 2200m: 00:13.71 (cumul: 00:32.93, vitesse: 52,6) | 2200m → 2000m: 00:13.74 (cumul: 00:46.67, vitesse: 53,5) | 2000m → 1800m: 00:13.29 (cumul: 00:59.96, vitesse: 54,3) | 1800m → 1600m: 00:13.02 (cumul: 01:12.98, vitesse: 55,4) | 1600m → 1400m: 00:13.04 (cumul: 01:26.03, vitesse: 55,4) | 1400m → 1200m: 00:13.16 (cumul: 01:39.19, vitesse: 54,5) | 1200m → 1000m: 00:13.65 (cumul: 01:52.85, vitesse: 53) | 1000m → 800m: 00:14.07 (cumul: 02:06.92, vitesse: 53,6) | 800m → 600m: 00:13.56 (cumul: 02:20.49, vitesse: 56,7) | 600m → 400m: 00:11.00 (cumul: 02:31.49, vitesse: 65,5) | 400m → 200m: 00:11.21 (cumul: 02:42.70, vitesse: 64,8) | 200m → ARR: 00:11.52 (cumul: 02:54.23, vitesse: 62,3)"
+        },
+        {
+          "N°": "3",
+          "CHEVAL": "GOLD PALACE",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme L. LENGLART | Arrivée: 9 | Temps officiel: 02:54.42 | Vitesse maximale: 67,72 | Tronçon rapide: 00:10.87 | Tracking: DEP → 2400m: 00:19.02 (cumul: 00:19.02, vitesse: 37,9) | 2400m → 2200m: 00:13.58 (cumul: 00:32.60, vitesse: 53,2) | 2200m → 2000m: 00:13.66 (cumul: 00:46.27, vitesse: 54,4) | 2000m → 1800m: 00:13.36 (cumul: 00:59.63, vitesse: 54,9) | 1800m → 1600m: 00:13.09 (cumul: 01:12.73, vitesse: 55,4) | 1600m → 1400m: 00:13.14 (cumul: 01:25.88, vitesse: 54,6) | 1400m → 1200m: 00:13.30 (cumul: 01:39.18, vitesse: 54,1) | 1200m → 1000m: 00:13.81 (cumul: 01:53.00, vitesse: 52,3) | 1000m → 800m: 00:14.41 (cumul: 02:07.41, vitesse: 53,5) | 800m → 600m: 00:13.62 (cumul: 02:21.04, vitesse: 57,2) | 600m → 400m: 00:10.87 (cumul: 02:31.91, vitesse: 66,5) | 400m → 200m: 00:10.95 (cumul: 02:42.87, vitesse: 65,4) | 200m → ARR: 00:11.55 (cumul: 02:54.42, vitesse: 62,5)"
+        },
+        {
+          "N°": "12",
+          "CHEVAL": "PARABAK",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme P. MENGES | Arrivée: 10 | Temps officiel: 02:54.42 | Vitesse maximale: 66,17 | Tronçon rapide: 00:11.06 | Tracking: DEP → 2400m: 00:18.77 (cumul: 00:18.77, vitesse: 38,2) | 2400m → 2200m: 00:13.66 (cumul: 00:32.43, vitesse: 53) | 2200m → 2000m: 00:13.87 (cumul: 00:46.30, vitesse: 54,8) | 2000m → 1800m: 00:13.50 (cumul: 00:59.81, vitesse: 55,3) | 1800m → 1600m: 00:12.94 (cumul: 01:12.76, vitesse: 56,1) | 1600m → 1400m: 00:13.03 (cumul: 01:25.80, vitesse: 55,1) | 1400m → 1200m: 00:13.28 (cumul: 01:39.08, vitesse: 54,3) | 1200m → 1000m: 00:13.51 (cumul: 01:52.60, vitesse: 53,5) | 1000m → 800m: 00:14.26 (cumul: 02:06.86, vitesse: 54,1) | 800m → 600m: 00:13.21 (cumul: 02:20.08, vitesse: 59,2) | 600m → 400m: 00:11.06 (cumul: 02:31.14, vitesse: 65,3) | 400m → 200m: 00:11.29 (cumul: 02:42.44, vitesse: 63,8) | 200m → ARR: 00:11.98 (cumul: 02:54.42, vitesse: 60)"
+        },
+        {
+          "N°": "9",
+          "CHEVAL": "STELLA MARINA",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme B. WEBER | Arrivée: 11 | Temps officiel: 02:54.57 | Vitesse maximale: 67,50 | Tronçon rapide: 00:10.90 | Tracking: DEP → 2400m: 00:18.66 (cumul: 00:18.66, vitesse: 38,5) | 2400m → 2200m: 00:13.70 (cumul: 00:32.37, vitesse: 52,6) | 2200m → 2000m: 00:13.68 (cumul: 00:46.06, vitesse: 54,7) | 2000m → 1800m: 00:13.35 (cumul: 00:59.41, vitesse: 55,4) | 1800m → 1600m: 00:13.10 (cumul: 01:12.51, vitesse: 55,5) | 1600m → 1400m: 00:13.11 (cumul: 01:25.63, vitesse: 54,8) | 1400m → 1200m: 00:13.30 (cumul: 01:38.94, vitesse: 54,1) | 1200m → 1000m: 00:13.79 (cumul: 01:52.73, vitesse: 52,4) | 1000m → 800m: 00:14.51 (cumul: 02:07.25, vitesse: 52,6) | 800m → 600m: 00:13.66 (cumul: 02:20.91, vitesse: 57) | 600m → 400m: 00:11.06 (cumul: 02:31.98, vitesse: 64,8) | 400m → 200m: 00:10.90 (cumul: 02:42.88, vitesse: 66,1) | 200m → ARR: 00:11.69 (cumul: 02:54.57, vitesse: 61,6)"
+        },
+        {
+          "N°": "5",
+          "CHEVAL": "LEXINGTON GOLD",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme L. LE GEAY | Arrivée: 12 | Temps officiel: 02:54.52 | Vitesse maximale: 65,20 | Tronçon rapide: 00:11.18 | Tracking: DEP → 2400m: 00:18.70 (cumul: 00:18.70, vitesse: 38,5) | 2400m → 2200m: 00:13.44 (cumul: 00:32.14, vitesse: 53,5) | 2200m → 2000m: 00:13.04 (cumul: 00:45.19, vitesse: 56,1) | 2000m → 1800m: 00:13.12 (cumul: 00:58.31, vitesse: 55) | 1800m → 1600m: 00:13.03 (cumul: 01:11.35, vitesse: 54,9) | 1600m → 1400m: 00:13.25 (cumul: 01:24.61, vitesse: 54,5) | 1400m → 1200m: 00:13.48 (cumul: 01:38.10, vitesse: 53,1) | 1200m → 1000m: 00:13.94 (cumul: 01:52.04, vitesse: 51,9) | 1000m → 800m: 00:14.47 (cumul: 02:06.51, vitesse: 52,3) | 800m → 600m: 00:13.80 (cumul: 02:20.31, vitesse: 55,6) | 600m → 400m: 00:11.18 (cumul: 02:31.49, vitesse: 64) | 400m → 200m: 00:11.31 (cumul: 02:42.81, vitesse: 64,1) | 200m → ARR: 00:11.70 (cumul: 02:54.52, vitesse: 61,5)"
+        },
+        {
+          "N°": "16",
+          "CHEVAL": "TENDER WINNER",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme M. ROLLANDO | Arrivée: 13 | Temps officiel: 02:54.78 | Vitesse maximale: 65,02 | Tronçon rapide: 00:11.23 | Tracking: DEP → 2400m: 00:18.63 (cumul: 00:18.63, vitesse: 38,6) | 2400m → 2200m: 00:13.56 (cumul: 00:32.19, vitesse: 53) | 2200m → 2000m: 00:13.38 (cumul: 00:45.58, vitesse: 55,4) | 2000m → 1800m: 00:13.36 (cumul: 00:58.94, vitesse: 54,8) | 1800m → 1600m: 00:12.87 (cumul: 01:11.81, vitesse: 56,4) | 1600m → 1400m: 00:13.49 (cumul: 01:25.30, vitesse: 53,5) | 1400m → 1200m: 00:13.33 (cumul: 01:38.64, vitesse: 53,9) | 1200m → 1000m: 00:13.84 (cumul: 01:52.49, vitesse: 52) | 1000m → 800m: 00:14.31 (cumul: 02:06.80, vitesse: 53,4) | 800m → 600m: 00:13.34 (cumul: 02:20.15, vitesse: 58,5) | 600m → 400m: 00:11.23 (cumul: 02:31.38, vitesse: 64) | 400m → 200m: 00:11.32 (cumul: 02:42.70, vitesse: 64,1) | 200m → ARR: 00:12.07 (cumul: 02:54.78, vitesse: 59,2)"
+        },
+        {
+          "N°": "6",
+          "CHEVAL": "CILANTRO",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme C. THELIER-MELE | Arrivée: 14 | Temps officiel: 02:54.94 | Vitesse maximale: 68,00 | Tronçon rapide: 00:10.82 | Tracking: DEP → 2400m: 00:18.91 (cumul: 00:18.91, vitesse: 38,1) | 2400m → 2200m: 00:13.74 (cumul: 00:32.65, vitesse: 52,4) | 2200m → 2000m: 00:13.80 (cumul: 00:46.46, vitesse: 54,6) | 2000m → 1800m: 00:12.96 (cumul: 00:59.43, vitesse: 57) | 1800m → 1600m: 00:13.22 (cumul: 01:12.65, vitesse: 54,1) | 1600m → 1400m: 00:13.23 (cumul: 01:25.89, vitesse: 54,3) | 1400m → 1200m: 00:13.32 (cumul: 01:39.22, vitesse: 54,3) | 1200m → 1000m: 00:13.87 (cumul: 01:53.09, vitesse: 51,7) | 1000m → 800m: 00:14.43 (cumul: 02:07.52, vitesse: 52,2) | 800m → 600m: 00:13.40 (cumul: 02:20.93, vitesse: 56,6) | 600m → 400m: 00:10.82 (cumul: 02:31.75, vitesse: 66,5) | 400m → 200m: 00:10.99 (cumul: 02:42.74, vitesse: 65,5) | 200m → ARR: 00:12.19 (cumul: 02:54.94, vitesse: 59)"
+        },
+        {
+          "N°": "7",
+          "CHEVAL": "QATAR RIVER",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme R. VALAIS | Arrivée: 15 | Temps officiel: 02:55.34 | Vitesse maximale: 64,73 | Tronçon rapide: 00:11.24 | Tracking: DEP → 2400m: 00:18.71 (cumul: 00:18.71, vitesse: 38,5) | 2400m → 2200m: 00:13.36 (cumul: 00:32.08, vitesse: 53,7) | 2200m → 2000m: 00:13.59 (cumul: 00:45.68, vitesse: 56,4) | 2000m → 1800m: 00:13.27 (cumul: 00:58.95, vitesse: 58) | 1800m → 1600m: 00:12.61 (cumul: 01:11.56, vitesse: 57,7) | 1600m → 1400m: 00:13.36 (cumul: 01:24.93, vitesse: 54,1) | 1400m → 1200m: 00:13.39 (cumul: 01:38.32, vitesse: 53,8) | 1200m → 1000m: 00:13.92 (cumul: 01:52.25, vitesse: 51,8) | 1000m → 800m: 00:14.35 (cumul: 02:06.61, vitesse: 53,2) | 800m → 600m: 00:13.92 (cumul: 02:20.53, vitesse: 55,5) | 600m → 400m: 00:11.24 (cumul: 02:31.77, vitesse: 63,8) | 400m → 200m: 00:11.35 (cumul: 02:43.13, vitesse: 63,6) | 200m → ARR: 00:12.20 (cumul: 02:55.34, vitesse: 59)"
+        },
+        {
+          "N°": "8",
+          "CHEVAL": "POWER GIRL",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme J. LAQUAI | Arrivée: 16 | Temps officiel: 02:55.71 | Vitesse maximale: 64,51 | Tronçon rapide: 00:11.40 | Tracking: DEP → 2400m: 00:18.83 (cumul: 00:18.83, vitesse: 38,2) | 2400m → 2200m: 00:13.49 (cumul: 00:32.32, vitesse: 53,5) | 2200m → 2000m: 00:13.08 (cumul: 00:45.40, vitesse: 56,4) | 2000m → 1800m: 00:13.16 (cumul: 00:58.57, vitesse: 54,5) | 1800m → 1600m: 00:13.02 (cumul: 01:11.59, vitesse: 55,2) | 1600m → 1400m: 00:13.31 (cumul: 01:24.91, vitesse: 54,5) | 1400m → 1200m: 00:13.41 (cumul: 01:38.32, vitesse: 53,6) | 1200m → 1000m: 00:13.87 (cumul: 01:52.19, vitesse: 51,6) | 1000m → 800m: 00:14.54 (cumul: 02:06.74, vitesse: 51,9) | 800m → 600m: 00:13.72 (cumul: 02:20.47, vitesse: 55,4) | 600m → 400m: 00:11.40 (cumul: 02:31.87, vitesse: 63,1) | 400m → 200m: 00:11.46 (cumul: 02:43.33, vitesse: 63,1) | 200m → ARR: 00:12.37 (cumul: 02:55.71, vitesse: 58,2)"
+        }
+      ]
+    },
+    {
+      "id": "samedi_5_décembre_2026_CHANTILLY_C5",
+      "header": {
+        "track": "CHANTILLY",
+        "date": "samedi 5 décembre 2026",
+        "race": "C5",
+        "distance": "1800m",
+        "race_type": "-",
+        "surface": "-"
+      },
+      "rows": [
+        {
+          "N°": "1",
+          "CHEVAL": "LORENZO",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: T. TRULLIER | Arrivée: 1 | Temps officiel: 01:53.08 | Vitesse maximale: 63,68 | Tronçon rapide: 00:11.46 | Tracking: DEP → 1600m: 00:15.54 (cumul: 00:15.54, vitesse: 47,7) | 1600m → 1400m: 00:12.52 (cumul: 00:28.07, vitesse: 57,9) | 1400m → 1200m: 00:12.24 (cumul: 00:40.31, vitesse: 58,6) | 1200m → 1000m: 00:12.21 (cumul: 00:52.53, vitesse: 59) | 1000m → 800m: 00:12.33 (cumul: 01:04.86, vitesse: 58,7) | 800m → 600m: 00:12.89 (cumul: 01:17.76, vitesse: 56,4) | 600m → 400m: 00:12.34 (cumul: 01:30.10, vitesse: 58,5) | 400m → 200m: 00:11.50 (cumul: 01:41.61, vitesse: 62,6) | 200m → ARR: 00:11.46 (cumul: 01:53.08, vitesse: 62,5)"
+        },
+        {
+          "N°": "8",
+          "CHEVAL": "GADZART",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: S. PASQUIER | Arrivée: 2 | Temps officiel: 01:53.15 | Vitesse maximale: 62,14 | Tronçon rapide: 00:11.69 | Tracking: DEP → 1600m: 00:15.27 (cumul: 00:15.27, vitesse: 48,9) | 1600m → 1400m: 00:12.27 (cumul: 00:27.54, vitesse: 58,4) | 1400m → 1200m: 00:12.18 (cumul: 00:39.73, vitesse: 59,2) | 1200m → 1000m: 00:12.21 (cumul: 00:51.95, vitesse: 58,8) | 1000m → 800m: 00:12.31 (cumul: 01:04.26, vitesse: 58,2) | 800m → 600m: 00:12.82 (cumul: 01:17.08, vitesse: 56,2) | 600m → 400m: 00:12.43 (cumul: 01:29.52, vitesse: 58) | 400m → 200m: 00:11.69 (cumul: 01:41.22, vitesse: 61,6) | 200m → ARR: 00:11.93 (cumul: 01:53.15, vitesse: 60,5)"
+        },
+        {
+          "N°": "2",
+          "CHEVAL": "DICTYNNA",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: M. LERNER | Arrivée: 3 | Temps officiel: 01:53.19 | Vitesse maximale: 62,68 | Tronçon rapide: 00:11.57 | Tracking: DEP → 1600m: 00:15.50 (cumul: 00:15.50, vitesse: 48) | 1600m → 1400m: 00:12.47 (cumul: 00:27.97, vitesse: 57,9) | 1400m → 1200m: 00:12.29 (cumul: 00:40.27, vitesse: 58,6) | 1200m → 1000m: 00:12.25 (cumul: 00:52.52, vitesse: 58,7) | 1000m → 800m: 00:12.25 (cumul: 01:04.78, vitesse: 58,6) | 800m → 600m: 00:13.01 (cumul: 01:17.79, vitesse: 56,2) | 600m → 400m: 00:12.10 (cumul: 01:29.90, vitesse: 59,9) | 400m → 200m: 00:11.57 (cumul: 01:41.47, vitesse: 62,4) | 200m → ARR: 00:11.71 (cumul: 01:53.19, vitesse: 61,4)"
+        },
+        {
+          "N°": "11",
+          "CHEVAL": "EGERIA",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: A. HAMELIN | Arrivée: 4 | Temps officiel: 01:53.39 | Vitesse maximale: 62,82 | Tronçon rapide: 00:11.61 | Tracking: DEP → 1600m: 00:15.69 (cumul: 00:15.69, vitesse: 47,4) | 1600m → 1400m: 00:12.52 (cumul: 00:28.22, vitesse: 57,4) | 1400m → 1200m: 00:12.27 (cumul: 00:40.50, vitesse: 58,8) | 1200m → 1000m: 00:12.38 (cumul: 00:52.88, vitesse: 58,4) | 1000m → 800m: 00:12.25 (cumul: 01:05.13, vitesse: 58,5) | 800m → 600m: 00:12.90 (cumul: 01:18.04, vitesse: 56,1) | 600m → 400m: 00:12.01 (cumul: 01:30.05, vitesse: 60,2) | 400m → 200m: 00:11.61 (cumul: 01:41.66, vitesse: 62,4) | 200m → ARR: 00:11.72 (cumul: 01:53.39, vitesse: 61,1)"
+        },
+        {
+          "N°": "9",
+          "CHEVAL": "GRACELLO",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: L. BOISSEAU | Arrivée: 5 | Temps officiel: 01:53.43 | Vitesse maximale: 61,78 | Tronçon rapide: 00:11.76 | Tracking: DEP → 1600m: 00:15.20 (cumul: 00:15.20, vitesse: 49) | 1600m → 1400m: 00:12.39 (cumul: 00:27.60, vitesse: 58,1) | 1400m → 1200m: 00:12.33 (cumul: 00:39.94, vitesse: 58,2) | 1200m → 1000m: 00:12.21 (cumul: 00:52.15, vitesse: 58,8) | 1000m → 800m: 00:12.37 (cumul: 01:04.52, vitesse: 58,2) | 800m → 600m: 00:12.87 (cumul: 01:17.39, vitesse: 56) | 600m → 400m: 00:12.39 (cumul: 01:29.78, vitesse: 58,4) | 400m → 200m: 00:11.76 (cumul: 01:41.54, vitesse: 60,9) | 200m → ARR: 00:11.88 (cumul: 01:53.43, vitesse: 60,7)"
+        },
+        {
+          "N°": "6",
+          "CHEVAL": "DAME PHEDRE",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: T. BACHELOT | Arrivée: 6 | Temps officiel: 01:53.52 | Vitesse maximale: 62,14 | Tronçon rapide: 00:11.81 | Tracking: DEP → 1600m: 00:15.33 (cumul: 00:15.33, vitesse: 48,4) | 1600m → 1400m: 00:12.46 (cumul: 00:27.80, vitesse: 58) | 1400m → 1200m: 00:12.33 (cumul: 00:40.13, vitesse: 58,3) | 1200m → 1000m: 00:12.17 (cumul: 00:52.30, vitesse: 59,3) | 1000m → 800m: 00:12.29 (cumul: 01:04.60, vitesse: 58,3) | 800m → 600m: 00:12.81 (cumul: 01:17.41, vitesse: 56,5) | 600m → 400m: 00:12.45 (cumul: 01:29.86, vitesse: 57,9) | 400m → 200m: 00:11.81 (cumul: 01:41.68, vitesse: 61,4) | 200m → ARR: 00:11.84 (cumul: 01:53.52, vitesse: 60,8)"
+        },
+        {
+          "N°": "3",
+          "CHEVAL": "LUCKY VOWS",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme C. COLLET-VIDAL | Arrivée: 7 | Temps officiel: 01:53.57 | Vitesse maximale: 62,24 | Tronçon rapide: 00:11.71 | Tracking: DEP → 1600m: 00:15.22 (cumul: 00:15.22, vitesse: 48,8) | 1600m → 1400m: 00:12.63 (cumul: 00:27.85, vitesse: 56,9) | 1400m → 1200m: 00:12.40 (cumul: 00:40.25, vitesse: 58,1) | 1200m → 1000m: 00:12.20 (cumul: 00:52.45, vitesse: 58,9) | 1000m → 800m: 00:12.32 (cumul: 01:04.77, vitesse: 58,6) | 800m → 600m: 00:12.88 (cumul: 01:17.66, vitesse: 55,5) | 600m → 400m: 00:12.42 (cumul: 01:30.09, vitesse: 58,5) | 400m → 200m: 00:11.76 (cumul: 01:41.85, vitesse: 60,9) | 200m → ARR: 00:11.71 (cumul: 01:53.57, vitesse: 61,7)"
+        },
+        {
+          "N°": "13",
+          "CHEVAL": "FONTANA DI TREVI",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme F. VALLE SKAR | Arrivée: 8 | Temps officiel: 01:53.79 | Vitesse maximale: 63,36 | Tronçon rapide: 00:11.50 | Tracking: DEP → 1600m: 00:16.08 (cumul: 00:16.08, vitesse: 46,4) | 1600m → 1400m: 00:12.55 (cumul: 00:28.64, vitesse: 57,2) | 1400m → 1200m: 00:12.33 (cumul: 00:40.98, vitesse: 58,8) | 1200m → 1000m: 00:12.43 (cumul: 00:53.41, vitesse: 58) | 1000m → 800m: 00:12.36 (cumul: 01:05.77, vitesse: 58,5) | 800m → 600m: 00:12.80 (cumul: 01:18.58, vitesse: 56,7) | 600m → 400m: 00:12.13 (cumul: 01:30.71, vitesse: 59,6) | 400m → 200m: 00:11.50 (cumul: 01:42.21, vitesse: 62,6) | 200m → ARR: 00:11.57 (cumul: 01:53.79, vitesse: 62,4)"
+        },
+        {
+          "N°": "4",
+          "CHEVAL": "FELICIE D'OR",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: T. PICCONE | Arrivée: 9 | Temps officiel: 01:53.87 | Vitesse maximale: 62,03 | Tronçon rapide: 00:11.67 | Tracking: DEP → 1600m: 00:15.59 (cumul: 00:15.59, vitesse: 47,7) | 1600m → 1400m: 00:12.49 (cumul: 00:28.08, vitesse: 57,7) | 1400m → 1200m: 00:12.48 (cumul: 00:40.56, vitesse: 57,8) | 1200m → 1000m: 00:12.32 (cumul: 00:52.89, vitesse: 58,3) | 1000m → 800m: 00:12.20 (cumul: 01:05.10, vitesse: 58,8) | 800m → 600m: 00:12.93 (cumul: 01:18.03, vitesse: 55,8) | 600m → 400m: 00:12.29 (cumul: 01:30.33, vitesse: 59) | 400m → 200m: 00:11.67 (cumul: 01:42.01, vitesse: 61,8) | 200m → ARR: 00:11.86 (cumul: 01:53.87, vitesse: 60,8)"
+        },
+        {
+          "N°": "12",
+          "CHEVAL": "DIAMANTE",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: R. MANGIONE | Arrivée: 10 | Temps officiel: 01:54.34 | Vitesse maximale: 61,85 | Tronçon rapide: 00:11.79 | Tracking: DEP → 1600m: 00:15.77 (cumul: 00:15.77, vitesse: 47,3) | 1600m → 1400m: 00:12.58 (cumul: 00:28.36, vitesse: 57,3) | 1400m → 1200m: 00:12.40 (cumul: 00:40.76, vitesse: 58,1) | 1200m → 1000m: 00:12.31 (cumul: 00:53.08, vitesse: 58,5) | 1000m → 800m: 00:12.30 (cumul: 01:05.38, vitesse: 58,7) | 800m → 600m: 00:12.96 (cumul: 01:18.35, vitesse: 55,7) | 600m → 400m: 00:12.09 (cumul: 01:30.44, vitesse: 59,9) | 400m → 200m: 00:11.79 (cumul: 01:42.24, vitesse: 61,1) | 200m → ARR: 00:12.09 (cumul: 01:54.34, vitesse: 59,5)"
+        },
+        {
+          "N°": "10",
+          "CHEVAL": "TOOCOOLTOBECOOL",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: M. GRANDIN | Arrivée: 11 | Temps officiel: 01:54.63 | Vitesse maximale: 60,41 | Tronçon rapide: 00:12.09 | Tracking: DEP → 1600m: 00:15.38 (cumul: 00:15.38, vitesse: 48,5) | 1600m → 1400m: 00:12.22 (cumul: 00:27.61, vitesse: 58,9) | 1400m → 1200m: 00:12.24 (cumul: 00:39.85, vitesse: 58,7) | 1200m → 1000m: 00:12.21 (cumul: 00:52.06, vitesse: 59,5) | 1000m → 800m: 00:12.29 (cumul: 01:04.35, vitesse: 57,9) | 800m → 600m: 00:12.86 (cumul: 01:17.22, vitesse: 56,5) | 600m → 400m: 00:12.47 (cumul: 01:29.69, vitesse: 58,2) | 400m → 200m: 00:12.09 (cumul: 01:41.79, vitesse: 59,5) | 200m → ARR: 00:12.83 (cumul: 01:54.63, vitesse: 56)"
+        },
+        {
+          "N°": "5",
+          "CHEVAL": "ARIZONA'S VICTORIA",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: P. BAZIRE | Arrivée: 12 | Temps officiel: 01:54.72 | Vitesse maximale: 61,67 | Tronçon rapide: 00:11.77 | Tracking: DEP → 1600m: 00:15.92 (cumul: 00:15.92, vitesse: 46,7) | 1600m → 1400m: 00:12.41 (cumul: 00:28.34, vitesse: 57,9) | 1400m → 1200m: 00:12.49 (cumul: 00:40.84, vitesse: 57,6) | 1200m → 1000m: 00:12.37 (cumul: 00:53.21, vitesse: 58,2) | 1000m → 800m: 00:12.17 (cumul: 01:05.39, vitesse: 58,9) | 800m → 600m: 00:12.86 (cumul: 01:18.25, vitesse: 55,4) | 600m → 400m: 00:12.22 (cumul: 01:30.48, vitesse: 59,5) | 400m → 200m: 00:11.77 (cumul: 01:42.26, vitesse: 61,3) | 200m → ARR: 00:12.45 (cumul: 01:54.72, vitesse: 57,7)"
+        },
+        {
+          "N°": "14",
+          "CHEVAL": "ULTIMO MINUTO",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: Mme L. BAILS | Arrivée: 13 | Temps officiel: 01:54.83 | Vitesse maximale: 60,98 | Tronçon rapide: 00:11.90 | Tracking: DEP → 1600m: 00:15.45 (cumul: 00:15.45, vitesse: 48) | 1600m → 1400m: 00:12.33 (cumul: 00:27.78, vitesse: 58,8) | 1400m → 1200m: 00:12.30 (cumul: 00:40.08, vitesse: 58,6) | 1200m → 1000m: 00:12.21 (cumul: 00:52.29, vitesse: 58,9) | 1000m → 800m: 00:12.24 (cumul: 01:04.53, vitesse: 58,3) | 800m → 600m: 00:12.99 (cumul: 01:17.52, vitesse: 56,3) | 600m → 400m: 00:12.22 (cumul: 01:29.75, vitesse: 59,1) | 400m → 200m: 00:11.90 (cumul: 01:41.65, vitesse: 60,5) | 200m → ARR: 00:13.17 (cumul: 01:54.83, vitesse: 54,8)"
+        },
+        {
+          "N°": "7",
+          "CHEVAL": "LE TROCA",
+          "HIST_COUNT": "-",
+          "MOY VTS": "-",
+          "MOY G.": "-",
+          "MOY 200M": "-",
+          "200M +/-100": "-",
+          "J/H": "-",
+          "COMMENTAIRE": "Jockey: M.Z . SAHEBJAN | Arrivée: 14 | Temps officiel: 01:55.14 | Vitesse maximale: 61,70 | Tronçon rapide: 00:11.80 | Tracking: DEP → 1600m: 00:15.43 (cumul: 00:15.43, vitesse: 48,1) | 1600m → 1400m: 00:12.64 (cumul: 00:28.07, vitesse: 57,3) | 1400m → 1200m: 00:12.31 (cumul: 00:40.39, vitesse: 58,5) | 1200m → 1000m: 00:12.35 (cumul: 00:52.74, vitesse: 58,4) | 1000m → 800m: 00:12.37 (cumul: 01:05.12, vitesse: 58,6) | 800m → 600m: 00:13.05 (cumul: 01:18.17, vitesse: 56,3) | 600m → 400m: 00:12.47 (cumul: 01:30.65, vitesse: 57,7) | 400m → 200m: 00:11.80 (cumul: 01:42.45, vitesse: 61) | 200m → ARR: 00:12.68 (cumul: 01:55.14, vitesse: 56,7)"
+        }
+      ]
+    }
+  ]
+}
