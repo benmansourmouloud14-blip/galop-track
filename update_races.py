@@ -27,6 +27,10 @@ def parse_flexible_time_to_seconds(time_str):
         frac = int(frac_str) / (10 ** len(frac_str))
         return mins * 60 + secs + frac
 
+    m_mm_ss = re.search(r"^(\d{1,2}):(\d{2}(?:\.\d+)?)$", s)
+    if m_mm_ss:
+        return int(m_mm_ss.group(1)) * 60 + float(m_mm_ss.group(2))
+
     m_two = re.search(r"(\d+)\s*\"\s*(\d+)(?:\s*['\"]\s*(\d+))?", s)
     if m_two:
         secs = int(m_two.group(1))
@@ -66,7 +70,6 @@ def parse_raw_lines_to_races(lines):
     current = None
 
     for line in lines:
-        # محاولة التقاط سطر يبدأ برقم حصان متبوع باسم حصان بأحرف لاتينية كبيرة
         m_horse = re.match(r"^#?(\d{1,2})\s+([A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ0-9'\-\s\.]{1,30})$", line)
         if m_horse:
             if current and current.get("horse"):
@@ -84,20 +87,19 @@ def parse_raw_lines_to_races(lines):
                 "last_400m": "-",
                 "last_200m": "-",
                 "positions_history": [],
+                "segments": [],
             }
             continue
 
         if current is None:
             continue
 
-        # استخراج نتائج سابقة مثل 1/14 2/12
         finish_tokens = re.findall(r"\b\d{1,2}\s*/\s*\d{1,2}\b", line)
         if len(finish_tokens) >= 2 and current["last_8_races"] == "-":
             current["last_8_races"] = " ".join(finish_tokens[:8])
             if current["arr_prt"] == "-":
                 current["arr_prt"] = finish_tokens[0]
 
-        # استخراج أزمنة السرعة
         times = extract_times_from_text(line)
         if times:
             if current["last_600m"] == "-":
@@ -109,12 +111,10 @@ def parse_raw_lines_to_races(lines):
             elif len(times) == 1 and current["last_600m"] != "-" and current["last_200m"] == "-":
                 current["last_200m"] = times[0]
 
-        # استخراج سلسلة مراكز مثل 600m:4 -> 400m:2 -> 200m:1 -> Fin:1
         if re.search(r"\b(?:600m|400m|200m|Fin)\s*:\s*\d+\b", line, flags=re.I):
             if len(current["positions_history"]) < 5:
                 current["positions_history"].append(line)
 
-        # استخراج الوزن أو أيام الراحة
         m_pds = re.search(r"\b(\d{2}(?:[.,]\d)?)\s*(?:kg)?\b", line, flags=re.I)
         if m_pds and current["pds"] == "-":
             val_pds = float(m_pds.group(1).replace(",", "."))
@@ -141,6 +141,89 @@ def fetch_url_text(url):
     with urllib.request.urlopen(req, timeout=15) as resp:
         raw_bytes = resp.read()
         return raw_bytes.decode("utf-8", errors="ignore")
+
+
+def _sum_last_segments(segments, count):
+    valid_secs = []
+    for seg in segments[-count:]:
+        sec = parse_flexible_time_to_seconds(seg.get("segment_time"))
+        if sec is not None:
+            valid_secs.append(sec)
+    if not valid_secs:
+        return "-"
+    total = sum(valid_secs)
+    return f"{total:.2f}s"
+
+
+def load_from_tracking_extracted(tracking_path="tracking_extracted.json"):
+    if not os.path.exists(tracking_path):
+        return None, None
+
+    try:
+        with open(tracking_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception:
+        return None, None
+
+    if not isinstance(data, dict):
+        return None, None
+
+    races_list = data.get("races")
+    if not isinstance(races_list, list) or not races_list:
+        return None, None
+
+    first_race = races_list[0] if isinstance(races_list[0], dict) else {}
+    t_info = first_race.get("race_info") if isinstance(first_race.get("race_info"), dict) else {}
+    t_horses = first_race.get("horses") if isinstance(first_race.get("horses"), list) else []
+
+    if not t_horses:
+        return None, None
+
+    dist_val = t_info.get("distance")
+    distance_str = f"{dist_val}m" if dist_val else "-"
+
+    race_info = {
+        "date": t_info.get("date") or "-",
+        "track": t_info.get("track") or "-",
+        "time": "-",
+        "conditions": f"{t_info.get('source') or 'France Galop'} - {t_info.get('race') or '-'}",
+        "distance": distance_str,
+        "details": "Données de tracking France Galop (200m splits)",
+    }
+
+    mapped_races = []
+    for idx, h in enumerate(t_horses, start=1):
+        if not isinstance(h, dict):
+            continue
+        segments = h.get("segments") if isinstance(h.get("segments"), list) else []
+        rank_val = h.get("rank")
+        total_horses = len(t_horses)
+        arr_prt = f"{rank_val}/{total_horses}" if rank_val else "-"
+
+        mapped_races.append({
+            "num": str(h.get("number") or idx),
+            "horse": str(h.get("horse") or "-").strip(),
+            "pds": "-",
+            "jockey": str(h.get("jockey") or "-").strip(),
+            "jh": "-",
+            "rest_days": "-",
+            "arr_prt": arr_prt,
+            "rank": rank_val,
+            "official_time": h.get("official_time") or "-",
+            "max_speed": h.get("max_speed") or "-",
+            "fastest_segment": h.get("fastest_segment") or "-",
+            "last_8_races": "-",
+            "last_600m": _sum_last_segments(segments, 3),
+            "last_400m": _sum_last_segments(segments, 2),
+            "last_200m": _sum_last_segments(segments, 1),
+            "positions_history": [],
+            "segments": segments,
+        })
+
+    if not mapped_races:
+        return None, None
+
+    return race_info, mapped_races
 
 
 def rank_last_race_batch(races, raw_key, out_key):
@@ -212,7 +295,11 @@ def format_horse_number(race, index):
     return f"#{digits}"
 
 
-def load_input_data(input_path="race_input.json", raw_text_path="race_raw.txt"):
+def load_input_data(input_path="race_input.json", raw_text_path="race_raw.txt", tracking_path="tracking_extracted.json"):
+    t_info, t_races = load_from_tracking_extracted(tracking_path)
+    if t_races:
+        return t_info, t_races
+
     default_race_info = {
         "date": "05/12/2026",
         "track": "CHANTILLY",
@@ -242,6 +329,7 @@ def load_input_data(input_path="race_input.json", raw_text_path="race_raw.txt"):
                 "600m:3 -> 400m:2 -> 200m:1 -> Fin:1",
                 "600m:6 -> 400m:4 -> 200m:3 -> Fin:3",
             ],
+            "segments": [],
         }
     ]
 
@@ -290,7 +378,7 @@ def load_input_data(input_path="race_input.json", raw_text_path="race_raw.txt"):
 
 def main():
     now_iso = datetime.now(timezone.utc).isoformat()
-    race_info, raw_races = load_input_data("race_input.json", "race_raw.txt")
+    race_info, raw_races = load_input_data("race_input.json", "race_raw.txt", "tracking_extracted.json")
 
     races_copy = [dict(r) for r in raw_races]
     rank_last_race_batch(races_copy, "last_600m", "stage_600m")
@@ -303,6 +391,8 @@ def main():
         race["horse_num"] = format_horse_number(race, idx)
         race["positions_history"] = history
         race["positions_chain"] = " | ".join(history) if history else "-"
+        if not isinstance(race.get("segments"), list):
+            race["segments"] = []
         formatted_races.append(race)
 
     output = {
