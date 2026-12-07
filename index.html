@@ -107,7 +107,7 @@
         <tr>
           <th>N°</th>
           <th>CHEVAL</th>
-          <th>POS RUN</th>
+          <th>PS RUN AR</th>
           <th>600M</th>
           <th>DIS</th>
           <th>DAT</th>
@@ -197,11 +197,23 @@
       return valOrDash(r.horse);
     }
 
-    function getPosRun(r) {
-      if (r.pos_run) return valOrDash(r.pos_run);
-      if (Array.isArray(r.positions_history) && r.positions_history.length > 0) {
-        return valOrDash(r.positions_history[0]);
+    function getPsRunAr(r) {
+      const rawRun = r.pos_run || r.ps_run_ar || (Array.isArray(r.positions_history) && r.positions_history[0]) || "";
+      const runStr = String(rawRun).trim();
+      const arrVal = r.arr !== undefined && r.arr !== null ? String(r.arr).trim() : "";
+
+      const nums = runStr ? (runStr.match(/\d+/g) || []) : [];
+      if (nums.length > 0 && arrVal) {
+        return `${nums.join("  ")}  →  ${arrVal}`;
       }
+      if (nums.length > 0) {
+        return nums.join("  ");
+      }
+      if (runStr && arrVal) {
+        return `${runStr}  →  ${arrVal}`;
+      }
+      if (runStr) return runStr;
+      if (arrVal) return `→  ${arrVal}`;
       return "-";
     }
 
@@ -243,7 +255,7 @@
           <tr>
             <td>${getNum(r, idx)}</td>
             <td>${getCheval(r)}</td>
-            <td>${getPosRun(r)}</td>
+            <td>${getPsRunAr(r)}</td>
             <td>${get600m(r)}</td>
             <td>${getDis(r, raceInfo)}</td>
             <td>${getDat(r, raceInfo)}</td>
@@ -265,7 +277,7 @@
         [
           getNum(r, idx),
           getCheval(r),
-          getPosRun(r),
+          getPsRunAr(r),
           get600m(r),
           getDis(r, raceInfo),
           getDat(r, raceInfo),
