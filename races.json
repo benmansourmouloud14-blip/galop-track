@@ -1,1833 +1,2685 @@
 {
-  "updated_at": "2026-12-07T03:45:17.409689+00:00",
+  "updated_at": "2026-12-07T04:43:03.069961+00:00",
   "ranking_order": "fastest_to_slowest_last_race",
   "race_info": {
-    "date": "samedi 5 décembre 2026",
-    "track": "CHANTILLY",
+    "date": "jeudi 15 mai 2025",
+    "track": "PARISLONGCHAMP",
     "time": "-",
-    "conditions": "France Galop - C5",
-    "distance": "1800m",
+    "conditions": "France Galop - C8",
+    "distance": "2600m",
     "details": "Données de tracking France Galop (200m splits)"
   },
   "races": [
     {
-      "num": "1",
-      "horse": "LORENZO",
+      "num": "15",
+      "horse": "AIRA",
+      "pos_run": "→  1",
       "pds": "-",
-      "jockey": "T. TRULLIER",
+      "jockey": "Mme J. MAURER",
       "jh": "-",
       "rest_days": "-",
-      "arr_prt": "1/14",
+      "arr_prt": "1/16",
       "rank": 1,
-      "official_time": "01:53.08",
-      "max_speed": "63,68",
-      "fastest_segment": "00:11.46",
+      "official_time": "02:53.16",
+      "max_speed": "65,45",
+      "fastest_segment": "00:11.16",
       "last_8_races": "-",
-      "last_600m": "35.30s",
-      "last_400m": "22.96s",
-      "last_200m": "11.46s",
+      "last_600m": "33.89s",
+      "last_400m": "22.73s",
+      "last_200m": "11.55s",
       "positions_history": [],
       "segments": [
         {
-          "segment": "DEP-1600m",
+          "segment": "DEP-2400m",
           "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:19.45",
+          "segment_time": "00:19.45",
+          "avg_speed": "37",
+          "strides": 30
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.96",
+          "segment_time": "00:13.50",
+          "avg_speed": "53,4",
+          "strides": 30
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:46.54",
+          "segment_time": "00:13.58",
+          "avg_speed": "55,8",
+          "strides": 32
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:59.61",
+          "segment_time": "00:13.06",
+          "avg_speed": "57,4",
+          "strides": 30
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
           "to": "1600m",
-          "cumulative_time": "00:15.54",
-          "segment_time": "00:15.54",
-          "avg_speed": "47,7",
+          "cumulative_time": "01:12.44",
+          "segment_time": "00:12.82",
+          "avg_speed": "56",
           "strides": 29
         },
         {
           "segment": "1600m-1400m",
           "from": "1600m",
           "to": "1400m",
-          "cumulative_time": "00:28.07",
-          "segment_time": "00:12.52",
-          "avg_speed": "57,9",
+          "cumulative_time": "01:25.56",
+          "segment_time": "00:13.12",
+          "avg_speed": "54,8",
           "strides": 29
         },
         {
           "segment": "1400m-1200m",
           "from": "1400m",
           "to": "1200m",
-          "cumulative_time": "00:40.31",
-          "segment_time": "00:12.24",
-          "avg_speed": "58,6",
-          "strides": 27
+          "cumulative_time": "01:38.89",
+          "segment_time": "00:13.32",
+          "avg_speed": "53,9",
+          "strides": 29
         },
         {
           "segment": "1200m-1000m",
           "from": "1200m",
           "to": "1000m",
-          "cumulative_time": "00:52.53",
-          "segment_time": "00:12.21",
-          "avg_speed": "59",
-          "strides": 27
+          "cumulative_time": "01:53.12",
+          "segment_time": "00:14.22",
+          "avg_speed": "51,1",
+          "strides": 34
         },
         {
           "segment": "1000m-800m",
           "from": "1000m",
           "to": "800m",
-          "cumulative_time": "01:04.86",
-          "segment_time": "00:12.33",
-          "avg_speed": "58,7",
-          "strides": 27
+          "cumulative_time": "02:07.24",
+          "segment_time": "00:14.12",
+          "avg_speed": "50,9",
+          "strides": 22
         },
         {
           "segment": "800m-600m",
           "from": "800m",
           "to": "600m",
-          "cumulative_time": "01:17.76",
-          "segment_time": "00:12.89",
-          "avg_speed": "56,4",
-          "strides": 28
+          "cumulative_time": "02:19.24",
+          "segment_time": "00:12.00",
+          "avg_speed": "59,6",
+          "strides": 27
         },
         {
           "segment": "600m-400m",
           "from": "600m",
           "to": "400m",
-          "cumulative_time": "01:30.10",
-          "segment_time": "00:12.34",
-          "avg_speed": "58,5",
-          "strides": 27
+          "cumulative_time": "02:30.41",
+          "segment_time": "00:11.16",
+          "avg_speed": "64,7",
+          "strides": 15
         },
         {
           "segment": "400m-200m",
           "from": "400m",
           "to": "200m",
-          "cumulative_time": "01:41.61",
-          "segment_time": "00:11.50",
-          "avg_speed": "62,6",
-          "strides": 27
+          "cumulative_time": "02:41.60",
+          "segment_time": "00:11.18",
+          "avg_speed": "63,9",
+          "strides": 21
         },
         {
           "segment": "200m-ARR",
           "from": "200m",
           "to": "ARR",
-          "cumulative_time": "01:53.08",
-          "segment_time": "00:11.46",
+          "cumulative_time": "02:53.16",
+          "segment_time": "00:11.55",
           "avg_speed": "62,5",
-          "strides": 26
+          "strides": 15
         }
       ],
       "stage_600m": {
-        "time_text": "35.30s",
-        "seconds": 35.3,
-        "rank": 2,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #2/14"
+        "time_text": "33.89s",
+        "seconds": 33.89,
+        "rank": 9,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #9/16"
       },
       "stage_400m": {
-        "time_text": "22.96s",
-        "seconds": 22.96,
-        "rank": 1,
-        "total": 14,
-        "arrow": "⚡",
-        "tier": "FAST",
-        "badge": "⚡ #1/14"
+        "time_text": "22.73s",
+        "seconds": 22.73,
+        "rank": 8,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #8/16"
       },
       "stage_200m": {
-        "time_text": "11.46s",
-        "seconds": 11.46,
-        "rank": 1,
-        "total": 14,
-        "arrow": "⚡",
-        "tier": "FAST",
-        "badge": "⚡ #1/14"
+        "time_text": "11.55s",
+        "seconds": 11.55,
+        "rank": 5,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #5/16"
+      },
+      "horse_num": "#15",
+      "positions_chain": "-"
+    },
+    {
+      "num": "1",
+      "horse": "SHAMSABAD",
+      "pos_run": "→  2",
+      "pds": "-",
+      "jockey": "Mme M. COLLOMB",
+      "jh": "-",
+      "rest_days": "-",
+      "arr_prt": "2/16",
+      "rank": 2,
+      "official_time": "02:53.73",
+      "max_speed": "66,35",
+      "fastest_segment": "00:11.04",
+      "last_8_races": "-",
+      "last_600m": "33.68s",
+      "last_400m": "22.59s",
+      "last_200m": "11.55s",
+      "positions_history": [],
+      "segments": [
+        {
+          "segment": "DEP-2400m",
+          "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:18.49",
+          "segment_time": "00:18.49",
+          "avg_speed": "38,7",
+          "strides": 26
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:31.93",
+          "segment_time": "00:13.44",
+          "avg_speed": "54",
+          "strides": 32
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:45.41",
+          "segment_time": "00:13.47",
+          "avg_speed": "56,7",
+          "strides": 33
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:58.51",
+          "segment_time": "00:13.09",
+          "avg_speed": "58,1",
+          "strides": 30
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
+          "to": "1600m",
+          "cumulative_time": "01:11.28",
+          "segment_time": "00:12.77",
+          "avg_speed": "56,6",
+          "strides": 28
+        },
+        {
+          "segment": "1600m-1400m",
+          "from": "1600m",
+          "to": "1400m",
+          "cumulative_time": "01:24.57",
+          "segment_time": "00:13.28",
+          "avg_speed": "54,3",
+          "strides": 29
+        },
+        {
+          "segment": "1400m-1200m",
+          "from": "1400m",
+          "to": "1200m",
+          "cumulative_time": "01:38.03",
+          "segment_time": "00:13.46",
+          "avg_speed": "53,6",
+          "strides": 30
+        },
+        {
+          "segment": "1200m-1000m",
+          "from": "1200m",
+          "to": "1000m",
+          "cumulative_time": "01:51.92",
+          "segment_time": "00:13.89",
+          "avg_speed": "52",
+          "strides": 28
+        },
+        {
+          "segment": "1000m-800m",
+          "from": "1000m",
+          "to": "800m",
+          "cumulative_time": "02:06.36",
+          "segment_time": "00:14.43",
+          "avg_speed": "52,7",
+          "strides": 31
+        },
+        {
+          "segment": "800m-600m",
+          "from": "800m",
+          "to": "600m",
+          "cumulative_time": "02:20.03",
+          "segment_time": "00:13.67",
+          "avg_speed": "56,6",
+          "strides": 29
+        },
+        {
+          "segment": "600m-400m",
+          "from": "600m",
+          "to": "400m",
+          "cumulative_time": "02:31.13",
+          "segment_time": "00:11.09",
+          "avg_speed": "65",
+          "strides": 26
+        },
+        {
+          "segment": "400m-200m",
+          "from": "400m",
+          "to": "200m",
+          "cumulative_time": "02:42.18",
+          "segment_time": "00:11.04",
+          "avg_speed": "64,9",
+          "strides": 24
+        },
+        {
+          "segment": "200m-ARR",
+          "from": "200m",
+          "to": "ARR",
+          "cumulative_time": "02:53.73",
+          "segment_time": "00:11.55",
+          "avg_speed": "62,5",
+          "strides": 28
+        }
+      ],
+      "stage_600m": {
+        "time_text": "33.68s",
+        "seconds": 33.68,
+        "rank": 7,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #7/16"
+      },
+      "stage_400m": {
+        "time_text": "22.59s",
+        "seconds": 22.59,
+        "rank": 5,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #5/16"
+      },
+      "stage_200m": {
+        "time_text": "11.55s",
+        "seconds": 11.55,
+        "rank": 6,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #6/16"
       },
       "horse_num": "#1",
       "positions_chain": "-"
     },
     {
-      "num": "8",
-      "horse": "GADZART",
-      "pds": "-",
-      "jockey": "S. PASQUIER",
-      "jh": "-",
-      "rest_days": "-",
-      "arr_prt": "2/14",
-      "rank": 2,
-      "official_time": "01:53.15",
-      "max_speed": "62,14",
-      "fastest_segment": "00:11.69",
-      "last_8_races": "-",
-      "last_600m": "36.05s",
-      "last_400m": "23.62s",
-      "last_200m": "11.93s",
-      "positions_history": [],
-      "segments": [
-        {
-          "segment": "DEP-1600m",
-          "from": "DEP",
-          "to": "1600m",
-          "cumulative_time": "00:15.27",
-          "segment_time": "00:15.27",
-          "avg_speed": "48,9",
-          "strides": 29
-        },
-        {
-          "segment": "1600m-1400m",
-          "from": "1600m",
-          "to": "1400m",
-          "cumulative_time": "00:27.54",
-          "segment_time": "00:12.27",
-          "avg_speed": "58,4",
-          "strides": 28
-        },
-        {
-          "segment": "1400m-1200m",
-          "from": "1400m",
-          "to": "1200m",
-          "cumulative_time": "00:39.73",
-          "segment_time": "00:12.18",
-          "avg_speed": "59,2",
-          "strides": 27
-        },
-        {
-          "segment": "1200m-1000m",
-          "from": "1200m",
-          "to": "1000m",
-          "cumulative_time": "00:51.95",
-          "segment_time": "00:12.21",
-          "avg_speed": "58,8",
-          "strides": 27
-        },
-        {
-          "segment": "1000m-800m",
-          "from": "1000m",
-          "to": "800m",
-          "cumulative_time": "01:04.26",
-          "segment_time": "00:12.31",
-          "avg_speed": "58,2",
-          "strides": 28
-        },
-        {
-          "segment": "800m-600m",
-          "from": "800m",
-          "to": "600m",
-          "cumulative_time": "01:17.08",
-          "segment_time": "00:12.82",
-          "avg_speed": "56,2",
-          "strides": 28
-        },
-        {
-          "segment": "600m-400m",
-          "from": "600m",
-          "to": "400m",
-          "cumulative_time": "01:29.52",
-          "segment_time": "00:12.43",
-          "avg_speed": "58",
-          "strides": 28
-        },
-        {
-          "segment": "400m-200m",
-          "from": "400m",
-          "to": "200m",
-          "cumulative_time": "01:41.22",
-          "segment_time": "00:11.69",
-          "avg_speed": "61,6",
-          "strides": 27
-        },
-        {
-          "segment": "200m-ARR",
-          "from": "200m",
-          "to": "ARR",
-          "cumulative_time": "01:53.15",
-          "segment_time": "00:11.93",
-          "avg_speed": "60,5",
-          "strides": 28
-        }
-      ],
-      "stage_600m": {
-        "time_text": "36.05s",
-        "seconds": 36.05,
-        "rank": 9,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #9/14"
-      },
-      "stage_400m": {
-        "time_text": "23.62s",
-        "seconds": 23.62,
-        "rank": 7,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #7/14"
-      },
-      "stage_200m": {
-        "time_text": "11.93s",
-        "seconds": 11.93,
-        "rank": 9,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #9/14"
-      },
-      "horse_num": "#8",
-      "positions_chain": "-"
-    },
-    {
       "num": "2",
-      "horse": "DICTYNNA",
+      "horse": "ALROMY",
+      "pos_run": "→  3",
       "pds": "-",
-      "jockey": "M. LERNER",
+      "jockey": "Mme L. SALTON",
       "jh": "-",
       "rest_days": "-",
-      "arr_prt": "3/14",
+      "arr_prt": "3/16",
       "rank": 3,
-      "official_time": "01:53.19",
-      "max_speed": "62,68",
-      "fastest_segment": "00:11.57",
+      "official_time": "02:53.93",
+      "max_speed": "69,26",
+      "fastest_segment": "00:10.76",
       "last_8_races": "-",
-      "last_600m": "35.38s",
-      "last_400m": "23.28s",
-      "last_200m": "11.71s",
+      "last_600m": "33.15s",
+      "last_400m": "22.26s",
+      "last_200m": "11.50s",
       "positions_history": [],
       "segments": [
         {
-          "segment": "DEP-1600m",
+          "segment": "DEP-2400m",
           "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:18.85",
+          "segment_time": "00:18.85",
+          "avg_speed": "38,1",
+          "strides": 27
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.48",
+          "segment_time": "00:13.62",
+          "avg_speed": "52,9",
+          "strides": 35
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:45.86",
+          "segment_time": "00:13.37",
+          "avg_speed": "55,4",
+          "strides": 34
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:59.29",
+          "segment_time": "00:13.42",
+          "avg_speed": "54,3",
+          "strides": 34
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
           "to": "1600m",
-          "cumulative_time": "00:15.50",
-          "segment_time": "00:15.50",
-          "avg_speed": "48",
-          "strides": 30
+          "cumulative_time": "01:12.28",
+          "segment_time": "00:12.99",
+          "avg_speed": "55,8",
+          "strides": 32
         },
         {
           "segment": "1600m-1400m",
           "from": "1600m",
           "to": "1400m",
-          "cumulative_time": "00:27.97",
-          "segment_time": "00:12.47",
-          "avg_speed": "57,9",
-          "strides": 30
+          "cumulative_time": "01:25.54",
+          "segment_time": "00:13.25",
+          "avg_speed": "54,5",
+          "strides": 31
         },
         {
           "segment": "1400m-1200m",
           "from": "1400m",
           "to": "1200m",
-          "cumulative_time": "00:40.27",
-          "segment_time": "00:12.29",
-          "avg_speed": "58,6",
-          "strides": 28
+          "cumulative_time": "01:38.85",
+          "segment_time": "00:13.31",
+          "avg_speed": "54",
+          "strides": 32
         },
         {
           "segment": "1200m-1000m",
           "from": "1200m",
           "to": "1000m",
-          "cumulative_time": "00:52.52",
-          "segment_time": "00:12.25",
-          "avg_speed": "58,7",
-          "strides": 27
+          "cumulative_time": "01:52.66",
+          "segment_time": "00:13.80",
+          "avg_speed": "52,2",
+          "strides": 32
         },
         {
           "segment": "1000m-800m",
           "from": "1000m",
           "to": "800m",
-          "cumulative_time": "01:04.78",
-          "segment_time": "00:12.25",
-          "avg_speed": "58,6",
-          "strides": 28
+          "cumulative_time": "02:07.12",
+          "segment_time": "00:14.46",
+          "avg_speed": "52,5",
+          "strides": 33
         },
         {
           "segment": "800m-600m",
           "from": "800m",
           "to": "600m",
-          "cumulative_time": "01:17.79",
-          "segment_time": "00:13.01",
-          "avg_speed": "56,2",
-          "strides": 29
+          "cumulative_time": "02:20.77",
+          "segment_time": "00:13.64",
+          "avg_speed": "56,5",
+          "strides": 28
         },
         {
           "segment": "600m-400m",
           "from": "600m",
           "to": "400m",
-          "cumulative_time": "01:29.90",
-          "segment_time": "00:12.10",
-          "avg_speed": "59,9",
-          "strides": 29
+          "cumulative_time": "02:31.67",
+          "segment_time": "00:10.89",
+          "avg_speed": "66,2",
+          "strides": 28
         },
         {
           "segment": "400m-200m",
           "from": "400m",
           "to": "200m",
-          "cumulative_time": "01:41.47",
-          "segment_time": "00:11.57",
-          "avg_speed": "62,4",
-          "strides": 28
+          "cumulative_time": "02:42.43",
+          "segment_time": "00:10.76",
+          "avg_speed": "67,2",
+          "strides": 23
         },
         {
           "segment": "200m-ARR",
           "from": "200m",
           "to": "ARR",
-          "cumulative_time": "01:53.19",
-          "segment_time": "00:11.71",
-          "avg_speed": "61,4",
-          "strides": 28
+          "cumulative_time": "02:53.93",
+          "segment_time": "00:11.50",
+          "avg_speed": "62,6",
+          "strides": 26
         }
       ],
       "stage_600m": {
-        "time_text": "35.38s",
-        "seconds": 35.38,
-        "rank": 4,
-        "total": 14,
+        "time_text": "33.15s",
+        "seconds": 33.15,
+        "rank": 2,
+        "total": 16,
         "arrow": "▲",
         "tier": "MID-FAST",
-        "badge": "▲ #4/14"
+        "badge": "▲ #2/16"
       },
       "stage_400m": {
-        "time_text": "23.28s",
-        "seconds": 23.28,
-        "rank": 3,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #3/14"
+        "time_text": "22.26s",
+        "seconds": 22.26,
+        "rank": 1,
+        "total": 16,
+        "arrow": "⚡",
+        "tier": "FAST",
+        "badge": "⚡ #1/16"
       },
       "stage_200m": {
-        "time_text": "11.71s",
-        "seconds": 11.71,
+        "time_text": "11.50s",
+        "seconds": 11.5,
         "rank": 3,
-        "total": 14,
+        "total": 16,
         "arrow": "▲",
         "tier": "MID-FAST",
-        "badge": "▲ #3/14"
+        "badge": "▲ #3/16"
       },
       "horse_num": "#2",
       "positions_chain": "-"
     },
     {
       "num": "11",
-      "horse": "EGERIA",
+      "horse": "FAL DARA",
+      "pos_run": "→  4",
       "pds": "-",
-      "jockey": "A. HAMELIN",
+      "jockey": "Mme A. BAUDRON",
       "jh": "-",
       "rest_days": "-",
-      "arr_prt": "4/14",
+      "arr_prt": "4/16",
       "rank": 4,
-      "official_time": "01:53.39",
-      "max_speed": "62,82",
-      "fastest_segment": "00:11.61",
+      "official_time": "02:53.94",
+      "max_speed": "68,26",
+      "fastest_segment": "00:10.88",
       "last_8_races": "-",
-      "last_600m": "35.34s",
-      "last_400m": "23.33s",
-      "last_200m": "11.72s",
+      "last_600m": "33.17s",
+      "last_400m": "22.29s",
+      "last_200m": "11.37s",
       "positions_history": [],
       "segments": [
         {
-          "segment": "DEP-1600m",
+          "segment": "DEP-2400m",
           "from": "DEP",
-          "to": "1600m",
-          "cumulative_time": "00:15.69",
-          "segment_time": "00:15.69",
-          "avg_speed": "47,4",
+          "to": "2400m",
+          "cumulative_time": "00:18.97",
+          "segment_time": "00:18.97",
+          "avg_speed": "37,8",
           "strides": 30
         },
         {
-          "segment": "1600m-1400m",
-          "from": "1600m",
-          "to": "1400m",
-          "cumulative_time": "00:28.22",
-          "segment_time": "00:12.52",
-          "avg_speed": "57,4",
-          "strides": 28
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.42",
+          "segment_time": "00:13.44",
+          "avg_speed": "53,9",
+          "strides": 34
         },
         {
-          "segment": "1400m-1200m",
-          "from": "1400m",
-          "to": "1200m",
-          "cumulative_time": "00:40.50",
-          "segment_time": "00:12.27",
-          "avg_speed": "58,8",
-          "strides": 27
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:45.44",
+          "segment_time": "00:13.01",
+          "avg_speed": "56,3",
+          "strides": 31
         },
         {
-          "segment": "1200m-1000m",
-          "from": "1200m",
-          "to": "1000m",
-          "cumulative_time": "00:52.88",
-          "segment_time": "00:12.38",
-          "avg_speed": "58,4",
-          "strides": 28
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:58.75",
+          "segment_time": "00:13.31",
+          "avg_speed": "53,8",
+          "strides": 33
         },
         {
-          "segment": "1000m-800m",
-          "from": "1000m",
-          "to": "800m",
-          "cumulative_time": "01:05.13",
-          "segment_time": "00:12.25",
-          "avg_speed": "58,5",
-          "strides": 27
-        },
-        {
-          "segment": "800m-600m",
-          "from": "800m",
-          "to": "600m",
-          "cumulative_time": "01:18.04",
-          "segment_time": "00:12.90",
-          "avg_speed": "56,1",
-          "strides": 28
-        },
-        {
-          "segment": "600m-400m",
-          "from": "600m",
-          "to": "400m",
-          "cumulative_time": "01:30.05",
-          "segment_time": "00:12.01",
-          "avg_speed": "60,2",
-          "strides": 29
-        },
-        {
-          "segment": "400m-200m",
-          "from": "400m",
-          "to": "200m",
-          "cumulative_time": "01:41.66",
-          "segment_time": "00:11.61",
-          "avg_speed": "62,4",
-          "strides": 28
-        },
-        {
-          "segment": "200m-ARR",
-          "from": "200m",
-          "to": "ARR",
-          "cumulative_time": "01:53.39",
-          "segment_time": "00:11.72",
-          "avg_speed": "61,1",
-          "strides": 27
-        }
-      ],
-      "stage_600m": {
-        "time_text": "35.34s",
-        "seconds": 35.34,
-        "rank": 3,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #3/14"
-      },
-      "stage_400m": {
-        "time_text": "23.33s",
-        "seconds": 23.33,
-        "rank": 4,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #4/14"
-      },
-      "stage_200m": {
-        "time_text": "11.72s",
-        "seconds": 11.72,
-        "rank": 5,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #5/14"
-      },
-      "horse_num": "#11",
-      "positions_chain": "-"
-    },
-    {
-      "num": "9",
-      "horse": "GRACELLO",
-      "pds": "-",
-      "jockey": "L. BOISSEAU",
-      "jh": "-",
-      "rest_days": "-",
-      "arr_prt": "5/14",
-      "rank": 5,
-      "official_time": "01:53.43",
-      "max_speed": "61,78",
-      "fastest_segment": "00:11.76",
-      "last_8_races": "-",
-      "last_600m": "36.03s",
-      "last_400m": "23.64s",
-      "last_200m": "11.88s",
-      "positions_history": [],
-      "segments": [
-        {
-          "segment": "DEP-1600m",
-          "from": "DEP",
+          "segment": "1800m-1600m",
+          "from": "1800m",
           "to": "1600m",
-          "cumulative_time": "00:15.20",
-          "segment_time": "00:15.20",
-          "avg_speed": "49",
+          "cumulative_time": "01:11.87",
+          "segment_time": "00:13.11",
+          "avg_speed": "54,8",
           "strides": 31
         },
         {
           "segment": "1600m-1400m",
           "from": "1600m",
           "to": "1400m",
-          "cumulative_time": "00:27.60",
-          "segment_time": "00:12.39",
-          "avg_speed": "58,1",
-          "strides": 30
-        },
-        {
-          "segment": "1400m-1200m",
-          "from": "1400m",
-          "to": "1200m",
-          "cumulative_time": "00:39.94",
-          "segment_time": "00:12.33",
-          "avg_speed": "58,2",
-          "strides": 30
-        },
-        {
-          "segment": "1200m-1000m",
-          "from": "1200m",
-          "to": "1000m",
-          "cumulative_time": "00:52.15",
-          "segment_time": "00:12.21",
-          "avg_speed": "58,8",
-          "strides": 28
-        },
-        {
-          "segment": "1000m-800m",
-          "from": "1000m",
-          "to": "800m",
-          "cumulative_time": "01:04.52",
-          "segment_time": "00:12.37",
-          "avg_speed": "58,2",
-          "strides": 29
-        },
-        {
-          "segment": "800m-600m",
-          "from": "800m",
-          "to": "600m",
-          "cumulative_time": "01:17.39",
-          "segment_time": "00:12.87",
-          "avg_speed": "56",
-          "strides": 30
-        },
-        {
-          "segment": "600m-400m",
-          "from": "600m",
-          "to": "400m",
-          "cumulative_time": "01:29.78",
-          "segment_time": "00:12.39",
-          "avg_speed": "58,4",
-          "strides": 30
-        },
-        {
-          "segment": "400m-200m",
-          "from": "400m",
-          "to": "200m",
-          "cumulative_time": "01:41.54",
-          "segment_time": "00:11.76",
-          "avg_speed": "60,9",
-          "strides": 30
-        },
-        {
-          "segment": "200m-ARR",
-          "from": "200m",
-          "to": "ARR",
-          "cumulative_time": "01:53.43",
-          "segment_time": "00:11.88",
-          "avg_speed": "60,7",
-          "strides": 29
-        }
-      ],
-      "stage_600m": {
-        "time_text": "36.03s",
-        "seconds": 36.03,
-        "rank": 8,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #8/14"
-      },
-      "stage_400m": {
-        "time_text": "23.64s",
-        "seconds": 23.64,
-        "rank": 8,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #8/14"
-      },
-      "stage_200m": {
-        "time_text": "11.88s",
-        "seconds": 11.88,
-        "rank": 8,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #8/14"
-      },
-      "horse_num": "#9",
-      "positions_chain": "-"
-    },
-    {
-      "num": "6",
-      "horse": "DAME PHEDRE",
-      "pds": "-",
-      "jockey": "T. BACHELOT",
-      "jh": "-",
-      "rest_days": "-",
-      "arr_prt": "6/14",
-      "rank": 6,
-      "official_time": "01:53.52",
-      "max_speed": "62,14",
-      "fastest_segment": "00:11.81",
-      "last_8_races": "-",
-      "last_600m": "36.10s",
-      "last_400m": "23.65s",
-      "last_200m": "11.84s",
-      "positions_history": [],
-      "segments": [
-        {
-          "segment": "DEP-1600m",
-          "from": "DEP",
-          "to": "1600m",
-          "cumulative_time": "00:15.33",
-          "segment_time": "00:15.33",
-          "avg_speed": "48,4",
-          "strides": 30
-        },
-        {
-          "segment": "1600m-1400m",
-          "from": "1600m",
-          "to": "1400m",
-          "cumulative_time": "00:27.80",
-          "segment_time": "00:12.46",
-          "avg_speed": "58",
-          "strides": 28
-        },
-        {
-          "segment": "1400m-1200m",
-          "from": "1400m",
-          "to": "1200m",
-          "cumulative_time": "00:40.13",
-          "segment_time": "00:12.33",
-          "avg_speed": "58,3",
-          "strides": 28
-        },
-        {
-          "segment": "1200m-1000m",
-          "from": "1200m",
-          "to": "1000m",
-          "cumulative_time": "00:52.30",
-          "segment_time": "00:12.17",
-          "avg_speed": "59,3",
-          "strides": 27
-        },
-        {
-          "segment": "1000m-800m",
-          "from": "1000m",
-          "to": "800m",
-          "cumulative_time": "01:04.60",
-          "segment_time": "00:12.29",
-          "avg_speed": "58,3",
-          "strides": 28
-        },
-        {
-          "segment": "800m-600m",
-          "from": "800m",
-          "to": "600m",
-          "cumulative_time": "01:17.41",
-          "segment_time": "00:12.81",
-          "avg_speed": "56,5",
-          "strides": 28
-        },
-        {
-          "segment": "600m-400m",
-          "from": "600m",
-          "to": "400m",
-          "cumulative_time": "01:29.86",
-          "segment_time": "00:12.45",
-          "avg_speed": "57,9",
-          "strides": 28
-        },
-        {
-          "segment": "400m-200m",
-          "from": "400m",
-          "to": "200m",
-          "cumulative_time": "01:41.68",
-          "segment_time": "00:11.81",
-          "avg_speed": "61,4",
-          "strides": 28
-        },
-        {
-          "segment": "200m-ARR",
-          "from": "200m",
-          "to": "ARR",
-          "cumulative_time": "01:53.52",
-          "segment_time": "00:11.84",
-          "avg_speed": "60,8",
-          "strides": 27
-        }
-      ],
-      "stage_600m": {
-        "time_text": "36.10s",
-        "seconds": 36.1,
-        "rank": 10,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #10/14"
-      },
-      "stage_400m": {
-        "time_text": "23.65s",
-        "seconds": 23.65,
-        "rank": 9,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #9/14"
-      },
-      "stage_200m": {
-        "time_text": "11.84s",
-        "seconds": 11.84,
-        "rank": 6,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #6/14"
-      },
-      "horse_num": "#6",
-      "positions_chain": "-"
-    },
-    {
-      "num": "3",
-      "horse": "LUCKY VOWS",
-      "pds": "-",
-      "jockey": "Mme C. COLLET-VIDAL",
-      "jh": "-",
-      "rest_days": "-",
-      "arr_prt": "7/14",
-      "rank": 7,
-      "official_time": "01:53.57",
-      "max_speed": "62,24",
-      "fastest_segment": "00:11.71",
-      "last_8_races": "-",
-      "last_600m": "35.89s",
-      "last_400m": "23.47s",
-      "last_200m": "11.71s",
-      "positions_history": [],
-      "segments": [
-        {
-          "segment": "DEP-1600m",
-          "from": "DEP",
-          "to": "1600m",
-          "cumulative_time": "00:15.22",
-          "segment_time": "00:15.22",
-          "avg_speed": "48,8",
-          "strides": 30
-        },
-        {
-          "segment": "1600m-1400m",
-          "from": "1600m",
-          "to": "1400m",
-          "cumulative_time": "00:27.85",
-          "segment_time": "00:12.63",
-          "avg_speed": "56,9",
+          "cumulative_time": "01:25.24",
+          "segment_time": "00:13.37",
+          "avg_speed": "54",
           "strides": 29
         },
         {
           "segment": "1400m-1200m",
           "from": "1400m",
           "to": "1200m",
-          "cumulative_time": "00:40.25",
-          "segment_time": "00:12.40",
-          "avg_speed": "58,1",
-          "strides": 29
+          "cumulative_time": "01:38.62",
+          "segment_time": "00:13.37",
+          "avg_speed": "53,9",
+          "strides": 31
         },
         {
           "segment": "1200m-1000m",
           "from": "1200m",
           "to": "1000m",
-          "cumulative_time": "00:52.45",
-          "segment_time": "00:12.20",
-          "avg_speed": "58,9",
-          "strides": 28
-        },
-        {
-          "segment": "1000m-800m",
-          "from": "1000m",
-          "to": "800m",
-          "cumulative_time": "01:04.77",
-          "segment_time": "00:12.32",
-          "avg_speed": "58,6",
-          "strides": 28
-        },
-        {
-          "segment": "800m-600m",
-          "from": "800m",
-          "to": "600m",
-          "cumulative_time": "01:17.66",
-          "segment_time": "00:12.88",
-          "avg_speed": "55,5",
-          "strides": 30
-        },
-        {
-          "segment": "600m-400m",
-          "from": "600m",
-          "to": "400m",
-          "cumulative_time": "01:30.09",
-          "segment_time": "00:12.42",
-          "avg_speed": "58,5",
-          "strides": 29
-        },
-        {
-          "segment": "400m-200m",
-          "from": "400m",
-          "to": "200m",
-          "cumulative_time": "01:41.85",
-          "segment_time": "00:11.76",
-          "avg_speed": "60,9",
-          "strides": 29
-        },
-        {
-          "segment": "200m-ARR",
-          "from": "200m",
-          "to": "ARR",
-          "cumulative_time": "01:53.57",
-          "segment_time": "00:11.71",
-          "avg_speed": "61,7",
-          "strides": 29
-        }
-      ],
-      "stage_600m": {
-        "time_text": "35.89s",
-        "seconds": 35.89,
-        "rank": 6,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #6/14"
-      },
-      "stage_400m": {
-        "time_text": "23.47s",
-        "seconds": 23.47,
-        "rank": 5,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #5/14"
-      },
-      "stage_200m": {
-        "time_text": "11.71s",
-        "seconds": 11.71,
-        "rank": 4,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #4/14"
-      },
-      "horse_num": "#3",
-      "positions_chain": "-"
-    },
-    {
-      "num": "13",
-      "horse": "FONTANA DI TREVI",
-      "pds": "-",
-      "jockey": "Mme F. VALLE SKAR",
-      "jh": "-",
-      "rest_days": "-",
-      "arr_prt": "8/14",
-      "rank": 8,
-      "official_time": "01:53.79",
-      "max_speed": "63,36",
-      "fastest_segment": "00:11.50",
-      "last_8_races": "-",
-      "last_600m": "35.20s",
-      "last_400m": "23.07s",
-      "last_200m": "11.57s",
-      "positions_history": [],
-      "segments": [
-        {
-          "segment": "DEP-1600m",
-          "from": "DEP",
-          "to": "1600m",
-          "cumulative_time": "00:16.08",
-          "segment_time": "00:16.08",
-          "avg_speed": "46,4",
+          "cumulative_time": "01:52.46",
+          "segment_time": "00:13.84",
+          "avg_speed": "51,9",
           "strides": 32
         },
         {
-          "segment": "1600m-1400m",
-          "from": "1600m",
-          "to": "1400m",
-          "cumulative_time": "00:28.64",
-          "segment_time": "00:12.55",
-          "avg_speed": "57,2",
-          "strides": 29
-        },
-        {
-          "segment": "1400m-1200m",
-          "from": "1400m",
-          "to": "1200m",
-          "cumulative_time": "00:40.98",
-          "segment_time": "00:12.33",
-          "avg_speed": "58,8",
-          "strides": 29
-        },
-        {
-          "segment": "1200m-1000m",
-          "from": "1200m",
-          "to": "1000m",
-          "cumulative_time": "00:53.41",
-          "segment_time": "00:12.43",
-          "avg_speed": "58",
-          "strides": 28
-        },
-        {
           "segment": "1000m-800m",
           "from": "1000m",
           "to": "800m",
-          "cumulative_time": "01:05.77",
-          "segment_time": "00:12.36",
-          "avg_speed": "58,5",
-          "strides": 28
+          "cumulative_time": "02:06.99",
+          "segment_time": "00:14.52",
+          "avg_speed": "51,8",
+          "strides": 33
         },
         {
           "segment": "800m-600m",
           "from": "800m",
           "to": "600m",
-          "cumulative_time": "01:18.58",
-          "segment_time": "00:12.80",
-          "avg_speed": "56,7",
-          "strides": 29
+          "cumulative_time": "02:20.76",
+          "segment_time": "00:13.77",
+          "avg_speed": "55,5",
+          "strides": 32
         },
         {
           "segment": "600m-400m",
           "from": "600m",
           "to": "400m",
-          "cumulative_time": "01:30.71",
-          "segment_time": "00:12.13",
-          "avg_speed": "59,6",
-          "strides": 28
+          "cumulative_time": "02:31.64",
+          "segment_time": "00:10.88",
+          "avg_speed": "66,3",
+          "strides": 26
         },
         {
           "segment": "400m-200m",
           "from": "400m",
           "to": "200m",
-          "cumulative_time": "01:42.21",
-          "segment_time": "00:11.50",
-          "avg_speed": "62,6",
-          "strides": 28
+          "cumulative_time": "02:42.56",
+          "segment_time": "00:10.92",
+          "avg_speed": "65,8",
+          "strides": 23
         },
         {
           "segment": "200m-ARR",
           "from": "200m",
           "to": "ARR",
-          "cumulative_time": "01:53.79",
-          "segment_time": "00:11.57",
-          "avg_speed": "62,4",
+          "cumulative_time": "02:53.94",
+          "segment_time": "00:11.37",
+          "avg_speed": "63,4",
           "strides": 28
         }
       ],
       "stage_600m": {
-        "time_text": "35.20s",
-        "seconds": 35.2,
+        "time_text": "33.17s",
+        "seconds": 33.17,
+        "rank": 3,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #3/16"
+      },
+      "stage_400m": {
+        "time_text": "22.29s",
+        "seconds": 22.29,
+        "rank": 2,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #2/16"
+      },
+      "stage_200m": {
+        "time_text": "11.37s",
+        "seconds": 11.37,
         "rank": 1,
-        "total": 14,
+        "total": 16,
         "arrow": "⚡",
         "tier": "FAST",
-        "badge": "⚡ #1/14"
+        "badge": "⚡ #1/16"
       },
-      "stage_400m": {
-        "time_text": "23.07s",
-        "seconds": 23.07,
-        "rank": 2,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #2/14"
-      },
-      "stage_200m": {
-        "time_text": "11.57s",
-        "seconds": 11.57,
-        "rank": 2,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #2/14"
-      },
-      "horse_num": "#13",
-      "positions_chain": "-"
-    },
-    {
-      "num": "4",
-      "horse": "FELICIE D'OR",
-      "pds": "-",
-      "jockey": "T. PICCONE",
-      "jh": "-",
-      "rest_days": "-",
-      "arr_prt": "9/14",
-      "rank": 9,
-      "official_time": "01:53.87",
-      "max_speed": "62,03",
-      "fastest_segment": "00:11.67",
-      "last_8_races": "-",
-      "last_600m": "35.82s",
-      "last_400m": "23.53s",
-      "last_200m": "11.86s",
-      "positions_history": [],
-      "segments": [
-        {
-          "segment": "DEP-1600m",
-          "from": "DEP",
-          "to": "1600m",
-          "cumulative_time": "00:15.59",
-          "segment_time": "00:15.59",
-          "avg_speed": "47,7",
-          "strides": 30
-        },
-        {
-          "segment": "1600m-1400m",
-          "from": "1600m",
-          "to": "1400m",
-          "cumulative_time": "00:28.08",
-          "segment_time": "00:12.49",
-          "avg_speed": "57,7",
-          "strides": 29
-        },
-        {
-          "segment": "1400m-1200m",
-          "from": "1400m",
-          "to": "1200m",
-          "cumulative_time": "00:40.56",
-          "segment_time": "00:12.48",
-          "avg_speed": "57,8",
-          "strides": 29
-        },
-        {
-          "segment": "1200m-1000m",
-          "from": "1200m",
-          "to": "1000m",
-          "cumulative_time": "00:52.89",
-          "segment_time": "00:12.32",
-          "avg_speed": "58,3",
-          "strides": 29
-        },
-        {
-          "segment": "1000m-800m",
-          "from": "1000m",
-          "to": "800m",
-          "cumulative_time": "01:05.10",
-          "segment_time": "00:12.20",
-          "avg_speed": "58,8",
-          "strides": 28
-        },
-        {
-          "segment": "800m-600m",
-          "from": "800m",
-          "to": "600m",
-          "cumulative_time": "01:18.03",
-          "segment_time": "00:12.93",
-          "avg_speed": "55,8",
-          "strides": 30
-        },
-        {
-          "segment": "600m-400m",
-          "from": "600m",
-          "to": "400m",
-          "cumulative_time": "01:30.33",
-          "segment_time": "00:12.29",
-          "avg_speed": "59",
-          "strides": 30
-        },
-        {
-          "segment": "400m-200m",
-          "from": "400m",
-          "to": "200m",
-          "cumulative_time": "01:42.01",
-          "segment_time": "00:11.67",
-          "avg_speed": "61,8",
-          "strides": 29
-        },
-        {
-          "segment": "200m-ARR",
-          "from": "200m",
-          "to": "ARR",
-          "cumulative_time": "01:53.87",
-          "segment_time": "00:11.86",
-          "avg_speed": "60,8",
-          "strides": 28
-        }
-      ],
-      "stage_600m": {
-        "time_text": "35.82s",
-        "seconds": 35.82,
-        "rank": 5,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #5/14"
-      },
-      "stage_400m": {
-        "time_text": "23.53s",
-        "seconds": 23.53,
-        "rank": 6,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #6/14"
-      },
-      "stage_200m": {
-        "time_text": "11.86s",
-        "seconds": 11.86,
-        "rank": 7,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #7/14"
-      },
-      "horse_num": "#4",
-      "positions_chain": "-"
-    },
-    {
-      "num": "12",
-      "horse": "DIAMANTE",
-      "pds": "-",
-      "jockey": "R. MANGIONE",
-      "jh": "-",
-      "rest_days": "-",
-      "arr_prt": "10/14",
-      "rank": 10,
-      "official_time": "01:54.34",
-      "max_speed": "61,85",
-      "fastest_segment": "00:11.79",
-      "last_8_races": "-",
-      "last_600m": "35.97s",
-      "last_400m": "23.88s",
-      "last_200m": "12.09s",
-      "positions_history": [],
-      "segments": [
-        {
-          "segment": "DEP-1600m",
-          "from": "DEP",
-          "to": "1600m",
-          "cumulative_time": "00:15.77",
-          "segment_time": "00:15.77",
-          "avg_speed": "47,3",
-          "strides": 29
-        },
-        {
-          "segment": "1600m-1400m",
-          "from": "1600m",
-          "to": "1400m",
-          "cumulative_time": "00:28.36",
-          "segment_time": "00:12.58",
-          "avg_speed": "57,3",
-          "strides": 28
-        },
-        {
-          "segment": "1400m-1200m",
-          "from": "1400m",
-          "to": "1200m",
-          "cumulative_time": "00:40.76",
-          "segment_time": "00:12.40",
-          "avg_speed": "58,1",
-          "strides": 27
-        },
-        {
-          "segment": "1200m-1000m",
-          "from": "1200m",
-          "to": "1000m",
-          "cumulative_time": "00:53.08",
-          "segment_time": "00:12.31",
-          "avg_speed": "58,5",
-          "strides": 27
-        },
-        {
-          "segment": "1000m-800m",
-          "from": "1000m",
-          "to": "800m",
-          "cumulative_time": "01:05.38",
-          "segment_time": "00:12.30",
-          "avg_speed": "58,7",
-          "strides": 26
-        },
-        {
-          "segment": "800m-600m",
-          "from": "800m",
-          "to": "600m",
-          "cumulative_time": "01:18.35",
-          "segment_time": "00:12.96",
-          "avg_speed": "55,7",
-          "strides": 28
-        },
-        {
-          "segment": "600m-400m",
-          "from": "600m",
-          "to": "400m",
-          "cumulative_time": "01:30.44",
-          "segment_time": "00:12.09",
-          "avg_speed": "59,9",
-          "strides": 27
-        },
-        {
-          "segment": "400m-200m",
-          "from": "400m",
-          "to": "200m",
-          "cumulative_time": "01:42.24",
-          "segment_time": "00:11.79",
-          "avg_speed": "61,1",
-          "strides": 27
-        },
-        {
-          "segment": "200m-ARR",
-          "from": "200m",
-          "to": "ARR",
-          "cumulative_time": "01:54.34",
-          "segment_time": "00:12.09",
-          "avg_speed": "59,5",
-          "strides": 26
-        }
-      ],
-      "stage_600m": {
-        "time_text": "35.97s",
-        "seconds": 35.97,
-        "rank": 7,
-        "total": 14,
-        "arrow": "▲",
-        "tier": "MID-FAST",
-        "badge": "▲ #7/14"
-      },
-      "stage_400m": {
-        "time_text": "23.88s",
-        "seconds": 23.88,
-        "rank": 10,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #10/14"
-      },
-      "stage_200m": {
-        "time_text": "12.09s",
-        "seconds": 12.09,
-        "rank": 10,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #10/14"
-      },
-      "horse_num": "#12",
+      "horse_num": "#11",
       "positions_chain": "-"
     },
     {
       "num": "10",
-      "horse": "TOOCOOLTOBECOOL",
+      "horse": "ILLUSTRE BERE",
+      "pos_run": "→  5",
       "pds": "-",
-      "jockey": "M. GRANDIN",
+      "jockey": "Mme A. PELTIER",
       "jh": "-",
       "rest_days": "-",
-      "arr_prt": "11/14",
-      "rank": 11,
-      "official_time": "01:54.63",
-      "max_speed": "60,41",
-      "fastest_segment": "00:12.09",
+      "arr_prt": "5/16",
+      "rank": 5,
+      "official_time": "02:54.03",
+      "max_speed": "68,04",
+      "fastest_segment": "00:10.87",
       "last_8_races": "-",
-      "last_600m": "37.39s",
-      "last_400m": "24.92s",
-      "last_200m": "12.83s",
+      "last_600m": "33.48s",
+      "last_400m": "22.61s",
+      "last_200m": "11.63s",
       "positions_history": [],
       "segments": [
         {
-          "segment": "DEP-1600m",
+          "segment": "DEP-2400m",
           "from": "DEP",
-          "to": "1600m",
-          "cumulative_time": "00:15.38",
-          "segment_time": "00:15.38",
-          "avg_speed": "48,5",
+          "to": "2400m",
+          "cumulative_time": "00:19.06",
+          "segment_time": "00:19.06",
+          "avg_speed": "37,7",
+          "strides": 28
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.55",
+          "segment_time": "00:13.49",
+          "avg_speed": "53,5",
           "strides": 32
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:45.73",
+          "segment_time": "00:13.18",
+          "avg_speed": "56",
+          "strides": 31
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:58.93",
+          "segment_time": "00:13.19",
+          "avg_speed": "54,8",
+          "strides": 29
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
+          "to": "1600m",
+          "cumulative_time": "01:11.81",
+          "segment_time": "00:12.87",
+          "avg_speed": "56,3",
+          "strides": 30
         },
         {
           "segment": "1600m-1400m",
           "from": "1600m",
           "to": "1400m",
-          "cumulative_time": "00:27.61",
-          "segment_time": "00:12.22",
-          "avg_speed": "58,9",
-          "strides": 30
+          "cumulative_time": "01:25.22",
+          "segment_time": "00:13.41",
+          "avg_speed": "53,7",
+          "strides": 28
         },
         {
           "segment": "1400m-1200m",
           "from": "1400m",
           "to": "1200m",
-          "cumulative_time": "00:39.85",
-          "segment_time": "00:12.24",
-          "avg_speed": "58,7",
+          "cumulative_time": "01:38.59",
+          "segment_time": "00:13.37",
+          "avg_speed": "53,6",
           "strides": 30
         },
         {
           "segment": "1200m-1000m",
           "from": "1200m",
           "to": "1000m",
-          "cumulative_time": "00:52.06",
-          "segment_time": "00:12.21",
-          "avg_speed": "59,5",
-          "strides": 29
+          "cumulative_time": "01:52.43",
+          "segment_time": "00:13.83",
+          "avg_speed": "52,4",
+          "strides": 32
         },
         {
           "segment": "1000m-800m",
           "from": "1000m",
           "to": "800m",
-          "cumulative_time": "01:04.35",
-          "segment_time": "00:12.29",
-          "avg_speed": "57,9",
-          "strides": 29
+          "cumulative_time": "02:06.84",
+          "segment_time": "00:14.41",
+          "avg_speed": "52,6",
+          "strides": 31
         },
         {
           "segment": "800m-600m",
           "from": "800m",
           "to": "600m",
-          "cumulative_time": "01:17.22",
-          "segment_time": "00:12.86",
-          "avg_speed": "56,5",
-          "strides": 30
+          "cumulative_time": "02:20.54",
+          "segment_time": "00:13.69",
+          "avg_speed": "56,2",
+          "strides": 32
         },
         {
           "segment": "600m-400m",
           "from": "600m",
           "to": "400m",
-          "cumulative_time": "01:29.69",
-          "segment_time": "00:12.47",
-          "avg_speed": "58,2",
-          "strides": 30
+          "cumulative_time": "02:31.41",
+          "segment_time": "00:10.87",
+          "avg_speed": "66,4",
+          "strides": 26
         },
         {
           "segment": "400m-200m",
           "from": "400m",
           "to": "200m",
-          "cumulative_time": "01:41.79",
-          "segment_time": "00:12.09",
-          "avg_speed": "59,5",
+          "cumulative_time": "02:42.40",
+          "segment_time": "00:10.98",
+          "avg_speed": "65,1",
           "strides": 30
         },
         {
           "segment": "200m-ARR",
           "from": "200m",
           "to": "ARR",
-          "cumulative_time": "01:54.63",
-          "segment_time": "00:12.83",
-          "avg_speed": "56",
-          "strides": 30
+          "cumulative_time": "02:54.03",
+          "segment_time": "00:11.63",
+          "avg_speed": "62,3",
+          "strides": 27
         }
       ],
       "stage_600m": {
-        "time_text": "37.39s",
-        "seconds": 37.39,
-        "rank": 14,
-        "total": 14,
-        "arrow": "▼",
-        "tier": "SLOW",
-        "badge": "▼ #14/14"
+        "time_text": "33.48s",
+        "seconds": 33.48,
+        "rank": 5,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #5/16"
       },
       "stage_400m": {
-        "time_text": "24.92s",
-        "seconds": 24.92,
-        "rank": 13,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #13/14"
+        "time_text": "22.61s",
+        "seconds": 22.61,
+        "rank": 7,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #7/16"
       },
       "stage_200m": {
-        "time_text": "12.83s",
-        "seconds": 12.83,
-        "rank": 13,
-        "total": 14,
+        "time_text": "11.63s",
+        "seconds": 11.63,
+        "rank": 9,
+        "total": 16,
         "arrow": "●",
         "tier": "MID",
-        "badge": "● #13/14"
+        "badge": "● #9/16"
       },
       "horse_num": "#10",
       "positions_chain": "-"
     },
     {
-      "num": "5",
-      "horse": "ARIZONA'S VICTORIA",
+      "num": "4",
+      "horse": "BALGEES TIME",
+      "pos_run": "→  6",
       "pds": "-",
-      "jockey": "P. BAZIRE",
+      "jockey": "Mme N. CAPUT",
       "jh": "-",
       "rest_days": "-",
-      "arr_prt": "12/14",
-      "rank": 12,
-      "official_time": "01:54.72",
-      "max_speed": "61,67",
-      "fastest_segment": "00:11.77",
+      "arr_prt": "6/16",
+      "rank": 6,
+      "official_time": "02:54.12",
+      "max_speed": "65,92",
+      "fastest_segment": "00:11.16",
       "last_8_races": "-",
-      "last_600m": "36.44s",
-      "last_400m": "24.22s",
-      "last_200m": "12.45s",
+      "last_600m": "33.98s",
+      "last_400m": "22.75s",
+      "last_200m": "11.59s",
       "positions_history": [],
       "segments": [
         {
-          "segment": "DEP-1600m",
+          "segment": "DEP-2400m",
           "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:19.58",
+          "segment_time": "00:19.58",
+          "avg_speed": "36,6",
+          "strides": 30
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.41",
+          "segment_time": "00:12.82",
+          "avg_speed": "56,6",
+          "strides": 33
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:46.03",
+          "segment_time": "00:13.61",
+          "avg_speed": "56,5",
+          "strides": 34
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:59.81",
+          "segment_time": "00:13.78",
+          "avg_speed": "56,7",
+          "strides": 45
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
           "to": "1600m",
-          "cumulative_time": "00:15.92",
-          "segment_time": "00:15.92",
-          "avg_speed": "46,7",
+          "cumulative_time": "01:11.89",
+          "segment_time": "00:12.07",
+          "avg_speed": "60,1",
+          "strides": 44
+        },
+        {
+          "segment": "1600m-1400m",
+          "from": "1600m",
+          "to": "1400m",
+          "cumulative_time": "01:23.75",
+          "segment_time": "00:11.86",
+          "avg_speed": "60,9",
+          "strides": 40
+        },
+        {
+          "segment": "1400m-1200m",
+          "from": "1400m",
+          "to": "1200m",
+          "cumulative_time": "01:37.52",
+          "segment_time": "00:13.76",
+          "avg_speed": "52,4",
+          "strides": 34
+        },
+        {
+          "segment": "1200m-1000m",
+          "from": "1200m",
+          "to": "1000m",
+          "cumulative_time": "01:51.78",
+          "segment_time": "00:14.25",
+          "avg_speed": "50,4",
+          "strides": 32
+        },
+        {
+          "segment": "1000m-800m",
+          "from": "1000m",
+          "to": "800m",
+          "cumulative_time": "02:06.29",
+          "segment_time": "00:14.51",
+          "avg_speed": "51,8",
+          "strides": 31
+        },
+        {
+          "segment": "800m-600m",
+          "from": "800m",
+          "to": "600m",
+          "cumulative_time": "02:20.13",
+          "segment_time": "00:13.83",
+          "avg_speed": "55,6",
+          "strides": 33
+        },
+        {
+          "segment": "600m-400m",
+          "from": "600m",
+          "to": "400m",
+          "cumulative_time": "02:31.36",
+          "segment_time": "00:11.23",
+          "avg_speed": "63,9",
+          "strides": 27
+        },
+        {
+          "segment": "400m-200m",
+          "from": "400m",
+          "to": "200m",
+          "cumulative_time": "02:42.53",
+          "segment_time": "00:11.16",
+          "avg_speed": "64,7",
+          "strides": 27
+        },
+        {
+          "segment": "200m-ARR",
+          "from": "200m",
+          "to": "ARR",
+          "cumulative_time": "02:54.12",
+          "segment_time": "00:11.59",
+          "avg_speed": "62",
+          "strides": 25
+        }
+      ],
+      "stage_600m": {
+        "time_text": "33.98s",
+        "seconds": 33.98,
+        "rank": 10,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #10/16"
+      },
+      "stage_400m": {
+        "time_text": "22.75s",
+        "seconds": 22.75,
+        "rank": 10,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #10/16"
+      },
+      "stage_200m": {
+        "time_text": "11.59s",
+        "seconds": 11.59,
+        "rank": 8,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #8/16"
+      },
+      "horse_num": "#4",
+      "positions_chain": "-"
+    },
+    {
+      "num": "14",
+      "horse": "SAMOA",
+      "pos_run": "→  7",
+      "pds": "-",
+      "jockey": "Mme C. MACCHIERALDO",
+      "jh": "-",
+      "rest_days": "-",
+      "arr_prt": "7/16",
+      "rank": 7,
+      "official_time": "02:54.15",
+      "max_speed": "69,16",
+      "fastest_segment": "00:05.27",
+      "last_8_races": "-",
+      "last_600m": "27.57s",
+      "last_400m": "22.30s",
+      "last_200m": "11.47s",
+      "positions_history": [],
+      "segments": [
+        {
+          "segment": "DEP-2400m",
+          "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:19.12",
+          "segment_time": "00:19.12",
+          "avg_speed": "37,6",
+          "strides": 29
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.86",
+          "segment_time": "00:13.73",
+          "avg_speed": "52,4",
+          "strides": 31
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:46.74",
+          "segment_time": "00:13.88",
+          "avg_speed": "54,3",
+          "strides": 32
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "01:00.05",
+          "segment_time": "00:13.30",
+          "avg_speed": "55,3",
+          "strides": 29
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
+          "to": "1600m",
+          "cumulative_time": "01:13.23",
+          "segment_time": "00:13.17",
+          "avg_speed": "55,2",
+          "strides": 27
+        },
+        {
+          "segment": "1600m-1400m",
+          "from": "1600m",
+          "to": "1400m",
+          "cumulative_time": "01:26.20",
+          "segment_time": "00:12.97",
+          "avg_speed": "55,2",
+          "strides": 27
+        },
+        {
+          "segment": "1400m-1200m",
+          "from": "1400m",
+          "to": "1200m",
+          "cumulative_time": "01:39.43",
+          "segment_time": "00:13.22",
+          "avg_speed": "54,8",
+          "strides": 29
+        },
+        {
+          "segment": "1200m-1000m",
+          "from": "1200m",
+          "to": "1000m",
+          "cumulative_time": "01:53.04",
+          "segment_time": "00:13.61",
+          "avg_speed": "52,9",
+          "strides": 29
+        },
+        {
+          "segment": "1000m-800m",
+          "from": "1000m",
+          "to": "800m",
+          "cumulative_time": "02:07.52",
+          "segment_time": "00:14.48",
+          "avg_speed": "52,3",
+          "strides": 32
+        },
+        {
+          "segment": "800m-600m",
+          "from": "800m",
+          "to": "600m",
+          "cumulative_time": "02:26.57",
+          "segment_time": "00:19.04",
+          "avg_speed": "59,1",
+          "strides": 49
+        },
+        {
+          "segment": "600m-400m",
+          "from": "600m",
+          "to": "400m",
+          "cumulative_time": "02:31.84",
+          "segment_time": "00:05.27",
+          "avg_speed": "68,5",
+          "strides": 14
+        },
+        {
+          "segment": "400m-200m",
+          "from": "400m",
+          "to": "200m",
+          "cumulative_time": "02:42.67",
+          "segment_time": "00:10.83",
+          "avg_speed": "66,3",
+          "strides": 29
+        },
+        {
+          "segment": "200m-ARR",
+          "from": "200m",
+          "to": "ARR",
+          "cumulative_time": "02:54.15",
+          "segment_time": "00:11.47",
+          "avg_speed": "62,9",
+          "strides": 31
+        }
+      ],
+      "stage_600m": {
+        "time_text": "27.57s",
+        "seconds": 27.57,
+        "rank": 1,
+        "total": 16,
+        "arrow": "⚡",
+        "tier": "FAST",
+        "badge": "⚡ #1/16"
+      },
+      "stage_400m": {
+        "time_text": "22.30s",
+        "seconds": 22.3,
+        "rank": 3,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #3/16"
+      },
+      "stage_200m": {
+        "time_text": "11.47s",
+        "seconds": 11.47,
+        "rank": 2,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #2/16"
+      },
+      "horse_num": "#14",
+      "positions_chain": "-"
+    },
+    {
+      "num": "13",
+      "horse": "MATGIWELL",
+      "pos_run": "→  8",
+      "pds": "-",
+      "jockey": "Mme D. LOPEZ LERET",
+      "jh": "-",
+      "rest_days": "-",
+      "arr_prt": "8/16",
+      "rank": 8,
+      "official_time": "02:54.23",
+      "max_speed": "66,49",
+      "fastest_segment": "00:11.00",
+      "last_8_races": "-",
+      "last_600m": "33.73s",
+      "last_400m": "22.73s",
+      "last_200m": "11.52s",
+      "positions_history": [],
+      "segments": [
+        {
+          "segment": "DEP-2400m",
+          "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:19.21",
+          "segment_time": "00:19.21",
+          "avg_speed": "37,5",
+          "strides": 23
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.93",
+          "segment_time": "00:13.71",
+          "avg_speed": "52,6",
+          "strides": 35
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:46.67",
+          "segment_time": "00:13.74",
+          "avg_speed": "53,5",
+          "strides": 31
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:59.96",
+          "segment_time": "00:13.29",
+          "avg_speed": "54,3",
+          "strides": 33
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
+          "to": "1600m",
+          "cumulative_time": "01:12.98",
+          "segment_time": "00:13.02",
+          "avg_speed": "55,4",
+          "strides": 29
+        },
+        {
+          "segment": "1600m-1400m",
+          "from": "1600m",
+          "to": "1400m",
+          "cumulative_time": "01:26.03",
+          "segment_time": "00:13.04",
+          "avg_speed": "55,4",
+          "strides": 32
+        },
+        {
+          "segment": "1400m-1200m",
+          "from": "1400m",
+          "to": "1200m",
+          "cumulative_time": "01:39.19",
+          "segment_time": "00:13.16",
+          "avg_speed": "54,5",
+          "strides": 26
+        },
+        {
+          "segment": "1200m-1000m",
+          "from": "1200m",
+          "to": "1000m",
+          "cumulative_time": "01:52.85",
+          "segment_time": "00:13.65",
+          "avg_speed": "53",
+          "strides": 32
+        },
+        {
+          "segment": "1000m-800m",
+          "from": "1000m",
+          "to": "800m",
+          "cumulative_time": "02:06.92",
+          "segment_time": "00:14.07",
+          "avg_speed": "53,6",
+          "strides": 14
+        },
+        {
+          "segment": "800m-600m",
+          "from": "800m",
+          "to": "600m",
+          "cumulative_time": "02:20.49",
+          "segment_time": "00:13.56",
+          "avg_speed": "56,7",
+          "strides": 26
+        },
+        {
+          "segment": "600m-400m",
+          "from": "600m",
+          "to": "400m",
+          "cumulative_time": "02:31.49",
+          "segment_time": "00:11.00",
+          "avg_speed": "65,5",
+          "strides": 21
+        },
+        {
+          "segment": "400m-200m",
+          "from": "400m",
+          "to": "200m",
+          "cumulative_time": "02:42.70",
+          "segment_time": "00:11.21",
+          "avg_speed": "64,8",
+          "strides": 30
+        },
+        {
+          "segment": "200m-ARR",
+          "from": "200m",
+          "to": "ARR",
+          "cumulative_time": "02:54.23",
+          "segment_time": "00:11.52",
+          "avg_speed": "62,3",
+          "strides": 21
+        }
+      ],
+      "stage_600m": {
+        "time_text": "33.73s",
+        "seconds": 33.73,
+        "rank": 8,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #8/16"
+      },
+      "stage_400m": {
+        "time_text": "22.73s",
+        "seconds": 22.73,
+        "rank": 9,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #9/16"
+      },
+      "stage_200m": {
+        "time_text": "11.52s",
+        "seconds": 11.52,
+        "rank": 4,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #4/16"
+      },
+      "horse_num": "#13",
+      "positions_chain": "-"
+    },
+    {
+      "num": "3",
+      "horse": "GOLD PALACE",
+      "pos_run": "→  9",
+      "pds": "-",
+      "jockey": "Mme L. LENGLART",
+      "jh": "-",
+      "rest_days": "-",
+      "arr_prt": "9/16",
+      "rank": 9,
+      "official_time": "02:54.42",
+      "max_speed": "67,72",
+      "fastest_segment": "00:10.87",
+      "last_8_races": "-",
+      "last_600m": "33.37s",
+      "last_400m": "22.50s",
+      "last_200m": "11.55s",
+      "positions_history": [],
+      "segments": [
+        {
+          "segment": "DEP-2400m",
+          "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:19.02",
+          "segment_time": "00:19.02",
+          "avg_speed": "37,9",
+          "strides": 24
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.60",
+          "segment_time": "00:13.58",
+          "avg_speed": "53,2",
+          "strides": 30
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:46.27",
+          "segment_time": "00:13.66",
+          "avg_speed": "54,4",
+          "strides": 33
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:59.63",
+          "segment_time": "00:13.36",
+          "avg_speed": "54,9",
+          "strides": 32
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
+          "to": "1600m",
+          "cumulative_time": "01:12.73",
+          "segment_time": "00:13.09",
+          "avg_speed": "55,4",
+          "strides": 31
+        },
+        {
+          "segment": "1600m-1400m",
+          "from": "1600m",
+          "to": "1400m",
+          "cumulative_time": "01:25.88",
+          "segment_time": "00:13.14",
+          "avg_speed": "54,6",
+          "strides": 30
+        },
+        {
+          "segment": "1400m-1200m",
+          "from": "1400m",
+          "to": "1200m",
+          "cumulative_time": "01:39.18",
+          "segment_time": "00:13.30",
+          "avg_speed": "54,1",
+          "strides": 29
+        },
+        {
+          "segment": "1200m-1000m",
+          "from": "1200m",
+          "to": "1000m",
+          "cumulative_time": "01:53.00",
+          "segment_time": "00:13.81",
+          "avg_speed": "52,3",
+          "strides": 31
+        },
+        {
+          "segment": "1000m-800m",
+          "from": "1000m",
+          "to": "800m",
+          "cumulative_time": "02:07.41",
+          "segment_time": "00:14.41",
+          "avg_speed": "53,5",
+          "strides": 37
+        },
+        {
+          "segment": "800m-600m",
+          "from": "800m",
+          "to": "600m",
+          "cumulative_time": "02:21.04",
+          "segment_time": "00:13.62",
+          "avg_speed": "57,2",
+          "strides": 32
+        },
+        {
+          "segment": "600m-400m",
+          "from": "600m",
+          "to": "400m",
+          "cumulative_time": "02:31.91",
+          "segment_time": "00:10.87",
+          "avg_speed": "66,5",
+          "strides": 26
+        },
+        {
+          "segment": "400m-200m",
+          "from": "400m",
+          "to": "200m",
+          "cumulative_time": "02:42.87",
+          "segment_time": "00:10.95",
+          "avg_speed": "65,4",
+          "strides": 26
+        },
+        {
+          "segment": "200m-ARR",
+          "from": "200m",
+          "to": "ARR",
+          "cumulative_time": "02:54.42",
+          "segment_time": "00:11.55",
+          "avg_speed": "62,5",
+          "strides": 32
+        }
+      ],
+      "stage_600m": {
+        "time_text": "33.37s",
+        "seconds": 33.37,
+        "rank": 4,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #4/16"
+      },
+      "stage_400m": {
+        "time_text": "22.50s",
+        "seconds": 22.5,
+        "rank": 4,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #4/16"
+      },
+      "stage_200m": {
+        "time_text": "11.55s",
+        "seconds": 11.55,
+        "rank": 7,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #7/16"
+      },
+      "horse_num": "#3",
+      "positions_chain": "-"
+    },
+    {
+      "num": "12",
+      "horse": "PARABAK",
+      "pos_run": "→  10",
+      "pds": "-",
+      "jockey": "Mme P. MENGES",
+      "jh": "-",
+      "rest_days": "-",
+      "arr_prt": "10/16",
+      "rank": 10,
+      "official_time": "02:54.42",
+      "max_speed": "66,17",
+      "fastest_segment": "00:11.06",
+      "last_8_races": "-",
+      "last_600m": "34.33s",
+      "last_400m": "23.27s",
+      "last_200m": "11.98s",
+      "positions_history": [],
+      "segments": [
+        {
+          "segment": "DEP-2400m",
+          "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:18.77",
+          "segment_time": "00:18.77",
+          "avg_speed": "38,2",
+          "strides": 26
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.43",
+          "segment_time": "00:13.66",
+          "avg_speed": "53",
+          "strides": 33
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:46.30",
+          "segment_time": "00:13.87",
+          "avg_speed": "54,8",
+          "strides": 33
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:59.81",
+          "segment_time": "00:13.50",
+          "avg_speed": "55,3",
+          "strides": 30
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
+          "to": "1600m",
+          "cumulative_time": "01:12.76",
+          "segment_time": "00:12.94",
+          "avg_speed": "56,1",
+          "strides": 30
+        },
+        {
+          "segment": "1600m-1400m",
+          "from": "1600m",
+          "to": "1400m",
+          "cumulative_time": "01:25.80",
+          "segment_time": "00:13.03",
+          "avg_speed": "55,1",
+          "strides": 31
+        },
+        {
+          "segment": "1400m-1200m",
+          "from": "1400m",
+          "to": "1200m",
+          "cumulative_time": "01:39.08",
+          "segment_time": "00:13.28",
+          "avg_speed": "54,3",
+          "strides": 29
+        },
+        {
+          "segment": "1200m-1000m",
+          "from": "1200m",
+          "to": "1000m",
+          "cumulative_time": "01:52.60",
+          "segment_time": "00:13.51",
+          "avg_speed": "53,5",
+          "strides": 30
+        },
+        {
+          "segment": "1000m-800m",
+          "from": "1000m",
+          "to": "800m",
+          "cumulative_time": "02:06.86",
+          "segment_time": "00:14.26",
+          "avg_speed": "54,1",
+          "strides": 34
+        },
+        {
+          "segment": "800m-600m",
+          "from": "800m",
+          "to": "600m",
+          "cumulative_time": "02:20.08",
+          "segment_time": "00:13.21",
+          "avg_speed": "59,2",
+          "strides": 33
+        },
+        {
+          "segment": "600m-400m",
+          "from": "600m",
+          "to": "400m",
+          "cumulative_time": "02:31.14",
+          "segment_time": "00:11.06",
+          "avg_speed": "65,3",
+          "strides": 25
+        },
+        {
+          "segment": "400m-200m",
+          "from": "400m",
+          "to": "200m",
+          "cumulative_time": "02:42.44",
+          "segment_time": "00:11.29",
+          "avg_speed": "63,8",
+          "strides": 26
+        },
+        {
+          "segment": "200m-ARR",
+          "from": "200m",
+          "to": "ARR",
+          "cumulative_time": "02:54.42",
+          "segment_time": "00:11.98",
+          "avg_speed": "60",
+          "strides": 34
+        }
+      ],
+      "stage_600m": {
+        "time_text": "34.33s",
+        "seconds": 34.33,
+        "rank": 13,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #13/16"
+      },
+      "stage_400m": {
+        "time_text": "23.27s",
+        "seconds": 23.27,
+        "rank": 13,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #13/16"
+      },
+      "stage_200m": {
+        "time_text": "11.98s",
+        "seconds": 11.98,
+        "rank": 12,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #12/16"
+      },
+      "horse_num": "#12",
+      "positions_chain": "-"
+    },
+    {
+      "num": "9",
+      "horse": "STELLA MARINA",
+      "pos_run": "→  11",
+      "pds": "-",
+      "jockey": "Mme B. WEBER",
+      "jh": "-",
+      "rest_days": "-",
+      "arr_prt": "11/16",
+      "rank": 11,
+      "official_time": "02:54.57",
+      "max_speed": "67,50",
+      "fastest_segment": "00:10.90",
+      "last_8_races": "-",
+      "last_600m": "33.65s",
+      "last_400m": "22.59s",
+      "last_200m": "11.69s",
+      "positions_history": [],
+      "segments": [
+        {
+          "segment": "DEP-2400m",
+          "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:18.66",
+          "segment_time": "00:18.66",
+          "avg_speed": "38,5",
+          "strides": 28
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.37",
+          "segment_time": "00:13.70",
+          "avg_speed": "52,6",
+          "strides": 30
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:46.06",
+          "segment_time": "00:13.68",
+          "avg_speed": "54,7",
+          "strides": 32
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:59.41",
+          "segment_time": "00:13.35",
+          "avg_speed": "55,4",
+          "strides": 31
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
+          "to": "1600m",
+          "cumulative_time": "01:12.51",
+          "segment_time": "00:13.10",
+          "avg_speed": "55,5",
+          "strides": 30
+        },
+        {
+          "segment": "1600m-1400m",
+          "from": "1600m",
+          "to": "1400m",
+          "cumulative_time": "01:25.63",
+          "segment_time": "00:13.11",
+          "avg_speed": "54,8",
+          "strides": 28
+        },
+        {
+          "segment": "1400m-1200m",
+          "from": "1400m",
+          "to": "1200m",
+          "cumulative_time": "01:38.94",
+          "segment_time": "00:13.30",
+          "avg_speed": "54,1",
+          "strides": 26
+        },
+        {
+          "segment": "1200m-1000m",
+          "from": "1200m",
+          "to": "1000m",
+          "cumulative_time": "01:52.73",
+          "segment_time": "00:13.79",
+          "avg_speed": "52,4",
+          "strides": 28
+        },
+        {
+          "segment": "1000m-800m",
+          "from": "1000m",
+          "to": "800m",
+          "cumulative_time": "02:07.25",
+          "segment_time": "00:14.51",
+          "avg_speed": "52,6",
+          "strides": 31
+        },
+        {
+          "segment": "800m-600m",
+          "from": "800m",
+          "to": "600m",
+          "cumulative_time": "02:20.91",
+          "segment_time": "00:13.66",
+          "avg_speed": "57",
+          "strides": 31
+        },
+        {
+          "segment": "600m-400m",
+          "from": "600m",
+          "to": "400m",
+          "cumulative_time": "02:31.98",
+          "segment_time": "00:11.06",
+          "avg_speed": "64,8",
+          "strides": 26
+        },
+        {
+          "segment": "400m-200m",
+          "from": "400m",
+          "to": "200m",
+          "cumulative_time": "02:42.88",
+          "segment_time": "00:10.90",
+          "avg_speed": "66,1",
+          "strides": 23
+        },
+        {
+          "segment": "200m-ARR",
+          "from": "200m",
+          "to": "ARR",
+          "cumulative_time": "02:54.57",
+          "segment_time": "00:11.69",
+          "avg_speed": "61,6",
+          "strides": 27
+        }
+      ],
+      "stage_600m": {
+        "time_text": "33.65s",
+        "seconds": 33.65,
+        "rank": 6,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #6/16"
+      },
+      "stage_400m": {
+        "time_text": "22.59s",
+        "seconds": 22.59,
+        "rank": 6,
+        "total": 16,
+        "arrow": "▲",
+        "tier": "MID-FAST",
+        "badge": "▲ #6/16"
+      },
+      "stage_200m": {
+        "time_text": "11.69s",
+        "seconds": 11.69,
+        "rank": 10,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #10/16"
+      },
+      "horse_num": "#9",
+      "positions_chain": "-"
+    },
+    {
+      "num": "5",
+      "horse": "LEXINGTON GOLD",
+      "pos_run": "→  12",
+      "pds": "-",
+      "jockey": "Mme L. LE GEAY",
+      "jh": "-",
+      "rest_days": "-",
+      "arr_prt": "12/16",
+      "rank": 12,
+      "official_time": "02:54.52",
+      "max_speed": "65,20",
+      "fastest_segment": "00:11.18",
+      "last_8_races": "-",
+      "last_600m": "34.19s",
+      "last_400m": "23.01s",
+      "last_200m": "11.70s",
+      "positions_history": [],
+      "segments": [
+        {
+          "segment": "DEP-2400m",
+          "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:18.70",
+          "segment_time": "00:18.70",
+          "avg_speed": "38,5",
+          "strides": 27
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.14",
+          "segment_time": "00:13.44",
+          "avg_speed": "53,5",
+          "strides": 33
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:45.19",
+          "segment_time": "00:13.04",
+          "avg_speed": "56,1",
+          "strides": 32
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:58.31",
+          "segment_time": "00:13.12",
+          "avg_speed": "55",
+          "strides": 30
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
+          "to": "1600m",
+          "cumulative_time": "01:11.35",
+          "segment_time": "00:13.03",
+          "avg_speed": "54,9",
+          "strides": 29
+        },
+        {
+          "segment": "1600m-1400m",
+          "from": "1600m",
+          "to": "1400m",
+          "cumulative_time": "01:24.61",
+          "segment_time": "00:13.25",
+          "avg_speed": "54,5",
+          "strides": 28
+        },
+        {
+          "segment": "1400m-1200m",
+          "from": "1400m",
+          "to": "1200m",
+          "cumulative_time": "01:38.10",
+          "segment_time": "00:13.48",
+          "avg_speed": "53,1",
+          "strides": 30
+        },
+        {
+          "segment": "1200m-1000m",
+          "from": "1200m",
+          "to": "1000m",
+          "cumulative_time": "01:52.04",
+          "segment_time": "00:13.94",
+          "avg_speed": "51,9",
+          "strides": 31
+        },
+        {
+          "segment": "1000m-800m",
+          "from": "1000m",
+          "to": "800m",
+          "cumulative_time": "02:06.51",
+          "segment_time": "00:14.47",
+          "avg_speed": "52,3",
+          "strides": 32
+        },
+        {
+          "segment": "800m-600m",
+          "from": "800m",
+          "to": "600m",
+          "cumulative_time": "02:20.31",
+          "segment_time": "00:13.80",
+          "avg_speed": "55,6",
+          "strides": 36
+        },
+        {
+          "segment": "600m-400m",
+          "from": "600m",
+          "to": "400m",
+          "cumulative_time": "02:31.49",
+          "segment_time": "00:11.18",
+          "avg_speed": "64",
+          "strides": 31
+        },
+        {
+          "segment": "400m-200m",
+          "from": "400m",
+          "to": "200m",
+          "cumulative_time": "02:42.81",
+          "segment_time": "00:11.31",
+          "avg_speed": "64,1",
+          "strides": 26
+        },
+        {
+          "segment": "200m-ARR",
+          "from": "200m",
+          "to": "ARR",
+          "cumulative_time": "02:54.52",
+          "segment_time": "00:11.70",
+          "avg_speed": "61,5",
+          "strides": 27
+        }
+      ],
+      "stage_600m": {
+        "time_text": "34.19s",
+        "seconds": 34.19,
+        "rank": 12,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #12/16"
+      },
+      "stage_400m": {
+        "time_text": "23.01s",
+        "seconds": 23.01,
+        "rank": 11,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #11/16"
+      },
+      "stage_200m": {
+        "time_text": "11.70s",
+        "seconds": 11.7,
+        "rank": 11,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #11/16"
+      },
+      "horse_num": "#5",
+      "positions_chain": "-"
+    },
+    {
+      "num": "16",
+      "horse": "TENDER WINNER",
+      "pos_run": "→  13",
+      "pds": "-",
+      "jockey": "Mme M. ROLLANDO",
+      "jh": "-",
+      "rest_days": "-",
+      "arr_prt": "13/16",
+      "rank": 13,
+      "official_time": "02:54.78",
+      "max_speed": "65,02",
+      "fastest_segment": "00:11.23",
+      "last_8_races": "-",
+      "last_600m": "34.62s",
+      "last_400m": "23.39s",
+      "last_200m": "12.07s",
+      "positions_history": [],
+      "segments": [
+        {
+          "segment": "DEP-2400m",
+          "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:18.63",
+          "segment_time": "00:18.63",
+          "avg_speed": "38,6",
+          "strides": 25
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.19",
+          "segment_time": "00:13.56",
+          "avg_speed": "53",
+          "strides": 33
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:45.58",
+          "segment_time": "00:13.38",
+          "avg_speed": "55,4",
+          "strides": 31
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:58.94",
+          "segment_time": "00:13.36",
+          "avg_speed": "54,8",
+          "strides": 30
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
+          "to": "1600m",
+          "cumulative_time": "01:11.81",
+          "segment_time": "00:12.87",
+          "avg_speed": "56,4",
+          "strides": 27
+        },
+        {
+          "segment": "1600m-1400m",
+          "from": "1600m",
+          "to": "1400m",
+          "cumulative_time": "01:25.30",
+          "segment_time": "00:13.49",
+          "avg_speed": "53,5",
+          "strides": 28
+        },
+        {
+          "segment": "1400m-1200m",
+          "from": "1400m",
+          "to": "1200m",
+          "cumulative_time": "01:38.64",
+          "segment_time": "00:13.33",
+          "avg_speed": "53,9",
+          "strides": 30
+        },
+        {
+          "segment": "1200m-1000m",
+          "from": "1200m",
+          "to": "1000m",
+          "cumulative_time": "01:52.49",
+          "segment_time": "00:13.84",
+          "avg_speed": "52",
+          "strides": 29
+        },
+        {
+          "segment": "1000m-800m",
+          "from": "1000m",
+          "to": "800m",
+          "cumulative_time": "02:06.80",
+          "segment_time": "00:14.31",
+          "avg_speed": "53,4",
+          "strides": 33
+        },
+        {
+          "segment": "800m-600m",
+          "from": "800m",
+          "to": "600m",
+          "cumulative_time": "02:20.15",
+          "segment_time": "00:13.34",
+          "avg_speed": "58,5",
+          "strides": 33
+        },
+        {
+          "segment": "600m-400m",
+          "from": "600m",
+          "to": "400m",
+          "cumulative_time": "02:31.38",
+          "segment_time": "00:11.23",
+          "avg_speed": "64",
+          "strides": 27
+        },
+        {
+          "segment": "400m-200m",
+          "from": "400m",
+          "to": "200m",
+          "cumulative_time": "02:42.70",
+          "segment_time": "00:11.32",
+          "avg_speed": "64,1",
+          "strides": 29
+        },
+        {
+          "segment": "200m-ARR",
+          "from": "200m",
+          "to": "ARR",
+          "cumulative_time": "02:54.78",
+          "segment_time": "00:12.07",
+          "avg_speed": "59,2",
+          "strides": 28
+        }
+      ],
+      "stage_600m": {
+        "time_text": "34.62s",
+        "seconds": 34.62,
+        "rank": 14,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #14/16"
+      },
+      "stage_400m": {
+        "time_text": "23.39s",
+        "seconds": 23.39,
+        "rank": 14,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #14/16"
+      },
+      "stage_200m": {
+        "time_text": "12.07s",
+        "seconds": 12.07,
+        "rank": 13,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #13/16"
+      },
+      "horse_num": "#16",
+      "positions_chain": "-"
+    },
+    {
+      "num": "6",
+      "horse": "CILANTRO",
+      "pos_run": "→  14",
+      "pds": "-",
+      "jockey": "Mme C. THELIER-MELE",
+      "jh": "-",
+      "rest_days": "-",
+      "arr_prt": "14/16",
+      "rank": 14,
+      "official_time": "02:54.94",
+      "max_speed": "68,00",
+      "fastest_segment": "00:10.82",
+      "last_8_races": "-",
+      "last_600m": "34.00s",
+      "last_400m": "23.18s",
+      "last_200m": "12.19s",
+      "positions_history": [],
+      "segments": [
+        {
+          "segment": "DEP-2400m",
+          "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:18.91",
+          "segment_time": "00:18.91",
+          "avg_speed": "38,1",
+          "strides": 28
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.65",
+          "segment_time": "00:13.74",
+          "avg_speed": "52,4",
+          "strides": 33
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:46.46",
+          "segment_time": "00:13.80",
+          "avg_speed": "54,6",
+          "strides": 32
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:59.43",
+          "segment_time": "00:12.96",
+          "avg_speed": "57",
+          "strides": 9
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
+          "to": "1600m",
+          "cumulative_time": "01:12.65",
+          "segment_time": "00:13.22",
+          "avg_speed": "54,1",
+          "strides": 17
+        },
+        {
+          "segment": "1600m-1400m",
+          "from": "1600m",
+          "to": "1400m",
+          "cumulative_time": "01:25.89",
+          "segment_time": "00:13.23",
+          "avg_speed": "54,3",
+          "strides": 33
+        },
+        {
+          "segment": "1400m-1200m",
+          "from": "1400m",
+          "to": "1200m",
+          "cumulative_time": "01:39.22",
+          "segment_time": "00:13.32",
+          "avg_speed": "54,3",
+          "strides": 29
+        },
+        {
+          "segment": "1200m-1000m",
+          "from": "1200m",
+          "to": "1000m",
+          "cumulative_time": "01:53.09",
+          "segment_time": "00:13.87",
+          "avg_speed": "51,7",
+          "strides": 30
+        },
+        {
+          "segment": "1000m-800m",
+          "from": "1000m",
+          "to": "800m",
+          "cumulative_time": "02:07.52",
+          "segment_time": "00:14.43",
+          "avg_speed": "52,2",
+          "strides": 32
+        },
+        {
+          "segment": "800m-600m",
+          "from": "800m",
+          "to": "600m",
+          "cumulative_time": "02:20.93",
+          "segment_time": "00:13.40",
+          "avg_speed": "56,6",
+          "strides": 30
+        },
+        {
+          "segment": "600m-400m",
+          "from": "600m",
+          "to": "400m",
+          "cumulative_time": "02:31.75",
+          "segment_time": "00:10.82",
+          "avg_speed": "66,5",
+          "strides": 21
+        },
+        {
+          "segment": "400m-200m",
+          "from": "400m",
+          "to": "200m",
+          "cumulative_time": "02:42.74",
+          "segment_time": "00:10.99",
+          "avg_speed": "65,5",
+          "strides": 26
+        },
+        {
+          "segment": "200m-ARR",
+          "from": "200m",
+          "to": "ARR",
+          "cumulative_time": "02:54.94",
+          "segment_time": "00:12.19",
+          "avg_speed": "59",
+          "strides": 33
+        }
+      ],
+      "stage_600m": {
+        "time_text": "34.00s",
+        "seconds": 34.0,
+        "rank": 11,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #11/16"
+      },
+      "stage_400m": {
+        "time_text": "23.18s",
+        "seconds": 23.18,
+        "rank": 12,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #12/16"
+      },
+      "stage_200m": {
+        "time_text": "12.19s",
+        "seconds": 12.19,
+        "rank": 14,
+        "total": 16,
+        "arrow": "●",
+        "tier": "MID",
+        "badge": "● #14/16"
+      },
+      "horse_num": "#6",
+      "positions_chain": "-"
+    },
+    {
+      "num": "7",
+      "horse": "QATAR RIVER",
+      "pos_run": "→  15",
+      "pds": "-",
+      "jockey": "Mme R. VALAIS",
+      "jh": "-",
+      "rest_days": "-",
+      "arr_prt": "15/16",
+      "rank": 15,
+      "official_time": "02:55.34",
+      "max_speed": "64,73",
+      "fastest_segment": "00:11.24",
+      "last_8_races": "-",
+      "last_600m": "34.79s",
+      "last_400m": "23.55s",
+      "last_200m": "12.20s",
+      "positions_history": [],
+      "segments": [
+        {
+          "segment": "DEP-2400m",
+          "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:18.71",
+          "segment_time": "00:18.71",
+          "avg_speed": "38,5",
+          "strides": 28
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.08",
+          "segment_time": "00:13.36",
+          "avg_speed": "53,7",
+          "strides": 33
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:45.68",
+          "segment_time": "00:13.59",
+          "avg_speed": "56,4",
+          "strides": 32
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:58.95",
+          "segment_time": "00:13.27",
+          "avg_speed": "58",
+          "strides": 31
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
+          "to": "1600m",
+          "cumulative_time": "01:11.56",
+          "segment_time": "00:12.61",
+          "avg_speed": "57,7",
           "strides": 32
         },
         {
           "segment": "1600m-1400m",
           "from": "1600m",
           "to": "1400m",
-          "cumulative_time": "00:28.34",
-          "segment_time": "00:12.41",
-          "avg_speed": "57,9",
-          "strides": 28
-        },
-        {
-          "segment": "1400m-1200m",
-          "from": "1400m",
-          "to": "1200m",
-          "cumulative_time": "00:40.84",
-          "segment_time": "00:12.49",
-          "avg_speed": "57,6",
-          "strides": 29
-        },
-        {
-          "segment": "1200m-1000m",
-          "from": "1200m",
-          "to": "1000m",
-          "cumulative_time": "00:53.21",
-          "segment_time": "00:12.37",
-          "avg_speed": "58,2",
-          "strides": 29
-        },
-        {
-          "segment": "1000m-800m",
-          "from": "1000m",
-          "to": "800m",
-          "cumulative_time": "01:05.39",
-          "segment_time": "00:12.17",
-          "avg_speed": "58,9",
-          "strides": 28
-        },
-        {
-          "segment": "800m-600m",
-          "from": "800m",
-          "to": "600m",
-          "cumulative_time": "01:18.25",
-          "segment_time": "00:12.86",
-          "avg_speed": "55,4",
-          "strides": 29
-        },
-        {
-          "segment": "600m-400m",
-          "from": "600m",
-          "to": "400m",
-          "cumulative_time": "01:30.48",
-          "segment_time": "00:12.22",
-          "avg_speed": "59,5",
-          "strides": 30
-        },
-        {
-          "segment": "400m-200m",
-          "from": "400m",
-          "to": "200m",
-          "cumulative_time": "01:42.26",
-          "segment_time": "00:11.77",
-          "avg_speed": "61,3",
-          "strides": 29
-        },
-        {
-          "segment": "200m-ARR",
-          "from": "200m",
-          "to": "ARR",
-          "cumulative_time": "01:54.72",
-          "segment_time": "00:12.45",
-          "avg_speed": "57,7",
-          "strides": 28
-        }
-      ],
-      "stage_600m": {
-        "time_text": "36.44s",
-        "seconds": 36.44,
-        "rank": 11,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #11/14"
-      },
-      "stage_400m": {
-        "time_text": "24.22s",
-        "seconds": 24.22,
-        "rank": 11,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #11/14"
-      },
-      "stage_200m": {
-        "time_text": "12.45s",
-        "seconds": 12.45,
-        "rank": 11,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #11/14"
-      },
-      "horse_num": "#5",
-      "positions_chain": "-"
-    },
-    {
-      "num": "14",
-      "horse": "ULTIMO MINUTO",
-      "pds": "-",
-      "jockey": "Mme L. BAILS",
-      "jh": "-",
-      "rest_days": "-",
-      "arr_prt": "13/14",
-      "rank": 13,
-      "official_time": "01:54.83",
-      "max_speed": "60,98",
-      "fastest_segment": "00:11.90",
-      "last_8_races": "-",
-      "last_600m": "37.29s",
-      "last_400m": "25.07s",
-      "last_200m": "13.17s",
-      "positions_history": [],
-      "segments": [
-        {
-          "segment": "DEP-1600m",
-          "from": "DEP",
-          "to": "1600m",
-          "cumulative_time": "00:15.45",
-          "segment_time": "00:15.45",
-          "avg_speed": "48",
-          "strides": 30
-        },
-        {
-          "segment": "1600m-1400m",
-          "from": "1600m",
-          "to": "1400m",
-          "cumulative_time": "00:27.78",
-          "segment_time": "00:12.33",
-          "avg_speed": "58,8",
-          "strides": 29
-        },
-        {
-          "segment": "1400m-1200m",
-          "from": "1400m",
-          "to": "1200m",
-          "cumulative_time": "00:40.08",
-          "segment_time": "00:12.30",
-          "avg_speed": "58,6",
-          "strides": 27
-        },
-        {
-          "segment": "1200m-1000m",
-          "from": "1200m",
-          "to": "1000m",
-          "cumulative_time": "00:52.29",
-          "segment_time": "00:12.21",
-          "avg_speed": "58,9",
-          "strides": 27
-        },
-        {
-          "segment": "1000m-800m",
-          "from": "1000m",
-          "to": "800m",
-          "cumulative_time": "01:04.53",
-          "segment_time": "00:12.24",
-          "avg_speed": "58,3",
-          "strides": 28
-        },
-        {
-          "segment": "800m-600m",
-          "from": "800m",
-          "to": "600m",
-          "cumulative_time": "01:17.52",
-          "segment_time": "00:12.99",
-          "avg_speed": "56,3",
-          "strides": 28
-        },
-        {
-          "segment": "600m-400m",
-          "from": "600m",
-          "to": "400m",
-          "cumulative_time": "01:29.75",
-          "segment_time": "00:12.22",
-          "avg_speed": "59,1",
-          "strides": 29
-        },
-        {
-          "segment": "400m-200m",
-          "from": "400m",
-          "to": "200m",
-          "cumulative_time": "01:41.65",
-          "segment_time": "00:11.90",
-          "avg_speed": "60,5",
-          "strides": 27
-        },
-        {
-          "segment": "200m-ARR",
-          "from": "200m",
-          "to": "ARR",
-          "cumulative_time": "01:54.83",
-          "segment_time": "00:13.17",
-          "avg_speed": "54,8",
-          "strides": 29
-        }
-      ],
-      "stage_600m": {
-        "time_text": "37.29s",
-        "seconds": 37.29,
-        "rank": 13,
-        "total": 14,
-        "arrow": "●",
-        "tier": "MID",
-        "badge": "● #13/14"
-      },
-      "stage_400m": {
-        "time_text": "25.07s",
-        "seconds": 25.07,
-        "rank": 14,
-        "total": 14,
-        "arrow": "▼",
-        "tier": "SLOW",
-        "badge": "▼ #14/14"
-      },
-      "stage_200m": {
-        "time_text": "13.17s",
-        "seconds": 13.17,
-        "rank": 14,
-        "total": 14,
-        "arrow": "▼",
-        "tier": "SLOW",
-        "badge": "▼ #14/14"
-      },
-      "horse_num": "#14",
-      "positions_chain": "-"
-    },
-    {
-      "num": "7",
-      "horse": "LE TROCA",
-      "pds": "-",
-      "jockey": "M.Z . SAHEBJAN",
-      "jh": "-",
-      "rest_days": "-",
-      "arr_prt": "14/14",
-      "rank": 14,
-      "official_time": "01:55.14",
-      "max_speed": "61,70",
-      "fastest_segment": "00:11.80",
-      "last_8_races": "-",
-      "last_600m": "36.95s",
-      "last_400m": "24.48s",
-      "last_200m": "12.68s",
-      "positions_history": [],
-      "segments": [
-        {
-          "segment": "DEP-1600m",
-          "from": "DEP",
-          "to": "1600m",
-          "cumulative_time": "00:15.43",
-          "segment_time": "00:15.43",
-          "avg_speed": "48,1",
-          "strides": 30
-        },
-        {
-          "segment": "1600m-1400m",
-          "from": "1600m",
-          "to": "1400m",
-          "cumulative_time": "00:28.07",
-          "segment_time": "00:12.64",
-          "avg_speed": "57,3",
+          "cumulative_time": "01:24.93",
+          "segment_time": "00:13.36",
+          "avg_speed": "54,1",
           "strides": 30
         },
         {
           "segment": "1400m-1200m",
           "from": "1400m",
           "to": "1200m",
-          "cumulative_time": "00:40.39",
-          "segment_time": "00:12.31",
-          "avg_speed": "58,5",
-          "strides": 28
+          "cumulative_time": "01:38.32",
+          "segment_time": "00:13.39",
+          "avg_speed": "53,8",
+          "strides": 31
         },
         {
           "segment": "1200m-1000m",
           "from": "1200m",
           "to": "1000m",
-          "cumulative_time": "00:52.74",
-          "segment_time": "00:12.35",
-          "avg_speed": "58,4",
-          "strides": 28
+          "cumulative_time": "01:52.25",
+          "segment_time": "00:13.92",
+          "avg_speed": "51,8",
+          "strides": 31
         },
         {
           "segment": "1000m-800m",
           "from": "1000m",
           "to": "800m",
-          "cumulative_time": "01:05.12",
-          "segment_time": "00:12.37",
-          "avg_speed": "58,6",
-          "strides": 28
+          "cumulative_time": "02:06.61",
+          "segment_time": "00:14.35",
+          "avg_speed": "53,2",
+          "strides": 33
         },
         {
           "segment": "800m-600m",
           "from": "800m",
           "to": "600m",
-          "cumulative_time": "01:18.17",
-          "segment_time": "00:13.05",
-          "avg_speed": "56,3",
-          "strides": 29
+          "cumulative_time": "02:20.53",
+          "segment_time": "00:13.92",
+          "avg_speed": "55,5",
+          "strides": 31
         },
         {
           "segment": "600m-400m",
           "from": "600m",
           "to": "400m",
-          "cumulative_time": "01:30.65",
-          "segment_time": "00:12.47",
-          "avg_speed": "57,7",
-          "strides": 29
+          "cumulative_time": "02:31.77",
+          "segment_time": "00:11.24",
+          "avg_speed": "63,8",
+          "strides": 28
         },
         {
           "segment": "400m-200m",
           "from": "400m",
           "to": "200m",
-          "cumulative_time": "01:42.45",
-          "segment_time": "00:11.80",
-          "avg_speed": "61",
+          "cumulative_time": "02:43.13",
+          "segment_time": "00:11.35",
+          "avg_speed": "63,6",
           "strides": 28
         },
         {
           "segment": "200m-ARR",
           "from": "200m",
           "to": "ARR",
-          "cumulative_time": "01:55.14",
-          "segment_time": "00:12.68",
-          "avg_speed": "56,7",
+          "cumulative_time": "02:55.34",
+          "segment_time": "00:12.20",
+          "avg_speed": "59",
           "strides": 29
         }
       ],
       "stage_600m": {
-        "time_text": "36.95s",
-        "seconds": 36.95,
-        "rank": 12,
-        "total": 14,
+        "time_text": "34.79s",
+        "seconds": 34.79,
+        "rank": 15,
+        "total": 16,
         "arrow": "●",
         "tier": "MID",
-        "badge": "● #12/14"
+        "badge": "● #15/16"
       },
       "stage_400m": {
-        "time_text": "24.48s",
-        "seconds": 24.48,
-        "rank": 12,
-        "total": 14,
+        "time_text": "23.55s",
+        "seconds": 23.55,
+        "rank": 15,
+        "total": 16,
         "arrow": "●",
         "tier": "MID",
-        "badge": "● #12/14"
+        "badge": "● #15/16"
       },
       "stage_200m": {
-        "time_text": "12.68s",
-        "seconds": 12.68,
-        "rank": 12,
-        "total": 14,
+        "time_text": "12.20s",
+        "seconds": 12.2,
+        "rank": 15,
+        "total": 16,
         "arrow": "●",
         "tier": "MID",
-        "badge": "● #12/14"
+        "badge": "● #15/16"
       },
       "horse_num": "#7",
+      "positions_chain": "-"
+    },
+    {
+      "num": "8",
+      "horse": "POWER GIRL",
+      "pos_run": "→  16",
+      "pds": "-",
+      "jockey": "Mme J. LAQUAI",
+      "jh": "-",
+      "rest_days": "-",
+      "arr_prt": "16/16",
+      "rank": 16,
+      "official_time": "02:55.71",
+      "max_speed": "64,51",
+      "fastest_segment": "00:11.40",
+      "last_8_races": "-",
+      "last_600m": "35.23s",
+      "last_400m": "23.83s",
+      "last_200m": "12.37s",
+      "positions_history": [],
+      "segments": [
+        {
+          "segment": "DEP-2400m",
+          "from": "DEP",
+          "to": "2400m",
+          "cumulative_time": "00:18.83",
+          "segment_time": "00:18.83",
+          "avg_speed": "38,2",
+          "strides": 27
+        },
+        {
+          "segment": "2400m-2200m",
+          "from": "2400m",
+          "to": "2200m",
+          "cumulative_time": "00:32.32",
+          "segment_time": "00:13.49",
+          "avg_speed": "53,5",
+          "strides": 33
+        },
+        {
+          "segment": "2200m-2000m",
+          "from": "2200m",
+          "to": "2000m",
+          "cumulative_time": "00:45.40",
+          "segment_time": "00:13.08",
+          "avg_speed": "56,4",
+          "strides": 36
+        },
+        {
+          "segment": "2000m-1800m",
+          "from": "2000m",
+          "to": "1800m",
+          "cumulative_time": "00:58.57",
+          "segment_time": "00:13.16",
+          "avg_speed": "54,5",
+          "strides": 29
+        },
+        {
+          "segment": "1800m-1600m",
+          "from": "1800m",
+          "to": "1600m",
+          "cumulative_time": "01:11.59",
+          "segment_time": "00:13.02",
+          "avg_speed": "55,2",
+          "strides": 31
+        },
+        {
+          "segment": "1600m-1400m",
+          "from": "1600m",
+          "to": "1400m",
+          "cumulative_time": "01:24.91",
+          "segment_time": "00:13.31",
+          "avg_speed": "54,5",
+          "strides": 31
+        },
+        {
+          "segment": "1400m-1200m",
+          "from": "1400m",
+          "to": "1200m",
+          "cumulative_time": "01:38.32",
+          "segment_time": "00:13.41",
+          "avg_speed": "53,6",
+          "strides": 33
+        },
+        {
+          "segment": "1200m-1000m",
+          "from": "1200m",
+          "to": "1000m",
+          "cumulative_time": "01:52.19",
+          "segment_time": "00:13.87",
+          "avg_speed": "51,6",
+          "strides": 31
+        },
+        {
+          "segment": "1000m-800m",
+          "from": "1000m",
+          "to": "800m",
+          "cumulative_time": "02:06.74",
+          "segment_time": "00:14.54",
+          "avg_speed": "51,9",
+          "strides": 32
+        },
+        {
+          "segment": "800m-600m",
+          "from": "800m",
+          "to": "600m",
+          "cumulative_time": "02:20.47",
+          "segment_time": "00:13.72",
+          "avg_speed": "55,4",
+          "strides": 33
+        },
+        {
+          "segment": "600m-400m",
+          "from": "600m",
+          "to": "400m",
+          "cumulative_time": "02:31.87",
+          "segment_time": "00:11.40",
+          "avg_speed": "63,1",
+          "strides": 28
+        },
+        {
+          "segment": "400m-200m",
+          "from": "400m",
+          "to": "200m",
+          "cumulative_time": "02:43.33",
+          "segment_time": "00:11.46",
+          "avg_speed": "63,1",
+          "strides": 25
+        },
+        {
+          "segment": "200m-ARR",
+          "from": "200m",
+          "to": "ARR",
+          "cumulative_time": "02:55.71",
+          "segment_time": "00:12.37",
+          "avg_speed": "58,2",
+          "strides": 28
+        }
+      ],
+      "stage_600m": {
+        "time_text": "35.23s",
+        "seconds": 35.23,
+        "rank": 16,
+        "total": 16,
+        "arrow": "▼",
+        "tier": "SLOW",
+        "badge": "▼ #16/16"
+      },
+      "stage_400m": {
+        "time_text": "23.83s",
+        "seconds": 23.83,
+        "rank": 16,
+        "total": 16,
+        "arrow": "▼",
+        "tier": "SLOW",
+        "badge": "▼ #16/16"
+      },
+      "stage_200m": {
+        "time_text": "12.37s",
+        "seconds": 12.37,
+        "rank": 16,
+        "total": 16,
+        "arrow": "▼",
+        "tier": "SLOW",
+        "badge": "▼ #16/16"
+      },
+      "horse_num": "#8",
       "positions_chain": "-"
     }
   ]
