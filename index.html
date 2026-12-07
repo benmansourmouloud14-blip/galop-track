@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Galop Track — Résumé & Détails</title>
+  <title>Galop Track — Synthèse & Tri 200m</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -94,6 +94,28 @@
     th:nth-child(2), td:nth-child(2),
     th:nth-child(6), td:nth-child(6) {
       text-align: left;
+    }
+    .sort-th {
+      cursor: pointer;
+      user-select: none;
+    }
+    .sort-th:hover {
+      background: #1e3150;
+      color: #ffffff;
+    }
+    .sort-arrow {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: #1e3a5f;
+      color: #38bdf8;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .sort-arrow.active-sort {
+      background: #0284c7;
+      color: #ffffff;
     }
     tr.horse-row {
       cursor: pointer;
@@ -189,7 +211,9 @@
             <th>CHEVAL ▸</th>
             <th>MOY VTS</th>
             <th>MOY G.</th>
-            <th>MOY 200M</th>
+            <th class="sort-th" onclick="toggleSort('act')" title="Trier du plus rapide au plus lent">
+              MOY 200M <span id="sort-arrow-act" class="sort-arrow">⇅</span>
+            </th>
             <th>COMMENTAIRE</th>
           </tr>
         </thead>
@@ -204,6 +228,9 @@
   <div id="archiveContainer"></div>
 
   <script>
+    let cachedData = null;
+    const sortStates = {}; // "none" | "asc" (الأسرع للأبطأ) | "desc" (الأبطأ للأسرع)
+
     function parseDateValue(dStr) {
       if (!dStr || dStr === "-") return 0;
       const mIso = String(dStr).match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
@@ -216,10 +243,55 @@
       return 0;
     }
 
+    function parseSeconds(val) {
+      if (!val || val === "-") return null;
+      const m = String(val).replace(",", ".").match(/(\d+(?:\.\d+)?)/);
+      if (!m) return null;
+      const num = parseFloat(m[1]);
+      return num > 0 ? num : null;
+    }
+
     function sortNewestToOldest(list) {
       return [...(Array.isArray(list) ? list : [])].sort((a, b) => {
         return parseDateValue(b.date) - parseDateValue(a.date);
       });
+    }
+
+    function sortHorsesBy200m(horses, mode) {
+      const list = Array.isArray(horses) ? [...horses] : [];
+      if (!mode || mode === "none") return list;
+
+      return list.sort((a, b) => {
+        const sa = parseSeconds(a.avg_200m_6r);
+        const sb = parseSeconds(b.avg_200m_6r);
+        if (sa === null && sb === null) return 0;
+        if (sa === null) return 1;
+        if (sb === null) return -1;
+        return mode === "asc" ? sa - sb : sb - sa;
+      });
+    }
+
+    function toggleSort(tableKey) {
+      const cur = sortStates[tableKey] || "none";
+      const next = cur === "none" ? "asc" : (cur === "asc" ? "desc" : "none");
+      sortStates[tableKey] = next;
+      renderAll();
+    }
+
+    function updateSortArrowUI(tableKey) {
+      const el = document.getElementById(`sort-arrow-${tableKey}`);
+      if (!el) return;
+      const mode = sortStates[tableKey] || "none";
+      if (mode === "asc") {
+        el.textContent = "▲";
+        el.classList.add("active-sort");
+      } else if (mode === "desc") {
+        el.textContent = "▼";
+        el.classList.add("active-sort");
+      } else {
+        el.textContent = "⇅";
+        el.classList.remove("active-sort");
+      }
     }
 
     function toggleDrawer(rowId) {
@@ -271,7 +343,9 @@
       if (!Array.isArray(horses) || !horses.length) {
         return '<tr><td colspan="6" class="empty">Aucune donnée officielle disponible</td></tr>';
       }
-      return horses.map((h, idx) => {
+      const ordered = sortHorsesBy200m(horses, sortStates[prefix] || "none");
+
+      return ordered.map((h, idx) => {
         const rowId = `${prefix}-${idx}`;
         const hist = Array.isArray(h.history) ? h.history.slice(0, 8) : [];
         return `
@@ -314,51 +388,63 @@
         return;
       }
 
-      container.innerHTML = sortedArchive.map((race, idx) => `
-        <section class="section-box archive-box">
-          <div class="section-head">
-            <span>${race.title || `Course Archivée #${idx + 1}`} — ${race.track || "-"} (${race.date || "-"})</span>
-            <span class="badge-archive">ARCHIVE</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>N°</th>
-                  <th>CHEVAL ▸</th>
-                  <th>MOY VTS</th>
-                  <th>MOY G.</th>
-                  <th>MOY 200M</th>
-                  <th>COMMENTAIRE</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${renderRows(race.horses, `arch-${idx}`)}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      `).join("");
+      container.innerHTML = sortedArchive.map((race, idx) => {
+        const key = `arch-${idx}`;
+        return `
+          <section class="section-box archive-box">
+            <div class="section-head">
+              <span>${race.title || `Course Archivée #${idx + 1}`} — ${race.track || "-"} (${race.date || "-"})</span>
+              <span class="badge-archive">ARCHIVE</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>N°</th>
+                    <th>CHEVAL ▸</th>
+                    <th>MOY VTS</th>
+                    <th>MOY G.</th>
+                    <th class="sort-th" onclick="toggleSort('${key}')" title="Trier du plus rapide au plus lent">
+                      MOY 200M <span id="sort-arrow-${key}" class="sort-arrow">⇅</span>
+                    </th>
+                    <th>COMMENTAIRE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${renderRows(race.horses, key)}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      sortedArchive.forEach((_, idx) => updateSortArrowUI(`arch-${idx}`));
+    }
+
+    function renderAll() {
+      if (!cachedData) return;
+      document.getElementById("updatedAt").textContent =
+        cachedData.updated_at ? new Date(cachedData.updated_at).toLocaleString("fr-FR") : "-";
+
+      const activeRace = cachedData.active_race || null;
+      document.getElementById("activeTitle").textContent = activeRace
+        ? `${activeRace.title || "Course Active"} — ${activeRace.track || "-"} (${activeRace.date || "-"})`
+        : "Aucune course active";
+      document.getElementById("activeBody").innerHTML = renderRows(
+        activeRace ? activeRace.horses : [],
+        "act"
+      );
+      updateSortArrowUI("act");
+
+      renderArchive(cachedData.archive_races || []);
     }
 
     async function init() {
       try {
         const res = await fetch(`races.json?t=${Date.now()}`, { cache: "no-store" });
-        const data = await res.json();
-
-        document.getElementById("updatedAt").textContent =
-          data.updated_at ? new Date(data.updated_at).toLocaleString("fr-FR") : "-";
-
-        const activeRace = data.active_race || null;
-        document.getElementById("activeTitle").textContent = activeRace
-          ? `${activeRace.title || "Course Active"} — ${activeRace.track || "-"} (${activeRace.date || "-"})`
-          : "Aucune course active";
-        document.getElementById("activeBody").innerHTML = renderRows(
-          activeRace ? activeRace.horses : [],
-          "act"
-        );
-
-        renderArchive(data.archive_races || []);
+        cachedData = await res.json();
+        renderAll();
       } catch (err) {
         document.getElementById("activeBody").innerHTML =
           '<tr><td colspan="6" class="empty">Erreur de chargement de races.json</td></tr>';
