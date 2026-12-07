@@ -3,145 +3,273 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Galop Track</title>
+  <title>Galop Track — Synthèse Surface</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 12px;
-      background: #0b1220;
+      padding: 8px;
+      background: #070d18;
       color: #e2e8f0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      line-height: 1.5;
+      font-size: 12px;
+      line-height: 1.4;
     }
-    h1 {
-      margin: 0 0 12px;
-      font-size: 20px;
-      color: #f8fafc;
+    .top-bar {
+      background: linear-gradient(90deg, #0b4f8a 0%, #093b68 100%);
+      color: #ffffff;
+      padding: 8px 10px;
+      border-radius: 6px 6px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13px;
     }
-    .toolbar {
+    .top-time {
+      font-size: 11px;
+      font-weight: 600;
+      color: #dbeafe;
+      white-space: nowrap;
+    }
+    .mode-strip {
+      background: #0c1626;
+      border-left: 1px solid #1e3352;
+      border-right: 1px solid #1e3352;
+      padding: 6px 8px;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
-      margin-bottom: 12px;
     }
-    .btn {
-      background: #162338;
-      color: #e2e8f0;
-      border: 1px solid #2a3f61;
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 12px;
+    .mode-btn {
+      background: #132238;
+      color: #cbd5e1;
+      border: 1px solid #263f63;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .btn.active {
+    .mode-btn.active {
       background: #0284c7;
       border-color: #38bdf8;
       color: #ffffff;
     }
-    .status-note {
-      font-size: 12px;
+    .status-line {
+      font-size: 11px;
       color: #94a3b8;
-      margin-bottom: 12px;
+      margin-left: auto;
     }
-    .track-card {
-      background: #101a2e;
-      border: 1px solid #223554;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      overflow: hidden;
-    }
-    .track-header {
-      width: 100%;
-      background: #15233d;
-      color: #f8fafc;
-      border: none;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: left;
-    }
-    .track-body {
-      display: none;
-      padding: 8px;
-    }
-    .track-body.open {
-      display: block;
-    }
-    .race-box {
-      background: #0d1627;
-      border: 1px solid #1e314f;
+    .race-block {
+      border: 1px solid #1e3352;
       border-radius: 6px;
-      margin-bottom: 8px;
+      margin-top: 8px;
       overflow: hidden;
+      background: #0b1424;
     }
-    .race-header {
-      width: 100%;
-      background: #132038;
-      color: #e2e8f0;
-      border: none;
+    .race-block.active-block {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.35);
+    }
+    .race-banner {
+      background: #094578;
+      color: #ffffff;
       padding: 8px 10px;
+      cursor: pointer;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
+      align-items: flex-start;
+      gap: 8px;
     }
-    .race-body {
+    .race-banner.archive-banner {
+      background: #10243d;
+      border-bottom: 1px solid #1e3352;
+    }
+    .race-title {
+      font-weight: 800;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .badge-actif {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .badge-archive {
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .sec-arrow {
+      color: #bae6fd;
+      font-size: 12px;
+      font-weight: 800;
+      padding-top: 2px;
+    }
+    .race-content {
       display: none;
       overflow-x: auto;
     }
-    .race-body.open {
+    .race-content.open {
       display: block;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12px;
+      font-size: 11.5px;
     }
-    th, td {
-      padding: 6px 8px;
-      border-bottom: 1px solid #1d2d48;
+    th {
+      background: #0d1d33;
+      color: #93c5fd;
+      padding: 6px 6px;
+      border-bottom: 1px solid #1e3352;
+      font-size: 10px;
+      font-weight: 700;
       text-align: center;
       white-space: nowrap;
     }
-    th {
-      background: #162540;
-      color: #93c5fd;
-      font-size: 11px;
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
     }
-    td:nth-child(2), th:nth-child(2) {
+    th.left, td.left {
       text-align: left;
     }
-    .empty-row {
+    td {
+      padding: 6px 6px;
+      border-bottom: 1px solid #16263d;
+      text-align: center;
+      white-space: nowrap;
+      color: #e2e8f0;
+    }
+    tr.horse-main:hover {
+      background: #12223a;
+    }
+    .num-col {
+      color: #38bdf8;
+      font-weight: 800;
+      width: 34px;
+    }
+    .horse-trigger {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 11.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-align: left;
+    }
+    .h-arrow {
+      color: #38bdf8;
+      font-size: 10px;
+    }
+    .hist-tag {
+      color: #94a3b8;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .val-bold {
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .pill-btn {
+      background: #132540;
+      color: #e2e8f0;
+      border: 1px solid #27436b;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sort-chip {
+      display: inline-block;
+      background: #0284c7;
+      color: #ffffff;
+      border-radius: 3px;
+      padding: 0 4px;
+      font-size: 9px;
+      margin-left: 3px;
+    }
+    .drawer-row {
+      display: none;
+      background: #09111e;
+    }
+    .drawer-row.open {
+      display: table-row;
+    }
+    .drawer-box {
+      padding: 7px 8px;
+      border-bottom: 1px solid #1e3352;
+      text-align: left;
+    }
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .info-chip {
+      background: #102038;
+      border: 1px solid #243e63;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      color: #e2e8f0;
+    }
+    .info-chip b {
+      color: #7dd3fc;
+    }
+    .empty-msg {
+      padding: 10px;
       text-align: center;
       color: #94a3b8;
-      padding: 12px;
-    }
-    .arrow {
       font-size: 11px;
-      color: #7dd3fc;
-      margin-left: 8px;
+    }
+    .sub-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      background: #0c1729;
+      border: 1px solid #1e3352;
+    }
+    .sub-tbl th, .sub-tbl td {
+      padding: 4px 5px;
+      border-bottom: 1px solid #172840;
+      font-size: 10px;
     }
   </style>
 </head>
 <body>
-  <h1>Galop Track</h1>
-
-  <div class="toolbar">
-    <button id="btnLive" type="button" class="btn active" onclick="setMode('live')">Courses récentes</button>
-    <button id="btnTest" type="button" class="btn" onclick="setMode('test')">Test tracking_extracted.json</button>
+  <div class="top-bar">
+    <span>Galop Track — Synthèse Surface</span>
+    <span id="clockStamp" class="top-time">-</span>
   </div>
 
-  <div id="statusNote" class="status-note">-</div>
-  <div id="hierarchyContainer"></div>
+  <div class="mode-strip">
+    <button id="btnLive" type="button" class="mode-btn active" onclick="switchSource('live')">Courses récentes</button>
+    <button id="btnTest" type="button" class="mode-btn" onclick="switchSource('test')">Test tracking_extracted.json</button>
+    <span id="statusLine" class="status-line">-</span>
+  </div>
+
+  <div id="racesRoot"></div>
 
   <script>
     const MONTHS_FR = {
@@ -151,8 +279,7 @@
       novembre: "11", decembre: "12", "décembre": "12"
     };
 
-    // ملفات مرشحة للسباقات الحديثة عند رفعها لاحقاً (بدون إظهار أخطاء مزعجة إذا لم تُرفع بعد)
-    const LIVE_CANDIDATE_FILES = [
+    const LIVE_FILES = [
       "races.json",
       "data/races.json",
       "data/synthese.json",
@@ -160,121 +287,78 @@
     ];
 
     const TEST_FILE = "tracking_extracted.json";
-    const TEST_ALLOWED_RACES = [
-      "PARISLONGCHAMP C8",
-      "CHANTILLY C5"
-    ];
+    const TEST_RACES = ["PARISLONGCHAMP C8", "CHANTILLY C5"];
 
-    let currentMode = "live";
+    let currentSource = "live";
     let liveRaces = [];
     let testRaces = [];
+    let sortCol = "none";
+    let sortDir = "asc";
 
-    function valOrDash(v) {
+    function fmtNow() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mi = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      return `${dd}/${mm}/${yyyy} ${hh}:${mi}:${ss}`;
+    }
+
+    function dash(v) {
       if (v === undefined || v === null) return "-";
       const s = String(v).trim();
       return s === "" ? "-" : s;
     }
 
-    function shortHipp(v) {
-      const s = valOrDash(v);
-      if (s === "-") return "-";
-      const clean = s.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, "").toUpperCase();
-      if (!clean) return s;
-      return clean.length > 3 ? clean.slice(0, 3) : clean;
-    }
-
     function shortDate(v) {
-      const s = valOrDash(v);
+      const s = dash(v);
       if (s === "-") return "-";
 
       const mSlash = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
       if (mSlash) {
-        const d = mSlash[1].padStart(2, "0");
-        const m = mSlash[2].padStart(2, "0");
-        const y = mSlash[3].slice(-2);
-        return `${d}/${m}/${y}`;
+        return `${mSlash[1].padStart(2, "0")}/${mSlash[2].padStart(2, "0")}/${mSlash[3].slice(-2)}`;
       }
-
       const mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
       if (mIso) {
-        const y = mIso[1].slice(-2);
-        const m = mIso[2].padStart(2, "0");
-        const d = mIso[3].padStart(2, "0");
-        return `${d}/${m}/${y}`;
+        return `${mIso[3].padStart(2, "0")}/${mIso[2].padStart(2, "0")}/${mIso[1].slice(-2)}`;
       }
-
       const mFr = s.toLowerCase().match(/\b(\d{1,2})\s+([a-zà-öø-ÿ]+)\s+(\d{4})\b/);
-      if (mFr) {
-        const d = mFr[1].padStart(2, "0");
-        const m = MONTHS_FR[mFr[2]];
-        const y = mFr[3].slice(-2);
-        if (m) return `${d}/${m}/${y}`;
+      if (mFr && MONTHS_FR[mFr[2]]) {
+        return `${mFr[1].padStart(2, "0")}/${MONTHS_FR[mFr[2]]}/${mFr[3].slice(-2)}`;
       }
-
       return s;
     }
 
-    function dateSortKey(dateVal) {
-      const formatted = shortDate(dateVal);
-      const m = formatted.match(/^(\d{2})\/(\d{2})\/(\d{2})$/);
+    function dateKey(dStr) {
+      const s = shortDate(dStr);
+      const m = s.match(/^(\d{2})\/(\d{2})\/(\d{2})$/);
       if (!m) return 0;
-      const year = 2000 + parseInt(m[3], 10);
-      const month = parseInt(m[2], 10);
-      const day = parseInt(m[1], 10);
-      return year * 10000 + month * 100 + day;
+      return (2000 + parseInt(m[3], 10)) * 10000 + parseInt(m[2], 10) * 100 + parseInt(m[1], 10);
     }
 
-    function getNum(r, index) {
-      if (r.horse_num !== undefined && r.horse_num !== null && String(r.horse_num).trim() !== "") {
-        return valOrDash(r.horse_num);
-      }
-      if (r.num !== undefined && r.num !== null && String(r.num).trim() !== "") {
-        return `#${String(r.num).replace(/^#/, "")}`;
-      }
-      return `#${index + 1}`;
+    function parseNumVal(v) {
+      const s = dash(v);
+      if (s === "-") return null;
+      const m = s.replace(",", ".").match(/-?\d+(\.\d+)?/);
+      if (!m) return null;
+      const n = parseFloat(m[0]);
+      return Number.isFinite(n) ? n : null;
     }
 
-    function getCheval(r) {
-      return valOrDash(r.horse || r.cheval || r.name);
+    function parseMetersVal(v) {
+      const s = dash(v);
+      if (s === "-") return null;
+      const m = s.replace(/\s+/g, "").match(/(-?\d{3,4})\s*m?/i);
+      if (!m) return null;
+      const n = parseInt(m[1], 10);
+      return Number.isFinite(n) ? n : null;
     }
 
-    function getPosRun(r) {
-      if (r.pos_run !== undefined && r.pos_run !== null && String(r.pos_run).trim() !== "") {
-        return valOrDash(r.pos_run);
-      }
-      if (Array.isArray(r.positions_history) && r.positions_history.length > 0) {
-        return valOrDash(r.positions_history[r.positions_history.length - 1]);
-      }
-      return "-";
-    }
-
-    function get600m(r) {
-      return valOrDash(r.last_600m || r.s600 || r["600m"]);
-    }
-
-    function get200m(r) {
-      return valOrDash(r.last_200m || r.s200 || r["200m"]);
-    }
-
-    function getDis(r, info) {
-      return valOrDash(r.distance || r.dis || (info && info.distance));
-    }
-
-    function getDat(r, info) {
-      return shortDate(r.date || (info && info.date));
-    }
-
-    function getHipp(r, info) {
-      return shortHipp(r.track || r.hippodrome || (info && info.track));
-    }
-
-    function getJok(r) {
-      return valOrDash(r.jockey || r.jok);
-    }
-
-    function normalizeRacesFromPayload(payload, onlyAllowedTest) {
+    function normalizeRaceList(payload, testOnly) {
       if (!payload) return [];
-      const rawList = Array.isArray(payload)
+      const arr = Array.isArray(payload)
         ? payload
         : Array.isArray(payload.races)
           ? payload.races
@@ -282,210 +366,329 @@
             ? payload.archive_races
             : [];
 
-      const normalized = [];
+      const out = [];
+      arr.forEach((item, idx) => {
+        const track = dash(item.track || item.hippodrome || item.hipp).toUpperCase();
+        const code = dash(item.race_code || item.course || item.race || item.id || `C${idx + 1}`).toUpperCase();
+        const reunion = dash(item.reunion || item.r || "R1").toUpperCase();
+        const dist = dash(item.distance || (item.raceInfo && item.raceInfo.distance));
+        const dateRaw = dash(item.date || (item.raceInfo && item.raceInfo.date));
+        const keyStr = `${track} ${code}`;
+        const isTestRace = TEST_RACES.some(t => keyStr.includes(t));
 
-      rawList.forEach((item, rIdx) => {
-        const trackRaw = valOrDash(item.track || item.hippodrome || item.hipp);
-        const raceCodeRaw = valOrDash(item.race_code || item.course || item.race || item.id || `C${rIdx + 1}`);
-        const reunionCode = valOrDash(item.reunion || item.r || "R1");
-        const raceLabel = `${reunionCode} · ${raceCodeRaw}`.replace(/\s*·\s*-$/, "");
-        const combinedKey = `${trackRaw} ${raceCodeRaw}`.toUpperCase();
+        if (testOnly && !isTestRace) return;
+        if (!testOnly && isTestRace) return;
 
-        if (onlyAllowedTest) {
-          const matchesTest = TEST_ALLOWED_RACES.some(tag => combinedKey.includes(tag));
-          if (!matchesTest) return;
-        } else {
-          const isTestOnly = TEST_ALLOWED_RACES.some(tag => combinedKey.includes(tag));
-          if (isTestOnly) return;
-        }
-
-        const raceDate = shortDate(item.date || (item.raceInfo && item.raceInfo.date));
-        const raceDistance = valOrDash(item.distance || (item.raceInfo && item.raceInfo.distance));
+        const label = `${track} — ${reunion} · ${code}${dist !== "-" ? ` (${dist})` : ""}${dateRaw !== "-" ? ` — ${dateRaw}` : ""}`;
         const horses = Array.isArray(item.horses)
           ? item.horses
           : Array.isArray(item.runners)
             ? item.runners
             : [];
 
-        normalized.push({
-          trackName: trackRaw === "-" ? "AUTRE" : trackRaw.toUpperCase(),
-          trackShort: shortHipp(trackRaw),
-          reunionCode,
-          raceCode: raceCodeRaw,
-          raceTitle: raceLabel,
-          date: raceDate,
-          sortKey: dateSortKey(raceDate),
-          raceIndex: rIdx,
-          info: { date: raceDate, track: trackRaw, distance: raceDistance },
+        out.push({
+          id: `${track}-${reunion}-${code}-${idx}`,
+          track: track === "-" ? "AUTRE" : track,
+          reunion,
+          code,
+          label,
+          dateShort: shortDate(dateRaw),
+          sortKey: dateKey(dateRaw),
+          orderIdx: idx,
+          distance: dist,
           horses
         });
       });
 
-      return normalized;
+      return out;
     }
 
-    function groupByTrackAndRace(racesList) {
-      // ترتيب السباقات من الأحدث إلى الأقدم
-      const sortedRaces = [...racesList].sort((a, b) => {
+    function buildOrderedRaces(list) {
+      // ترتيب الأحدث أولاً ثم الأقدم، مع حصر 8 سباقات كحد أقصى لكل مضمار
+      const sorted = [...list].sort((a, b) => {
         if (b.sortKey !== a.sortKey) return b.sortKey - a.sortKey;
-        return a.raceIndex - b.raceIndex;
+        return a.orderIdx - b.orderIdx;
       });
 
-      const tracksMap = new Map();
+      const perTrackCount = new Map();
+      const filtered = [];
 
-      sortedRaces.forEach((race) => {
-        if (!tracksMap.has(race.trackName)) {
-          tracksMap.set(race.trackName, {
-            trackName: race.trackName,
-            trackShort: race.trackShort,
-            latestSortKey: race.sortKey,
-            races: []
-          });
-        }
-        const trackGroup = tracksMap.get(race.trackName);
-        if (race.sortKey > trackGroup.latestSortKey) {
-          trackGroup.latestSortKey = race.sortKey;
-        }
-        // حد أقصى 8 سباقات لكل مضمار
-        if (trackGroup.races.length < 8) {
-          trackGroup.races.push(race);
+      sorted.forEach((r) => {
+        const cnt = perTrackCount.get(r.track) || 0;
+        if (cnt < 8) {
+          perTrackCount.set(r.track, cnt + 1);
+          filtered.push(r);
         }
       });
 
-      // ترتيب المضامير من الأحدث إلى الأقدم
-      return Array.from(tracksMap.values()).sort((a, b) => b.latestSortKey - a.latestSortKey);
+      return filtered;
     }
 
-    function renderHorsesTable(horses, info) {
-      if (!Array.isArray(horses) || horses.length === 0) {
-        return `
-          <table>
-            <thead>
-              <tr>
-                <th>N°</th>
-                <th>CHEVAL</th>
-                <th>JOCKEY</th>
-                <th>DIS</th>
-                <th>POS RUN</th>
-                <th>600M</th>
-                <th>200M</th>
-                <th>DAT</th>
-                <th>HIPP</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td colspan="9" class="empty-row">-</td></tr>
-            </tbody>
-          </table>
-        `;
+    function getHorseMetrics(h, race) {
+      const hist = Array.isArray(h.history) ? [...h.history] : [];
+      hist.sort((a, b) => dateKey(b.date) - dateKey(a.date));
+      const latest = hist.length ? hist[0] : null;
+
+      const num = dash(h.horse_num || h.num);
+      const name = dash(h.horse || h.cheval || h.name);
+      const moyVts = dash(h.avg_speed || h.speed);
+      const moyG = dash(h.avg_earnings || h.earnings);
+      const moy200 = dash(h.avg_200m_6r || h.avg_200m);
+      const v200 = dash(h.last_200m || (latest && latest.last_200m));
+      const comment = dash(h.last_race_comment || h.comment);
+
+      const disCur = dash(race.distance || h.distance);
+      const disPrev = dash(latest && latest.distance);
+      let delta100 = dash(h.delta_100);
+      if (delta100 === "-") {
+        const mCur = parseMetersVal(disCur);
+        const mPrev = parseMetersVal(disPrev);
+        if (mCur !== null && mPrev !== null) {
+          const diff = mCur - mPrev;
+          delta100 = diff > 0 ? `+${diff}m` : `${diff}m`;
+        }
       }
 
-      const rowsHtml = horses.map((h, idx) => `
+      return {
+        num,
+        name,
+        moyVts,
+        moyG,
+        moy200,
+        v200,
+        comment,
+        disCur,
+        disPrev,
+        delta100,
+        hist
+      };
+    }
+
+    function sortHorsesList(horses, race) {
+      const list = Array.isArray(horses) ? [...horses] : [];
+      if (sortCol === "none") return list;
+
+      return list.sort((a, b) => {
+        const ma = getHorseMetrics(a, race);
+        const mb = getHorseMetrics(b, race);
+        let va = null;
+        let vb = null;
+
+        if (sortCol === "moy200") {
+          va = parseNumVal(ma.moy200);
+          vb = parseNumVal(mb.moy200);
+        } else if (sortCol === "v200") {
+          va = parseNumVal(ma.v200);
+          vb = parseNumVal(mb.v200);
+        } else if (sortCol === "vts") {
+          va = parseNumVal(ma.moyVts);
+          vb = parseNumVal(mb.moyVts);
+        }
+
+        if (va === null && vb === null) return 0;
+        if (va === null) return 1;
+        if (vb === null) return -1;
+        return sortDir === "asc" ? va - vb : vb - va;
+      });
+    }
+
+    function cycleSort(col) {
+      if (sortCol !== col) {
+        sortCol = col;
+        sortDir = "asc";
+      } else if (sortDir === "asc") {
+        sortDir = "desc";
+      } else {
+        sortCol = "none";
+        sortDir = "asc";
+      }
+      renderAll();
+    }
+
+    function sortIndicator(col) {
+      if (sortCol !== col) return "";
+      const sym = sortDir === "asc" ? "▲" : "▼";
+      return `<span class="sort-chip">${sym}</span>`;
+    }
+
+    function toggleEl(id, arrowId) {
+      const el = document.getElementById(id);
+      const ar = document.getElementById(arrowId);
+      if (!el) return;
+      const open = el.classList.toggle("open");
+      if (ar) ar.textContent = open ? "▾" : "▸";
+    }
+
+    function renderDrawerHtml(m) {
+      const chips = `
+        <div class="chips-row">
+          <span class="info-chip"><b>DIS:</b> ${m.disCur}</span>
+          <span class="info-chip"><b>-/+100:</b> ${m.delta100}</span>
+          <span class="info-chip"><b>200M:</b> ${m.v200}</span>
+        </div>
+      `;
+
+      const slice8 = m.hist.slice(0, 8);
+      if (!slice8.length) {
+        return `<div class="drawer-box">${chips}<div class="empty-msg">Aucun historique individuel disponible (0/8)</div></div>`;
+      }
+
+      const rows = slice8.map(it => `
         <tr>
-          <td>${getNum(h, idx)}</td>
-          <td>${getCheval(h)}</td>
-          <td>${getJok(h)}</td>
-          <td>${getDis(h, info)}</td>
-          <td>${getPosRun(h)}</td>
-          <td>${get600m(h)}</td>
-          <td>${get200m(h)}</td>
-          <td>${getDat(h, info)}</td>
-          <td>${getHipp(h, info)}</td>
+          <td>${dash(it.date)}</td>
+          <td>${dash(it.track)}</td>
+          <td>${dash(it.distance)}</td>
+          <td>${dash(it.pos_run)}</td>
+          <td>${dash(it.last_600m)}</td>
+          <td class="val-bold">${dash(it.last_200m)}</td>
+          <td>${dash(it.speed)}</td>
+          <td>${dash(it.earnings)}</td>
         </tr>
       `).join("");
+
+      return `
+        <div class="drawer-box">
+          ${chips}
+          <table class="sub-tbl">
+            <thead>
+              <tr>
+                <th>DAT</th>
+                <th>HIPP</th>
+                <th>DIS</th>
+                <th>POS</th>
+                <th>600M</th>
+                <th>200M</th>
+                <th>VTS</th>
+                <th>GAINS</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderRaceTable(race, rIdx) {
+      const ordered = sortHorsesList(race.horses, race);
+      if (!ordered.length) {
+        return `<div class="empty-msg">Aucune donnée disponible (-)</div>`;
+      }
+
+      const bodyRows = ordered.map((h, hIdx) => {
+        const m = getHorseMetrics(h, race);
+        const drawerId = `drw-${rIdx}-${hIdx}`;
+        const arrowId = `harw-${rIdx}-${hIdx}`;
+        const hCount = Math.min(m.hist.length, 8);
+
+        return `
+          <tr class="horse-main">
+            <td class="num-col">${m.num}</td>
+            <td class="left">
+              <button type="button" class="horse-trigger" onclick="toggleEl('${drawerId}', '${arrowId}')">
+                <span id="${arrowId}" class="h-arrow">▸</span>
+                <span>${m.name}</span>
+                <span class="hist-tag">(${hCount}/8)</span>
+              </button>
+            </td>
+            <td class="val-bold">${m.moyVts}</td>
+            <td>${m.moyG}</td>
+            <td class="val-bold">${m.moy200}</td>
+            <td>
+              <button type="button" class="pill-btn" onclick="toggleEl('${drawerId}', '${arrowId}')">
+                <span>${m.v200}</span>
+                <span>▸</span>
+              </button>
+            </td>
+            <td>${m.comment}</td>
+          </tr>
+          <tr id="${drawerId}" class="drawer-row">
+            <td colspan="7">${renderDrawerHtml(m)}</td>
+          </tr>
+        `;
+      }).join("");
 
       return `
         <table>
           <thead>
             <tr>
               <th>N°</th>
-              <th>CHEVAL</th>
-              <th>JOCKEY</th>
-              <th>DIS</th>
-              <th>POS RUN</th>
-              <th>600M</th>
-              <th>200M</th>
-              <th>DAT</th>
-              <th>HIPP</th>
+              <th class="left">CHEVAL ▸</th>
+              <th class="sortable" onclick="cycleSort('vts')">MOY VTS${sortIndicator("vts")}</th>
+              <th>MOY G.</th>
+              <th class="sortable" onclick="cycleSort('moy200')">MOY 200M${sortIndicator("moy200")}</th>
+              <th class="sortable" onclick="cycleSort('v200')">200M ▸${sortIndicator("v200")}</th>
+              <th>COMMENTAIRE</th>
             </tr>
           </thead>
-          <tbody>${rowsHtml}</tbody>
+          <tbody>${bodyRows}</tbody>
         </table>
       `;
     }
 
-    function toggleSection(id, arrowId) {
-      const el = document.getElementById(id);
-      const arrow = document.getElementById(arrowId);
-      if (!el) return;
-      const isOpen = el.classList.toggle("open");
-      if (arrow) arrow.textContent = isOpen ? "▾" : "▸";
-    }
+    function renderAll() {
+      document.getElementById("clockStamp").textContent = fmtNow();
+      const root = document.getElementById("racesRoot");
+      const statusEl = document.getElementById("statusLine");
 
-    function renderHierarchy() {
-      const container = document.getElementById("hierarchyContainer");
-      const noteEl = document.getElementById("statusNote");
-      const sourceList = currentMode === "test" ? testRaces : liveRaces;
+      const rawList = currentSource === "test" ? testRaces : liveRaces;
+      const races = buildOrderedRaces(rawList);
 
-      if (currentMode === "test") {
-        noteEl.textContent = "Mode test isolé : PARISLONGCHAMP C8 & CHANTILLY C5 (tracking_extracted.json)";
-      } else if (!sourceList.length) {
-        noteEl.textContent = "En attente de l'ajout des fichiers de courses récentes au dépôt (-)";
+      if (currentSource === "test") {
+        statusEl.textContent = "Test isolé : PARISLONGCHAMP C8 & CHANTILLY C5";
+      } else if (!races.length) {
+        statusEl.textContent = "En attente des fichiers de courses récentes (-)";
       } else {
-        noteEl.textContent = "Tri chronologique : du plus récent au plus ancien";
+        statusEl.textContent = "Tri : du plus récent au plus ancien";
       }
 
-      const tracks = groupByTrackAndRace(sourceList);
-
-      if (!tracks.length) {
-        container.innerHTML = `
-          <div class="track-card">
-            <div class="empty-row">-</div>
+      if (!races.length) {
+        root.innerHTML = `
+          <div class="race-block active-block">
+            <div class="race-banner">
+              <div>
+                <div class="race-title">SYNTHÈSE — -</div>
+                <span class="badge badge-actif">ACTIF (HAUT)</span>
+              </div>
+              <span class="sec-arrow">▾</span>
+            </div>
+            <div class="race-content open">
+              <div class="empty-msg">Aucune donnée disponible (-)</div>
+            </div>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = tracks.map((track, tIdx) => {
-        const trackBodyId = `track-body-${tIdx}`;
-        const trackArrowId = `track-arrow-${tIdx}`;
-        const openTrackInitially = tIdx === 0 ? "open" : "";
-        const initialTrackArrow = tIdx === 0 ? "▾" : "▸";
-
-        const racesHtml = track.races.map((race, rIdx) => {
-          const raceBodyId = `race-body-${tIdx}-${rIdx}`;
-          const raceArrowId = `race-arrow-${tIdx}-${rIdx}`;
-          const openRaceInitially = (tIdx === 0 && rIdx === 0) ? "open" : "";
-          const initialRaceArrow = (tIdx === 0 && rIdx === 0) ? "▾" : "▸";
-
-          return `
-            <div class="race-box">
-              <button type="button" class="race-header" onclick="toggleSection('${raceBodyId}', '${raceArrowId}')">
-                <span>${race.raceTitle} — ${race.date}</span>
-                <span id="${raceArrowId}" class="arrow">${initialRaceArrow}</span>
-              </button>
-              <div id="${raceBodyId}" class="race-body ${openRaceInitially}">
-                ${renderHorsesTable(race.horses, race.info)}
-              </div>
-            </div>
-          `;
-        }).join("");
+      root.innerHTML = races.map((race, idx) => {
+        const isFirst = idx === 0;
+        const contentId = `rbody-${idx}`;
+        const arrowId = `rarrow-${idx}`;
+        const openCls = isFirst ? "open" : "";
+        const arrowTxt = isFirst ? "▾" : "▸";
+        const blockCls = isFirst ? "race-block active-block" : "race-block";
+        const bannerCls = isFirst ? "race-banner" : "race-banner archive-banner";
+        const badgeHtml = isFirst
+          ? `<span class="badge badge-actif">ACTIF (HAUT)</span>`
+          : `<span class="badge badge-archive">ARCHIVE</span>`;
 
         return `
-          <div class="track-card">
-            <button type="button" class="track-header" onclick="toggleSection('${trackBodyId}', '${trackArrowId}')">
-              <span>${track.trackName} (${track.trackShort}) — ${track.races.length}/8</span>
-              <span id="${trackArrowId}" class="arrow">${initialTrackArrow}</span>
-            </button>
-            <div id="${trackBodyId}" class="track-body ${openTrackInitially}">
-              ${racesHtml}
+          <div class="${blockCls}">
+            <div class="${bannerCls}" onclick="toggleEl('${contentId}', '${arrowId}')">
+              <div>
+                <div class="race-title">${race.label}</div>
+                ${badgeHtml}
+              </div>
+              <span id="${arrowId}" class="sec-arrow">${arrowTxt}</span>
+            </div>
+            <div id="${contentId}" class="race-content ${openCls}">
+              ${renderRaceTable(race, idx)}
             </div>
           </div>
         `;
       }).join("");
     }
 
-    async function tryFetchJson(path) {
+    async function loadJsonQuiet(path) {
       try {
         const res = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return null;
@@ -495,11 +698,11 @@
       }
     }
 
-    async function loadAllSources() {
-      for (const filePath of LIVE_CANDIDATE_FILES) {
-        const data = await tryFetchJson(filePath);
+    async function initData() {
+      for (const p of LIVE_FILES) {
+        const data = await loadJsonQuiet(p);
         if (data) {
-          const parsed = normalizeRacesFromPayload(data, false);
+          const parsed = normalizeRaceList(data, false);
           if (parsed.length > 0) {
             liveRaces = parsed;
             break;
@@ -507,22 +710,22 @@
         }
       }
 
-      const testData = await tryFetchJson(TEST_FILE);
+      const testData = await loadJsonQuiet(TEST_FILE);
       if (testData) {
-        testRaces = normalizeRacesFromPayload(testData, true);
+        testRaces = normalizeRaceList(testData, true);
       }
 
-      renderHierarchy();
+      renderAll();
     }
 
-    function setMode(mode) {
-      currentMode = mode;
-      document.getElementById("btnLive").classList.toggle("active", mode === "live");
-      document.getElementById("btnTest").classList.toggle("active", mode === "test");
-      renderHierarchy();
+    function switchSource(src) {
+      currentSource = src;
+      document.getElementById("btnLive").classList.toggle("active", src === "live");
+      document.getElementById("btnTest").classList.toggle("active", src === "test");
+      renderAll();
     }
 
-    loadAllSources();
+    initData();
   </script>
 </body>
 </html>
