@@ -1,175 +1,105 @@
-
-import glob
 import json
-import re
-from datetime import datetime
+import os
 from pathlib import Path
 
-FR_MONTHS = {
-    "janvier": 1, "février": 2, "fevrier": 2, "mars": 3, "avril": 4,
-    "mai": 5, "juin": 6, "juillet": 7, "août": 8, "aout": 8,
-    "septembre": 9, "octobre": 10, "novembre": 11, "décembre": 12, "decembre": 12
-}
 
-def parse_fr_date(date_str: str) -> datetime:
-    if not date_str:
-        return datetime.min
-    m = re.search(r"(\d{1,2})\s+([a-zéûôàè]+)\s+(\d{4})", str(date_str).lower())
-    if not m:
-        return datetime.min
-    return datetime(int(m.group(3)), FR_MONTHS.get(m.group(2), 1), int(m.group(1)))
+def clean_val(v):
+    if v is None:
+        return "-"
+    s = str(v).strip()
+    return "-" if s == "" else s
 
-def norm_text(val) -> str:
-    return re.sub(r"\s+", " ", str(val or "").strip().upper())
 
-def parse_time_sec(t_str):
-    if not t_str or t_str == "-":
-        return None
-    parts = str(t_str).strip().split(":")
-    try:
-        if len(parts) == 2:
-            return int(parts[0]) * 60 + float(parts[1])
-        if len(parts) == 1:
-            return float(parts[0])
-    except ValueError:
-        return None
-    return None
-
-def parse_float_val(val):
-    if val is None or val == "-":
+def load_json_safe(path_str):
+    p = Path(path_str)
+    if not p.exists():
         return None
     try:
-        return float(str(val).replace(",", ".").strip())
-    except ValueError:
+        with p.open("r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
         return None
 
-def extract_200m_arr(horse_obj: dict):
-    for seg in horse_obj.get("segments", []):
-        if seg.get("segment") == "200m-ARR" or (seg.get("from") == "200m" and seg.get("to") == "ARR"):
-            st = seg.get("segment_time")
-            if st is not None and str(st).strip() != "":
-                return str(st).strip()
-    return None
 
-def load_all_raw_races(raw_dir: str = "raw_tracking"):
-    races = []
-    for file_path in sorted(glob.glob(f"{raw_dir}/*.json")):
-        with open(file_path, "r", encoding="utf-8") as f:
-            payload = json.load(f)
-        if isinstance(payload, dict) and isinstance(payload.get("races"), list):
-            races.extend(payload["races"])
-        elif isinstance(payload, dict) and "race_info" in payload:
-            races.append(payload)
-        elif isinstance(payload, list):
-            races.extend(payload)
-    return races
+def normalize_races(raw_obj):
+    if raw_obj is None:
+        return []
 
-def build_fast_output(raw_dir: str = "raw_tracking", current_race_path: str = "current_race.json"):
-    all_races = load_all_raw_races(raw_dir)
-    indexed = list(enumerate(all_races))
-    indexed.sort(key=lambda pair: (parse_fr_date(pair[1].get("race_info", {}).get("date", "")), pair[0]), reverse=True)
+    if isinstance(raw_obj, dict) and isinstance(raw_obj.get("races"), list):
+        source_races = raw_obj["races"]
+    elif isinstance(raw_obj, list):
+        source_races = raw_obj
+    elif isinstance(raw_obj, dict):
+        source_races = [raw_obj]
+    else:
+        return []
 
-    history_index = {}
-    for _, race in indexed:
-        r_info = race.get("race_info", {})
-        r_date = r_info.get("date", "-")
-        r_track = r_info.get("track", "-")
-        r_code = r_info.get("race", "-")
-        r_dist = r_info.get("distance")
+    normalized = []
+    for idx, r in enumerate(source_races):
+        if not isinstance(r, dict):
+            continue
+        header = r.get("header") if isinstance(r.get("header"), dict) else {}
+        reunion = clean_val(r.get("reunion") or header.get("reunion") or f"R{idx + 1}")
 
-        for h in race.get("horses", []):
-            h_key = norm_text(h.get("horse", ""))
-            if not h_key:
+        norm_header = {
+            "track": clean_val(header.get("track") or r.get("track") or r.get("hippodrome")),
+            "date": clean_val(header.get("date") or r.get("date")),
+            "race": clean_val(header.get("race") or r.get("race") or r.get("course") or f"C{idx + 1}"),
+            "distance": clean_val(header.get("distance") or r.get("distance")),
+            "race_type": clean_val(header.get("race_type") or r.get("race_type") or r.get("type")),
+            "surface": clean_val(header.get("surface") or r.get("surface")),
+        }
+
+        raw_rows = r.get("rows") if isinstance(r.get("rows"), list) else []
+        norm_rows = []
+        for row in raw_rows:
+            if not isinstance(row, dict):
                 continue
-            seg_200 = extract_200m_arr(h)
-            history_index.setdefault(h_key, []).append({
-                "date": r_date,
-                "track": r_track,
-                "race": r_code,
-                "distance": r_dist,
-                "rank": h.get("rank", "-"),
-                "jockey": h.get("jockey", "-"),
-                "official_time": h.get("official_time", "-"),
-                "max_speed": h.get("max_speed", "-"),
-                "seg_200m_arr": seg_200 if seg_200 else "-"
+            norm_rows.append({
+                "N°": clean_val(row.get("N°") if "N°" in row else row.get("number")),
+                "CHEVAL": clean_val(row.get("CHEVAL") if "CHEVAL" in row else row.get("horse")),
+                "HIST_COUNT": clean_val(row.get("HIST_COUNT") if "HIST_COUNT" in row else row.get("histCount")),
+                "MOY VTS": clean_val(row.get("MOY VTS") if "MOY VTS" in row else row.get("moyVts")),
+                "MOY G.": clean_val(row.get("MOY G.") if "MOY G." in row else row.get("moyG")),
+                "MOY 200M": clean_val(row.get("MOY 200M") if "MOY 200M" in row else row.get("moy200m")),
+                "200M +/-100": clean_val(row.get("200M +/-100") if "200M +/-100" in row else row.get("seg200Pm100")),
+                "J/H": clean_val(row.get("J/H") if "J/H" in row else row.get("jh")),
+                "COMMENTAIRE": clean_val(row.get("COMMENTAIRE") if "COMMENTAIRE" in row else row.get("commentaire")),
             })
 
-    current_race = None
-    if Path(current_race_path).exists():
-        with open(current_race_path, "r", encoding="utf-8") as f:
-            current_race = json.load(f)
-    elif indexed:
-        latest_info = indexed[0][1].get("race_info", {})
-        current_race = {
-            "track": latest_info.get("track", "-"),
-            "date": latest_info.get("date", "-"),
-            "race": latest_info.get("race", "-"),
-            "distance": latest_info.get("distance"),
-            "horses": indexed[0][1].get("horses", [])
-        }
-    else:
-        current_race = {"track": "-", "date": "-", "race": "-", "distance": None, "horses": []}
-
-    r_dist = current_race.get("distance")
-    rows = []
-    for entry in current_race.get("horses", []):
-        h_name = entry.get("horse", "-")
-        h_key = norm_text(h_name)
-        j_key = norm_text(entry.get("jockey", ""))
-
-        hist_8 = history_index.get(h_key, [])[:8]
-
-        vts_list = [v for v in (parse_float_val(item.get("max_speed")) for item in hist_8) if v is not None]
-        moy_vts = f"{sum(vts_list) / len(vts_list):.2f}" if vts_list else "-"
-
-        secs_200 = [s for s in (parse_time_sec(item.get("seg_200m_arr")) for item in hist_8[:6]) if s is not None]
-        moy_200m = f"{sum(secs_200) / len(secs_200):.2f}s" if secs_200 else "-"
-
-        seg_200_pm_100 = "-"
-        if isinstance(r_dist, (int, float)):
-            for item in hist_8:
-                d = item.get("distance")
-                if isinstance(d, (int, float)) and abs(r_dist - d) <= 100 and item.get("seg_200m_arr") not in (None, "-"):
-                    seg_200_pm_100 = item["seg_200m_arr"]
-                    break
-
-        jh = "-"
-        if j_key:
-            for item in hist_8:
-                if norm_text(item.get("jockey", "")) == j_key and item.get("rank") not in (None, "", "-"):
-                    jh = item["rank"]
-                    break
-
-        rows.append({
-            "N°": entry.get("number", "-"),
-            "CHEVAL": h_name,
-            "HIST_COUNT": f"({len(hist_8)}/8)",
-            "JOCKEY": entry.get("jockey", "-"),
-            "MOY VTS": moy_vts,
-            "MOY G.": "-",
-            "MOY 200M": moy_200m,
-            "200M +/-100": seg_200_pm_100,
-            "J/H": jh,
-            "COMMENTAIRE": "-",
-            "history_8": hist_8
+        normalized.append({
+            "id": clean_val(r.get("id") or f"race_{idx + 1}"),
+            "reunion": reunion,
+            "header": norm_header,
+            "rows": norm_rows,
         })
 
-    out_obj = {
-        "updated_at": datetime.utcnow().strftime("%d/%m/%Y %H:%M:%S"),
-        "header": {
-            "track": current_race.get("track", "-"),
-            "date": current_race.get("date", "-"),
-            "race": current_race.get("race", "-"),
-            "distance": r_dist
-        },
-        "races_count": len(all_races),
-        "rows": rows
-    }
+    return normalized
 
-    Path("data").mkdir(parents=True, exist_ok=True)
-    with open("data/synthese.json", "w", encoding="utf-8") as out:
-        json.dump(out_obj, out, ensure_ascii=False, indent=2)
+
+def main():
+    candidates = [
+        "tracking_extracted.json",
+        "races.json",
+        "race_input.json",
+    ]
+
+    races = []
+    for name in candidates:
+        data = load_json_safe(name)
+        races = normalize_races(data)
+        if races:
+            break
+
+    os.makedirs("data", exist_ok=True)
+    out_path = Path("data/synthese.json")
+    payload = {"races": races}
+
+    with out_path.open("w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+    print(f"Wrote {out_path} with {len(races)} races.")
+
 
 if __name__ == "__main__":
-    build_fast_output()
-    print("تم التحديث السريع في data/synthese.json")
+    main()
