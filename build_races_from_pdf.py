@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from pypdf import PdfReader
 
-INPUT_DIR = Path("Pdf_input")
+CANDIDATE_DIRS = [Path("Pdf_input"), Path("pdf_input"), Path("PDF_INPUT")]
 OUTPUT_FILE = Path("races.json")
 
 
@@ -12,6 +12,13 @@ def clean_or_dash(val):
         return "-"
     s = str(val).strip()
     return s if s else "-"
+
+
+def find_input_dir() -> Path:
+    for d in CANDIDATE_DIRS:
+        if d.exists() and d.is_dir():
+            return d
+    return CANDIDATE_DIRS[0]
 
 
 def extract_text_from_pdf(pdf_path: Path) -> str:
@@ -29,7 +36,6 @@ def parse_race_from_pdf(pdf_path: Path) -> dict:
     lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
     joined = "\n".join(lines)
 
-    # محاولة استخراج التاريخ بصيغة DD/MM/YYYY أو DD/MM/YY أو YYYY-MM-DD أو تاريخ فرنسي
     date_match = re.search(
         r"\b(\d{1,2}/\d{1,2}/\d{2,4}|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\s+[A-Za-zÀ-ÖØ-öø-ÿ]+\s+\d{4})\b",
         joined,
@@ -37,19 +43,16 @@ def parse_race_from_pdf(pdf_path: Path) -> dict:
     )
     race_date = clean_or_dash(date_match.group(1) if date_match else None)
 
-    # محاولة استخراج المسافة مثل 1800m أو 2400 m
     dist_match = re.search(r"\b(\d{3,4})\s*m\b", joined, re.IGNORECASE)
     distance = clean_or_dash(f"{dist_match.group(1)}m" if dist_match else None)
 
-    # محاولة استخراج الاجتماع والسباق مثل R1 و C5
     reunion_match = re.search(r"\b(R\d{1,2})\b", joined, re.IGNORECASE)
     course_match = re.search(r"\b(C\d{1,2})\b", joined, re.IGNORECASE)
     reunion = clean_or_dash(reunion_match.group(1).upper() if reunion_match else "R1")
     race_code = clean_or_dash(course_match.group(1).upper() if course_match else pdf_path.stem.upper())
 
-    # محاولة استخراج اسم المضمار من السطر الأول أو الكلمات المعروفة
     track = "-"
-    for ln in lines[:6]:
+    for ln in lines[:8]:
         m_track = re.search(
             r"\b(PARISLONGCHAMP|CHANTILLY|SAINT-CLOUD|DEAUVILLE|FONTAINEBLEAU|MAISON-LAFFITTE|COMPIEGNE|COMPIÈGNE|LYON-PARILLY|LYON LA SOIE|TOULOUSE|BORDEAUX|MARSEILLE-BORELY|CAGNES-SUR-MER|ANGERS|NANTES|STRASBOURG|VICHY|CLAIREFONTAINE|ARGENTAN|KHEMISSET|ANFA|MEKNES|SETTAT)\b",
             ln,
@@ -59,7 +62,6 @@ def parse_race_from_pdf(pdf_path: Path) -> dict:
             track = m_track.group(1).upper()
             break
 
-    # استخراج صفوف الخيول إن وُجدت بصيغة رقم واسم واضح في السطور
     horses = []
     for ln in lines:
         m_horse = re.match(r"^#?(\d{1,2})\s+([A-ZÀ-ÖØ-öø-ÿ][A-ZÀ-ÖØ-öø-ÿ0-9\s'\-\.]{1,35})$", ln)
@@ -88,8 +90,11 @@ def parse_race_from_pdf(pdf_path: Path) -> dict:
 
 
 def main():
-    INPUT_DIR.mkdir(parents=True, exist_ok=True)
-    pdf_files = sorted(INPUT_DIR.glob("*.pdf"))
+    input_dir = find_input_dir()
+    pdf_files = sorted(
+        [p for p in input_dir.iterdir() if p.is_file() and p.suffix.lower() == ".pdf"],
+        key=lambda p: p.name.lower()
+    )
 
     races = []
     for pdf_file in pdf_files:
@@ -108,9 +113,8 @@ def main():
 
     payload = {"races": races}
     OUTPUT_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Generated {OUTPUT_FILE} from {len(pdf_files)} PDF file(s).")
+    print(f"Dir={input_dir} | PDFs={len(pdf_files)} | Generated {OUTPUT_FILE}")
 
 
 if __name__ == "__main__":
     main()
-
