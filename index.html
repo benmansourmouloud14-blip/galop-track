@@ -106,6 +106,7 @@
       <thead>
         <tr>
           <th>N°</th>
+          <th>CHEVAL</th>
           <th>POS RUN</th>
           <th>600M</th>
           <th>DIS</th>
@@ -123,10 +124,77 @@
     let allRaces = [];
     let raceInfo = {};
 
+    const MONTHS_FR = {
+      janvier: "01",
+      fevrier: "02",
+      février: "02",
+      mars: "03",
+      avril: "04",
+      mai: "05",
+      juin: "06",
+      juillet: "07",
+      aout: "08",
+      août: "08",
+      septembre: "09",
+      octobre: "10",
+      novembre: "11",
+      decembre: "12",
+      décembre: "12",
+    };
+
     function valOrDash(v) {
       if (v === undefined || v === null) return "-";
       const s = String(v).trim();
       return s === "" ? "-" : s;
+    }
+
+    function shortHipp(v) {
+      const s = valOrDash(v);
+      if (s === "-") return "-";
+      const clean = s.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, "").toUpperCase();
+      if (!clean) return s;
+      return clean.length > 3 ? clean.slice(0, 3) : clean;
+    }
+
+    function shortDate(v) {
+      const s = valOrDash(v);
+      if (s === "-") return "-";
+
+      const mSlash = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+      if (mSlash) {
+        const d = mSlash[1].padStart(2, "0");
+        const m = mSlash[2].padStart(2, "0");
+        const y = mSlash[3].slice(-2);
+        return `${d}/${m}/${y}`;
+      }
+
+      const mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (mIso) {
+        const y = mIso[1].slice(-2);
+        const m = mIso[2].padStart(2, "0");
+        const d = mIso[3].padStart(2, "0");
+        return `${d}/${m}/${y}`;
+      }
+
+      const mFr = s.toLowerCase().match(/\b(\d{1,2})\s+([a-zà-öø-ÿ]+)\s+(\d{4})\b/);
+      if (mFr) {
+        const d = mFr[1].padStart(2, "0");
+        const m = MONTHS_FR[mFr[2]];
+        const y = mFr[3].slice(-2);
+        if (m) return `${d}/${m}/${y}`;
+      }
+
+      return s;
+    }
+
+    function getNum(r, index) {
+      if (r.horse_num) return valOrDash(r.horse_num);
+      if (r.num) return `#${String(r.num).replace(/^#/, "")}`;
+      return `#${index + 1}`;
+    }
+
+    function getCheval(r) {
+      return valOrDash(r.horse);
     }
 
     function getPosRun(r) {
@@ -148,11 +216,11 @@
     }
 
     function getDat(r, info) {
-      return valOrDash(r.date || info.date);
+      return shortDate(r.date || info.date);
     }
 
     function getHipp(r, info) {
-      return valOrDash(r.track || info.track);
+      return shortHipp(r.track || info.track);
     }
 
     function getJok(r) {
@@ -163,16 +231,10 @@
       return valOrDash(r.arr_prt || r.last_race);
     }
 
-    function getNum(r, index) {
-      if (r.horse_num) return valOrDash(r.horse_num);
-      if (r.num) return `#${String(r.num).replace(/^#/, "")}`;
-      return `#${index + 1}`;
-    }
-
     function renderRows(list) {
       const tbody = document.getElementById("racesBody");
       if (!Array.isArray(list) || list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="empty-row">-</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" class="empty-row">-</td></tr>';
         return;
       }
 
@@ -180,6 +242,7 @@
         .map((r, idx) => `
           <tr>
             <td>${getNum(r, idx)}</td>
+            <td>${getCheval(r)}</td>
             <td>${getPosRun(r)}</td>
             <td>${get600m(r)}</td>
             <td>${getDis(r, raceInfo)}</td>
@@ -201,6 +264,7 @@
       const filtered = allRaces.filter((r, idx) =>
         [
           getNum(r, idx),
+          getCheval(r),
           getPosRun(r),
           get600m(r),
           getDis(r, raceInfo),
