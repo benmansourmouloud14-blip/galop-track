@@ -119,14 +119,6 @@
       line-height: 1.25;
     }
 
-    th.group-header {
-      background: #082f49;
-      color: #7dd3fc;
-      font-size: 0.76rem;
-      letter-spacing: 0.3px;
-      border-bottom: 1px solid #0284c7;
-    }
-
     th.sortable-col {
       cursor: pointer;
       user-select: none;
@@ -155,107 +147,18 @@
       display: inline-block;
     }
 
-    .badge {
-      background: #0e7490;
-      color: #e0f2fe;
-      padding: 3px 7px;
-      border-radius: 6px;
-      font-weight: 600;
-      display: inline-block;
-    }
-
-    .pos-chip {
-      display: inline-block;
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-weight: 700;
-      font-size: 0.74rem;
-    }
-
-    .pos-1 {
-      background: rgba(16, 185, 129, 0.24);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.5);
-    }
-
-    .pos-2 {
-      background: rgba(56, 189, 248, 0.22);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 129, 0.45);
-    }
-
-    .pos-3 {
-      background: rgba(168, 85, 247, 0.22);
-      color: #c084fc;
-      border: 1px solid rgba(168, 85, 247, 0.45);
-    }
-
-    .pos-4 {
-      background: rgba(45, 212, 191, 0.2);
-      color: #2dd4bf;
-      border: 1px solid rgba(45, 212, 191, 0.45);
-    }
-
-    .pos-other {
-      color: #cbd5e1;
-    }
-
     .split-box {
       display: inline-flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       direction: ltr;
       unicode-bidi: isolate;
       background: rgba(15, 23, 42, 0.7);
       border: 1px solid #334155;
       border-radius: 7px;
       padding: 5px 8px;
-      min-width: 88px;
-    }
-
-    .top-arrows-group {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(2, 6, 23, 0.65);
-      border: 1px solid #334155;
-      direction: ltr;
-      unicode-bidi: isolate;
-    }
-
-    .top-arrow-item {
-      font-size: 0.72rem;
-      opacity: 0.25;
-      filter: grayscale(80%);
-      transition: transform 0.2s ease, opacity 0.2s ease;
-      display: inline-block;
-      cursor: pointer;
-    }
-
-    .top-arrow-item.active {
-      opacity: 1;
-      filter: none;
-      transform: scale(1.18);
-      animation: pulseFast 1.2s ease-in-out infinite;
-    }
-
-    @keyframes pulseFast {
-      0%, 100% {
-        transform: translateY(0) scale(1.15);
-      }
-      50% {
-        transform: translateY(-2px) scale(1.25);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .top-arrow-item.active {
-        animation: none !important;
-      }
+      min-width: 84px;
     }
 
     .split-time {
@@ -269,97 +172,39 @@
       font-weight: 700;
       padding: 1px 6px;
       border-radius: 5px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
     }
 
-    .rank-FAST {
-      background: rgba(16, 185, 129, 0.22);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.45);
-    }
-
-    .rank-MID-FAST {
-      background: rgba(56, 189, 248, 0.2);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-    }
-
-    .rank-MID {
-      background: rgba(251, 191, 36, 0.18);
-      color: #fbbf24;
-      border: 1px solid rgba(251, 191, 36, 0.35);
-    }
-
-    .rank-SLOW {
-      background: rgba(248, 113, 113, 0.2);
-      color: #f87171;
-      border: 1px solid rgba(248, 113, 113, 0.4);
-    }
-
-    .rank-NONE {
-      background: rgba(148, 163, 184, 0.15);
-      color: #94a3b8;
-    }
-
-    .pos-history-box {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 3px;
-      direction: ltr;
-      unicode-bidi: isolate;
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid #334155;
-      border-radius: 7px;
-      padding: 6px 9px;
-      text-align: left;
-    }
-
-    .pos-line {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.73rem;
-      color: #e2e8f0;
-      line-height: 1.35;
-      white-space: nowrap;
-    }
-
-    .pos-line:first-child {
-      color: #38bdf8;
-      font-weight: 700;
-    }
-
-    .segments-box {
-      display: inline-flex;
-      flex-direction: column;
-      gap: 3px;
-      direction: ltr;
-      unicode-bidi: isolate;
+    .mini-seg-table {
+      width: auto;
+      min-width: 0;
+      border-collapse: collapse;
       background: rgba(15, 23, 42, 0.75);
       border: 1px solid #334155;
-      border-radius: 7px;
-      padding: 6px 8px;
+      border-radius: 6px;
+      overflow: hidden;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .mini-seg-table th,
+    .mini-seg-table td {
+      padding: 3px 6px;
+      font-size: 0.72rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border-bottom: 1px solid #1e293b;
       text-align: left;
     }
 
-    .seg-row {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.72rem;
-      color: #e2e8f0;
-      line-height: 1.35;
-      white-space: nowrap;
-    }
-
-    .seg-label {
+    .mini-seg-table th {
+      background: #0f172a;
       color: #7dd3fc;
       font-weight: 700;
     }
 
-    .seg-speed {
-      color: #34d399;
-      font-weight: 600;
-    }
-
-    .seg-strides {
-      color: #fbbf24;
+    .mini-seg-table tr:last-child td {
+      border-bottom: none;
     }
   </style>
 </head>
@@ -377,29 +222,18 @@
   <input
     type="search"
     id="searchInput"
-    placeholder="Rechercher un cheval, un hippodrome, un jockey..."
+    placeholder="Rechercher N°, INF..."
   />
 
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
-          <th rowspan="2">N°</th>
-          <th rowspan="2">CHEVAL</th>
-          <th rowspan="2">PDS</th>
-          <th rowspan="2">JOC</th>
-          <th rowspan="2">J/H</th>
-          <th rowspan="2">REPOS</th>
-          <th rowspan="2">ARR/PRT</th>
-          <th rowspan="2">8 DERN.</th>
-          <th colspan="3" class="group-header">RÉSUMÉ DERNIÈRE COURSE / CHEVAL (RAPIDE → LENT)</th>
-          <th rowspan="2">POS 3<br />(5 dernières courses)</th>
-          <th rowspan="2">SEGMENTS (200m)<br />Temps / Vitesse / Foulées</th>
-        </tr>
-        <tr>
-          <th class="sortable-col" onclick="sortRacesByStage('stage_600m')">600M ↕<br />(Rapide → Lent)</th>
-          <th class="sortable-col" onclick="sortRacesByStage('stage_400m')">400M ↕<br />(Rapide → Lent)</th>
-          <th class="sortable-col" onclick="sortRacesByStage('stage_200m')">200M ↕<br />(Rapide → Lent)</th>
+          <th>N°</th>
+          <th class="sortable-col" onclick="sortRacesByStage('stage_600m')">INF 600M ↕</th>
+          <th class="sortable-col" onclick="sortRacesByStage('stage_400m')">INF 400M ↕</th>
+          <th class="sortable-col" onclick="sortRacesByStage('stage_200m')">INF 200M ↕</th>
+          <th>SEGMENTS</th>
         </tr>
       </thead>
       <tbody id="racesBody"></tbody>
@@ -483,10 +317,8 @@
       });
     }
 
-    function sortRacesByStage(stageKey, forceDirection = null) {
-      if (forceDirection !== null) {
-        sortAsc = forceDirection;
-      } else if (currentSortKey === stageKey) {
+    function sortRacesByStage(stageKey) {
+      if (currentSortKey === stageKey) {
         sortAsc = !sortAsc;
       } else {
         sortAsc = true;
@@ -504,7 +336,7 @@
       const trackVal = info.track || firstRace.track || "-";
       const timeVal = info.time || dtParts[1] || "-";
       const distVal = info.distance || firstRace.dis_psf || "-";
-      const condVal = info.conditions || "Conditions de course : Galop / Plat";
+      const condVal = info.conditions || "";
       const detailsVal = info.details || "";
 
       const chips = [
@@ -518,126 +350,67 @@
         .map((c) => `<span class="info-chip">${c}</span>`)
         .join("");
 
-      document.getElementById("raceConditions").textContent = detailsVal
-        ? `${condVal} • ${detailsVal}`
-        : condVal;
+      const condText = [condVal, detailsVal].filter(Boolean).join(" • ");
+      document.getElementById("raceConditions").textContent = condText;
     }
 
-    function colorizeFinishToken(token) {
-      const clean = String(token || "").trim();
-      const match = clean.match(/^(\d+)\s*\/\s*(\d+)$/);
-      if (!match) {
-        return `<span class="pos-other">${clean}</span>`;
-      }
-      const rank = parseInt(match[1], 10);
-      if (rank >= 1 && rank <= 4) {
-        return `<span class="pos-chip pos-${rank}">${clean}</span>`;
-      }
-      return `<span class="pos-other">${clean}</span>`;
-    }
-
-    function renderLast8(val) {
-      if (!val || val === "-") return '<span class="ltr">-</span>';
-      const parts = String(val).trim().split(/\s+/).filter(Boolean);
-      return `<span class="ltr">${parts.map(colorizeFinishToken).join(" ")}</span>`;
-    }
-
-    function colorizeSegmentPositions(line) {
-      return String(line || "").replace(
-        /\b(600m|400m|200m|Fin):(\d+)\b/g,
-        (full, label, posStr) => {
-          const posNum = parseInt(posStr, 10);
-          if (posNum >= 1 && posNum <= 4) {
-            return `${label}:<span class="pos-chip pos-${posNum}">${posNum}</span>`;
-          }
-          return `${label}:<span class="pos-other">${posNum}</span>`;
-        }
-      );
-    }
-
-    function renderStageSplit(stageObj, fallbackText, stageKey) {
+    function renderStageSplit(stageObj, fallbackText) {
       const timeText = (stageObj && stageObj.time_text) || fallbackText || "-";
-      const arrow = (stageObj && stageObj.arrow) || "•";
       const badge = (stageObj && stageObj.badge) || "-";
-      const tier = (stageObj && stageObj.tier) || "NONE";
-
-      const scaleArrows = ["⚡", "▲", "▼"];
-      const activeArrow =
-        arrow === "●" ? "▲" : scaleArrows.includes(arrow) ? arrow : "▼";
-
-      const arrowsHtml = scaleArrows
-        .map((sym) => {
-          const isActive = sym === activeArrow;
-          const dirArg = sym === "▼" ? "false" : "true";
-          return `<span class="top-arrow-item ${isActive ? "active" : ""}" onclick="event.stopPropagation(); sortRacesByStage('${stageKey}', ${dirArg})">${sym}</span>`;
-        })
-        .join("");
 
       return `
         <div class="split-box">
-          <div class="top-arrows-group" title="Cliquer pour trier (Rapide ↔ Lent)">
-            ${arrowsHtml}
-          </div>
           <span class="split-time">${timeText}</span>
-          <span class="split-rank rank-${tier}">${badge}</span>
+          <span class="split-rank">${badge}</span>
         </div>
       `;
     }
 
-    function renderPositionsHistory(r) {
-      let items = [];
-      if (Array.isArray(r.positions_history) && r.positions_history.length > 0) {
-        items = r.positions_history.slice(0, 5);
-      } else if (r.positions_chain && r.positions_chain !== "-") {
-        items = String(r.positions_chain)
-          .split("|")
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .slice(0, 5);
-      }
-
-      if (!items.length) {
-        return '<span class="ltr">-</span>';
-      }
-
-      return `
-        <div class="pos-history-box">
-          ${items
-            .map(
-              (line, idx) =>
-                `<div class="pos-line">${idx + 1}. ${colorizeSegmentPositions(line)}</div>`
-            )
-            .join("")}
-        </div>
-      `;
-    }
-
-    function renderSegments(r) {
+    function renderSegmentsTable(r) {
       const segs = Array.isArray(r.segments) ? r.segments : [];
       if (!segs.length) {
         return '<span class="ltr">-</span>';
       }
 
+      const rowsHtml = segs
+        .map((s) => {
+          const segName = s.segment ?? "-";
+          const segTime = s.segment_time ?? "-";
+          const cumTime = s.cumulative_time ?? "-";
+          const speed = s.avg_speed ?? "-";
+          const strides = s.strides ?? "-";
+          return `
+            <tr>
+              <td>${segName}</td>
+              <td>${segTime}</td>
+              <td>${cumTime}</td>
+              <td>${speed}</td>
+              <td>${strides}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
       return `
-        <div class="segments-box">
-          ${segs
-            .map((s) => {
-              const segName = s.segment || "-";
-              const segTime = s.segment_time || "-";
-              const cumTime = s.cumulative_time || "-";
-              const speed = s.avg_speed ? `${s.avg_speed} km/h` : "-";
-              const strides = s.strides != null ? `${s.strides}f` : "-";
-              return `<div class="seg-row"><span class="seg-label">${segName}</span>: ${segTime} (${cumTime}) • <span class="seg-speed">${speed}</span> • <span class="seg-strides">${strides}</span></div>`;
-            })
-            .join("")}
-        </div>
+        <table class="mini-seg-table">
+          <thead>
+            <tr>
+              <th>SEG</th>
+              <th>TIME</th>
+              <th>CUM</th>
+              <th>KM/H</th>
+              <th>STR</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
       `;
     }
 
     function renderRows(races) {
       const tbody = document.getElementById("racesBody");
       if (!races.length) {
-        tbody.innerHTML = '<tr><td colspan="13">Aucune donnée disponible</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5">Aucune donnée disponible</td></tr>';
         return;
       }
 
@@ -649,18 +422,10 @@
           return `
           <tr>
             <td class="ltr"><span class="num-pill">${numDisplay}</span></td>
-            <td><strong>${r.horse || "-"}</strong></td>
-            <td class="ltr">${r.pds || "-"}</td>
-            <td class="ltr">${r.jockey || "-"}</td>
-            <td class="ltr">${r.jh ?? "-"}</td>
-            <td class="ltr"><span class="badge">${r.rest_days || "-"}</span></td>
-            <td class="ltr">${colorizeFinishToken(r.arr_prt || r.last_race || "-")}</td>
-            <td>${renderLast8(r.last_8_races)}</td>
-            <td>${renderStageSplit(r.stage_600m, r.last_600m, "stage_600m")}</td>
-            <td>${renderStageSplit(r.stage_400m, r.last_400m, "stage_400m")}</td>
-            <td>${renderStageSplit(r.stage_200m, r.last_200m || r.official_200m, "stage_200m")}</td>
-            <td>${renderPositionsHistory(r)}</td>
-            <td>${renderSegments(r)}</td>
+            <td>${renderStageSplit(r.stage_600m, r.last_600m)}</td>
+            <td>${renderStageSplit(r.stage_400m, r.last_400m)}</td>
+            <td>${renderStageSplit(r.stage_200m, r.last_200m || r.official_200m)}</td>
+            <td>${renderSegmentsTable(r)}</td>
           </tr>
         `;
         })
@@ -691,7 +456,7 @@
       } catch (err) {
         document.getElementById("updatedAt").textContent = "Erreur de chargement";
         document.getElementById("racesBody").innerHTML =
-          '<tr><td colspan="13">Impossible de lire races.json</td></tr>';
+          '<tr><td colspan="5">Impossible de lire races.json</td></tr>';
       }
     }
 
