@@ -1,8 +1,8 @@
 {
   "source": "France Galop",
   "race_count": 1,
-  "horse_count": 15,
-  "segment_count": 42,
+  "horse_count": 14,
+  "segment_count": 126,
   "races": [
     {
       "race_info": {
@@ -15,19 +15,7 @@
       },
       "horses": [
         {
-          "number": null,
-          "horse": "Arrivée",
-          "jockey": null,
-          "rank": null,
-          "official_time": null,
-          "max_speed": null,
-          "fastest_segment": null,
-          "segments": [],
-          "source_page": 1,
-          "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nTronçons de 200m DEP - 1000m 1000m - 800m 800m - 600m 600m - 400m 400m - 200m 200m - ARR\nTemps passage en tête\nDurée du tronçon\n00:51.95\n00:51.95\n01:04.26\n00:12.31\n01:17.08\n00:12.82\n01:29.52\n00:12.43\n01:41.22\n00:11.69\n01:53.08\n00:11.86\nPartant\n(corde) Cheval\nArrivée\nofficielle\nVitesse\nMax\n200m les\nplus rapides T1 T2 T3 T4 T5 T6\nTemps\nofficiel\nDerniers\n600m\nParcouru\nvs. 1er\n1\n(4)\nLORENZO\nT. TRULLIER\n1 63,68\nT6\n00:11.46\nT6\n00:52.53\n00:52.53\n8 01:04.86\n00:12.33\n8 01:17.76\n00:12.89\n7 01:30.10\n00:12.34\n9 01:41.61\n00:11.50\n4 01:53.08\n00:11.46\n1'53\"08 00:35.31\n8\n(13)\nGADZART\nS. PASQUIER\n2 62,14\nT5\n00:11.69\nT5\n00:51.95\n00:51.95\n1 01:04.26\n00:12.31\n1 01:17.08\n00:12.82\n1 01:29.52\n00:12.43\n1 01:41.22\n00:11.69\n1 01:53.15\n00:11.93\n1'53\"15 00:36.06 -2,53\n2\n(5)\nDICTYNNA\nM. LERNER\n3 62,68\nT5\n00:11.57\nT5\n00:52.52\n00:52.52\n7 01:04.78\n00:12.25\n7 01:17.79\n00:13.01\n8 01:29.90\n00:12.10\n6 01:41.47\n00:11.57\n2 01:53.19\n00:11.71\n1'53\"19 00:35.39 2,27\n11\n(8)\nEGERIA\nA. HAMELIN\n4 62,82\nT5\n00:11.61\nT5\n00:52.88\n00:52.88\n10 01:05.13\n00:12.25\n11 01:18.04\n00:12.90\n10 01:30.05\n00:12.01\n7 01:41.66\n00:11.61\n6 01:53.39\n00:11.72\n1'53\"39 00:35.35 0,27\n9\n(9)\nGRACELLO\nL. BOISSEAU\n5 61,78\nT5\n00:11.76\nT5\n00:52.15\n00:52.15\n3 01:04.52\n00:12.37\n3 01:17.39\n00:12.87\n3 01:29.78\n00:12.39\n4 01:41.54\n00:11.76\n3 01:53.43\n00:11.88\n1'53\"43 00:36.03 -2,92\n6\n(3)\nDAME PHEDRE\nT. BACHELOT\n6 62,14\nT5\n00:11.81\nT5\n00:52.30\n00:52.30\n5 01:04.60\n00:12.29\n5 01:17.41\n00:12.81\n4 01:29.86\n00:12.45\n5 01:41.68\n00:11.81\n7 01:53.52\n00:11.84\n00:36.10 -0,73\n3\n(2)\nLUCKY VOWS\nMme C. COLLET-VIDAL\n7 62,24\nT6\n00:11.71\nT6\n00:52.45\n00:52.45\n6 01:04.77\n00:12.32\n6 01:17.66\n00:12.88\n6 01:30.09\n00:12.42\n8 01:41.85\n00:11.76\n9 01:53.57\n00:11.71\n00:35.90 -2,58\n13\n(12)\nFONTANA DI TREVI\nMme F. VALLE SKAR\n8 63,36\nT5\n00:11.50\nT5\n00:53.41\n00:53.41\n14 01:05.77\n00:12.36\n14 01:18.58\n00:12.80\n14 01:30.71\n00:12.13\n14 01:42.21\n00:11.50\n11 01:53.79\n00:11.57\n00:35.20 2,95\n4\n(1)\nFELICIE D'OR\nT. PICCONE\n9 62,03\nT5\n00:11.67\nT5\n00:52.89\n00:52.89\n11 01:05.10\n00:12.20\n9 01:18.03\n00:12.93\n9 01:30.33\n00:12.29\n10 01:42.01\n00:11.67\n10 01:53.87\n00:11.86\n00:35.83 -0,23\n12\n(11)\nDIAMANTE\nR. MANGIONE\n10 61,85\nT6\n00:11.79\nT5\n00:53.08\n00:53.08\n12 01:05.38\n00:12.30\n12 01:18.35\n00:12.96\n13 01:30.44\n00:12.09\n11 01:42.24\n00:11.79\n12 01:54.34\n00:12.09\n00:35.98 1,13\n10\n(14)\nTOOCOOLTOBECOOL\nM. GRANDIN\n11 60,41\nT5\n00:12.09\nT5\n00:52.06\n00:52.06\n2 01:04.35\n00:12.29\n2 01:17.22\n00:12.86\n2 01:29.69\n00:12.47\n2 01:41.79\n00:12.09\n8 01:54.63\n00:12.83\n00:37.40 0,25\n5\n(10)\nARIZONA'S VICTORIA\nP. BAZIRE\n12 61,67\nT5\n00:11.77\nT5\n00:53.21\n00:53.21\n13 01:05.39\n00:12.17\n13 01:18.25\n00:12.86\n12 01:30.48\n00:12.22\n12 01:42.26\n00:11.77\n13 01:54.72\n00:12.45\n00:36.46 -3,60\n14\n(7)\nULTIMO MINUTO\nMme L. BAILS\n13 60,98\nT5\n00:11.90\nT5\n00:52.29\n00:52.29\n4 01:04.53\n00:12.24\n4 01:17.52\n00:12.99\n5 01:29.75\n00:12.22\n3 01:41.65\n00:11.90\n5 01:54.83\n00:13.17\n00:37.30 1,16\n7\n(6)\nLE TROCA\nM.Z . SAHEBJAN\n14 61,70\nT5\n00:11.80\nT5\n00:52.74\n00:52.74\n9 01:05.12\n00:12.37\n10 01:18.17\n00:13.05\n11 01:30.65\n00:12.47\n13 01:42.45\n00:11.80\n14 01:55.14\n00:12.68\n00:36.96 4,03\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
-        },
-        {
-          "number": null,
+          "number": 1,
           "horse": "LORENZO",
           "jockey": "T. TRULLIER",
           "rank": 1,
@@ -36,32 +24,92 @@
           "fastest_segment": "00:11.46",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:15.54",
+              "segment_time": "00:15.54",
+              "avg_speed": "47,7",
+              "strides": 29
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:28.07",
+              "segment_time": "00:12.52",
+              "avg_speed": "57,9",
+              "strides": 29
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:40.31",
+              "segment_time": "00:12.24",
+              "avg_speed": "58,6",
+              "strides": 27
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:52.53",
+              "segment_time": "00:12.21",
+              "avg_speed": "59",
+              "strides": 27
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:04.86",
+              "segment_time": "00:12.33",
+              "avg_speed": "58,7",
+              "strides": 27
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:17.76",
+              "segment_time": "00:12.89",
+              "avg_speed": "56,4",
+              "strides": 28
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:30.10",
+              "segment_time": "00:12.34",
+              "avg_speed": "58,5",
+              "strides": 27
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:41.61",
+              "segment_time": "00:11.50",
+              "avg_speed": "62,6",
+              "strides": 27
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:53.08",
+              "segment_time": "00:11.46",
+              "avg_speed": "62,5",
+              "strides": 26
             }
           ],
           "source_page": 2,
           "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval LORENZO\nJockey T. TRULLIER\nRang d'arrivée 1\nTemps de parcours 01:53.08 redk : 1'02\"82\nTronçon le plus rapide 00:11.46 (tronçon 200m - ARR)\nVitesse maximale 63,68 (tronçon 200m - ARR)\nVitesse moyenne 57,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.54\n00:15.54\n47,7\n29\n1600m\n1400m\n00:28.07\n00:12.52\n57,9\n29\n1400m\n1200m\n00:40.31\n00:12.24\n58,6\n27\n1200m\n1000m\n00:52.53\n00:12.21\n59\n27\n1000m\n800m\n01:04.86\n00:12.33\n58,7\n27\n800m\n600m\n01:17.76\n00:12.89\n56,4\n28\n600m\n400m\n01:30.10\n00:12.34\n58,5\n27\n400m\n200m\n01:41.61\n00:11.50\n62,6\n27\n200m\nARR\n01:53.08\n00:11.46\n62,5\n26\n9\n57,9\n8\n58,6\n8\n59\n8\n58,7\n8\n56,4\n7\n58,5\n9\n62,6\n4\n62,5\n1\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
         },
         {
-          "number": null,
+          "number": 8,
           "horse": "GADZART",
           "jockey": "S. PASQUIER",
           "rank": 2,
@@ -70,32 +118,92 @@
           "fastest_segment": "00:11.69",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:15.27",
+              "segment_time": "00:15.27",
+              "avg_speed": "48,9",
+              "strides": 29
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:27.54",
+              "segment_time": "00:12.27",
+              "avg_speed": "58,4",
+              "strides": 28
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:39.73",
+              "segment_time": "00:12.18",
+              "avg_speed": "59,2",
+              "strides": 27
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:51.95",
+              "segment_time": "00:12.21",
+              "avg_speed": "58,8",
+              "strides": 27
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:04.26",
+              "segment_time": "00:12.31",
+              "avg_speed": "58,2",
+              "strides": 28
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:17.08",
+              "segment_time": "00:12.82",
+              "avg_speed": "56,2",
+              "strides": 28
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:29.52",
+              "segment_time": "00:12.43",
+              "avg_speed": "58",
+              "strides": 28
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:41.22",
+              "segment_time": "00:11.69",
+              "avg_speed": "61,6",
+              "strides": 27
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:53.15",
+              "segment_time": "00:11.93",
+              "avg_speed": "60,5",
+              "strides": 28
             }
           ],
           "source_page": 3,
           "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval GADZART\nJockey S. PASQUIER\nRang d'arrivée 2\nTemps de parcours 01:53.15 redk : 1'02\"86\nTronçon le plus rapide 00:11.69 (tronçon 400m - 200m)\nVitesse maximale 62,14 (tronçon 400m - 200m)\nVitesse moyenne 57,5\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.27\n00:15.27\n48,9\n29\n1600m\n1400m\n00:27.54\n00:12.27\n58,4\n28\n1400m\n1200m\n00:39.73\n00:12.18\n59,2\n27\n1200m\n1000m\n00:51.95\n00:12.21\n58,8\n27\n1000m\n800m\n01:04.26\n00:12.31\n58,2\n28\n800m\n600m\n01:17.08\n00:12.82\n56,2\n28\n600m\n400m\n01:29.52\n00:12.43\n58\n28\n400m\n200m\n01:41.22\n00:11.69\n61,6\n27\n200m\nARR\n01:53.15\n00:11.93\n60,5\n28\n3\n58,4\n1\n59,2\n1\n58,8\n1\n58,2\n1\n56,2\n1\n58\n1\n61,6\n1\n60,5\n2\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
         },
         {
-          "number": null,
+          "number": 2,
           "horse": "DICTYNNA",
           "jockey": "M. LERNER",
           "rank": 3,
@@ -104,32 +212,92 @@
           "fastest_segment": "00:11.57",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:15.50",
+              "segment_time": "00:15.50",
+              "avg_speed": "48",
+              "strides": 30
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:27.97",
+              "segment_time": "00:12.47",
+              "avg_speed": "57,9",
+              "strides": 30
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:40.27",
+              "segment_time": "00:12.29",
+              "avg_speed": "58,6",
+              "strides": 28
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:52.52",
+              "segment_time": "00:12.25",
+              "avg_speed": "58,7",
+              "strides": 27
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:04.78",
+              "segment_time": "00:12.25",
+              "avg_speed": "58,6",
+              "strides": 28
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:17.79",
+              "segment_time": "00:13.01",
+              "avg_speed": "56,2",
+              "strides": 29
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:29.90",
+              "segment_time": "00:12.10",
+              "avg_speed": "59,9",
+              "strides": 29
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:41.47",
+              "segment_time": "00:11.57",
+              "avg_speed": "62,4",
+              "strides": 28
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:53.19",
+              "segment_time": "00:11.71",
+              "avg_speed": "61,4",
+              "strides": 28
             }
           ],
           "source_page": 4,
           "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval DICTYNNA\nJockey M. LERNER\nRang d'arrivée 3\nTemps de parcours 01:53.19 redk : 1'02\"88\nTronçon le plus rapide 00:11.57 (tronçon 400m - 200m)\nVitesse maximale 62,68 (tronçon 400m - 200m)\nVitesse moyenne 57,6\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.50\n00:15.50\n48\n30\n1600m\n1400m\n00:27.97\n00:12.47\n57,9\n30\n1400m\n1200m\n00:40.27\n00:12.29\n58,6\n28\n1200m\n1000m\n00:52.52\n00:12.25\n58,7\n27\n1000m\n800m\n01:04.78\n00:12.25\n58,6\n28\n800m\n600m\n01:17.79\n00:13.01\n56,2\n29\n600m\n400m\n01:29.90\n00:12.10\n59,9\n29\n400m\n200m\n01:41.47\n00:11.57\n62,4\n28\n200m\nARR\n01:53.19\n00:11.71\n61,4\n28\n8\n57,9\n7\n58,6\n7\n58,7\n7\n58,6\n7\n56,2\n8\n59,9\n6\n62,4\n2\n61,4\n3\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
         },
         {
-          "number": null,
+          "number": 11,
           "horse": "EGERIA",
           "jockey": "A. HAMELIN",
           "rank": 4,
@@ -138,32 +306,92 @@
           "fastest_segment": "00:11.61",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:15.69",
+              "segment_time": "00:15.69",
+              "avg_speed": "47,4",
+              "strides": 30
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:28.22",
+              "segment_time": "00:12.52",
+              "avg_speed": "57,4",
+              "strides": 28
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:40.50",
+              "segment_time": "00:12.27",
+              "avg_speed": "58,8",
+              "strides": 27
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:52.88",
+              "segment_time": "00:12.38",
+              "avg_speed": "58,4",
+              "strides": 28
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:05.13",
+              "segment_time": "00:12.25",
+              "avg_speed": "58,5",
+              "strides": 27
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:18.04",
+              "segment_time": "00:12.90",
+              "avg_speed": "56,1",
+              "strides": 28
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:30.05",
+              "segment_time": "00:12.01",
+              "avg_speed": "60,2",
+              "strides": 29
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:41.66",
+              "segment_time": "00:11.61",
+              "avg_speed": "62,4",
+              "strides": 28
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:53.39",
+              "segment_time": "00:11.72",
+              "avg_speed": "61,1",
+              "strides": 27
             }
           ],
           "source_page": 5,
           "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval EGERIA\nJockey A. HAMELIN\nRang d'arrivée 4\nTemps de parcours 01:53.39 redk : 1'02\"99\nTronçon le plus rapide 00:11.61 (tronçon 400m - 200m)\nVitesse maximale 62,82 (tronçon 400m - 200m)\nVitesse moyenne 57,5\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.69\n00:15.69\n47,4\n30\n1600m\n1400m\n00:28.22\n00:12.52\n57,4\n28\n1400m\n1200m\n00:40.50\n00:12.27\n58,8\n27\n1200m\n1000m\n00:52.88\n00:12.38\n58,4\n28\n1000m\n800m\n01:05.13\n00:12.25\n58,5\n27\n800m\n600m\n01:18.04\n00:12.90\n56,1\n28\n600m\n400m\n01:30.05\n00:12.01\n60,2\n29\n400m\n200m\n01:41.66\n00:11.61\n62,4\n28\n200m\nARR\n01:53.39\n00:11.72\n61,1\n27\n11\n57,4\n11\n58,8\n10\n58,4\n10\n58,5\n11\n56,1\n10\n60,2\n7\n62,4\n6\n61,1\n4\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
         },
         {
-          "number": null,
+          "number": 9,
           "horse": "GRACELLO",
           "jockey": "L. BOISSEAU",
           "rank": 5,
@@ -172,32 +400,92 @@
           "fastest_segment": "00:11.76",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:15.20",
+              "segment_time": "00:15.20",
+              "avg_speed": "49",
+              "strides": 31
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:27.60",
+              "segment_time": "00:12.39",
+              "avg_speed": "58,1",
+              "strides": 30
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:39.94",
+              "segment_time": "00:12.33",
+              "avg_speed": "58,2",
+              "strides": 30
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:52.15",
+              "segment_time": "00:12.21",
+              "avg_speed": "58,8",
+              "strides": 28
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:04.52",
+              "segment_time": "00:12.37",
+              "avg_speed": "58,2",
+              "strides": 29
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:17.39",
+              "segment_time": "00:12.87",
+              "avg_speed": "56",
+              "strides": 30
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:29.78",
+              "segment_time": "00:12.39",
+              "avg_speed": "58,4",
+              "strides": 30
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:41.54",
+              "segment_time": "00:11.76",
+              "avg_speed": "60,9",
+              "strides": 30
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:53.43",
+              "segment_time": "00:11.88",
+              "avg_speed": "60,7",
+              "strides": 29
             }
           ],
           "source_page": 6,
           "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval GRACELLO\nJockey L. BOISSEAU\nRang d'arrivée 5\nTemps de parcours 01:53.43 redk : 1'03\"01\nTronçon le plus rapide 00:11.76 (tronçon 400m - 200m)\nVitesse maximale 61,78 (tronçon 400m - 200m)\nVitesse moyenne 57,3\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.20\n00:15.20\n49\n31\n1600m\n1400m\n00:27.60\n00:12.39\n58,1\n30\n1400m\n1200m\n00:39.94\n00:12.33\n58,2\n30\n1200m\n1000m\n00:52.15\n00:12.21\n58,8\n28\n1000m\n800m\n01:04.52\n00:12.37\n58,2\n29\n800m\n600m\n01:17.39\n00:12.87\n56\n30\n600m\n400m\n01:29.78\n00:12.39\n58,4\n30\n400m\n200m\n01:41.54\n00:11.76\n60,9\n30\n200m\nARR\n01:53.43\n00:11.88\n60,7\n29\n1\n58,1\n2\n58,2\n3\n58,8\n3\n58,2\n3\n56\n3\n58,4\n4\n60,9\n3\n60,7\n5\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
         },
         {
-          "number": null,
+          "number": 6,
           "horse": "DAME PHEDRE",
           "jockey": "T. BACHELOT",
           "rank": 6,
@@ -206,32 +494,92 @@
           "fastest_segment": "00:11.81",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:15.33",
+              "segment_time": "00:15.33",
+              "avg_speed": "48,4",
+              "strides": 30
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:27.80",
+              "segment_time": "00:12.46",
+              "avg_speed": "58",
+              "strides": 28
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:40.13",
+              "segment_time": "00:12.33",
+              "avg_speed": "58,3",
+              "strides": 28
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:52.30",
+              "segment_time": "00:12.17",
+              "avg_speed": "59,3",
+              "strides": 27
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:04.60",
+              "segment_time": "00:12.29",
+              "avg_speed": "58,3",
+              "strides": 28
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:17.41",
+              "segment_time": "00:12.81",
+              "avg_speed": "56,5",
+              "strides": 28
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:29.86",
+              "segment_time": "00:12.45",
+              "avg_speed": "57,9",
+              "strides": 28
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:41.68",
+              "segment_time": "00:11.81",
+              "avg_speed": "61,4",
+              "strides": 28
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:53.52",
+              "segment_time": "00:11.84",
+              "avg_speed": "60,8",
+              "strides": 27
             }
           ],
           "source_page": 7,
           "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval DAME PHEDRE\nJockey T. BACHELOT\nRang d'arrivée 6\nTemps de parcours 01:53.52\nTronçon le plus rapide 00:11.81 (tronçon 400m - 200m)\nVitesse maximale 62,14 (tronçon 400m - 200m)\nVitesse moyenne 57,4\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.33\n00:15.33\n48,4\n30\n1600m\n1400m\n00:27.80\n00:12.46\n58\n28\n1400m\n1200m\n00:40.13\n00:12.33\n58,3\n28\n1200m\n1000m\n00:52.30\n00:12.17\n59,3\n27\n1000m\n800m\n01:04.60\n00:12.29\n58,3\n28\n800m\n600m\n01:17.41\n00:12.81\n56,5\n28\n600m\n400m\n01:29.86\n00:12.45\n57,9\n28\n400m\n200m\n01:41.68\n00:11.81\n61,4\n28\n200m\nARR\n01:53.52\n00:11.84\n60,8\n27\n4\n58\n5\n58,3\n5\n59,3\n5\n58,3\n5\n56,5\n4\n57,9\n5\n61,4\n7\n60,8\n6\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
         },
         {
-          "number": null,
+          "number": 3,
           "horse": "LUCKY VOWS",
           "jockey": "Mme C. COLLET-VIDAL",
           "rank": 7,
@@ -240,32 +588,92 @@
           "fastest_segment": "00:11.71",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:15.22",
+              "segment_time": "00:15.22",
+              "avg_speed": "48,8",
+              "strides": 30
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:27.85",
+              "segment_time": "00:12.63",
+              "avg_speed": "56,9",
+              "strides": 29
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:40.25",
+              "segment_time": "00:12.40",
+              "avg_speed": "58,1",
+              "strides": 29
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:52.45",
+              "segment_time": "00:12.20",
+              "avg_speed": "58,9",
+              "strides": 28
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:04.77",
+              "segment_time": "00:12.32",
+              "avg_speed": "58,6",
+              "strides": 28
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:17.66",
+              "segment_time": "00:12.88",
+              "avg_speed": "55,5",
+              "strides": 30
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:30.09",
+              "segment_time": "00:12.42",
+              "avg_speed": "58,5",
+              "strides": 29
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:41.85",
+              "segment_time": "00:11.76",
+              "avg_speed": "60,9",
+              "strides": 29
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:53.57",
+              "segment_time": "00:11.71",
+              "avg_speed": "61,7",
+              "strides": 29
             }
           ],
           "source_page": 8,
           "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval LUCKY VOWS\nJockey Mme C. COLLET-VIDAL\nRang d'arrivée 7\nTemps de parcours 01:53.57\nTronçon le plus rapide 00:11.71 (tronçon 200m - ARR)\nVitesse maximale 62,24 (tronçon 200m - ARR)\nVitesse moyenne 57,3\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.22\n00:15.22\n48,8\n30\n1600m\n1400m\n00:27.85\n00:12.63\n56,9\n29\n1400m\n1200m\n00:40.25\n00:12.40\n58,1\n29\n1200m\n1000m\n00:52.45\n00:12.20\n58,9\n28\n1000m\n800m\n01:04.77\n00:12.32\n58,6\n28\n800m\n600m\n01:17.66\n00:12.88\n55,5\n30\n600m\n400m\n01:30.09\n00:12.42\n58,5\n29\n400m\n200m\n01:41.85\n00:11.76\n60,9\n29\n200m\nARR\n01:53.57\n00:11.71\n61,7\n29\n2\n56,9\n6\n58,1\n6\n58,9\n6\n58,6\n6\n55,5\n6\n58,5\n8\n60,9\n9\n61,7\n7\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
         },
         {
-          "number": null,
+          "number": 13,
           "horse": "FONTANA DI TREVI",
           "jockey": "Mme F. VALLE SKAR",
           "rank": 8,
@@ -274,32 +682,92 @@
           "fastest_segment": "00:11.50",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:16.08",
+              "segment_time": "00:16.08",
+              "avg_speed": "46,4",
+              "strides": 32
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:28.64",
+              "segment_time": "00:12.55",
+              "avg_speed": "57,2",
+              "strides": 29
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:40.98",
+              "segment_time": "00:12.33",
+              "avg_speed": "58,8",
+              "strides": 29
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:53.41",
+              "segment_time": "00:12.43",
+              "avg_speed": "58",
+              "strides": 28
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:05.77",
+              "segment_time": "00:12.36",
+              "avg_speed": "58,5",
+              "strides": 28
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:18.58",
+              "segment_time": "00:12.80",
+              "avg_speed": "56,7",
+              "strides": 29
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:30.71",
+              "segment_time": "00:12.13",
+              "avg_speed": "59,6",
+              "strides": 28
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:42.21",
+              "segment_time": "00:11.50",
+              "avg_speed": "62,6",
+              "strides": 28
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:53.79",
+              "segment_time": "00:11.57",
+              "avg_speed": "62,4",
+              "strides": 28
             }
           ],
           "source_page": 9,
           "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval FONTANA DI TREVI\nJockey Mme F. VALLE SKAR\nRang d'arrivée 8\nTemps de parcours 01:53.79\nTronçon le plus rapide 00:11.50 (tronçon 400m - 200m)\nVitesse maximale 63,36 (tronçon 400m - 200m)\nVitesse moyenne 57,3\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:16.08\n00:16.08\n46,4\n32\n1600m\n1400m\n00:28.64\n00:12.55\n57,2\n29\n1400m\n1200m\n00:40.98\n00:12.33\n58,8\n29\n1200m\n1000m\n00:53.41\n00:12.43\n58\n28\n1000m\n800m\n01:05.77\n00:12.36\n58,5\n28\n800m\n600m\n01:18.58\n00:12.80\n56,7\n29\n600m\n400m\n01:30.71\n00:12.13\n59,6\n28\n400m\n200m\n01:42.21\n00:11.50\n62,6\n28\n200m\nARR\n01:53.79\n00:11.57\n62,4\n28\n14\n57,2\n14\n58,8\n14\n58\n14\n58,5\n14\n56,7\n14\n59,6\n14\n62,6\n11\n62,4\n8\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
         },
         {
-          "number": null,
+          "number": 4,
           "horse": "FELICIE D'OR",
           "jockey": "T. PICCONE",
           "rank": 9,
@@ -308,32 +776,92 @@
           "fastest_segment": "00:11.67",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:15.59",
+              "segment_time": "00:15.59",
+              "avg_speed": "47,7",
+              "strides": 30
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:28.08",
+              "segment_time": "00:12.49",
+              "avg_speed": "57,7",
+              "strides": 29
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:40.56",
+              "segment_time": "00:12.48",
+              "avg_speed": "57,8",
+              "strides": 29
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:52.89",
+              "segment_time": "00:12.32",
+              "avg_speed": "58,3",
+              "strides": 29
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:05.10",
+              "segment_time": "00:12.20",
+              "avg_speed": "58,8",
+              "strides": 28
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:18.03",
+              "segment_time": "00:12.93",
+              "avg_speed": "55,8",
+              "strides": 30
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:30.33",
+              "segment_time": "00:12.29",
+              "avg_speed": "59",
+              "strides": 30
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:42.01",
+              "segment_time": "00:11.67",
+              "avg_speed": "61,8",
+              "strides": 29
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:53.87",
+              "segment_time": "00:11.86",
+              "avg_speed": "60,8",
+              "strides": 28
             }
           ],
           "source_page": 10,
           "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval FELICIE D'OR\nJockey T. PICCONE\nRang d'arrivée 9\nTemps de parcours 01:53.87\nTronçon le plus rapide 00:11.67 (tronçon 400m - 200m)\nVitesse maximale 62,03 (tronçon 400m - 200m)\nVitesse moyenne 57,2\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.59\n00:15.59\n47,7\n30\n1600m\n1400m\n00:28.08\n00:12.49\n57,7\n29\n1400m\n1200m\n00:40.56\n00:12.48\n57,8\n29\n1200m\n1000m\n00:52.89\n00:12.32\n58,3\n29\n1000m\n800m\n01:05.10\n00:12.20\n58,8\n28\n800m\n600m\n01:18.03\n00:12.93\n55,8\n30\n600m\n400m\n01:30.33\n00:12.29\n59\n30\n400m\n200m\n01:42.01\n00:11.67\n61,8\n29\n200m\nARR\n01:53.87\n00:11.86\n60,8\n28\n10\n57,7\n10\n57,8\n11\n58,3\n11\n58,8\n9\n55,8\n9\n59\n10\n61,8\n10\n60,8\n9\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
         },
         {
-          "number": null,
+          "number": 12,
           "horse": "DIAMANTE",
           "jockey": "R. MANGIONE",
           "rank": 10,
@@ -342,32 +870,92 @@
           "fastest_segment": "00:11.79",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:15.77",
+              "segment_time": "00:15.77",
+              "avg_speed": "47,3",
+              "strides": 29
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:28.36",
+              "segment_time": "00:12.58",
+              "avg_speed": "57,3",
+              "strides": 28
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:40.76",
+              "segment_time": "00:12.40",
+              "avg_speed": "58,1",
+              "strides": 27
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:53.08",
+              "segment_time": "00:12.31",
+              "avg_speed": "58,5",
+              "strides": 27
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:05.38",
+              "segment_time": "00:12.30",
+              "avg_speed": "58,7",
+              "strides": 26
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:18.35",
+              "segment_time": "00:12.96",
+              "avg_speed": "55,7",
+              "strides": 28
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:30.44",
+              "segment_time": "00:12.09",
+              "avg_speed": "59,9",
+              "strides": 27
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:42.24",
+              "segment_time": "00:11.79",
+              "avg_speed": "61,1",
+              "strides": 27
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:54.34",
+              "segment_time": "00:12.09",
+              "avg_speed": "59,5",
+              "strides": 26
             }
           ],
           "source_page": 11,
           "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval DIAMANTE\nJockey R. MANGIONE\nRang d'arrivée 10\nTemps de parcours 01:54.34\nTronçon le plus rapide 00:11.79 (tronçon 400m - 200m)\nVitesse maximale 61,85 (tronçon 200m - ARR)\nVitesse moyenne 57\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.77\n00:15.77\n47,3\n29\n1600m\n1400m\n00:28.36\n00:12.58\n57,3\n28\n1400m\n1200m\n00:40.76\n00:12.40\n58,1\n27\n1200m\n1000m\n00:53.08\n00:12.31\n58,5\n27\n1000m\n800m\n01:05.38\n00:12.30\n58,7\n26\n800m\n600m\n01:18.35\n00:12.96\n55,7\n28\n600m\n400m\n01:30.44\n00:12.09\n59,9\n27\n400m\n200m\n01:42.24\n00:11.79\n61,1\n27\n200m\nARR\n01:54.34\n00:12.09\n59,5\n26\n12\n57,3\n13\n58,1\n12\n58,5\n12\n58,7\n12\n55,7\n13\n59,9\n11\n61,1\n12\n59,5\n10\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
         },
         {
-          "number": null,
+          "number": 10,
           "horse": "TOOCOOLTOBECOOL",
           "jockey": "M. GRANDIN",
           "rank": 11,
@@ -376,32 +964,92 @@
           "fastest_segment": "00:12.09",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:15.38",
+              "segment_time": "00:15.38",
+              "avg_speed": "48,5",
+              "strides": 32
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:27.61",
+              "segment_time": "00:12.22",
+              "avg_speed": "58,9",
+              "strides": 30
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:39.85",
+              "segment_time": "00:12.24",
+              "avg_speed": "58,7",
+              "strides": 30
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:52.06",
+              "segment_time": "00:12.21",
+              "avg_speed": "59,5",
+              "strides": 29
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:04.35",
+              "segment_time": "00:12.29",
+              "avg_speed": "57,9",
+              "strides": 29
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:17.22",
+              "segment_time": "00:12.86",
+              "avg_speed": "56,5",
+              "strides": 30
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:29.69",
+              "segment_time": "00:12.47",
+              "avg_speed": "58,2",
+              "strides": 30
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:41.79",
+              "segment_time": "00:12.09",
+              "avg_speed": "59,5",
+              "strides": 30
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:54.63",
+              "segment_time": "00:12.83",
+              "avg_speed": "56",
+              "strides": 30
             }
           ],
           "source_page": 12,
           "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval TOOCOOLTOBECOOL\nJockey M. GRANDIN\nRang d'arrivée 11\nTemps de parcours 01:54.63\nTronçon le plus rapide 00:12.09 (tronçon 400m - 200m)\nVitesse maximale 60,41 (tronçon 400m - 200m)\nVitesse moyenne 56,8\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.38\n00:15.38\n48,5\n32\n1600m\n1400m\n00:27.61\n00:12.22\n58,9\n30\n1400m\n1200m\n00:39.85\n00:12.24\n58,7\n30\n1200m\n1000m\n00:52.06\n00:12.21\n59,5\n29\n1000m\n800m\n01:04.35\n00:12.29\n57,9\n29\n800m\n600m\n01:17.22\n00:12.86\n56,5\n30\n600m\n400m\n01:29.69\n00:12.47\n58,2\n30\n400m\n200m\n01:41.79\n00:12.09\n59,5\n30\n200m\nARR\n01:54.63\n00:12.83\n56\n30\n5\n58,9\n3\n58,7\n2\n59,5\n2\n57,9\n2\n56,5\n2\n58,2\n2\n59,5\n8\n56\n11\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
         },
         {
-          "number": null,
+          "number": 5,
           "horse": "ARIZONA'S VICTORIA",
           "jockey": "P. BAZIRE",
           "rank": 12,
@@ -410,32 +1058,92 @@
           "fastest_segment": "00:11.77",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:15.92",
+              "segment_time": "00:15.92",
+              "avg_speed": "46,7",
+              "strides": 32
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:28.34",
+              "segment_time": "00:12.41",
+              "avg_speed": "57,9",
+              "strides": 28
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:40.84",
+              "segment_time": "00:12.49",
+              "avg_speed": "57,6",
+              "strides": 29
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:53.21",
+              "segment_time": "00:12.37",
+              "avg_speed": "58,2",
+              "strides": 29
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:05.39",
+              "segment_time": "00:12.17",
+              "avg_speed": "58,9",
+              "strides": 28
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:18.25",
+              "segment_time": "00:12.86",
+              "avg_speed": "55,4",
+              "strides": 29
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:30.48",
+              "segment_time": "00:12.22",
+              "avg_speed": "59,5",
+              "strides": 30
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:42.26",
+              "segment_time": "00:11.77",
+              "avg_speed": "61,3",
+              "strides": 29
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:54.72",
+              "segment_time": "00:12.45",
+              "avg_speed": "57,7",
+              "strides": 28
             }
           ],
           "source_page": 13,
           "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval ARIZONA'S VICTORIA\nJockey P. BAZIRE\nRang d'arrivée 12\nTemps de parcours 01:54.72\nTronçon le plus rapide 00:11.77 (tronçon 400m - 200m)\nVitesse maximale 61,67 (tronçon 400m - 200m)\nVitesse moyenne 56,7\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.92\n00:15.92\n46,7\n32\n1600m\n1400m\n00:28.34\n00:12.41\n57,9\n28\n1400m\n1200m\n00:40.84\n00:12.49\n57,6\n29\n1200m\n1000m\n00:53.21\n00:12.37\n58,2\n29\n1000m\n800m\n01:05.39\n00:12.17\n58,9\n28\n800m\n600m\n01:18.25\n00:12.86\n55,4\n29\n600m\n400m\n01:30.48\n00:12.22\n59,5\n30\n400m\n200m\n01:42.26\n00:11.77\n61,3\n29\n200m\nARR\n01:54.72\n00:12.45\n57,7\n28\n13\n57,9\n12\n57,6\n13\n58,2\n13\n58,9\n13\n55,4\n12\n59,5\n12\n61,3\n13\n57,7\n12\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
         },
         {
-          "number": null,
+          "number": 14,
           "horse": "ULTIMO MINUTO",
           "jockey": "Mme L. BAILS",
           "rank": 13,
@@ -444,32 +1152,92 @@
           "fastest_segment": "00:11.90",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:15.45",
+              "segment_time": "00:15.45",
+              "avg_speed": "48",
+              "strides": 30
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:27.78",
+              "segment_time": "00:12.33",
+              "avg_speed": "58,8",
+              "strides": 29
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:40.08",
+              "segment_time": "00:12.30",
+              "avg_speed": "58,6",
+              "strides": 27
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:52.29",
+              "segment_time": "00:12.21",
+              "avg_speed": "58,9",
+              "strides": 27
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:04.53",
+              "segment_time": "00:12.24",
+              "avg_speed": "58,3",
+              "strides": 28
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:17.52",
+              "segment_time": "00:12.99",
+              "avg_speed": "56,3",
+              "strides": 28
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:29.75",
+              "segment_time": "00:12.22",
+              "avg_speed": "59,1",
+              "strides": 29
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:41.65",
+              "segment_time": "00:11.90",
+              "avg_speed": "60,5",
+              "strides": 27
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:54.83",
+              "segment_time": "00:13.17",
+              "avg_speed": "54,8",
+              "strides": 29
             }
           ],
           "source_page": 14,
           "original_text": "Statistiques Tracking\nCHANTILLY\nC5 - PRIX DU CARREFOUR DES FONDS HOUCHARD - 1800m\nsamedi 5 décembre 2026 - 00:00\nRedk du 1er: 1'02\"82\nCheval ULTIMO MINUTO\nJockey Mme L. BAILS\nRang d'arrivée 13\nTemps de parcours 01:54.83\nTronçon le plus rapide 00:11.90 (tronçon 400m - 200m)\nVitesse maximale 60,98 (tronçon 400m - 200m)\nVitesse moyenne 56,8\nDonnées de tracking\nTronçons de 200m\nTemps de parcours\nTemps du tronçon\nVitesse moyenne\nNombre de foulées\nVitesse moyenne\n(km/h)\nPosition\nen course\nDEP\n1600m\n00:15.45\n00:15.45\n48\n30\n1600m\n1400m\n00:27.78\n00:12.33\n58,8\n29\n1400m\n1200m\n00:40.08\n00:12.30\n58,6\n27\n1200m\n1000m\n00:52.29\n00:12.21\n58,9\n27\n1000m\n800m\n01:04.53\n00:12.24\n58,3\n28\n800m\n600m\n01:17.52\n00:12.99\n56,3\n28\n600m\n400m\n01:29.75\n00:12.22\n59,1\n29\n400m\n200m\n01:41.65\n00:11.90\n60,5\n27\n200m\nARR\n01:54.83\n00:13.17\n54,8\n29\n7\n58,8\n4\n58,6\n4\n58,9\n4\n58,3\n4\n56,3\n5\n59,1\n3\n60,5\n5\n54,8\n13\nLongines, Official Timekeeper of France Galop Tracking data powered by McLloyd\nComplete data set available here\n"
         },
         {
-          "number": null,
+          "number": 7,
           "horse": "LE TROCA",
           "jockey": "M.Z . SAHEBJAN",
           "rank": 14,
@@ -478,25 +1246,85 @@
           "fastest_segment": "00:11.80",
           "segments": [
             {
-              "segment": "Temps",
-              "cumulative_time": "Temps",
-              "segment_time": "Vitesse",
-              "avg_speed": "Nombre",
-              "strides": null
+              "segment": "DEP-1600m",
+              "from": "DEP",
+              "to": "1600m",
+              "cumulative_time": "00:15.43",
+              "segment_time": "00:15.43",
+              "avg_speed": "48,1",
+              "strides": 30
             },
             {
-              "segment": "de",
-              "cumulative_time": "du",
-              "segment_time": "moyenne",
-              "avg_speed": "de",
-              "strides": null
+              "segment": "1600m-1400m",
+              "from": "1600m",
+              "to": "1400m",
+              "cumulative_time": "00:28.07",
+              "segment_time": "00:12.64",
+              "avg_speed": "57,3",
+              "strides": 30
             },
             {
-              "segment": "parcours",
-              "cumulative_time": "tronçon",
-              "segment_time": null,
-              "avg_speed": "foulées",
-              "strides": null
+              "segment": "1400m-1200m",
+              "from": "1400m",
+              "to": "1200m",
+              "cumulative_time": "00:40.39",
+              "segment_time": "00:12.31",
+              "avg_speed": "58,5",
+              "strides": 28
+            },
+            {
+              "segment": "1200m-1000m",
+              "from": "1200m",
+              "to": "1000m",
+              "cumulative_time": "00:52.74",
+              "segment_time": "00:12.35",
+              "avg_speed": "58,4",
+              "strides": 28
+            },
+            {
+              "segment": "1000m-800m",
+              "from": "1000m",
+              "to": "800m",
+              "cumulative_time": "01:05.12",
+              "segment_time": "00:12.37",
+              "avg_speed": "58,6",
+              "strides": 28
+            },
+            {
+              "segment": "800m-600m",
+              "from": "800m",
+              "to": "600m",
+              "cumulative_time": "01:18.17",
+              "segment_time": "00:13.05",
+              "avg_speed": "56,3",
+              "strides": 29
+            },
+            {
+              "segment": "600m-400m",
+              "from": "600m",
+              "to": "400m",
+              "cumulative_time": "01:30.65",
+              "segment_time": "00:12.47",
+              "avg_speed": "57,7",
+              "strides": 29
+            },
+            {
+              "segment": "400m-200m",
+              "from": "400m",
+              "to": "200m",
+              "cumulative_time": "01:42.45",
+              "segment_time": "00:11.80",
+              "avg_speed": "61",
+              "strides": 28
+            },
+            {
+              "segment": "200m-ARR",
+              "from": "200m",
+              "to": "ARR",
+              "cumulative_time": "01:55.14",
+              "segment_time": "00:12.68",
+              "avg_speed": "56,7",
+              "strides": 29
             }
           ],
           "source_page": 15,
