@@ -181,7 +181,7 @@
     .pos-2 {
       background: rgba(56, 189, 248, 0.22);
       color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      border: 1px solid rgba(56, 189, 129, 0.45);
     }
 
     .pos-3 {
@@ -326,6 +326,41 @@
       color: #38bdf8;
       font-weight: 700;
     }
+
+    .segments-box {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 3px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .seg-row {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      color: #e2e8f0;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .seg-label {
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    .seg-speed {
+      color: #34d399;
+      font-weight: 600;
+    }
+
+    .seg-strides {
+      color: #fbbf24;
+    }
   </style>
 </head>
 <body>
@@ -359,6 +394,7 @@
           <th rowspan="2">8 DERN.</th>
           <th colspan="3" class="group-header">RÉSUMÉ DERNIÈRE COURSE / CHEVAL (RAPIDE → LENT)</th>
           <th rowspan="2">POS 3<br />(5 dernières courses)</th>
+          <th rowspan="2">SEGMENTS (200m)<br />Temps / Vitesse / Foulées</th>
         </tr>
         <tr>
           <th class="sortable-col" onclick="sortRacesByStage('stage_600m')">600M ↕<br />(Rapide → Lent)</th>
@@ -419,7 +455,14 @@
       return allRaces.filter((r) =>
         Object.values(r).some((val) => {
           if (Array.isArray(val)) {
-            return val.some((item) => String(item ?? "").toLowerCase().includes(q));
+            return val.some((item) => {
+              if (item && typeof item === "object") {
+                return Object.values(item).some((iv) =>
+                  String(iv ?? "").toLowerCase().includes(q)
+                );
+              }
+              return String(item ?? "").toLowerCase().includes(q);
+            });
           }
           if (val && typeof val === "object") {
             return Object.values(val).some((v) =>
@@ -569,10 +612,32 @@
       `;
     }
 
+    function renderSegments(r) {
+      const segs = Array.isArray(r.segments) ? r.segments : [];
+      if (!segs.length) {
+        return '<span class="ltr">-</span>';
+      }
+
+      return `
+        <div class="segments-box">
+          ${segs
+            .map((s) => {
+              const segName = s.segment || "-";
+              const segTime = s.segment_time || "-";
+              const cumTime = s.cumulative_time || "-";
+              const speed = s.avg_speed ? `${s.avg_speed} km/h` : "-";
+              const strides = s.strides != null ? `${s.strides}f` : "-";
+              return `<div class="seg-row"><span class="seg-label">${segName}</span>: ${segTime} (${cumTime}) • <span class="seg-speed">${speed}</span> • <span class="seg-strides">${strides}</span></div>`;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
     function renderRows(races) {
       const tbody = document.getElementById("racesBody");
       if (!races.length) {
-        tbody.innerHTML = '<tr><td colspan="12">Aucune donnée disponible</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="13">Aucune donnée disponible</td></tr>';
         return;
       }
 
@@ -595,6 +660,7 @@
             <td>${renderStageSplit(r.stage_400m, r.last_400m, "stage_400m")}</td>
             <td>${renderStageSplit(r.stage_200m, r.last_200m || r.official_200m, "stage_200m")}</td>
             <td>${renderPositionsHistory(r)}</td>
+            <td>${renderSegments(r)}</td>
           </tr>
         `;
         })
@@ -606,7 +672,7 @@
     });
 
     async function loadRaces() {
-  try {
+      try {
         const res = await fetch(`races.json?t=${Date.now()}`);
         const data = await res.json();
         allRaces = Array.isArray(data.races) ? data.races : [];
@@ -625,19 +691,15 @@
       } catch (err) {
         document.getElementById("updatedAt").textContent = "Erreur de chargement";
         document.getElementById("racesBody").innerHTML =
-          '<tr><td colspan="12">Impossible de lire races.json</td></tr>';
+          '<tr><td colspan="13">Impossible de lire races.json</td></tr>';
       }
     }
 
     loadRaces();
-  
 
-      // تحديث تلقائي كل 60 ثانية
     setInterval(() => {
       loadRaces();
     }, 60000);
   </script>
 </body>
 </html>
-
-
