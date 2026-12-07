@@ -7,6 +7,11 @@ from pypdf import PdfReader
 PDF_DIR = "pdf_input"
 OUTPUT_JSON = "tracking_extracted.json"
 
+TIME_RE = re.compile(r"^\d{2}:\d{2}\.\d{2}$")
+SPEED_RE = re.compile(r"^\d+(?:,\d+)?$")
+INT_RE = re.compile(r"^\d+$")
+POINT_RE = re.compile(r"^(?:DEP|\d+m|ARR)$", re.IGNORECASE)
+
 
 def extract_pages_text(pdf_path: str) -> list[dict]:
     reader = PdfReader(pdf_path)
@@ -58,71 +63,71 @@ def parse_race_info(text: str, pdf_filename: str) -> dict:
 
 
 def parse_horse_numbers_from_page1(page1_text: str) -> dict[str, int]:
-    """
-    يستخرج أرقام الخيول من الصفحة الأولى بالاعتماد على الأسماء والترتيب الظاهرين في النص.
-    """
     numbers = {}
-    lines = [ln.strip() for ln in page1_text.splitlines() if ln.strip()]
+    lines = [re.sub(r"\s+", " ", ln).strip() for ln in page1_text.splitlines() if ln.strip()]
     for i, ln in enumerate(lines):
-        m = re.match(r"^(\d{1,2})\s+([A-Z0-9'\-\. ]{2,})$", ln)
-        if m:
-            num = int(m.group(1))
-            horse_name = re.sub(r"\s+", " ", m.group(2)).strip()
-            if horse_name and not horse_name.startswith("TRONÇONS"):
-                numbers[horse_name.upper()] = num
+        if re.match(r"^\d{1,2}$", ln) and i + 2 < len(lines):
+            if re.match(r"^\(\d+\)$", lines[i + 1]):
+                horse_name = lines[i + 2].upper()
+                numbers[horse_name] = int(ln)
     return numbers
 
 
 def parse_segments_from_text(text: str) -> list[dict]:
     """
-    يستخرج المقاطع من نص صفحة الحصان بدقة:
-    - labels: من سطر Tronçons de 200m (مثل 1600m ... 200m ARR)
-    - Temps de parcours
-    - Temps du tronçon
-    - Vitesse moyenne (السطر المباشر بعد Vitesse moyenne)
-    - Nombre de foulées
+    يستخرج المقاطع من الكتل العمودية في صفحات tracking لـ France Galop:
+    كل مقطع يظهر بعد "Position en course" كـ:
+    from_pt -> to_pt -> cumulative_time -> segment_time -> avg_speed -> strides
     """
-    labels_match = re.search(
-        r"Tronçons de 200m\s*\n\s*([^\n]+)", text, re.IGNORECASE
-    )
-    parcours_match = re.search(
-        r"Temps de parcours\s*\n\s*([^\n]+)", text, re.IGNORECASE
-    )
-    troncon_match = re.search(
-        r"Temps du tronçon\s*\n\s*([^\n]+)", text, re.IGNORECASE
-    )
-    vitesse_match = re.search(
-        r"Vitesse moyenne\s*\n\s*([^\n]+)", text, re.IGNORECASE
-    )
-    foulees_match = re.search(
-        r"Nombre de foulées\s*\n\s*([^\n]+)", text, re.IGNORECASE
-    )
+    lines = [re.sub(r"\s+", " ", ln).strip() for ln in text.splitlines() if ln.strip()]
 
-    if not labels_match:
-        return []
+    start_idx = 0
+    for idx, ln in enumerate(lines):
+        if ln.lower() == "course" and idx > 0 and lines[idx - 1].lower() == "en":
+            start_idx = idx + 1
+            break
 
-    labels = labels_match.group(1).strip().split()
-    parcours_vals = parcours_match.group(1).strip().split() if parcours_match else []
-    troncon_vals = troncon_match.group(1).strip().split() if troncon_match else []
-    vitesse_vals = vitesse_match.group(1).strip().split() if vitesse_match else []
-    foulees_vals = foulees_match.group(1).strip().split() if foulees_match else []
-
-    count = len(labels)
     segments = []
-    for i in range(count):
-        seg = {
-            "segment": labels[i],
-            "cumulative_time": parcours_vals[i] if i < len(parcours_vals) else None,
-            "segment_time": troncon_vals[i] if i < len(troncon_vals) else None,
-            "avg_speed": vitesse_vals[i] if i < len(vitesse_vals) else None,
-            "strides": int(foulees_vals[i]) if i < len(foulees_vals) and foulees_vals[i].isdigit() else None,
-        }
-        segments.append(seg)
+    i = start_idx
+    n = len(lines)
+
+    while i + 5 < n:
+        p_from = lines[i]
+        p_to = lines[i + 1]
+        t_cum = lines[i + 2]
+        t_seg = lines[i + 3]
+        spd = lines[i + 4]
+        strides = lines[i + 5]
+
+        if (
+            POINT_RE.match(p_from)
+            and POINT_RE.match(p_to)
+            and TIME_RE.match(t_cum)
+            and TIME_RE.match(t_seg)
+            and SPEED_RE.match(spd)
+            and INT_RE.match(strides)
+        ):
+            segments.append({
+                "segment": f"{p_from}-{p_to}",
+                "from": p_from,
+                "to": p_to,
+                "cumulative_time": t_cum,
+                "segment_time": t_seg,
+                "avg_speed": spd,
+                "strides": int(strides),
+            })
+            i += 6
+        else:
+            i += 1
+
     return segments
 
 
 def parse_horse_page(page_obj: dict, numbers_map: dict[str, int]) -> dict | None:
     text = page_obj["text"]
+    if "Données de tracking" not in text:
+        return None
+
     m_horse = re.search(r"\bCheval\s+([^\n]+)", text)
     if not m_horse:
         return None
