@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Galop Track — 200M & Synthèse</title>
+  <title>Galop Track — 200M & J/H</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -91,8 +91,8 @@
       border-bottom: 1px solid #1e2d46;
       text-align: center;
     }
-    th:nth-child(2), td:nth-child(2),
-    th:nth-child(7), td:nth-child(7) {
+    th:nth-child(1), td:nth-child(1),
+    th:nth-child(6), td:nth-child(6) {
       text-align: left;
     }
     .sort-th {
@@ -105,7 +105,7 @@
     }
     .sort-arrow {
       display: inline-block;
-      margin-left: 4px;
+      margin-left: 3px;
       padding: 1px 4px;
       border-radius: 4px;
       background: #1e3a5f;
@@ -117,21 +117,9 @@
       background: #0284c7;
       color: #ffffff;
     }
-    tr.horse-row {
-      cursor: pointer;
-    }
-    tr.horse-row:hover {
-      background: #172640;
-    }
     .horse-name {
       font-weight: 700;
       color: #ffffff;
-    }
-    .hist-count {
-      font-size: 10px;
-      color: #94a3b8;
-      font-weight: 600;
-      margin-left: 4px;
     }
     .cell-200-btn {
       display: inline-flex;
@@ -167,43 +155,22 @@
       padding: 6px 8px;
       border-bottom: 1px solid #263854;
     }
-    .compact-strip {
+    .single-compare-strip {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 6px;
       font-size: 10.5px;
     }
-    .compact-chip {
+    .cmp-chip {
       background: #142238;
       border: 1px solid #263c5e;
       border-radius: 5px;
       padding: 3px 7px;
       color: #e2e8f0;
     }
-    .compact-chip b {
+    .cmp-chip b {
       color: #7dd3fc;
     }
-    .sub-table {
-      width: 100%;
-      border-collapse: collapse;
-      background: #0e192d;
-      border: 1px solid #22334f;
-      border-radius: 6px;
-      font-size: 10.5px;
-    }
-    .sub-table th {
-      background: #15243d;
-      color: #93c5fd;
-      padding: 4px 6px;
-      font-size: 9.5px;
-    }
-    .sub-table td {
-      padding: 4px 6px;
-      border-bottom: 1px solid #1a2a44;
-      color: #e2e8f0;
-    }
-    .num { font-weight: 800; color: #93c5fd; }
     .val-main { font-weight: 800; color: #f8fafc; }
     .muted { color: #94a3b8; }
     .empty {
@@ -230,19 +197,20 @@
       <table>
         <thead>
           <tr>
-            <th>N°</th>
             <th>CHEVAL</th>
             <th>MOY VTS</th>
             <th>MOY G.</th>
-            <th class="sort-th" onclick="toggleSort('act')" title="Trier du plus rapide au plus lent">
-              MOY 200M <span id="sort-arrow-act" class="sort-arrow">⇅</span>
+            <th class="sort-th" onclick="toggleSort('act', '200m')" title="Trier 200M du plus rapide au plus lent">
+              200M ▸ <span id="sort-200m-act" class="sort-arrow">⇅</span>
             </th>
-            <th>200M ▸</th>
+            <th class="sort-th" onclick="toggleSort('act', 'jh')" title="Comparer J/H">
+              J/H <span id="sort-jh-act" class="sort-arrow">⇅</span>
+            </th>
             <th>COMMENTAIRE</th>
           </tr>
         </thead>
         <tbody id="activeBody">
-          <tr><td colspan="7" class="empty">Chargement...</td></tr>
+          <tr><td colspan="6" class="empty">Chargement...</td></tr>
         </tbody>
       </table>
     </div>
@@ -253,7 +221,7 @@
 
   <script>
     let cachedData = null;
-    const sortStates = {};
+    const sortStates = {}; // { tableKey: { col: "none"|"200m"|"jh", dir: "asc"|"desc" } }
 
     function sanitizeDash(val) {
       if (val === null || val === undefined) return "-";
@@ -283,6 +251,15 @@
       return num > 0 ? num : null;
     }
 
+    function parseRankNumber(val) {
+      const clean = sanitizeDash(val);
+      if (clean === "-") return null;
+      const m = clean.match(/(\d{1,2})/);
+      if (!m) return null;
+      const n = parseInt(m[1], 10);
+      return Number.isFinite(n) && n > 0 ? n : null;
+    }
+
     function parseMeters(val) {
       if (!val || val === "-") return null;
       const m = String(val).replace(/\s+/g, "").match(/(-?\d{3,4})\s*m?/i);
@@ -297,40 +274,101 @@
       });
     }
 
-    function sortHorsesBy200m(horses, mode) {
-      const list = Array.isArray(horses) ? [...horses] : [];
-      if (!mode || mode === "none") return list;
+    // مقارنة سباق واحد فقط لكل حصان (الأحدث في history إن وُجد وإلا القيمة المباشرة للحصان)
+    function getSingleRaceSnapshot(horse, raceObj) {
+      const sortedHist = sortNewestToOldest(horse.history || []);
+      const latest = sortedHist.length ? sortedHist[0] : null;
 
-      return list.sort((a, b) => {
-        const sa = parseSeconds(a.avg_200m_6r);
-        const sb = parseSeconds(b.avg_200m_6r);
-        if (sa === null && sb === null) return 0;
-        if (sa === null) return 1;
-        if (sb === null) return -1;
-        return mode === "asc" ? sa - sb : sb - sa;
-      });
+      const v200 = sanitizeDash(
+        (latest && latest.last_200m) || horse.last_200m || "-"
+      );
+
+      const jhVal = sanitizeDash(
+        horse.jh || horse.j_h || (latest && (latest.jh || latest.j_h || latest.pos_run)) || "-"
+      );
+
+      const disCur = sanitizeDash(
+        (raceObj && raceObj.distance) || horse.distance || "-"
+      );
+
+      let delta100 = sanitizeDash(horse.delta_100);
+      if (delta100 === "-") {
+        const curM = parseMeters(disCur);
+        const prevM = latest ? parseMeters(latest.distance) : null;
+        if (curM !== null && prevM !== null) {
+          const diff = curM - prevM;
+          delta100 = diff > 0 ? `+${diff}m` : `${diff}m`;
+        }
+      }
+
+      return { v200, jhVal, disCur, delta100 };
     }
 
-    function toggleSort(tableKey) {
-      const cur = sortStates[tableKey] || "none";
-      const next = cur === "none" ? "asc" : (cur === "asc" ? "desc" : "none");
-      sortStates[tableKey] = next;
+    function sortHorses(horses, raceObj, st) {
+      const list = Array.isArray(horses) ? [...horses] : [];
+      if (!st || st.col === "none") return list;
+
+      if (st.col === "200m") {
+        // الافتراضي عند تفعيل سهم 200M: من الأسرع (أقل ثوانٍ) إلى الأبطأ
+        return list.sort((a, b) => {
+          const sa = parseSeconds(getSingleRaceSnapshot(a, raceObj).v200);
+          const sb = parseSeconds(getSingleRaceSnapshot(b, raceObj).v200);
+          if (sa === null && sb === null) return 0;
+          if (sa === null) return 1;
+          if (sb === null) return -1;
+          return st.dir === "asc" ? sa - sb : sb - sa;
+        });
+      }
+
+      if (st.col === "jh") {
+        return list.sort((a, b) => {
+          const ra = parseRankNumber(getSingleRaceSnapshot(a, raceObj).jhVal);
+          const rb = parseRankNumber(getSingleRaceSnapshot(b, raceObj).jhVal);
+          if (ra === null && rb === null) return 0;
+          if (ra === null) return 1;
+          if (rb === null) return -1;
+          return st.dir === "asc" ? ra - rb : rb - ra;
+        });
+      }
+
+      return list;
+    }
+
+    function toggleSort(tableKey, col) {
+      const cur = sortStates[tableKey] || { col: "none", dir: "asc" };
+      if (cur.col !== col) {
+        sortStates[tableKey] = { col, dir: "asc" };
+      } else if (cur.dir === "asc") {
+        sortStates[tableKey] = { col, dir: "desc" };
+      } else {
+        sortStates[tableKey] = { col: "none", dir: "asc" };
+      }
       renderAll();
     }
 
-    function updateSortArrowUI(tableKey) {
-      const el = document.getElementById(`sort-arrow-${tableKey}`);
-      if (!el) return;
-      const mode = sortStates[tableKey] || "none";
-      if (mode === "asc") {
-        el.textContent = "▲";
-        el.classList.add("active-sort");
-      } else if (mode === "desc") {
-        el.textContent = "▼";
-        el.classList.add("active-sort");
-      } else {
-        el.textContent = "⇅";
-        el.classList.remove("active-sort");
+    function updateSortArrowsUI(tableKey) {
+      const st = sortStates[tableKey] || { col: "none", dir: "asc" };
+      const el200 = document.getElementById(`sort-200m-${tableKey}`);
+      const elJh = document.getElementById(`sort-jh-${tableKey}`);
+
+      if (el200) {
+        if (st.col === "200m") {
+          el200.textContent = st.dir === "asc" ? "▲" : "▼";
+          el200.classList.add("active-sort");
+        } else {
+          el200.textContent = "⇅";
+          el200.classList.remove("active-sort");
+        }
+      }
+
+      if (elJh) {
+        if (st.col === "jh") {
+          elJh.textContent = st.dir === "asc" ? "▲" : "▼";
+          elJh.classList.add("active-sort");
+        } else {
+          elJh.textContent = "⇅";
+          elJh.classList.remove("active-sort");
+        }
       }
     }
 
@@ -342,116 +380,39 @@
       if (arrow) arrow.classList.toggle("open", isOpen);
     }
 
-    function getCompact200mInfo(horse, raceObj, sortedHistory) {
-      const latestHist = sortedHistory.length ? sortedHistory[0] : null;
-      const v200 = sanitizeDash(
-        horse.last_200m || (latestHist ? latestHist.last_200m : "-")
-      );
-
-      const dernierCours = latestHist
-        ? `${latestHist.track || "-"} (${latestHist.date || "-"})`
-        : sanitizeDash(horse.dernier_cours);
-
-      const disCur = sanitizeDash(
-        (raceObj && raceObj.distance) || horse.distance
-      );
-
-      let delta100 = sanitizeDash(horse.delta_100);
-      if (delta100 === "-") {
-        const curM = parseMeters(disCur);
-        const prevM = latestHist ? parseMeters(latestHist.distance) : null;
-        if (curM !== null && prevM !== null) {
-          const diff = curM - prevM;
-          delta100 = diff > 0 ? `+${diff}m` : `${diff}m`;
-        }
-      }
-
-      return { v200, dernierCours, disCur, delta100 };
-    }
-
-    function renderHorseDrawerContent(horse, raceObj, sortedHistory) {
-      const info = getCompact200mInfo(horse, raceObj, sortedHistory);
-      const compactHtml = `
-        <div class="compact-strip">
-          <span class="compact-chip"><b>200M:</b> ${info.v200}</span>
-          <span class="compact-chip"><b>DERNIER COURS:</b> ${info.dernierCours}</span>
-          <span class="compact-chip"><b>DIS:</b> ${info.disCur}</span>
-          <span class="compact-chip"><b>-/+100:</b> ${info.delta100}</span>
-        </div>
-      `;
-
-      const slice8 = sortedHistory.slice(0, 8);
-      if (!slice8.length) {
-        return `${compactHtml}<div class="empty" style="padding:6px;">Aucun historique individuel disponible (0/8)</div>`;
-      }
-
-      const subTable = `
-        <table class="sub-table">
-          <thead>
-            <tr>
-              <th>DAT</th>
-              <th>HIPP</th>
-              <th>DIS</th>
-              <th>PS RUN AR</th>
-              <th>600M</th>
-              <th>200M</th>
-              <th>VTS</th>
-              <th>GAINS</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${slice8.map(item => `
-              <tr>
-                <td>${sanitizeDash(item.date)}</td>
-                <td>${sanitizeDash(item.track)}</td>
-                <td>${sanitizeDash(item.distance)}</td>
-                <td>${sanitizeDash(item.pos_run)}</td>
-                <td>${sanitizeDash(item.last_600m)}</td>
-                <td class="val-main">${sanitizeDash(item.last_200m)}</td>
-                <td>${sanitizeDash(item.speed)}</td>
-                <td class="muted">${sanitizeDash(item.earnings)}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
-
-      return `${compactHtml}${subTable}`;
-    }
-
     function renderRows(horses, prefix, raceObj) {
       if (!Array.isArray(horses) || !horses.length) {
-        return '<tr><td colspan="7" class="empty">Aucune donnée officielle disponible</td></tr>';
+        return '<tr><td colspan="6" class="empty">Aucune donnée officielle disponible</td></tr>';
       }
-      const ordered = sortHorsesBy200m(horses, sortStates[prefix] || "none");
+      const st = sortStates[prefix] || { col: "none", dir: "asc" };
+      const ordered = sortHorses(horses, raceObj, st);
 
       return ordered.map((h, idx) => {
         const rowId = `${prefix}-${idx}`;
-        const sortedHist = sortNewestToOldest(h.history || []);
-        const histCount = Math.min(sortedHist.length, 8);
-        const info = getCompact200mInfo(h, raceObj, sortedHist);
+        const snap = getSingleRaceSnapshot(h, raceObj);
 
         return `
-          <tr class="horse-row" onclick="toggleDrawer('${rowId}')">
-            <td class="num">${sanitizeDash(h.num)}</td>
-            <td>
-              <span class="horse-name">${sanitizeDash(h.horse)}</span>
-              <span class="hist-count">(${histCount}/8)</span>
-            </td>
+          <tr>
+            <td><span class="horse-name">${sanitizeDash(h.horse)}</span></td>
             <td class="val-main">${sanitizeDash(h.avg_speed)}</td>
             <td>${sanitizeDash(h.avg_earnings)}</td>
-            <td class="val-main">${sanitizeDash(h.avg_200m_6r)}</td>
             <td>
-              <button type="button" class="cell-200-btn">
-                <span>${info.v200}</span>
+              <button type="button" class="cell-200-btn" onclick="toggleDrawer('${rowId}')">
+                <span>${snap.v200}</span>
                 <span id="arrow-${rowId}" class="arrow-icon">▸</span>
               </button>
             </td>
+            <td class="val-main">${snap.jhVal}</td>
             <td class="muted">${sanitizeDash(h.last_race_comment)}</td>
           </tr>
           <tr id="drawer-${rowId}" class="drawer-row">
-            <td colspan="7">
-              ${renderHorseDrawerContent(h, raceObj, sortedHist)}
+            <td colspan="6">
+              <div class="single-compare-strip">
+                <span class="cmp-chip"><b>200M:</b> ${snap.v200}</span>
+                <span class="cmp-chip"><b>J/H:</b> ${snap.jhVal}</span>
+                <span class="cmp-chip"><b>DIS:</b> ${snap.disCur}</span>
+                <span class="cmp-chip"><b>-/+100:</b> ${snap.delta100}</span>
+              </div>
             </td>
           </tr>
         `;
@@ -486,14 +447,15 @@
               <table>
                 <thead>
                   <tr>
-                    <th>N°</th>
                     <th>CHEVAL</th>
                     <th>MOY VTS</th>
                     <th>MOY G.</th>
-                    <th class="sort-th" onclick="toggleSort('${key}')" title="Trier du plus rapide au plus lent">
-                      MOY 200M <span id="sort-arrow-${key}" class="sort-arrow">⇅</span>
+                    <th class="sort-th" onclick="toggleSort('${key}', '200m')" title="Trier 200M du plus rapide au plus lent">
+                      200M ▸ <span id="sort-200m-${key}" class="sort-arrow">⇅</span>
                     </th>
-                    <th>200M ▸</th>
+                    <th class="sort-th" onclick="toggleSort('${key}', 'jh')" title="Comparer J/H">
+                      J/H <span id="sort-jh-${key}" class="sort-arrow">⇅</span>
+                    </th>
                     <th>COMMENTAIRE</th>
                   </tr>
                 </thead>
@@ -506,7 +468,7 @@
         `;
       }).join("");
 
-      sortedArchive.forEach((_, idx) => updateSortArrowUI(`arch-${idx}`));
+      sortedArchive.forEach((_, idx) => updateSortArrowsUI(`arch-${idx}`));
     }
 
     function renderAll() {
@@ -523,7 +485,7 @@
         "act",
         activeRace
       );
-      updateSortArrowUI("act");
+      updateSortArrowsUI("act");
 
       renderArchive(cachedData.archive_races || []);
     }
@@ -535,7 +497,7 @@
         renderAll();
       } catch (err) {
         document.getElementById("activeBody").innerHTML =
-          '<tr><td colspan="7" class="empty">Erreur de chargement de races.json</td></tr>';
+          '<tr><td colspan="6" class="empty">Erreur de chargement de races.json</td></tr>';
       }
     }
 
