@@ -1,634 +1,303 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Galop Track — Tableau Complet avec N°</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galop Track — Synthèse Surface</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 8px;
-      background: #0b1220;
-      color: #f1f5f9;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 16px;
+      background: #06101e;
+      color: #e5e7eb;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    .top-bar {
+    .page-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .reunion-card {
+      background: #0b192c;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .reunion-btn {
+      width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      font-size: 12px;
-      color: #94a3b8;
-    }
-    .brand {
+      background: #0f4c81;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 12px;
       font-size: 14px;
-      font-weight: 800;
-      color: #38bdf8;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: right;
     }
-    .section-box {
-      margin-bottom: 14px;
+    .reunion-btn:hover { background: #155e9c; }
+    .courses-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .course-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #10243e;
+      color: #e2e8f0;
+      border: 1px solid #1e3a5f;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: right;
+    }
+    .course-btn:hover,
+    .course-btn.active {
+      background: #17365e;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .table-box {
+      background: #0b192c;
+      border: 1px solid #1e3a5f;
       border-radius: 8px;
       overflow: hidden;
-      border: 1px solid #24324a;
-      background: #10192b;
+      margin-top: 12px;
     }
-    .section-box.active-box {
-      border-color: #0284c7;
-      box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.35);
+    .race-header {
+      background: #0f4c81;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #ffffff;
     }
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 7px 10px;
+    .race-meta {
+      background: #10243e;
+      padding: 7px 14px;
       font-size: 12px;
-      font-weight: 800;
-    }
-    .active-box .section-head {
-      background: #0c4a6e;
-      color: #e0f2fe;
-    }
-    .archive-box .section-head {
-      background: #1e293b;
       color: #cbd5e1;
+      border-bottom: 1px solid #1e3a5f;
     }
-    .badge-active {
-      background: #0284c7;
-      color: #fff;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 10px;
-    }
-    .badge-archive {
-      background: #334155;
-      color: #e2e8f0;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 10px;
-    }
-    .table-wrap {
-      width: 100%;
+    .table-scroll {
       overflow-x: auto;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      white-space: nowrap;
-      font-size: 11.5px;
-      font-variant-numeric: tabular-nums;
-    }
-    thead {
-      background: #162238;
-      color: #7dd3fc;
-      font-size: 10px;
-      text-transform: uppercase;
-    }
-    th, td {
-      padding: 6px 7px;
-      border-bottom: 1px solid #1e2d46;
-      text-align: center;
-    }
-    th:nth-child(2), td:nth-child(2),
-    th:nth-child(8), td:nth-child(8) {
+      font-size: 13px;
       text-align: left;
     }
-    .sort-th {
-      cursor: pointer;
-      user-select: none;
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #1f2937;
+      white-space: nowrap;
     }
-    .sort-th:hover {
-      background: #1e3150;
-      color: #ffffff;
-    }
-    .sort-arrow {
-      display: inline-block;
-      margin-left: 3px;
-      padding: 1px 4px;
-      border-radius: 4px;
-      background: #1e3a5f;
-      color: #38bdf8;
-      font-size: 10px;
-      font-weight: 800;
-    }
-    .sort-arrow.active-sort {
-      background: #0284c7;
-      color: #ffffff;
-    }
-    .num {
-      font-weight: 800;
+    th {
+      background: #112946;
       color: #93c5fd;
+      font-weight: 700;
     }
-    .horse-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: none;
-      border: none;
+    tr:hover td {
+      background: rgba(56, 189, 248, 0.06);
+    }
+    .rank-1 {
+      background-color: #16a34a;
       color: #ffffff;
       font-weight: 700;
-      font-size: 11.5px;
-      padding: 0;
-      cursor: pointer;
-    }
-    .hist-count {
-      font-size: 10px;
-      color: #94a3b8;
-      font-weight: 600;
-    }
-    .cell-200-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: #15253d;
-      border: 1px solid #284166;
-      color: #f8fafc;
-      font-weight: 800;
-      font-size: 11px;
-      padding: 2px 6px;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    .arrow-icon {
+      padding: 2px 7px;
+      border-radius: 4px;
       display: inline-block;
-      color: #38bdf8;
-      font-size: 11px;
-      transition: transform 0.15s ease;
     }
-    .arrow-icon.open {
-      transform: rotate(90deg);
-      color: #facc15;
-    }
-    tr.drawer-row {
-      display: none;
-      background: #0b1424;
-    }
-    tr.drawer-row.open {
-      display: table-row;
-    }
-    tr.drawer-row td {
-      padding: 6px 8px;
-      border-bottom: 1px solid #263854;
-    }
-    .single-compare-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 10.5px;
-    }
-    .cmp-chip {
-      background: #142238;
-      border: 1px solid #263c5e;
-      border-radius: 5px;
-      padding: 3px 7px;
-      color: #e2e8f0;
-    }
-    .cmp-chip b {
-      color: #7dd3fc;
-    }
-    .sub-table {
-      width: 100%;
-      border-collapse: collapse;
-      background: #0e192d;
-      border: 1px solid #22334f;
-      border-radius: 6px;
-      font-size: 10.5px;
-    }
-    .sub-table th {
-      background: #15243d;
-      color: #93c5fd;
-      padding: 4px 6px;
-      font-size: 9.5px;
-    }
-    .sub-table td {
-      padding: 4px 6px;
-      border-bottom: 1px solid #1a2a44;
-      color: #e2e8f0;
-    }
-    .val-main { font-weight: 800; color: #f8fafc; }
-    .muted { color: #94a3b8; }
-    .empty {
-      padding: 14px;
-      text-align: center;
-      color: #94a3b8;
+    .muted {
+      opacity: 0.75;
       font-size: 12px;
     }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <span class="brand">Galop Track — Synthèse Surface</span>
-    <span id="updatedAt">-</span>
+  <div class="page-wrap">
+    <div id="synthese-app"></div>
   </div>
 
-  <!-- السباق النشط دائماً في الأعلى -->
-  <section class="section-box active-box">
-    <div class="section-head">
-      <span id="activeTitle">Course Active</span>
-      <span class="badge-active">ACTIF (HAUT)</span>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>N°</th>
-            <th>CHEVAL ▸</th>
-            <th>MOY VTS</th>
-            <th>MOY G.</th>
-            <th class="sort-th" onclick="toggleSort('act', 'moy200')" title="Trier MOY 200M du plus rapide au plus lent">
-              MOY 200M <span id="sort-moy200-act" class="sort-arrow">⇅</span>
-            </th>
-            <th class="sort-th" onclick="toggleSort('act', 'last200')" title="Trier 200M +/-100 dernière course du plus rapide au plus lent">
-              200M +/-100 ▸ <span id="sort-last200-act" class="sort-arrow">⇅</span>
-            </th>
-            <th class="sort-th" onclick="toggleSort('act', 'jh')" title="Comparer même couple Jockey/Cheval dernière course">
-              J/H <span id="sort-jh-act" class="sort-arrow">⇅</span>
-            </th>
-            <th>COMMENTAIRE</th>
-          </tr>
-        </thead>
-        <tbody id="activeBody">
-          <tr><td colspan="8" class="empty">Chargement...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- السباقات القديمة دائماً تحت السباق النشط -->
-  <div id="archiveContainer"></div>
-
+  <script src="data/synthese.js"></script>
   <script>
-    let cachedData = null;
-    const sortStates = {};
+    (function () {
+      const clean = (v) => {
+        if (v === undefined || v === null) return "-";
+        const s = String(v).trim();
+        return s === "" ? "-" : s;
+      };
 
-    function sanitizeDash(val) {
-      if (val === null || val === undefined) return "-";
-      const s = String(val).trim();
-      if (!s || s === "-" || /^0+(\.0+)?s?$/i.test(s)) return "-";
-      return s;
-    }
-
-    function normalizeName(name) {
-      return String(name || "")
-        .toUpperCase()
-        .replace(/\b(MME|MLLE|MR|M\.)\b/g, "")
-        .replace(/[^A-Z0-9]/g, "")
-        .trim();
-    }
-
-    function parseDateValue(dStr) {
-      if (!dStr || dStr === "-") return 0;
-      const mIso = String(dStr).match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-      if (mIso) return Number(`${mIso[1]}${mIso[2].padStart(2, "0")}${mIso[3].padStart(2, "0")}`);
-      const mDmy = String(dStr).match(/(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
-      if (mDmy) {
-        const y = mDmy[3].length === 2 ? `20${mDmy[3]}` : mDmy[3];
-        return Number(`${y}${mDmy[2].padStart(2, "0")}${mDmy[1].padStart(2, "0")}`);
-      }
-      return 0;
-    }
-
-    function parseSeconds(val) {
-      const clean = sanitizeDash(val);
-      if (clean === "-") return null;
-      const m = clean.replace(",", ".").match(/(\d+(?:\.\d+)?)/);
-      if (!m) return null;
-      const num = parseFloat(m[1]);
-      return num > 0 ? num : null;
-    }
-
-    function parseRankNumber(val) {
-      const clean = sanitizeDash(val);
-      if (clean === "-") return null;
-      const m = clean.match(/(\d{1,2})/);
-      if (!m) return null;
-      const n = parseInt(m[1], 10);
-      return Number.isFinite(n) && n > 0 ? n : null;
-    }
-
-    function parseMeters(val) {
-      if (!val || val === "-") return null;
-      const m = String(val).replace(/\s+/g, "").match(/(-?\d{3,4})\s*m?/i);
-      if (!m) return null;
-      const n = parseInt(m[1], 10);
-      return Number.isFinite(n) ? n : null;
-    }
-
-    function sortNewestToOldest(list) {
-      return [...(Array.isArray(list) ? list : [])].sort((a, b) => {
-        return parseDateValue(b.date) - parseDateValue(a.date);
-      });
-    }
-
-    function getSingleRaceSnapshot(horse, raceObj) {
-      const sortedHist = sortNewestToOldest(horse.history || []);
-      const latest = sortedHist.length ? sortedHist[0] : null;
-
-      const v200 = sanitizeDash(
-        (latest && latest.last_200m) || horse.last_200m || "-"
-      );
-
-      let jhVal = sanitizeDash(horse.jh_same_jockey || "-");
-      if (jhVal === "-") {
-        const curJockey = normalizeName(horse.jockey);
-        const prevJockey = latest ? normalizeName(latest.jockey) : "";
-        if (curJockey && prevJockey && curJockey === prevJockey) {
-          jhVal = sanitizeDash(latest.pos_run || latest.rank || "-");
-        }
-      }
-
-      const disCur = sanitizeDash(
-        (raceObj && raceObj.distance) || horse.distance || "-"
-      );
-
-      const disPrev = latest ? sanitizeDash(latest.distance) : "-";
-
-      let delta100 = sanitizeDash(horse.delta_100);
-      if (delta100 === "-") {
-        const curM = parseMeters(disCur);
-        const prevM = parseMeters(disPrev);
-        if (curM !== null && prevM !== null) {
-          const diff = curM - prevM;
-          delta100 = diff > 0 ? `+${diff}m` : `${diff}m`;
-        }
-      }
-
-      const dernierCours = latest
-        ? `${sanitizeDash(latest.track)} (${sanitizeDash(latest.date)})`
-        : "-";
-
-      return { v200, jhVal, disCur, disPrev, delta100, dernierCours, sortedHist };
-    }
-
-    function sortHorses(horses, raceObj, st) {
-      const list = Array.isArray(horses) ? [...horses] : [];
-      if (!st || st.col === "none") return list;
-
-      if (st.col === "moy200") {
-        return list.sort((a, b) => {
-          const sa = parseSeconds(a.avg_200m_6r);
-          const sb = parseSeconds(b.avg_200m_6r);
-          if (sa === null && sb === null) return 0;
-          if (sa === null) return 1;
-          if (sb === null) return -1;
-          return st.dir === "asc" ? sa - sb : sb - sa;
+      function groupByReunion(races) {
+        const map = new Map();
+        races.forEach((race, idx) => {
+          const h = race.header || {};
+          const reunionKey = clean(race.reunion || h.reunion || `R${idx + 1}`);
+          if (!map.has(reunionKey)) {
+            map.set(reunionKey, {
+              reunion: reunionKey,
+              track: clean(h.track),
+              date: clean(h.date),
+              courses: []
+            });
+          }
+          const code = clean(h.race);
+          const rType = clean(h.race_type);
+          const label = rType !== "-" ? `${code}. ${rType}` : code;
+          map.get(reunionKey).courses.push({
+            index: idx,
+            id: race.id || `race_${idx + 1}`,
+            reunion: reunionKey,
+            code,
+            raceType: rType,
+            label,
+            header: h,
+            rows: Array.isArray(race.rows) ? race.rows : []
+          });
         });
+        return Array.from(map.values());
       }
 
-      if (st.col === "last200") {
-        return list.sort((a, b) => {
-          const sa = parseSeconds(getSingleRaceSnapshot(a, raceObj).v200);
-          const sb = parseSeconds(getSingleRaceSnapshot(b, raceObj).v200);
-          if (sa === null && sb === null) return 0;
-          if (sa === null) return 1;
-          if (sb === null) return -1;
-          return st.dir === "asc" ? sa - sb : sb - sa;
-        });
-      }
+      function renderRaceTable(course, container) {
+        const h = course.header || {};
+        const titleText = `${clean(h.track)} — ${clean(h.race)} (${clean(h.distance)}) — ${clean(h.track)} (${clean(h.date)})`;
+        const metaText = `Réunion: ${clean(course.reunion)} | Type: ${clean(h.race_type)} | Surface: ${clean(h.surface)}`;
 
-      if (st.col === "jh") {
-        return list.sort((a, b) => {
-          const ra = parseRankNumber(getSingleRaceSnapshot(a, raceObj).jhVal);
-          const rb = parseRankNumber(getSingleRaceSnapshot(b, raceObj).jhVal);
-          if (ra === null && rb === null) return 0;
-          if (ra === null) return 1;
-          if (rb === null) return -1;
-          return st.dir === "asc" ? ra - rb : rb - ra;
-        });
-      }
+        const rowsHtml = course.rows.length
+          ? course.rows.map((r) => {
+              const num = clean(r["N°"] ?? r.number);
+              const horse = clean(r["CHEVAL"] ?? r.horse);
+              const cnt = clean(r["HIST_COUNT"] ?? r.histCount ?? "(0/8)");
+              const vts = clean(r["MOY VTS"] ?? r.moyVts);
+              const g = clean(r["MOY G."] ?? r.moyG);
+              const m200 = clean(r["MOY 200M"] ?? r.moy200m);
+              const pm100 = clean(r["200M +/-100"] ?? r.seg200Pm100);
+              const jh = clean(r["J/H"] ?? r.jh);
+              const comm = clean(r["COMMENTAIRE"] ?? r.commentaire);
+              const numHtml = num === "1" ? `<span class="rank-1">${num}</span>` : num;
 
-      return list;
-    }
+              return `
+                <tr>
+                  <td>${numHtml}</td>
+                  <td>▸ ${horse} <span class="muted">${cnt}</span></td>
+                  <td>${vts}</td>
+                  <td>${g}</td>
+                  <td>${m200}</td>
+                  <td>${pm100}</td>
+                  <td>${jh}</td>
+                  <td>${comm}</td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr><td colspan="8" style="text-align:center;">-</td></tr>`;
 
-    function toggleSort(tableKey, col) {
-      const cur = sortStates[tableKey] || { col: "none", dir: "asc" };
-      if (cur.col !== col) {
-        sortStates[tableKey] = { col, dir: "asc" };
-      } else if (cur.dir === "asc") {
-        sortStates[tableKey] = { col, dir: "desc" };
-      } else {
-        sortStates[tableKey] = { col: "none", dir: "asc" };
-      }
-      renderAll();
-    }
-
-    function updateSortArrowsUI(tableKey) {
-      const st = sortStates[tableKey] || { col: "none", dir: "asc" };
-      ["moy200", "last200", "jh"].forEach(col => {
-        const el = document.getElementById(`sort-${col}-${tableKey}`);
-        if (!el) return;
-        if (st.col === col) {
-          el.textContent = st.dir === "asc" ? "▲" : "▼";
-          el.classList.add("active-sort");
-        } else {
-          el.textContent = "⇅";
-          el.classList.remove("active-sort");
-        }
-      });
-    }
-
-    function toggleDrawer(drawerId, arrowId) {
-      const drawer = document.getElementById(drawerId);
-      const arrow = document.getElementById(arrowId);
-      if (!drawer) return;
-      const isOpen = drawer.classList.toggle("open");
-      if (arrow) arrow.classList.toggle("open", isOpen);
-    }
-
-    function renderHorseFullHistoryTable(sortedHist) {
-      const slice8 = sortedHist.slice(0, 8);
-      if (!slice8.length) {
-        return '<div class="empty" style="padding:8px;">Aucun historique individuel disponible (0/8)</div>';
-      }
-      return `
-        <table class="sub-table">
-          <thead>
-            <tr>
-              <th>DAT</th>
-              <th>HIPP</th>
-              <th>DIS</th>
-              <th>JOCKEY</th>
-              <th>PS RUN AR</th>
-              <th>600M</th>
-              <th>200M</th>
-              <th>VTS</th>
-              <th>GAINS</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${slice8.map(item => `
-              <tr>
-                <td>${sanitizeDash(item.date)}</td>
-                <td>${sanitizeDash(item.track)}</td>
-                <td>${sanitizeDash(item.distance)}</td>
-                <td>${sanitizeDash(item.jockey)}</td>
-                <td>${sanitizeDash(item.pos_run)}</td>
-                <td>${sanitizeDash(item.last_600m)}</td>
-                <td class="val-main">${sanitizeDash(item.last_200m)}</td>
-                <td>${sanitizeDash(item.speed)}</td>
-                <td class="muted">${sanitizeDash(item.earnings)}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
-    }
-
-    function renderRows(horses, prefix, raceObj) {
-      if (!Array.isArray(horses) || !horses.length) {
-        return '<tr><td colspan="8" class="empty">Aucune donnée officielle disponible</td></tr>';
-      }
-      const st = sortStates[prefix] || { col: "none", dir: "asc" };
-      const ordered = sortHorses(horses, raceObj, st);
-
-      return ordered.map((h, idx) => {
-        const snap = getSingleRaceSnapshot(h, raceObj);
-        const histCount = Math.min(snap.sortedHist.length, 8);
-
-        const histDrawerId = `hist-drawer-${prefix}-${idx}`;
-        const histArrowId = `hist-arrow-${prefix}-${idx}`;
-
-        const cmpDrawerId = `cmp-drawer-${prefix}-${idx}`;
-        const cmpArrowId = `cmp-arrow-${prefix}-${idx}`;
-
-        const label200 = snap.delta100 !== "-"
-          ? `${snap.v200} (${snap.delta100})`
-          : snap.v200;
-
-        return `
-          <tr>
-            <td class="num">${sanitizeDash(h.num || h.number)}</td>
-            <td>
-              <button type="button" class="horse-btn" onclick="toggleDrawer('${histDrawerId}', '${histArrowId}')">
-                <span id="${histArrowId}" class="arrow-icon">▸</span>
-                <span>${sanitizeDash(h.horse)}</span>
-                <span class="hist-count">(${histCount}/8)</span>
-              </button>
-            </td>
-            <td class="val-main">${sanitizeDash(h.avg_speed)}</td>
-            <td>${sanitizeDash(h.avg_earnings)}</td>
-            <td class="val-main">${sanitizeDash(h.avg_200m_6r)}</td>
-            <td>
-              <button type="button" class="cell-200-btn" onclick="toggleDrawer('${cmpDrawerId}', '${cmpArrowId}')">
-                <span>${label200}</span>
-                <span id="${cmpArrowId}" class="arrow-icon">▸</span>
-              </button>
-            </td>
-            <td class="val-main">${snap.jhVal}</td>
-            <td class="muted">${sanitizeDash(h.last_race_comment)}</td>
-          </tr>
-
-          <tr id="${cmpDrawerId}" class="drawer-row">
-            <td colspan="8">
-              <div class="single-compare-strip">
-                <span class="cmp-chip"><b>200M:</b> ${snap.v200}</span>
-                <span class="cmp-chip"><b>DERNIER COURS:</b> ${snap.dernierCours}</span>
-                <span class="cmp-chip"><b>DIS ACTUELLE:</b> ${snap.disCur}</span>
-                <span class="cmp-chip"><b>DIS DERNIÈRE:</b> ${snap.disPrev}</span>
-                <span class="cmp-chip"><b>-/+100:</b> ${snap.delta100}</span>
-              </div>
-            </td>
-          </tr>
-
-          <tr id="${histDrawerId}" class="drawer-row">
-            <td colspan="8">
-              ${renderHorseFullHistoryTable(snap.sortedHist)}
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function renderArchive(archiveList) {
-      const container = document.getElementById("archiveContainer");
-      const sortedArchive = sortNewestToOldest(archiveList);
-      if (!sortedArchive.length) {
         container.innerHTML = `
-          <section class="section-box archive-box">
-            <div class="section-head">
-              <span>Archives</span>
-              <span class="badge-archive">BAS (0)</span>
-            </div>
-            <div class="empty">Aucune course archivée</div>
-          </section>
-        `;
-        return;
-      }
-
-      container.innerHTML = sortedArchive.map((race, idx) => {
-        const key = `arch-${idx}`;
-        return `
-          <section class="section-box archive-box">
-            <div class="section-head">
-              <span>${race.title || `Course Archivée #${idx + 1}`} — ${race.track || "-"} (${race.date || "-"})</span>
-              <span class="badge-archive">ARCHIVE</span>
-            </div>
-            <div class="table-wrap">
+          <div class="table-box">
+            <div class="race-header">${titleText}</div>
+            <div class="race-meta">${metaText}</div>
+            <div class="table-scroll">
               <table>
                 <thead>
                   <tr>
                     <th>N°</th>
-                    <th>CHEVAL ▸</th>
+                    <th>CHEVAL</th>
                     <th>MOY VTS</th>
                     <th>MOY G.</th>
-                    <th class="sort-th" onclick="toggleSort('${key}', 'moy200')" title="Trier MOY 200M du plus rapide au plus lent">
-                      MOY 200M <span id="sort-moy200-${key}" class="sort-arrow">⇅</span>
-                    </th>
-                    <th class="sort-th" onclick="toggleSort('${key}', 'last200')" title="Trier 200M +/-100 du plus rapide au plus lent">
-                      200M +/-100 ▸ <span id="sort-last200-${key}" class="sort-arrow">⇅</span>
-                    </th>
-                    <th class="sort-th" onclick="toggleSort('${key}', 'jh')" title="Comparer même couple Jockey/Cheval">
-                      J/H <span id="sort-jh-${key}" class="sort-arrow">⇅</span>
-                    </th>
+                    <th>MOY 200M</th>
+                    <th>200M +/-100</th>
+                    <th>J/H</th>
                     <th>COMMENTAIRE</th>
                   </tr>
                 </thead>
-                <tbody>
-                  ${renderRows(race.horses, key, race)}
-                </tbody>
+                <tbody>${rowsHtml}</tbody>
               </table>
             </div>
-          </section>
+          </div>
         `;
-      }).join("");
-
-      sortedArchive.forEach((_, idx) => updateSortArrowsUI(`arch-${idx}`));
-    }
-
-    function renderAll() {
-      if (!cachedData) return;
-      document.getElementById("updatedAt").textContent =
-        cachedData.updated_at ? new Date(cachedData.updated_at).toLocaleString("fr-FR") : "-";
-
-      const activeRace = cachedData.active_race || null;
-      document.getElementById("activeTitle").textContent = activeRace
-        ? `${activeRace.title || "Course Active"} — ${activeRace.track || "-"} (${activeRace.date || "-"})`
-        : "Aucune course active";
-      document.getElementById("activeBody").innerHTML = renderRows(
-        activeRace ? activeRace.horses : [],
-        "act",
-        activeRace
-      );
-      updateSortArrowsUI("act");
-
-      renderArchive(cachedData.archive_races || []);
-    }
-
-    async function init() {
-      try {
-        const res = await fetch(`races.json?t=${Date.now()}`, { cache: "no-store" });
-        cachedData = await res.json();
-        renderAll();
-      } catch (err) {
-        document.getElementById("activeBody").innerHTML =
-          '<tr><td colspan="8" class="empty">Erreur de chargement de races.json</td></tr>';
       }
-    }
 
-    init();
-    setInterval(init, 30000);
+      function renderAll(payload) {
+        const root = document.getElementById("synthese-app");
+        if (!root) return;
+
+        const races = Array.isArray(payload?.races) && payload.races.length
+          ? payload.races
+          : [{ id: "default", header: payload?.header || {}, rows: payload?.rows || [] }];
+
+        const groups = groupByReunion(races);
+        root.innerHTML = "";
+
+        const navWrap = document.createElement("div");
+        const tableWrap = document.createElement("div");
+        let activeBtn = null;
+
+        groups.forEach((grp, gIdx) => {
+          const card = document.createElement("div");
+          card.className = "reunion-card";
+
+          const rBtn = document.createElement("button");
+          rBtn.type = "button";
+          rBtn.className = "reunion-btn";
+          rBtn.innerHTML = `<span>${grp.reunion} — ${grp.track} (${grp.date})</span><span class="arrow">${gIdx === 0 ? "▾" : "▸"}</span>`;
+
+          const list = document.createElement("div");
+          list.className = "courses-list";
+          list.style.display = gIdx === 0 ? "flex" : "none";
+
+          grp.courses.forEach((course, cIdx) => {
+            const cBtn = document.createElement("button");
+            cBtn.type = "button";
+            cBtn.className = "course-btn";
+            cBtn.innerHTML = `<span>${course.label} (${clean(course.header.distance)} | ${clean(course.header.surface)})</span><span>▸</span>`;
+
+            cBtn.addEventListener("click", () => {
+              if (activeBtn) activeBtn.classList.remove("active");
+              cBtn.classList.add("active");
+              activeBtn = cBtn;
+              renderRaceTable(course, tableWrap);
+            });
+
+            list.appendChild(cBtn);
+
+            if (gIdx === 0 && cIdx === 0) {
+              cBtn.classList.add("active");
+              activeBtn = cBtn;
+              renderRaceTable(course, tableWrap);
+            }
+          });
+
+          rBtn.addEventListener("click", () => {
+            const isOpen = list.style.display !== "none";
+            list.style.display = isOpen ? "none" : "flex";
+            rBtn.querySelector(".arrow").textContent = isOpen ? "▸" : "▾";
+          });
+
+          card.appendChild(rBtn);
+          card.appendChild(list);
+          navWrap.appendChild(card);
+        });
+
+        root.appendChild(navWrap);
+        root.appendChild(tableWrap);
+      }
+
+      window.addEventListener("synthese:ready", (e) => {
+        renderAll(e.detail);
+      });
+
+      if (window.SYNTHESE_DATA) {
+        renderAll(window.SYNTHESE_DATA);
+      }
+    })();
   </script>
 </body>
 </html>
