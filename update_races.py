@@ -6,6 +6,25 @@ from datetime import datetime, timezone
 from html import unescape
 
 
+MONTHS_FR_NUM = {
+    "janvier": 1,
+    "fevrier": 2,
+    "février": 2,
+    "mars": 3,
+    "avril": 4,
+    "mai": 5,
+    "juin": 6,
+    "juillet": 7,
+    "aout": 8,
+    "août": 8,
+    "septembre": 9,
+    "octobre": 10,
+    "novembre": 11,
+    "decembre": 12,
+    "décembre": 12,
+}
+
+
 def strip_race_prefix(val):
     if not val:
         return "-"
@@ -43,6 +62,53 @@ def parse_flexible_time_to_seconds(time_str):
         return float(m_num.group(1))
 
     return None
+
+
+def _parse_race_date_key(date_val):
+    if not date_val:
+        return None
+    s = str(date_val).strip()
+    if not s or s == "-":
+        return None
+
+    m_iso = re.search(r"\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b", s)
+    if m_iso:
+        try:
+            return (int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3)))
+        except ValueError:
+            pass
+
+    m_dmy = re.search(r"\b(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})\b", s)
+    if m_dmy:
+        try:
+            y_raw = int(m_dmy.group(3))
+            year = 2000 + y_raw if y_raw < 100 else y_raw
+            return (year, int(m_dmy.group(2)), int(m_dmy.group(1)))
+        except ValueError:
+            pass
+
+    m_fr = re.search(r"\b(\d{1,2})\s+([A-Za-zÀ-ÖØ-öø-ÿ]+)\s+(\d{4})\b", s)
+    if m_fr:
+        month = MONTHS_FR_NUM.get(m_fr.group(2).lower())
+        if month:
+            try:
+                return (int(m_fr.group(3)), month, int(m_fr.group(1)))
+            except ValueError:
+                pass
+
+    return None
+
+
+def _parse_race_number_order(race_label):
+    if not race_label:
+        return 999
+    m = re.search(r"\bC(\d{1,2})\b", str(race_label), flags=re.I)
+    if m:
+        return int(m.group(1))
+    m_num = re.search(r"\b(\d{1,2})\b", str(race_label))
+    if m_num:
+        return int(m_num.group(1))
+    return 999
 
 
 def clean_html_to_lines(html_text):
@@ -197,79 +263,6 @@ def _extract_t4_t5_arr(segments, rank_val):
     return "-"
 
 
-def load_from_tracking_extracted(tracking_path="tracking_extracted.json"):
-    if not os.path.exists(tracking_path):
-        return None, None
-
-    try:
-        with open(tracking_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    except Exception:
-        return None, None
-
-    if not isinstance(data, dict):
-        return None, None
-
-    races_list = data.get("races")
-    if not isinstance(races_list, list) or not races_list:
-        return None, None
-
-    first_race = races_list[0] if isinstance(races_list[0], dict) else {}
-    t_info = first_race.get("race_info") if isinstance(first_race.get("race_info"), dict) else {}
-    t_horses = first_race.get("horses") if isinstance(first_race.get("horses"), list) else []
-
-    if not t_horses:
-        return None, None
-
-    dist_val = t_info.get("distance")
-    distance_str = f"{dist_val}m" if dist_val else "-"
-
-    race_info = {
-        "date": t_info.get("date") or "-",
-        "track": t_info.get("track") or "-",
-        "time": "-",
-        "conditions": f"{t_info.get('source') or 'France Galop'} - {t_info.get('race') or '-'}",
-        "distance": distance_str,
-        "details": "Données de tracking France Galop (200m splits)",
-    }
-
-    mapped_races = []
-    for idx, h in enumerate(t_horses, start=1):
-        if not isinstance(h, dict):
-            continue
-        segments = h.get("segments") if isinstance(h.get("segments"), list) else []
-        rank_val = h.get("rank")
-        total_horses = len(t_horses)
-        arr_prt = f"{rank_val}/{total_horses}" if rank_val else "-"
-        ps_run_ar = _extract_t4_t5_arr(segments, rank_val)
-
-        mapped_races.append({
-            "num": str(h.get("number") or idx),
-            "horse": str(h.get("horse") or "-").strip(),
-            "pos_run": ps_run_ar,
-            "pds": "-",
-            "jockey": str(h.get("jockey") or "-").strip(),
-            "jh": "-",
-            "rest_days": "-",
-            "arr_prt": arr_prt,
-            "rank": rank_val,
-            "official_time": h.get("official_time") or "-",
-            "max_speed": h.get("max_speed") or "-",
-            "fastest_segment": h.get("fastest_segment") or "-",
-            "last_8_races": "-",
-            "last_600m": _sum_last_segments(segments, 3),
-            "last_400m": _sum_last_segments(segments, 2),
-            "last_200m": _sum_last_segments(segments, 1),
-            "positions_history": [],
-            "segments": segments,
-        })
-
-    if not mapped_races:
-        return None, None
-
-    return race_info, mapped_races
-
-
 def rank_last_race_batch(races, raw_key, out_key):
     entries = []
     for idx, r in enumerate(races):
@@ -338,11 +331,149 @@ def format_horse_number(race, index):
     return f"#{digits}"
 
 
-def load_input_data(input_path="race_input.json", raw_text_path="race_raw.txt", tracking_path="tracking_extracted.json"):
-    t_info, t_races = load_from_tracking_extracted(tracking_path)
-    if t_races:
-        return t_info, t_races
+def build_multi_track_from_tracking(tracking_path="tracking_extracted.json", max_tracks=3, max_races_per_track=8):
+    if not os.path.exists(tracking_path):
+        return [], []
 
+    try:
+        with open(tracking_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception:
+        return [], []
+
+    if not isinstance(data, dict):
+        return [], []
+
+    races_list = data.get("races")
+    if not isinstance(races_list, list) or not races_list:
+        return [], []
+
+    grouped_by_track = {}
+
+    for idx, entry in enumerate(races_list):
+        if not isinstance(entry, dict):
+            continue
+        t_info = entry.get("race_info") if isinstance(entry.get("race_info"), dict) else {}
+        t_horses = entry.get("horses") if isinstance(entry.get("horses"), list) else []
+        if not t_horses:
+            continue
+
+        track_name = str(t_info.get("track") or "INCONNU").strip().upper()
+        race_code = str(t_info.get("race") or f"C{idx + 1}").strip().upper()
+        date_str = str(t_info.get("date") or "-").strip()
+        date_key = _parse_race_date_key(date_str) or (0, 0, 0)
+        dist_val = t_info.get("distance")
+        distance_str = f"{dist_val}m" if dist_val else "-"
+
+        mapped_horses = []
+        for h_idx, h in enumerate(t_horses, start=1):
+            if not isinstance(h, dict):
+                continue
+            segments = h.get("segments") if isinstance(h.get("segments"), list) else []
+            rank_val = h.get("rank")
+            total_horses = len(t_horses)
+            arr_prt = f"{rank_val}/{total_horses}" if rank_val else "-"
+            ps_run_ar = _extract_t4_t5_arr(segments, rank_val)
+
+            horse_obj = {
+                "num": str(h.get("number") or h_idx),
+                "horse": str(h.get("horse") or "-").strip(),
+                "pos_run": ps_run_ar,
+                "pds": "-",
+                "jockey": str(h.get("jockey") or "-").strip(),
+                "jh": "-",
+                "rest_days": "-",
+                "arr_prt": arr_prt,
+                "rank": rank_val,
+                "official_time": h.get("official_time") or "-",
+                "max_speed": h.get("max_speed") or "-",
+                "fastest_segment": h.get("fastest_segment") or "-",
+                "last_8_races": "-",
+                "last_600m": _sum_last_segments(segments, 3),
+                "last_400m": _sum_last_segments(segments, 2),
+                "last_200m": _sum_last_segments(segments, 1),
+                "positions_history": [],
+                "positions_chain": "-",
+                "segments": segments,
+                "track": track_name,
+                "race_code": race_code,
+                "race_date": date_str,
+                "distance": distance_str,
+            }
+            horse_obj["horse_num"] = format_horse_number(horse_obj, h_idx)
+            mapped_horses.append(horse_obj)
+
+        if not mapped_horses:
+            continue
+
+        rank_last_race_batch(mapped_horses, "last_600m", "stage_600m")
+        rank_last_race_batch(mapped_horses, "last_400m", "stage_400m")
+        rank_last_race_batch(mapped_horses, "last_200m", "stage_200m")
+
+        race_block = {
+            "race_code": race_code,
+            "race_order": _parse_race_number_order(race_code),
+            "date": date_str,
+            "date_key": date_key,
+            "track": track_name,
+            "distance": distance_str,
+            "pdf": t_info.get("pdf") or "-",
+            "conditions": f"{t_info.get('source') or 'France Galop'} - {race_code}",
+            "horses": mapped_horses,
+            "_idx": idx,
+        }
+
+        if track_name not in grouped_by_track:
+            grouped_by_track[track_name] = {
+                "track": track_name,
+                "latest_date_key": date_key,
+                "latest_date": date_str,
+                "races_map": {},
+            }
+
+        track_bucket = grouped_by_track[track_name]
+        if date_key >= track_bucket["latest_date_key"]:
+            track_bucket["latest_date_key"] = date_key
+            track_bucket["latest_date"] = date_str
+
+        dedup_key = f"{date_str}_{race_code}"
+        track_bucket["races_map"][dedup_key] = race_block
+
+    sorted_tracks = sorted(
+        grouped_by_track.values(),
+        key=lambda t: (t["latest_date_key"], t["track"]),
+        reverse=True,
+    )[:max_tracks]
+
+    final_tracks = []
+    flat_all_horses = []
+
+    for t in sorted_tracks:
+        track_races = sorted(
+            t["races_map"].values(),
+            key=lambda r: (r["date_key"], -r["race_order"], r["_idx"]),
+            reverse=True,
+        )[:max_races_per_track]
+
+        track_races.sort(key=lambda r: (r["race_order"], r["_idx"]))
+
+        clean_races = []
+        for r in track_races:
+            r_clean = {k: v for k, v in r.items() if k not in ("date_key", "race_order", "_idx")}
+            clean_races.append(r_clean)
+            flat_all_horses.extend(r_clean["horses"])
+
+        final_tracks.append({
+            "track": t["track"],
+            "date": t["latest_date"],
+            "race_count": len(clean_races),
+            "races": clean_races,
+        })
+
+    return final_tracks, flat_all_horses
+
+
+def load_fallback_input(input_path="race_input.json", raw_text_path="race_raw.txt"):
     empty_race_info = {
         "date": "-",
         "track": "-",
@@ -394,27 +525,64 @@ def load_input_data(input_path="race_input.json", raw_text_path="race_raw.txt", 
 
 def main():
     now_iso = datetime.now(timezone.utc).isoformat()
-    race_info, raw_races = load_input_data("race_input.json", "race_raw.txt", "tracking_extracted.json")
+    tracks, flat_tracking_races = build_multi_track_from_tracking(
+        tracking_path="tracking_extracted.json",
+        max_tracks=3,
+        max_races_per_track=8,
+    )
 
-    races_copy = [dict(r) for r in raw_races]
-    rank_last_race_batch(races_copy, "last_600m", "stage_600m")
-    rank_last_race_batch(races_copy, "last_400m", "stage_400m")
-    rank_last_race_batch(races_copy, "last_200m", "stage_200m")
+    if tracks:
+        r0 = tracks[0]["races"][0] if tracks[0]["races"] else {}
+        race_info = {
+            "date": r0.get("date") or "-",
+            "track": r0.get("track") or "-",
+            "time": "-",
+            "conditions": r0.get("conditions") or "-",
+            "distance": r0.get("distance") or "-",
+            "details": "Multi-hippodromes (jusqu'à 3 hippodromes × 8 courses)",
+        }
+        formatted_races = flat_tracking_races
+    else:
+        race_info, raw_races = load_fallback_input("race_input.json", "race_raw.txt")
+        races_copy = [dict(r) for r in raw_races]
+        rank_last_race_batch(races_copy, "last_600m", "stage_600m")
+        rank_last_race_batch(races_copy, "last_400m", "stage_400m")
+        rank_last_race_batch(races_copy, "last_200m", "stage_200m")
 
-    formatted_races = []
-    for idx, race in enumerate(races_copy, start=1):
-        history = normalize_history(race.get("positions_history", []))
-        race["horse_num"] = format_horse_number(race, idx)
-        race["positions_history"] = history
-        race["positions_chain"] = " | ".join(history) if history else "-"
-        if not isinstance(race.get("segments"), list):
-            race["segments"] = []
-        formatted_races.append(race)
+        formatted_races = []
+        for idx, race in enumerate(races_copy, start=1):
+            history = normalize_history(race.get("positions_history", []))
+            race["horse_num"] = format_horse_number(race, idx)
+            race["positions_history"] = history
+            race["positions_chain"] = " | ".join(history) if history else "-"
+            if not isinstance(race.get("segments"), list):
+                race["segments"] = []
+            formatted_races.append(race)
+
+        if formatted_races:
+            track_name = str(race_info.get("track") or "HIPPODROME").strip().upper()
+            tracks = [{
+                "track": track_name,
+                "date": race_info.get("date") or "-",
+                "race_count": 1,
+                "races": [{
+                    "race_code": "C1",
+                    "date": race_info.get("date") or "-",
+                    "track": track_name,
+                    "distance": race_info.get("distance") or "-",
+                    "pdf": "-",
+                    "conditions": race_info.get("conditions") or "-",
+                    "horses": formatted_races,
+                }],
+            }]
 
     output = {
         "updated_at": now_iso,
         "ranking_order": "fastest_to_slowest_last_race",
+        "max_tracks": 3,
+        "max_races_per_track": 8,
         "race_info": race_info,
+        "tracks": tracks,
         "races": formatted_races,
     }
 
