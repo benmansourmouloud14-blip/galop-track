@@ -37,4 +37,3 @@ jobs:
           git add races.json
           git diff --staged --quiet || git commit -m "Update races.json from Pdf_input"
           git push
-
