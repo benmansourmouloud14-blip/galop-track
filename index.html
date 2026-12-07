@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Galop Track - Analyse des Courses</title>
+  <title>Galop Track</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -23,10 +23,9 @@
     }
 
     h1 {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       margin: 0;
       color: #38bdf8;
-      line-height: 1.3;
     }
 
     .meta {
@@ -34,59 +33,17 @@
       color: #94a3b8;
     }
 
-    .race-banner {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 9px 11px;
-      margin-bottom: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .race-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .info-chip {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid #334155;
-      color: #e2e8f0;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      direction: ltr;
-      unicode-bidi: isolate;
-    }
-
-    .info-chip strong {
-      color: #38bdf8;
-    }
-
-    .race-conditions {
-      font-size: 0.78rem;
-      color: #cbd5e1;
-      line-height: 1.35;
-      direction: ltr;
-      unicode-bidi: isolate;
-    }
-
     input[type="search"] {
       width: 100%;
-      max-width: 380px;
+      max-width: 340px;
       box-sizing: border-box;
-      padding: 8px 11px;
+      padding: 7px 10px;
       border-radius: 8px;
       border: 1px solid #334155;
       background: #1e293b;
       color: #f8fafc;
-      margin-bottom: 12px;
-      font-size: 0.86rem;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
     }
 
     .table-wrap {
@@ -108,121 +65,31 @@
       padding: 7px 9px;
       text-align: center;
       border-bottom: 1px solid #334155;
-      vertical-align: middle;
       white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     th {
       background: #020617;
       color: #38bdf8;
-      font-weight: 600;
-      line-height: 1.25;
-    }
-
-    th.sortable-col {
-      cursor: pointer;
-      user-select: none;
-    }
-
-    th.sortable-col:hover {
-      background: #0f172a;
+      font-weight: 700;
     }
 
     tr:hover {
       background: #273549;
     }
-
-    .ltr {
-      direction: ltr;
-      unicode-bidi: isolate;
-    }
-
-    .num-pill {
-      background: rgba(56, 189, 248, 0.16);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 3px 7px;
-      border-radius: 6px;
-      font-weight: 700;
-      display: inline-block;
-    }
-
-    .split-box {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      direction: ltr;
-      unicode-bidi: isolate;
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid #334155;
-      border-radius: 7px;
-      padding: 5px 8px;
-      min-width: 84px;
-    }
-
-    .split-time {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .split-rank {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: rgba(56, 189, 248, 0.15);
-      color: #7dd3fc;
-    }
-
-    .mini-seg-table {
-      width: auto;
-      min-width: 0;
-      border-collapse: collapse;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid #334155;
-      border-radius: 6px;
-      overflow: hidden;
-      direction: ltr;
-      unicode-bidi: isolate;
-    }
-
-    .mini-seg-table th,
-    .mini-seg-table td {
-      padding: 3px 6px;
-      font-size: 0.72rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      border-bottom: 1px solid #1e293b;
-      text-align: left;
-    }
-
-    .mini-seg-table th {
-      background: #0f172a;
-      color: #7dd3fc;
-      font-weight: 700;
-    }
-
-    .mini-seg-table tr:last-child td {
-      border-bottom: none;
-    }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>Tableau d'analyse des courses (Galop Track)</h1>
+    <h1>Galop Track</h1>
     <div class="meta" id="updatedAt">Chargement...</div>
-  </div>
-
-  <div class="race-banner" id="raceBanner">
-    <div class="race-meta-row" id="raceMetaChips"></div>
-    <div class="race-conditions" id="raceConditions"></div>
   </div>
 
   <input
     type="search"
     id="searchInput"
-    placeholder="Rechercher N°, INF..."
+    placeholder="Rechercher..."
   />
 
   <div class="table-wrap">
@@ -230,10 +97,13 @@
       <thead>
         <tr>
           <th>N°</th>
-          <th class="sortable-col" onclick="sortRacesByStage('stage_600m')">INF 600M ↕</th>
-          <th class="sortable-col" onclick="sortRacesByStage('stage_400m')">INF 400M ↕</th>
-          <th class="sortable-col" onclick="sortRacesByStage('stage_200m')">INF 200M ↕</th>
-          <th>SEGMENTS</th>
+          <th>POS RUN</th>
+          <th>600M</th>
+          <th>DIS</th>
+          <th>DAT</th>
+          <th>HIPP</th>
+          <th>JOK</th>
+          <th>POS/PAR</th>
         </tr>
       </thead>
       <tbody id="racesBody"></tbody>
@@ -242,229 +112,117 @@
 
   <script>
     let allRaces = [];
-    let currentSortKey = null;
-    let sortAsc = true;
+    let globalInfo = {};
 
-    function parseTimeClient(val) {
-      if (!val || val === "-") return Number.POSITIVE_INFINITY;
-      const s = String(val).trim().replace(/^\s*\d+\s*-\s*\/\s*/, "");
-
-      const mThree = s.match(/(\d+)\s*'\s*(\d+)\s*['"]\s*(\d+)/);
-      if (mThree) {
-        const mins = parseInt(mThree[1], 10);
-        const secs = parseInt(mThree[2], 10);
-        const fracStr = mThree[3];
-        const frac = parseInt(fracStr, 10) / Math.pow(10, fracStr.length);
-        return mins * 60 + secs + frac;
+    function getPosRunText(r) {
+      if (r.pos_run) return String(r.pos_run);
+      if (Array.isArray(r.positions_history) && r.positions_history.length) {
+        return String(r.positions_history[0]);
       }
-
-      const mTwo = s.match(/(\d+)\s*"\s*(\d+)(?:\s*['"]\s*(\d+))?/);
-      if (mTwo) {
-        const secs = parseInt(mTwo[1], 10);
-        const fracStr = mTwo[2] + (mTwo[3] || "");
-        const frac = parseInt(fracStr, 10) / Math.pow(10, fracStr.length);
-        return secs + frac;
-      }
-
-      const mNum = s.match(/(\d+(?:\.\d+)?)/);
-      return mNum ? parseFloat(mNum[1]) : Number.POSITIVE_INFINITY;
+      return "-";
     }
 
-    function getStageSeconds(race, stageKey) {
-      const stageObj = race[stageKey];
-      if (stageObj && typeof stageObj.seconds === "number") {
-        return stageObj.seconds;
-      }
-      const fallbackMap = {
-        stage_600m: race.last_600m,
-        stage_400m: race.last_400m,
-        stage_200m: race.last_200m || race.official_200m,
-      };
-      return parseTimeClient(fallbackMap[stageKey]);
+    function get600mText(r) {
+      if (r.stage_600m && r.stage_600m.time_text) return String(r.stage_600m.time_text);
+      if (r.last_600m) return String(r.last_600m);
+      return "-";
     }
 
-    function getFilteredRaces() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      if (!q) return [...allRaces];
-      return allRaces.filter((r) =>
-        Object.values(r).some((val) => {
-          if (Array.isArray(val)) {
-            return val.some((item) => {
-              if (item && typeof item === "object") {
-                return Object.values(item).some((iv) =>
-                  String(iv ?? "").toLowerCase().includes(q)
-                );
-              }
-              return String(item ?? "").toLowerCase().includes(q);
-            });
-          }
-          if (val && typeof val === "object") {
-            return Object.values(val).some((v) =>
-              String(v ?? "").toLowerCase().includes(q)
-            );
-          }
-          return String(val ?? "").toLowerCase().includes(q);
-        })
-      );
+    function getDisText(r, info) {
+      return String(r.distance || r.dis_psf || info.distance || "-");
     }
 
-    function applyCurrentSort(list) {
-      if (!currentSortKey) return list;
-      return [...list].sort((a, b) => {
-        const tA = getStageSeconds(a, currentSortKey);
-        const tB = getStageSeconds(b, currentSortKey);
-        return sortAsc ? tA - tB : tB - tA;
-      });
+    function getDatText(r, info) {
+      return String(r.date || info.date || "-");
     }
 
-    function sortRacesByStage(stageKey) {
-      if (currentSortKey === stageKey) {
-        sortAsc = !sortAsc;
-      } else {
-        sortAsc = true;
-      }
-      currentSortKey = stageKey;
-      renderRows(applyCurrentSort(getFilteredRaces()));
+    function getHippText(r, info) {
+      return String(r.track || info.track || "-");
     }
 
-    function renderRaceInfo(data) {
-      const info = data.race_info || {};
-      const firstRace = Array.isArray(data.races) && data.races.length ? data.races[0] : {};
-      const dtParts = String(firstRace.date_time || "").trim().split(/\s+/);
-
-      const dateVal = info.date || dtParts[0] || "-";
-      const trackVal = info.track || firstRace.track || "-";
-      const timeVal = info.time || dtParts[1] || "-";
-      const distVal = info.distance || firstRace.dis_psf || "-";
-      const condVal = info.conditions || "";
-      const detailsVal = info.details || "";
-
-      const chips = [
-        `<strong>Date:</strong> ${dateVal}`,
-        `<strong>Hippodrome:</strong> ${trackVal}`,
-        `<strong>Heure:</strong> ${timeVal}`,
-        `<strong>Dist:</strong> ${distVal}`,
-      ];
-
-      document.getElementById("raceMetaChips").innerHTML = chips
-        .map((c) => `<span class="info-chip">${c}</span>`)
-        .join("");
-
-      const condText = [condVal, detailsVal].filter(Boolean).join(" • ");
-      document.getElementById("raceConditions").textContent = condText;
+    function getJokText(r) {
+      return String(r.jockey || "-");
     }
 
-    function renderStageSplit(stageObj, fallbackText) {
-      const timeText = (stageObj && stageObj.time_text) || fallbackText || "-";
-      const badge = (stageObj && stageObj.badge) || "-";
-
-      return `
-        <div class="split-box">
-          <span class="split-time">${timeText}</span>
-          <span class="split-rank">${badge}</span>
-        </div>
-      `;
-    }
-
-    function renderSegmentsTable(r) {
-      const segs = Array.isArray(r.segments) ? r.segments : [];
-      if (!segs.length) {
-        return '<span class="ltr">-</span>';
-      }
-
-      const rowsHtml = segs
-        .map((s) => {
-          const segName = s.segment ?? "-";
-          const segTime = s.segment_time ?? "-";
-          const cumTime = s.cumulative_time ?? "-";
-          const speed = s.avg_speed ?? "-";
-          const strides = s.strides ?? "-";
-          return `
-            <tr>
-              <td>${segName}</td>
-              <td>${segTime}</td>
-              <td>${cumTime}</td>
-              <td>${speed}</td>
-              <td>${strides}</td>
-            </tr>
-          `;
-        })
-        .join("");
-
-      return `
-        <table class="mini-seg-table">
-          <thead>
-            <tr>
-              <th>SEG</th>
-              <th>TIME</th>
-              <th>CUM</th>
-              <th>KM/H</th>
-              <th>STR</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      `;
+    function getPosParText(r) {
+      if (r.arr_prt) return String(r.arr_prt);
+      if (r.last_race) return String(r.last_race);
+      return "-";
     }
 
     function renderRows(races) {
       const tbody = document.getElementById("racesBody");
       if (!races.length) {
-        tbody.innerHTML = '<tr><td colspan="5">Aucune donnée disponible</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8">-</td></tr>';
         return;
       }
 
       tbody.innerHTML = races
         .map((r, idx) => {
-          const numDisplay =
-            r.horse_num ||
-            (r.num ? `#${String(r.num).replace(/^#/, "")}` : `#${idx + 1}`);
+          const numVal = r.horse_num || (r.num ? `#${String(r.num).replace(/^#/, "")}` : `#${idx + 1}`);
           return `
-          <tr>
-            <td class="ltr"><span class="num-pill">${numDisplay}</span></td>
-            <td>${renderStageSplit(r.stage_600m, r.last_600m)}</td>
-            <td>${renderStageSplit(r.stage_400m, r.last_400m)}</td>
-            <td>${renderStageSplit(r.stage_200m, r.last_200m || r.official_200m)}</td>
-            <td>${renderSegmentsTable(r)}</td>
-          </tr>
-        `;
+            <tr>
+              <td>${numVal}</td>
+              <td>${getPosRunText(r)}</td>
+              <td>${get600mText(r)}</td>
+              <td>${getDisText(r, globalInfo)}</td>
+              <td>${getDatText(r, globalInfo)}</td>
+              <td>${getHippText(r, globalInfo)}</td>
+              <td>${getJokText(r)}</td>
+              <td>${getPosParText(r)}</td>
+            </tr>
+          `;
         })
         .join("");
     }
 
     document.getElementById("searchInput").addEventListener("input", () => {
-      renderRows(applyCurrentSort(getFilteredRaces()));
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      if (!q) {
+        renderRows(allRaces);
+        return;
+      }
+      const filtered = allRaces.filter((r) =>
+        [
+          r.num,
+          r.horse_num,
+          getPosRunText(r),
+          get600mText(r),
+          getDisText(r, globalInfo),
+          getDatText(r, globalInfo),
+          getHippText(r, globalInfo),
+          getJokText(r),
+          getPosParText(r),
+        ].some((v) => String(v ?? "").toLowerCase().includes(q))
+      );
+      renderRows(filtered);
     });
 
     async function loadRaces() {
       try {
         const res = await fetch(`races.json?t=${Date.now()}`);
         const data = await res.json();
+        globalInfo = data.race_info || {};
         allRaces = Array.isArray(data.races) ? data.races : [];
-
-        renderRaceInfo(data);
 
         const updatedEl = document.getElementById("updatedAt");
         if (data.updated_at) {
           const dt = new Date(data.updated_at);
-          updatedEl.textContent = `Dernière mise à jour : ${dt.toLocaleString("fr-FR")}`;
+          updatedEl.textContent = dt.toLocaleString("fr-FR");
         } else {
-          updatedEl.textContent = "Chargé";
+          updatedEl.textContent = "-";
         }
 
-        renderRows(applyCurrentSort(allRaces));
+        renderRows(allRaces);
       } catch (err) {
-        document.getElementById("updatedAt").textContent = "Erreur de chargement";
+        document.getElementById("updatedAt").textContent = "-";
         document.getElementById("racesBody").innerHTML =
-          '<tr><td colspan="5">Impossible de lire races.json</td></tr>';
+          '<tr><td colspan="8">-</td></tr>';
       }
     }
 
     loadRaces();
-
-    setInterval(() => {
-      loadRaces();
-    }, 60000);
+    setInterval(loadRaces, 60000);
   </script>
 </body>
 </html>
