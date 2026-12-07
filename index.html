@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Galop Track — Tableau Complet</title>
+  <title>Galop Track — Tableau Complet avec N°</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -91,8 +91,8 @@
       border-bottom: 1px solid #1e2d46;
       text-align: center;
     }
-    th:nth-child(1), td:nth-child(1),
-    th:nth-child(7), td:nth-child(7) {
+    th:nth-child(2), td:nth-child(2),
+    th:nth-child(8), td:nth-child(8) {
       text-align: left;
     }
     .sort-th {
@@ -116,6 +116,10 @@
     .sort-arrow.active-sort {
       background: #0284c7;
       color: #ffffff;
+    }
+    .num {
+      font-weight: 800;
+      color: #93c5fd;
     }
     .horse-btn {
       display: inline-flex;
@@ -229,10 +233,11 @@
       <table>
         <thead>
           <tr>
+            <th>N°</th>
             <th>CHEVAL ▸</th>
             <th>MOY VTS</th>
             <th>MOY G.</th>
-            <th class="sort-th" onclick="toggleSort('act', 'moy200')" title="Trier MOY 200M (≤6 courses) du plus rapide au plus lent">
+            <th class="sort-th" onclick="toggleSort('act', 'moy200')" title="Trier MOY 200M du plus rapide au plus lent">
               MOY 200M <span id="sort-moy200-act" class="sort-arrow">⇅</span>
             </th>
             <th class="sort-th" onclick="toggleSort('act', 'last200')" title="Trier 200M +/-100 dernière course du plus rapide au plus lent">
@@ -245,7 +250,7 @@
           </tr>
         </thead>
         <tbody id="activeBody">
-          <tr><td colspan="7" class="empty">Chargement...</td></tr>
+          <tr><td colspan="8" class="empty">Chargement...</td></tr>
         </tbody>
       </table>
     </div>
@@ -256,7 +261,7 @@
 
   <script>
     let cachedData = null;
-    const sortStates = {}; // { tableKey: { col: "none"|"moy200"|"last200"|"jh", dir: "asc"|"desc" } }
+    const sortStates = {};
 
     function sanitizeDash(val) {
       if (val === null || val === undefined) return "-";
@@ -317,7 +322,6 @@
       });
     }
 
-    // استخراج بيانات آخر سباق واحد + التحقق الصارم من تطابق نفس الفارس والحصان (J/H)
     function getSingleRaceSnapshot(horse, raceObj) {
       const sortedHist = sortNewestToOldest(horse.history || []);
       const latest = sortedHist.length ? sortedHist[0] : null;
@@ -326,7 +330,6 @@
         (latest && latest.last_200m) || horse.last_200m || "-"
       );
 
-      // J/H: لا يأخذ المرتبة إلا إذا كان نفس الفارس في السباق الحالي هو نفسه في آخر سباق
       let jhVal = sanitizeDash(horse.jh_same_jockey || "-");
       if (jhVal === "-") {
         const curJockey = normalizeName(horse.jockey);
@@ -475,7 +478,7 @@
 
     function renderRows(horses, prefix, raceObj) {
       if (!Array.isArray(horses) || !horses.length) {
-        return '<tr><td colspan="7" class="empty">Aucune donnée officielle disponible</td></tr>';
+        return '<tr><td colspan="8" class="empty">Aucune donnée officielle disponible</td></tr>';
       }
       const st = sortStates[prefix] || { col: "none", dir: "asc" };
       const ordered = sortHorses(horses, raceObj, st);
@@ -496,6 +499,7 @@
 
         return `
           <tr>
+            <td class="num">${sanitizeDash(h.num || h.number)}</td>
             <td>
               <button type="button" class="horse-btn" onclick="toggleDrawer('${histDrawerId}', '${histArrowId}')">
                 <span id="${histArrowId}" class="arrow-icon">▸</span>
@@ -516,9 +520,8 @@
             <td class="muted">${sanitizeDash(h.last_race_comment)}</td>
           </tr>
 
-          <!-- قائمة مقارنة آخر سباق واحد فقط (200M +/-100) -->
           <tr id="${cmpDrawerId}" class="drawer-row">
-            <td colspan="7">
+            <td colspan="8">
               <div class="single-compare-strip">
                 <span class="cmp-chip"><b>200M:</b> ${snap.v200}</span>
                 <span class="cmp-chip"><b>DERNIER COURS:</b> ${snap.dernierCours}</span>
@@ -529,9 +532,8 @@
             </td>
           </tr>
 
-          <!-- قائمة سجل الخيل الكامل (حتى 8 سباقات من الأحدث للأقدم) -->
           <tr id="${histDrawerId}" class="drawer-row">
-            <td colspan="7">
+            <td colspan="8">
               ${renderHorseFullHistoryTable(snap.sortedHist)}
             </td>
           </tr>
@@ -567,6 +569,7 @@
               <table>
                 <thead>
                   <tr>
+                    <th>N°</th>
                     <th>CHEVAL ▸</th>
                     <th>MOY VTS</th>
                     <th>MOY G.</th>
@@ -620,7 +623,7 @@
         renderAll();
       } catch (err) {
         document.getElementById("activeBody").innerHTML =
-          '<tr><td colspan="7" class="empty">Erreur de chargement de races.json</td></tr>';
+          '<tr><td colspan="8" class="empty">Erreur de chargement de races.json</td></tr>';
       }
     }
 
