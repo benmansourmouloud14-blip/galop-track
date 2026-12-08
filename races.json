@@ -1,112 +1,127 @@
-// 1. جلب البيانات من ملف JSON
-fetch('races.json')
-  .then(response => response.json())
-  .then(data => {
-      // 2. بعد جلب البيانات، نمر عليها (حلقة تكرارية) لبناء الجداول
-      const container = document.getElementById('races-container');
-      
-      data.forEach(race => {
-          
-          // إنشاء بطاقة السباق (Div)
-          const raceCard = document.createElement('div');
-          raceCard.className = 'race-card';
-          
-          // بناء هيكل البطاقة (العنوان والجدول)
-          let tableRows = '';
-          
-          // حلقة تكرارية للخيول داخل السباق
-          race.horses.forEach(horse => {
-              tableRows += `
-                  <tr>
-                      <td><strong>${horse.number}</strong></td>
-                      <td>${horse.name}</td>
-                      <td>${horse.odds}</td>
-                  </tr>
-              `;
-          });
-
-          // وضع كود HTML كامل داخل البطاقة
-          raceCard.innerHTML = `
-              <div class="race-header">
-                  <h3 style="margin: 0;">${race.race_name} (${race.distance})</h3>
-                  <span class="status-badge">${race.status}</span>
-              </div>
-              <table>
-                  <thead>
-                      <tr>
-                          <th>N°</th>
-                          <th>CHEVAL</th>
-                          <th>MOY VTS</th>
-                      </tr>
-                  </thead>
-                  <tbody>
-                      ${tableRows}
-                  </tbody>
-              </table>
-          `;
-          
-          // إضافة البطاقة المكتملة إلى الصفحة
-          container.appendChild(raceCard);
-      });
-  })
-  .catch(error => console.error('Error loading JSON:', error));
-avg_200m_6r": "-",
-          "last_race_comment": "J: L. Philipperon | Perf: 62j 7h 2h 1h 2h 2s",
-          "distance": "3800m",
-          "positions_history": [],
-          "history": []
-        },
-        {
-          "horse_num": "6",
-          "num": "6",
-          "horse": "DANCE ALL NIGHT",
-          "pds": "-",
-          "jockey": "J. Phelippe",
-          "jh": "-",
-          "rest_days": "-",
-          "arr_prt": "-",
-          "last_6_races": "26j As 7s 0s 3s 2s",
-          "last_600m": "-",
-          "last_400m": "-",
-          "last_200m": "-",
-          "avg_speed": "-",
-          "avg_earnings": "-",
-          "avg_200m_6r": "-",
-          "last_race_comment": "J: J. Phelippe | Perf: 26j As 7s 0s 3s 2s",
-          "distance": "3800m",
-          "positions_history": [],
-          "history": []
-        },
-        {
-          "horse_num": "8",
-          "num": "8",
-          "horse": "MELCHIOR DU LARGE",
-          "pds": "-",
-          "jockey": "N. Ferreira",
-          "jh": "-",
-          "rest_days": "-",
-          "arr_prt": "-",
-          "last_6_races": "40j 7s 1s 6h 1h 2h",
-          "last_600m": "-",
-          "last_400m": "-",
-          "last_200m": "-",
-          "avg_speed": "-",
-          "avg_earnings": "-",
-          "avg_200m_6r": "-",
-          "last_race_comment": "J: N. Ferreira | Perf: 40j 7s 1s 6h 1h 2h",
-          "distance": "3800m",
-          "positions_history": [],
-          "history": []
-        },
-        {
-          "horse_num": "10",
-          "num": "10",
-          "horse": "MIGHTYWOOD",
-          "pds": "-",
-          "jockey": "B. Marchand",
-          "jh": "-",
-          "rest_days": "-",
-          "arr_prt": "-",
-          "last_6_races": "16j 6h 1s 6h Js 6h",
-          "last_600m": "-",
-          "last_400m
+[
+  {
+    "track": "CAGNES-SUR-MER",
+    "reunion": "R1",
+    "race_code": "6e Course PRIX DOMINGO PEREA",
+    "date": "7 décembre 2026",
+    "distance": "3500m",
+    "source_pdf": "2026_12_07_0604.pdf",
+    "horses": [
+      {
+        "horse_num": "7",
+        "num": "7",
+        "horse": "CHAMPAGNE BLUE IRE",
+        "pds": "-",
+        "jockey": "A. Pollioni",
+        "jh": "-",
+        "rest_days": "-",
+        "arr_prt": "-",
+        "last_6_races": "40j 4c 2s 7c Jc",
+        "last_600m": "-",
+        "last_400m": "-",
+        "last_200m": "-",
+        "avg_speed": "-",
+        "avg_earnings": "-",
+        "avg_200m_6r": "-",
+        "last_race_comment": "J: A. Pollioni | Perf: 40j 4c 2s 7c Jc",
+        "distance": "3500m",
+        "positions_history": [],
+        "history": []
+      },
+      {
+        "horse_num": "8",
+        "num": "8",
+        "horse": "RAMUNTCHO",
+        "pds": "-",
+        "jockey": "Mme L. Neprasova",
+        "jh": "-",
+        "rest_days": "-",
+        "arr_prt": "-",
+        "last_6_races": "26j 2s 4c 2c (25) 2c",
+        "last_600m": "-",
+        "last_400m": "-",
+        "last_200m": "-",
+        "avg_speed": "-",
+        "avg_earnings": "-",
+        "avg_200m_6r": "-",
+        "last_race_comment": "J: Mme L. Neprasova | Perf: 26j 2s 4c 2c (25) 2c",
+        "distance": "3500m",
+        "positions_history": [],
+        "history": []
+      }
+    ]
+  },
+  {
+    "track": "CAGNES-SUR-MER",
+    "reunion": "R1",
+    "race_code": "7e Course PRIX DE BONNEVEINE",
+    "date": "7 décembre 2026",
+    "distance": "3500m",
+    "source_pdf": "2026_12_07_0604.pdf",
+    "horses": [
+      {
+        "horse_num": "1",
+        "num": "1",
+        "horse": "TA LGAT",
+        "pds": "-",
+        "jockey": "B. Marchand",
+        "jh": "-",
+        "rest_days": "-",
+        "arr_prt": "-",
+        "last_6_races": "26j 5h 1h 4 2",
+        "last_600m": "-",
+        "last_400m": "-",
+        "last_200m": "-",
+        "avg_speed": "-",
+        "avg_earnings": "-",
+        "avg_200m_6r": "-",
+        "last_race_comment": "J: B. Marchand | Perf: 26j 5h 1h 4 2",
+        "distance": "3500m",
+        "positions_history": [],
+        "history": []
+      },
+      {
+        "horse_num": "8",
+        "num": "8",
+        "horse": "MARIUS",
+        "pds": "-",
+        "jockey": "J. Phelippe",
+        "jh": "-",
+        "rest_days": "-",
+        "arr_prt": "-",
+        "last_6_races": "26j 5h 3h 2h Jh Jh",
+        "last_600m": "-",
+        "last_400m": "-",
+        "last_200m": "-",
+        "avg_speed": "-",
+        "avg_earnings": "-",
+        "avg_200m_6r": "-",
+        "last_race_comment": "J: J. Phelippe | Perf: 26j 5h 3h 2h Jh Jh",
+        "distance": "3500m",
+        "positions_history": [],
+        "history": []
+      },
+      {
+        "horse_num": "15",
+        "num": "15",
+        "horse": "GOLDEN DISCI",
+        "pds": "-",
+        "jockey": "L. Philippron",
+        "jh": "-",
+        "rest_days": "-",
+        "arr_prt": "-",
+        "last_6_races": "18j 6h 6h 9h 0 1",
+        "last_600m": "-",
+        "last_400m": "-",
+        "last_200m": "-",
+        "avg_speed": "-",
+        "avg_earnings": "-",
+        "avg_200m_6r": "-",
+        "last_race_comment": "J: L. Philippron | Perf: 18j 6h 6h 9h 0 1",
+        "distance": "3500m",
+        "positions_history": [],
+        "history": []
+      }
+    ]
+  }
+]
