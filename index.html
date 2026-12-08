@@ -95,7 +95,7 @@
     }
 
     .textarea {
-      min-height: 82px;
+      min-height: 86px;
       font-family: monospace;
       font-size: 12px;
       resize: vertical;
@@ -163,36 +163,6 @@
       background: var(--accent);
       color: #051926;
       border-color: var(--accent);
-    }
-
-    .race-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .race-title {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .pill {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 12px;
-      font-weight: 600;
     }
 
     .table-wrap {
@@ -380,7 +350,6 @@
     </div>
 
     <div class="card">
-      <div class="race-header" id="raceHeader"></div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -405,7 +374,7 @@
         </table>
       </div>
       <div class="note">
-        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. يتم الاعتماد على الصفحة الأولى من ملف التتبع لتفادي تكرار صفحات المنحنيات.
+        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين.
       </div>
     </div>
   </div>
@@ -440,7 +409,7 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const STORAGE_KEY = "galop_track_db_v3";
+    const STORAGE_KEY = "galop_track_db_v4";
     const DEFAULT_DB = JSON.parse(document.getElementById("races-data").textContent);
 
     function loadDB() {
@@ -467,12 +436,12 @@
     let searchQuery = "";
     let sortKey = null;
     let sortAsc = true;
+    let applyCounter = 0;
     const compareList = [];
     const unlockedHorses = new Set();
 
     const metaEl = document.getElementById("meetingMeta");
     const tabsEl = document.getElementById("raceTabs");
-    const headerEl = document.getElementById("raceHeader");
     const bodyEl = document.getElementById("runnersBody");
     const searchEl = document.getElementById("searchInput");
     const compareInputEl = document.getElementById("compareInput");
@@ -694,14 +663,6 @@
     function renderRace() {
       if (!DB.races[activeRaceIdx]) activeRaceIdx = 0;
       const race = DB.races[activeRaceIdx];
-      headerEl.innerHTML = `
-        <div class="race-title">${race.code} — ${race.title}</div>
-        <div class="pills">
-          <span class="pill">Distance: ${race.distance_m}m</span>
-          <span class="pill">Redk 1er: ${race.redk_1er || "-"}</span>
-          <span class="pill">Partants: ${sortRunnersDefault(race.runners).length}</span>
-        </div>
-      `;
 
       const q = searchQuery.trim().toLowerCase();
       let list = sortRunnersDefault(race.runners).filter(r => {
@@ -777,7 +738,6 @@
       for (const line of lines) {
         if (isNoiseRow(line)) continue;
 
-        // مطابقة سطر مشارك في جدول الصفحة الأولى: رقم المشارك (1..25) متبوعاً باسم الحصان بالأحرف اللاتينية الكبيرة
         const runnerMatch = line.match(/^(\d{1,2})\s+([A-Z][A-Z0-9'’\s-]{2,28}?)(?=\s+(?:\d{1,2}|NP|DAI|ARR|TB|[A-Z]\.|Mme|Mlle|\d{2}[.,]\d{2}|\d'\d{2}"\d{2}|00:))/);
         if (!runnerMatch) continue;
 
@@ -798,7 +758,6 @@
         const secTimes = rest.match(/\b00:\d{2}\.\d{2}\b/g) || [];
         const parcVs1 = (rest.match(/\s(-?\d+[.,]\d{2})\s*$/) || [])[1] || "-";
 
-        // التقط القيم المتاحة فقط دون أي تقدير أو تخمين
         const t5 = secTimes.length >= 5 ? secTimes[secTimes.length - 5] : "-";
         const t4 = secTimes.length >= 4 ? secTimes[secTimes.length - 4] : "-";
         const sec400_200 = secTimes.length >= 3 ? secTimes[secTimes.length - 3] : "-";
@@ -839,6 +798,8 @@
         return;
       }
 
+      applyCounter += 1;
+
       try {
         const parsed = JSON.parse(trimmed);
         if (parsed && Array.isArray(parsed.races) && parsed.races.length > 0) {
@@ -852,7 +813,7 @@
           renderMetaAndTabs();
           renderRace();
           renderComparisonTable();
-          setStatus(`تمت إضافة/تحديث ${parsed.races.length} سباق من JSON بنجاح.`);
+          setStatus(`تم التطبيق (#${applyCounter}) وإضافة/تحديث ${parsed.races.length} سباق من JSON.`);
           return;
         }
       } catch (e) {}
@@ -868,7 +829,7 @@
         renderMetaAndTabs();
         renderRace();
         renderComparisonTable();
-        setStatus(`تم استخراج ${parsedRace.runners.length} حصان من الصفحة الأولى للسباق ${parsedRace.code} وتنظيم الجدول.`);
+        setStatus(`تم التطبيق (#${applyCounter}) وتحديث ${parsedRace.runners.length} حصان في الجدول وRACES BOX.`);
         return;
       }
 
@@ -882,7 +843,6 @@
       const buffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
 
-      // نقرأ الصفحة الأولى فقط لأنها تحتوي على جدول السباق الكامل
       const page = await pdf.getPage(1);
       const content = await page.getTextContent();
       const rowsMap = new Map();
@@ -995,6 +955,7 @@
       localStorage.removeItem(STORAGE_KEY);
       DB = JSON.parse(JSON.stringify(DEFAULT_DB));
       activeRaceIdx = 0;
+      applyCounter = 0;
       compareList.length = 0;
       unlockedHorses.clear();
       renderMetaAndTabs();
