@@ -9,8 +9,9 @@ def _parse_runner_chunk(chunk: str, distance: str) -> dict | None:
     ):
         return None
 
+    # التقاط رقم الحصان واسم الحصان بعد التكرار الرقمي أو في بداية السطر
     m = re.match(
-        r"^\d{1,2}\s+.+?\s+(\d{1,2})\s+([A-ZÀ-ÖØ-öø-ÿ0-9'’\-\(\)\s]{2,55}?)(?=\s+(?:Mme\.?\s+|M\.?\s+)?[A-ZÀ-ÖØ-öø-ÿ]{1,4}\.?\s+[A-ZÀ-ÖØ-öø-ÿ]|\s+\d{2}(?:,\d+)?\b|\s+~|\s*$)(.*)$",
+        r"^(?:\d{1,2}\s+.+?\s+)?(\d{1,2})\s+([A-ZÀ-ÖØ-öø-ÿ0-9'’\-\(\)\s]{2,60}?)(?=\s+(?:Mme\.?\s+|M\.?\s+)?[A-ZÀ-ÖØ-öø-ÿ]{1,4}\.?\s+[A-ZÀ-ÖØ-öø-ÿ]|\s+\d{2}(?:,\d+)?\b|\s+~|\s*$)(.*)$",
         clean_chunk,
     )
     if not m:
@@ -38,7 +39,7 @@ def _parse_runner_chunk(chunk: str, distance: str) -> dict | None:
 
     tail = _clean_dash(m.group(3))
     j_match = re.search(
-        r"\b((?:Mme\.?\s+|M\.?\s+)?[A-ZÀ-ÖØ-öø-ÿ]{1,4}\.?\s+[A-ZÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'\-]*(?:\s+[A-ZÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'\-]*)?)(?=\s+(?:b\b|\d{2}(?:,\d+)?\b|~|\bh\b|\bg\b))",
+        r"\b((?:Mme\.?\s+|M\.?\s+)?[A-ZÀ-ÖØ-öø-ÿ]{1,4}\.?\s+[A-ZÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'\-]*(?:\s+[A-ZÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'\-]*)?)(?=\s+(?:b\b|\d{2}(?:,\d+)?\b|~|\bh\b|\bg\b|$))",
         tail,
     )
     jockey = _clean_dash(j_match.group(1)) if j_match else "-"
