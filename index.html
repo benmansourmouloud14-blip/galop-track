@@ -15,6 +15,7 @@
       --accent: #38bdf8;
       --accent-soft: rgba(56, 189, 248, 0.14);
       --ok: #34d399;
+      --warn: #fbbf24;
       --gold: #fbbf24;
       --silver: #cbd5e1;
       --bronze: #f59e0b;
@@ -73,7 +74,7 @@
 
     .controls-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 8px;
       margin-bottom: 10px;
     }
@@ -93,10 +94,12 @@
     }
 
     .textarea {
-      min-height: 82px;
+      min-height: 86px;
       font-family: monospace;
       font-size: 12px;
       resize: vertical;
+      direction: ltr;
+      text-align: left;
     }
 
     .input:focus, .textarea:focus {
@@ -318,7 +321,10 @@
       margin-top: 8px;
       font-size: 12px;
       color: var(--ok);
+      word-break: break-word;
     }
+
+    .status-msg.warn { color: var(--warn); }
 
     .note {
       color: var(--muted);
@@ -343,7 +349,6 @@
       <div class="btn-row" style="margin-bottom: 10px;">
         <button type="button" id="addCompareBtn" class="btn primary">+ إضافة للمقارنة</button>
         <button type="button" id="clearCompareBtn" class="btn">تفريغ المقارنة</button>
-        <button type="button" id="toggleImporterBtn" class="btn success">إضافة سباق / لصق أو رفع ملف</button>
         <button type="button" id="resetDataBtn" class="btn">استعادة الافتراضي</button>
       </div>
 
@@ -355,20 +360,21 @@
       </div>
     </div>
 
-    <div class="card" id="importerCard" style="display: none;">
-      <h2>إضافة سباق أو بيانات تتبع (لصق مباشر أو رفع ملف)</h2>
+    <div class="card" id="importerCard">
+      <h2>إضافة سباق أو بيانات تتبع (ظاهرة دائماً — لصق مباشر أو رفع ملف)</h2>
       <div class="controls-grid">
         <input type="text" id="newRaceCode" class="input" placeholder="رمز السباق (مثال: C9)" />
         <input type="text" id="newRaceTitle" class="input" placeholder="عنوان السباق (مثال: PRIX DU NORD)" />
         <input type="number" id="newRaceDist" class="input" placeholder="المسافة بالمتر (مثال: 1600)" />
-        <input type="file" id="fileUploadInput" class="input" accept=".json,.txt,.csv" />
+        <input type="file" id="fileUploadInput" class="input" accept=".txt,.json,.csv,.tsv,text/*" />
       </div>
-      <textarea id="pasteDataArea" class="textarea" placeholder="الصق هنا JSON سباق أو مجموعة سباقات، أو أسطر مشاركين بسيطة مثل:
+      <textarea id="pasteDataArea" class="textarea" placeholder="الصق هنا JSON سباق أو أسطر مشاركين مثل:
 1 | 4 | NEW HORSE | M. GUYON | 1 | 1'44&quot;50 | 63,50 | 00:11.80 | 00:11.90 | 00:12.40 | 00:36.50 | -"></textarea>
       <div class="btn-row" style="margin-top: 8px;">
         <button type="button" id="applyPastedBtn" class="btn primary">تطبيق وإضافة إلى السجل</button>
+        <button type="button" id="clearPasteBtn" class="btn">مسح النص</button>
       </div>
-      <div class="status-msg" id="importStatus"></div>
+      <div class="status-msg" id="importStatus">جاهز لاستقبال ملف نصي/JSON أو لصق البيانات.</div>
     </div>
 
     <div class="card">
@@ -598,7 +604,7 @@
     let searchQuery = "";
     let sortKey = null;
     let sortAsc = true;
-    const compareList = []; // مخزن بدون تكرار
+    const compareList = [];
     const unlockedHorses = new Set();
 
     const metaEl = document.getElementById("meetingMeta");
@@ -610,13 +616,17 @@
     const addCompareBtn = document.getElementById("addCompareBtn");
     const clearCompareBtn = document.getElementById("clearCompareBtn");
     const compareContentEl = document.getElementById("compareContent");
-    const toggleImporterBtn = document.getElementById("toggleImporterBtn");
-    const importerCard = document.getElementById("importerCard");
     const resetDataBtn = document.getElementById("resetDataBtn");
     const fileUploadInput = document.getElementById("fileUploadInput");
     const pasteDataArea = document.getElementById("pasteDataArea");
     const applyPastedBtn = document.getElementById("applyPastedBtn");
+    const clearPasteBtn = document.getElementById("clearPasteBtn");
     const importStatusEl = document.getElementById("importStatus");
+
+    function setStatus(msg, isWarn = false) {
+      importStatusEl.textContent = msg;
+      importStatusEl.className = isWarn ? "status-msg warn" : "status-msg";
+    }
 
     function extractHorseNameOnly(rawHorseValue) {
       if (!rawHorseValue || rawHorseValue === "-") return "-";
@@ -849,12 +859,14 @@
 
     function ingestTextData(rawText) {
       const trimmed = (rawText || "").trim();
-      if (!trimmed) return "لم يتم إدخال بيانات.";
+      if (!trimmed) {
+        setStatus("الملف أو النص فارغ ولا يحتوي على بيانات.", true);
+        return;
+      }
 
-      // محاولة قراءة JSON أولاً
       try {
         const parsed = JSON.parse(trimmed);
-        if (parsed && Array.isArray(parsed.races)) {
+        if (parsed && Array.isArray(parsed.races) && parsed.races.length > 0) {
           parsed.races.forEach(newRace => {
             const idx = DB.races.findIndex(r => r.code === newRace.code);
             if (idx !== -1) DB.races[idx] = newRace;
@@ -864,28 +876,30 @@
           renderMetaAndTabs();
           renderRace();
           renderComparisonTable();
-          return `تمت إضافة/تحديث ${parsed.races.length} سباق بنجاح.`;
+          setStatus(`تمت إضافة/تحديث ${parsed.races.length} سباق من JSON بنجاح.`);
+          return;
         }
         if (parsed && parsed.code && Array.isArray(parsed.runners)) {
           const idx = DB.races.findIndex(r => r.code === parsed.code);
           if (idx !== -1) DB.races[idx] = parsed;
           else DB.races.push(parsed);
           saveDB();
+          activeRaceIdx = DB.races.findIndex(r => r.code === parsed.code);
           renderMetaAndTabs();
           renderRace();
           renderComparisonTable();
-          return `تمت إضافة/تحديث السباق ${parsed.code} بنجاح.`;
+          setStatus(`تمت إضافة/تحديث السباق ${parsed.code} من JSON بنجاح.`);
+          return;
         }
       } catch (e) {}
 
-      // قراءة أسطر نصية مفصولة بـ | أو ; أو ,
       const code = (document.getElementById("newRaceCode").value || `C${DB.races.length + 1}`).trim();
       const title = (document.getElementById("newRaceTitle").value || "COURSE AJOUTEE").trim();
       const distance_m = Number(document.getElementById("newRaceDist").value) || 1600;
 
       const lines = trimmed.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const runners = lines.map(line => {
-        const cols = line.split(/[|;]+/).map(c => c.trim());
+        const cols = line.split(/[|;\t]+/).map(c => c.trim());
         return {
           partant: cols[0] || "-",
           corde: cols[1] || "-",
@@ -908,12 +922,11 @@
       else DB.races.push(raceObj);
 
       saveDB();
-      renderMetaAndTabs();
       activeRaceIdx = DB.races.findIndex(r => r.code === code);
       renderMetaAndTabs();
       renderRace();
       renderComparisonTable();
-      return `تمت إضافة السباق ${code} بعدد ${runners.length} مشارك.`;
+      setStatus(`تمت قراءة ${lines.length} سطر وإضافتها إلى السباق ${code}.`);
     }
 
     document.addEventListener("click", e => {
@@ -960,12 +973,14 @@
       renderRace();
     });
 
-    toggleImporterBtn.addEventListener("click", () => {
-      importerCard.style.display = importerCard.style.display === "none" ? "block" : "none";
+    applyPastedBtn.addEventListener("click", () => {
+      ingestTextData(pasteDataArea.value);
     });
 
-    applyPastedBtn.addEventListener("click", () => {
-      importStatusEl.textContent = ingestTextData(pasteDataArea.value);
+    clearPasteBtn.addEventListener("click", () => {
+      pasteDataArea.value = "";
+      fileUploadInput.value = "";
+      setStatus("تم مسح مربع النص.");
     });
 
     fileUploadInput.addEventListener("change", e => {
@@ -973,8 +988,16 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        pasteDataArea.value = String(reader.result || "");
-        importStatusEl.textContent = ingestTextData(pasteDataArea.value);
+        const text = String(reader.result || "");
+        pasteDataArea.value = text;
+        if (!text.trim()) {
+          setStatus(`تم اختيار الملف (${file.name}) ولكنه فارغ.`, true);
+          return;
+        }
+        ingestTextData(text);
+      };
+      reader.onerror = () => {
+        setStatus(`تعذر قراءة الملف (${file.name}).`, true);
       };
       reader.readAsText(file, "utf-8");
     });
@@ -988,7 +1011,7 @@
       renderMetaAndTabs();
       renderRace();
       renderComparisonTable();
-      importStatusEl.textContent = "تمت استعادة البيانات الافتراضية.";
+      setStatus("تمت استعادة البيانات الافتراضية.");
     });
 
     renderMetaAndTabs();
