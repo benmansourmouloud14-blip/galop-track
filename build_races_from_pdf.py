@@ -7,13 +7,17 @@ CANDIDATE_DIRS = [Path("Pdf_input"), Path("pdf_input"), Path("PDF_INPUT")]
 RACE_INPUT_FILE = Path("race_input.json")
 OUTPUT_FILE = Path("races.json")
 
-KNOWN_JOCKEYS = [
-    "J. Hondier", "T. Dumouch", "L. Beaubois", "C. Lefèbvre", "C. Lefebvre",
-    "L. Philipperon", "J. Phelippe", "Mme L. Neprasova", "N. Ferreira",
-    "G. Sanchez", "B. Marchand", "T. Beaurain", "E. Puillet-Roda",
-    "A. Pollioni", "D. Ubeda", "A. Gautron", "A. Chesneau", "J. Majorcryk",
-    "G. Champier", "M. Grandin", "C. Lecoeuvre", "S. Pasquier", "A. Vilchien",
-    "A. Crastus"
+SKIP_LINE_PATTERNS = [
+    r"^Propriétaires\b",
+    r"^Arrivée\s*:",
+    r"^\d+\s+Engts\b",
+    r"^Parcours\s+n°",
+    r"^Référence\s*:",
+    r"^Pour\s+tous\b",
+    r"^Seront\s+qualifiés\b",
+    r"^Surcharges\b",
+    r"^En\s+outre\b",
+    r"^Opérations\s*:",
 ]
 
 
@@ -29,6 +33,14 @@ def find_input_dir() -> Path:
         if d.exists() and d.is_dir():
             return d
     return CANDIDATE_DIRS[0]
+
+
+def horse_num_sort_key(horse_obj: dict):
+    raw_num = str(horse_obj.get("horse_num") or horse_obj.get("num") or "").strip()
+    m = re.search(r"\d+", raw_num)
+    if m:
+        return (0, int(m.group(0)), raw_num)
+    return (1, 999999, raw_num)
 
 
 def normalize_race_input_file(path: Path) -> list:
@@ -100,6 +112,8 @@ def normalize_race_input_file(path: Path) -> list:
             "history": history_items,
         })
 
+    horses.sort(key=horse_num_sort_key)
+
     return [{
         "track": track,
         "reunion": "R1",
@@ -135,17 +149,25 @@ def is_valid_horse_name(name: str) -> bool:
 
 def clean_horse_suffix(raw_horse: str) -> str:
     s = re.sub(r"\s+", " ", raw_horse).strip()
-    # إزالة (AQ) أو ما شابهها في نهاية الاسم فقط دون المساس بالأحرف الأصلية لاسم الحصان
     s = re.sub(r"\s*\((?:AQ|IRE|GB|GER|JPN|POL|SWI|FR)\)(?:[a-z]{1,3})?$", "", s, flags=re.IGNORECASE).strip()
-    # إزالة لاحقة مثل FRh فقط إذا جاءت بعد مسافة ككلمة منفصلة في النهاية
     s = re.sub(r"\s+(?:FRh|FRg|FR)$", "", s).strip()
     return s
 
 
+def should_skip_line(line: str) -> bool:
+    for pat in SKIP_LINE_PATTERNS:
+        if re.search(pat, line, re.IGNORECASE):
+            return True
+    return False
+
+
 def parse_horse_line(line: str, distance: str):
-    jockey_pattern = "|".join(re.escape(j) for j in KNOWN_JOCKEYS)
+    if should_skip_line(line):
+        return None
+
+    # مطابقة الأسطر التي تبدأ برقم ترتيب + مالك + رقم حصان (1..25) + اسم حصان
     m = re.match(
-        rf"^\d{{1,2}}\s+.+?\s+(\d{{1,2}})\s+([A-ZÀ-ÖØ-öø-ÿ][A-ZÀ-ÖØ-öø-ÿ0-9'\-\.\(\)\s]+?)(?:\s+(?:{jockey_pattern})|\s+\d{{2}}(?:,\d)?\s)",
+        r"^\d{1,2}\s+.+?\s+([12]?\d)\s+([A-ZÀ-ÖØ-öø-ÿ][A-ZÀ-ÖØ-öø-ÿ0-9'\-\.\(\)\s]{1,40}?)(?=\s+(?:[A-ZÀ-ÖØ-öø-ÿ]\.\s*[A-ZÀ-ÖØ-öø-ÿ]|Mme\s+|M\.\s+|\d{2}(?:,\d)?\b|[HF]\s+(?:b\.|gr\.|al\.|n\.|bai|gris|alezan)\b|\s*$)",
         line,
     )
     if not m:
@@ -157,11 +179,11 @@ def parse_horse_line(line: str, distance: str):
     if not is_valid_horse_name(horse_name):
         return None
 
-    jockey = "-"
-    for j in KNOWN_JOCKEYS:
-        if re.search(r"\b" + re.escape(j) + r"\b", line):
-            jockey = j
-            break
+    jockey_match = re.search(
+        r"\b((?:Mme\s+|M\.\s+)?[A-ZÀ-ÖØ-öø-ÿ]\.\s*[A-ZÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'\-]+(?:\s+(?:Jr|Sr))?)\b",
+        line,
+    )
+    jockey = clean_or_dash(jockey_match.group(1) if jockey_match else None)
 
     perf_match = re.search(r"\b(\d{1,3}j(?:\s+(?:\(\d{2}\)\s*)?[0-9A-Za-z]+)+)\s*$", line)
     perf_str = perf_match.group(1).strip() if perf_match else "-"
@@ -224,7 +246,6 @@ def parse_races_from_pdf(pdf_path: Path) -> list:
     reunion = clean_or_dash(reunion_match.group(1).upper() if reunion_match else "R1")
     track = detect_track(lines)
 
-    # تقسيم النص إلى مقاطع حسب رقم/عنوان الشوط (مثل 2e Course... أو 3e Course...)
     course_starts = [
         m.start()
         for m in re.finditer(r"\b\d{1,2}e\s+Course\b[^\n]*", joined, re.IGNORECASE)
@@ -254,6 +275,8 @@ def parse_races_from_pdf(pdf_path: Path) -> list:
             if h_obj and h_obj["horse_num"] not in seen_nums:
                 seen_nums.add(h_obj["horse_num"])
                 horses.append(h_obj)
+
+        horses.sort(key=horse_num_sort_key)
 
         extracted_races.append({
             "track": track,
@@ -295,6 +318,10 @@ def main():
                     "source_pdf": pdf_file.name,
                     "horses": [],
                 })
+
+    for race in races:
+        if isinstance(race.get("horses"), list):
+            race["horses"].sort(key=horse_num_sort_key)
 
     payload = {"races": races}
     OUTPUT_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
