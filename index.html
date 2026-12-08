@@ -14,14 +14,13 @@
       --border: #283548;
       --accent: #38bdf8;
       --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #34d399;
       --gold: #fbbf24;
       --silver: #cbd5e1;
       --bronze: #f59e0b;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -34,7 +33,7 @@
     }
 
     .app {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
     }
 
@@ -61,6 +60,12 @@
       color: var(--accent);
     }
 
+    h2 {
+      margin: 0 0 8px 0;
+      font-size: 14.5px;
+      color: var(--accent);
+    }
+
     .meta {
       color: var(--muted);
       font-size: 12px;
@@ -73,13 +78,13 @@
       margin-bottom: 10px;
     }
 
-    .input, .btn {
+    .input, .textarea, .btn {
       border-radius: 8px;
       font-size: 13px;
       padding: 8px 11px;
     }
 
-    .input {
+    .input, .textarea {
       width: 100%;
       background: var(--panel-2);
       color: var(--text);
@@ -87,7 +92,14 @@
       outline: none;
     }
 
-    .input:focus {
+    .textarea {
+      min-height: 82px;
+      font-family: monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    .input:focus, .textarea:focus {
       border-color: var(--accent);
     }
 
@@ -104,12 +116,26 @@
       color: var(--text);
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .btn.primary {
       background: var(--accent);
       color: #051926;
       border-color: var(--accent);
+    }
+
+    .btn.success {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--ok);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .btn.small {
+      padding: 4px 8px;
+      font-size: 11.5px;
     }
 
     .race-tabs {
@@ -181,7 +207,7 @@
     }
 
     th, td {
-      padding: 9px 10px;
+      padding: 8px 10px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
@@ -195,33 +221,25 @@
       user-select: none;
     }
 
-    th:hover {
-      color: var(--accent);
-    }
+    th:hover { color: var(--accent); }
 
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    tr:hover td {
-      background: rgba(255, 255, 255, 0.02);
-    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
 
     .horse-name-only {
       font-weight: 700;
       white-space: nowrap;
       color: var(--text);
-      padding-inline-end: 10px;
+      padding-inline-end: 8px;
     }
 
-    /* مستطيل السباقات: كل سباق في سطر مستقل + سهم فتح القفل */
     .races-box-panel {
       width: 100%;
-      min-width: 320px;
+      min-width: 310px;
       border: 1px solid #334155;
       border-radius: 8px;
       background: #0d1526;
-      padding: 8px 10px;
+      padding: 7px 9px;
       font-family: monospace;
       font-size: 12px;
     }
@@ -231,8 +249,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding-bottom: 6px;
-      margin-bottom: 6px;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
       border-bottom: 1px solid #1e293b;
       color: var(--accent);
       font-weight: 700;
@@ -241,14 +259,14 @@
     .lock-toggle-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: #17253b;
       color: #e2e8f0;
       border: 1px solid #38bdf8;
       border-radius: 6px;
-      padding: 3px 8px;
+      padding: 2px 7px;
       font-family: system-ui, -apple-system, sans-serif;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -256,7 +274,7 @@
 
     .lock-toggle-btn.unlocked {
       background: #0f291e;
-      border-color: #34d399;
+      border-color: var(--ok);
       color: #a7f3d0;
     }
 
@@ -265,21 +283,18 @@
       width: 100%;
       white-space: nowrap;
       overflow-x: auto;
-      padding: 5px 8px;
-      margin-bottom: 5px;
+      padding: 4px 7px;
+      margin-bottom: 4px;
       border-radius: 6px;
       border: 1px solid #243247;
       background: #131d33;
       color: #f8fafc;
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
-    .race-single-line:last-child {
-      margin-bottom: 0;
-    }
-
+    .race-single-line:last-child { margin-bottom: 0; }
     .race-single-line.latest-race {
-      border-color: #38bdf8;
+      border-color: var(--accent);
       background: #172742;
     }
 
@@ -291,17 +306,18 @@
     .pos-2 { color: var(--silver); font-weight: 700; }
     .pos-3 { color: var(--bronze); font-weight: 700; }
 
-    .compare-box {
-      display: none;
+    .compare-section {
       margin-top: 10px;
       padding: 10px;
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--panel-2);
       border: 1px solid var(--border);
     }
 
-    .compare-box.active {
-      display: block;
+    .status-msg {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ok);
     }
 
     .note {
@@ -321,16 +337,38 @@
 
       <div class="controls-grid">
         <input type="text" id="searchInput" class="input" placeholder="بحث باسم الحصان أو الجوكي أو الرقم..." />
-        <input type="text" id="compareInput" class="input" placeholder="مقارنة خيول (مثال: CALAS, HIGHBARI)..." />
+        <input type="text" id="compareInput" class="input" placeholder="إضافة خيول للمقارنة (مثال: CALAS, HIGHBARI)..." />
       </div>
 
       <div class="btn-row" style="margin-bottom: 10px;">
-        <button type="button" id="compareBtn" class="btn primary">مقارنة</button>
-        <button type="button" id="clearBtn" class="btn">مسح</button>
+        <button type="button" id="addCompareBtn" class="btn primary">+ إضافة للمقارنة</button>
+        <button type="button" id="clearCompareBtn" class="btn">تفريغ المقارنة</button>
+        <button type="button" id="toggleImporterBtn" class="btn success">إضافة سباق / لصق أو رفع ملف</button>
+        <button type="button" id="resetDataBtn" class="btn">استعادة الافتراضي</button>
       </div>
 
       <div class="race-tabs" id="raceTabs"></div>
-      <div class="compare-box" id="compareBox"></div>
+
+      <div class="compare-section" id="compareSection">
+        <h2>جدول المقارنة (بدون تكرار)</h2>
+        <div id="compareContent" class="meta">لم تتم إضافة أي خيول للمقارنة بعد. استخدم زر "+ إضافة" بجانب أي حصان أو اكتب الأسماء بالأعلى.</div>
+      </div>
+    </div>
+
+    <div class="card" id="importerCard" style="display: none;">
+      <h2>إضافة سباق أو بيانات تتبع (لصق مباشر أو رفع ملف)</h2>
+      <div class="controls-grid">
+        <input type="text" id="newRaceCode" class="input" placeholder="رمز السباق (مثال: C9)" />
+        <input type="text" id="newRaceTitle" class="input" placeholder="عنوان السباق (مثال: PRIX DU NORD)" />
+        <input type="number" id="newRaceDist" class="input" placeholder="المسافة بالمتر (مثال: 1600)" />
+        <input type="file" id="fileUploadInput" class="input" accept=".json,.txt,.csv" />
+      </div>
+      <textarea id="pasteDataArea" class="textarea" placeholder="الصق هنا JSON سباق أو مجموعة سباقات، أو أسطر مشاركين بسيطة مثل:
+1 | 4 | NEW HORSE | M. GUYON | 1 | 1'44&quot;50 | 63,50 | 00:11.80 | 00:11.90 | 00:12.40 | 00:36.50 | -"></textarea>
+      <div class="btn-row" style="margin-top: 8px;">
+        <button type="button" id="applyPastedBtn" class="btn primary">تطبيق وإضافة إلى السجل</button>
+      </div>
+      <div class="status-msg" id="importStatus"></div>
     </div>
 
     <div class="card">
@@ -342,6 +380,7 @@
               <th data-key="partant">N°</th>
               <th data-key="corde">Cde</th>
               <th data-key="cheval">CHEVAL</th>
+              <th>مقارنة</th>
               <th data-key="arrivee">Arr</th>
               <th data-key="temps_officiel">TpsOf</th>
               <th data-key="vitesse_max">VMax</th>
@@ -358,7 +397,7 @@
         </table>
       </div>
       <div class="note">
-        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. كل سباق يظهر في سطر واحد داخل مستطيل السجل مع سهم فتح/إغلاق القفل لعرض كامل السجل أو الأحدث فقط.
+        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. كل سباق يظهر في سطر واحد داخل مستطيل السجل مع سهم فتح/إغلاق القفل.
       </div>
     </div>
   </div>
@@ -532,12 +571,34 @@
   </script>
 
   <script>
-    const DB = JSON.parse(document.getElementById("races-data").textContent);
+    const STORAGE_KEY = "galop_track_db_v1";
+    const DEFAULT_DB = JSON.parse(document.getElementById("races-data").textContent);
+
+    function loadDB() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.races) && parsed.races.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DB));
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+      } catch (e) {}
+    }
+
+    let DB = loadDB();
     let activeRaceIdx = 0;
     let searchQuery = "";
-    let compareQuery = "";
     let sortKey = null;
     let sortAsc = true;
+    const compareList = []; // مخزن بدون تكرار
     const unlockedHorses = new Set();
 
     const metaEl = document.getElementById("meetingMeta");
@@ -545,12 +606,17 @@
     const headerEl = document.getElementById("raceHeader");
     const bodyEl = document.getElementById("runnersBody");
     const searchEl = document.getElementById("searchInput");
-    const compareEl = document.getElementById("compareInput");
-    const compareBtn = document.getElementById("compareBtn");
-    const clearBtn = document.getElementById("clearBtn");
-    const compareBox = document.getElementById("compareBox");
-
-    metaEl.textContent = `${DB.meeting.track} • ${DB.meeting.date} • ${DB.meeting.source}`;
+    const compareInputEl = document.getElementById("compareInput");
+    const addCompareBtn = document.getElementById("addCompareBtn");
+    const clearCompareBtn = document.getElementById("clearCompareBtn");
+    const compareContentEl = document.getElementById("compareContent");
+    const toggleImporterBtn = document.getElementById("toggleImporterBtn");
+    const importerCard = document.getElementById("importerCard");
+    const resetDataBtn = document.getElementById("resetDataBtn");
+    const fileUploadInput = document.getElementById("fileUploadInput");
+    const pasteDataArea = document.getElementById("pasteDataArea");
+    const applyPastedBtn = document.getElementById("applyPastedBtn");
+    const importStatusEl = document.getElementById("importStatus");
 
     function extractHorseNameOnly(rawHorseValue) {
       if (!rawHorseValue || rawHorseValue === "-") return "-";
@@ -559,35 +625,87 @@
       return parts.length > 0 ? parts[0] : "-";
     }
 
-    function parseRaceDateValue(dateStr) {
-      if (!dateStr || dateStr === "-") return null;
-      const dmy = String(dateStr).trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if (dmy) {
-        const ts = new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1])).getTime();
-        return Number.isNaN(ts) ? null : ts;
+    function addHorseToCompare(rawName) {
+      const clean = extractHorseNameOnly(rawName);
+      if (!clean || clean === "-") return;
+      const exists = compareList.some(h => h.toLowerCase() === clean.toLowerCase());
+      if (!exists) {
+        compareList.push(clean);
+        renderComparisonTable();
+        renderRace();
       }
-      const parsed = Date.parse(dateStr);
-      return Number.isNaN(parsed) ? null : parsed;
     }
 
-    function sortRacesNewestFirst(racesList) {
-      if (!Array.isArray(racesList) || racesList.length === 0) return [];
-      const withDates = racesList.map((r, idx) => ({
-        item: r,
-        idx,
-        ts: r && typeof r === "object" ? parseRaceDateValue(r.date) : null
-      }));
-      if (withDates.some(x => x.ts !== null)) {
-        return withDates
-          .sort((a, b) => {
-            if (a.ts === null && b.ts === null) return b.idx - a.idx;
-            if (a.ts === null) return 1;
-            if (b.ts === null) return -1;
-            return b.ts - a.ts;
-          })
-          .map(x => x.item);
+    function removeHorseFromCompare(horseName) {
+      const idx = compareList.findIndex(h => h.toLowerCase() === horseName.toLowerCase());
+      if (idx !== -1) {
+        compareList.splice(idx, 1);
+        renderComparisonTable();
+        renderRace();
       }
-      return [...racesList].reverse();
+    }
+
+    function findLatestRunnerRecord(horseName) {
+      const target = horseName.toLowerCase();
+      for (let rIdx = DB.races.length - 1; rIdx >= 0; rIdx--) {
+        const race = DB.races[rIdx];
+        const found = (race.runners || []).find(r => extractHorseNameOnly(r.cheval).toLowerCase() === target);
+        if (found) return { race, runner: found };
+      }
+      return null;
+    }
+
+    function renderComparisonTable() {
+      if (!compareList.length) {
+        compareContentEl.innerHTML = `<div class="meta">لم تتم إضافة أي خيول للمقارنة بعد. استخدم زر "+ إضافة" بجانب أي حصان أو اكتب الأسماء بالأعلى.</div>`;
+        return;
+      }
+
+      const rowsHtml = compareList.map(horseName => {
+        const rec = findLatestRunnerRecord(horseName);
+        if (!rec) {
+          return `
+            <tr>
+              <td class="horse-name-only">${horseName}</td>
+              <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+              <td><button type="button" class="btn small" onclick="removeHorseFromCompare('${horseName.replace(/'/g, "\\'")}')">إزالة</button></td>
+            </tr>
+          `;
+        }
+        const { race, runner } = rec;
+        return `
+          <tr>
+            <td class="horse-name-only">${horseName}</td>
+            <td>${race.code} (${race.distance_m}m)</td>
+            <td>${runner.arrivee || "-"}</td>
+            <td>${runner.temps_officiel || "-"}</td>
+            <td>${runner.derniers_600m || "-"}</td>
+            <td>${runner.vitesse_max || "-"}</td>
+            <td>${runner.jockey || "-"}</td>
+            <td><button type="button" class="btn small" onclick="removeHorseFromCompare('${horseName.replace(/'/g, "\\'")}')">إزالة</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      compareContentEl.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>CHEVAL</th>
+                <th>RACE</th>
+                <th>Arr</th>
+                <th>TpsOf</th>
+                <th>Der600m</th>
+                <th>VMax</th>
+                <th>Jockey</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
     }
 
     function buildHorseRaceLines(horseName) {
@@ -598,26 +716,21 @@
         (race.runners || []).forEach(r => {
           if (extractHorseNameOnly(r.cheval).toLowerCase() === target) {
             entries.push({
-              date: DB.meeting.date,
               raceOrder: raceIdx,
-              line: `${DB.meeting.date} | ${DB.meeting.track} | ${race.code} ${race.title} | ${race.distance_m}m | Arr:${r.arrivee} | Tps:${r.temps_officiel} | 600m:${r.derniers_600m} | VMax:${r.vitesse_max} | J:${r.jockey}`
+              line: `${DB.meeting.date} | ${DB.meeting.track} | ${race.code} ${race.title} | ${race.distance_m}m | Arr:${r.arrivee || "-"} | Tps:${r.temps_officiel || "-"} | 600m:${r.derniers_600m || "-"} | VMax:${r.vitesse_max || "-"} | J:${r.jockey || "-"}`
             });
           }
         });
       });
 
-      const sorted = sortRacesNewestFirst(entries);
-      if (sorted.length > 0 && entries.every(e => parseRaceDateValue(e.date) === null)) {
-        return [...entries].sort((a, b) => b.raceOrder - a.raceOrder).map(e => e.line);
-      }
-      return sorted.map(e => e.line);
+      return entries.sort((a, b) => b.raceOrder - a.raceOrder).map(e => e.line);
     }
 
     function renderRacesBox(horseName) {
       const key = extractHorseNameOnly(horseName).toLowerCase();
       const lines = buildHorseRaceLines(horseName);
       if (!lines.length) {
-        return `<div class="races-box-panel locked" data-horse-key="${key}"><div class="race-single-line latest-race">-</div></div>`;
+        return `<div class="races-box-panel locked"><div class="race-single-line latest-race">-</div></div>`;
       }
       const isUnlocked = unlockedHorses.has(key);
       const arrow = isUnlocked ? "▲" : "▼";
@@ -628,7 +741,7 @@
         .join("");
 
       return `
-        <div class="races-box-panel ${isUnlocked ? "unlocked" : "locked"}" data-horse-key="${key}">
+        <div class="races-box-panel ${isUnlocked ? "unlocked" : "locked"}">
           <div class="races-box-top">
             <span>RACES (${lines.length})</span>
             <button type="button" class="lock-toggle-btn ${isUnlocked ? "unlocked" : ""}" data-horse-key="${key}">
@@ -647,7 +760,8 @@
       return Number.isNaN(num) ? String(val).toLowerCase() : num;
     }
 
-    function renderTabs() {
+    function renderMetaAndTabs() {
+      metaEl.textContent = `${DB.meeting.track} • ${DB.meeting.date} • ${DB.meeting.source}`;
       tabsEl.innerHTML = "";
       DB.races.forEach((race, idx) => {
         const btn = document.createElement("button");
@@ -658,57 +772,22 @@
           activeRaceIdx = idx;
           sortKey = null;
           sortAsc = true;
-          renderTabs();
+          renderMetaAndTabs();
           renderRace();
         };
         tabsEl.appendChild(btn);
       });
     }
 
-    function renderComparison() {
-      const terms = compareQuery
-        .split(/[,،]+/)
-        .map(s => s.trim().toLowerCase())
-        .filter(Boolean);
-
-      if (!terms.length) {
-        compareBox.className = "compare-box";
-        compareBox.innerHTML = "";
-        return;
-      }
-
-      const matches = [];
-      DB.races.forEach(race => {
-        (race.runners || []).forEach(r => {
-          const hName = extractHorseNameOnly(r.cheval);
-          if (terms.some(t => hName.toLowerCase().includes(t) || String(r.partant) === t)) {
-            matches.push({ race, runner: r, horseName: hName });
-          }
-        });
-      });
-
-      compareBox.className = "compare-box active";
-      if (!matches.length) {
-        compareBox.innerHTML = `<div class="meta">لا توجد نتائج مطابقة للمقارنة.</div>`;
-        return;
-      }
-
-      compareBox.innerHTML = matches.map(m => `
-        <div style="margin-bottom: 10px;">
-          <div class="horse-name-only" style="margin-bottom: 6px;">${m.horseName} (${m.race.code} - Arr: ${m.runner.arrivee})</div>
-          ${renderRacesBox(m.horseName)}
-        </div>
-      `).join("");
-    }
-
     function renderRace() {
+      if (!DB.races[activeRaceIdx]) activeRaceIdx = 0;
       const race = DB.races[activeRaceIdx];
       headerEl.innerHTML = `
         <div class="race-title">${race.code} — ${race.title}</div>
         <div class="pills">
           <span class="pill">Distance: ${race.distance_m}m</span>
-          <span class="pill">Redk 1er: ${race.redk_1er}</span>
-          <span class="pill">Partants: ${race.runners.length}</span>
+          <span class="pill">Redk 1er: ${race.redk_1er || "-"}</span>
+          <span class="pill">Partants: ${(race.runners || []).length}</span>
         </div>
       `;
 
@@ -742,49 +821,124 @@
         const tr = document.createElement("tr");
         const horseName = extractHorseNameOnly(r.cheval);
         const arrClass = r.arrivee === "1" ? "pos-1" : r.arrivee === "2" ? "pos-2" : r.arrivee === "3" ? "pos-3" : "";
+        const inCompare = compareList.some(h => h.toLowerCase() === horseName.toLowerCase());
 
         tr.innerHTML = `
-          <td>${r.partant}</td>
-          <td>${r.corde}</td>
+          <td>${r.partant || "-"}</td>
+          <td>${r.corde || "-"}</td>
           <td class="horse-name-only">${horseName}</td>
-          <td class="${arrClass}">${r.arrivee}</td>
-          <td>${r.temps_officiel}</td>
-          <td>${r.vitesse_max}</td>
-          <td>${r.rapide_200m}</td>
-          <td>${r.sec_400_200}</td>
-          <td>${r.sec_200_arr}</td>
-          <td>${r.derniers_600m}</td>
-          <td>${r.parcouru_vs_1er}</td>
-          <td>${r.jockey}</td>
+          <td>
+            <button type="button" class="btn small ${inCompare ? "success" : ""}" data-add-horse="${horseName.replace(/"/g, "&quot;")}">
+              ${inCompare ? "مضاف ✓" : "+ إضافة"}
+            </button>
+          </td>
+          <td class="${arrClass}">${r.arrivee || "-"}</td>
+          <td>${r.temps_officiel || "-"}</td>
+          <td>${r.vitesse_max || "-"}</td>
+          <td>${r.rapide_200m || "-"}</td>
+          <td>${r.sec_400_200 || "-"}</td>
+          <td>${r.sec_200_arr || "-"}</td>
+          <td>${r.derniers_600m || "-"}</td>
+          <td>${r.parcouru_vs_1er || "-"}</td>
+          <td>${r.jockey || "-"}</td>
           <td>${renderRacesBox(horseName)}</td>
         `;
         bodyEl.appendChild(tr);
       });
     }
 
-    document.addEventListener("click", e => {
-      const btn = e.target.closest(".lock-toggle-btn");
-      if (!btn) return;
-      const key = btn.getAttribute("data-horse-key");
-      if (!key) return;
-      if (unlockedHorses.has(key)) {
-        unlockedHorses.delete(key);
-      } else {
-        unlockedHorses.add(key);
-      }
+    function ingestTextData(rawText) {
+      const trimmed = (rawText || "").trim();
+      if (!trimmed) return "لم يتم إدخال بيانات.";
+
+      // محاولة قراءة JSON أولاً
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (parsed && Array.isArray(parsed.races)) {
+          parsed.races.forEach(newRace => {
+            const idx = DB.races.findIndex(r => r.code === newRace.code);
+            if (idx !== -1) DB.races[idx] = newRace;
+            else DB.races.push(newRace);
+          });
+          saveDB();
+          renderMetaAndTabs();
+          renderRace();
+          renderComparisonTable();
+          return `تمت إضافة/تحديث ${parsed.races.length} سباق بنجاح.`;
+        }
+        if (parsed && parsed.code && Array.isArray(parsed.runners)) {
+          const idx = DB.races.findIndex(r => r.code === parsed.code);
+          if (idx !== -1) DB.races[idx] = parsed;
+          else DB.races.push(parsed);
+          saveDB();
+          renderMetaAndTabs();
+          renderRace();
+          renderComparisonTable();
+          return `تمت إضافة/تحديث السباق ${parsed.code} بنجاح.`;
+        }
+      } catch (e) {}
+
+      // قراءة أسطر نصية مفصولة بـ | أو ; أو ,
+      const code = (document.getElementById("newRaceCode").value || `C${DB.races.length + 1}`).trim();
+      const title = (document.getElementById("newRaceTitle").value || "COURSE AJOUTEE").trim();
+      const distance_m = Number(document.getElementById("newRaceDist").value) || 1600;
+
+      const lines = trimmed.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const runners = lines.map(line => {
+        const cols = line.split(/[|;]+/).map(c => c.trim());
+        return {
+          partant: cols[0] || "-",
+          corde: cols[1] || "-",
+          cheval: cols[2] || "-",
+          jockey: cols[3] || "-",
+          arrivee: cols[4] || "-",
+          temps_officiel: cols[5] || "-",
+          vitesse_max: cols[6] || "-",
+          rapide_200m: cols[7] || "-",
+          sec_400_200: cols[8] || "-",
+          sec_200_arr: cols[9] || "-",
+          derniers_600m: cols[10] || "-",
+          parcouru_vs_1er: cols[11] || "-"
+        };
+      });
+
+      const existingIdx = DB.races.findIndex(r => r.code === code);
+      const raceObj = { code, title, distance_m, redk_1er: "-", runners };
+      if (existingIdx !== -1) DB.races[existingIdx] = raceObj;
+      else DB.races.push(raceObj);
+
+      saveDB();
+      renderMetaAndTabs();
+      activeRaceIdx = DB.races.findIndex(r => r.code === code);
+      renderMetaAndTabs();
       renderRace();
-      renderComparison();
+      renderComparisonTable();
+      return `تمت إضافة السباق ${code} بعدد ${runners.length} مشارك.`;
+    }
+
+    document.addEventListener("click", e => {
+      const lockBtn = e.target.closest(".lock-toggle-btn");
+      if (lockBtn) {
+        const key = lockBtn.getAttribute("data-horse-key");
+        if (!key) return;
+        if (unlockedHorses.has(key)) unlockedHorses.delete(key);
+        else unlockedHorses.add(key);
+        renderRace();
+        return;
+      }
+
+      const addBtn = e.target.closest("button[data-add-horse]");
+      if (addBtn) {
+        const hName = addBtn.getAttribute("data-add-horse");
+        addHorseToCompare(hName);
+      }
     });
 
     document.querySelectorAll("th[data-key]").forEach(th => {
       th.onclick = () => {
         const key = th.getAttribute("data-key");
-        if (sortKey === key) {
-          sortAsc = !sortAsc;
-        } else {
-          sortKey = key;
-          sortAsc = true;
-        }
+        if (sortKey === key) sortAsc = !sortAsc;
+        else { sortKey = key; sortAsc = true; }
         renderRace();
       };
     });
@@ -794,25 +948,52 @@
       renderRace();
     });
 
-    compareBtn.addEventListener("click", () => {
-      compareQuery = compareEl.value;
-      renderComparison();
+    addCompareBtn.addEventListener("click", () => {
+      const parts = compareInputEl.value.split(/[,،]+/).map(s => s.trim()).filter(Boolean);
+      parts.forEach(p => addHorseToCompare(p));
+      compareInputEl.value = "";
     });
 
-    clearBtn.addEventListener("click", () => {
-      searchQuery = "";
-      compareQuery = "";
-      searchEl.value = "";
-      compareEl.value = "";
-      sortKey = null;
-      sortAsc = true;
-      unlockedHorses.clear();
-      renderComparison();
+    clearCompareBtn.addEventListener("click", () => {
+      compareList.length = 0;
+      renderComparisonTable();
       renderRace();
     });
 
-    renderTabs();
+    toggleImporterBtn.addEventListener("click", () => {
+      importerCard.style.display = importerCard.style.display === "none" ? "block" : "none";
+    });
+
+    applyPastedBtn.addEventListener("click", () => {
+      importStatusEl.textContent = ingestTextData(pasteDataArea.value);
+    });
+
+    fileUploadInput.addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pasteDataArea.value = String(reader.result || "");
+        importStatusEl.textContent = ingestTextData(pasteDataArea.value);
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    resetDataBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      DB = JSON.parse(JSON.stringify(DEFAULT_DB));
+      activeRaceIdx = 0;
+      compareList.length = 0;
+      unlockedHorses.clear();
+      renderMetaAndTabs();
+      renderRace();
+      renderComparisonTable();
+      importStatusEl.textContent = "تمت استعادة البيانات الافتراضية.";
+    });
+
+    renderMetaAndTabs();
     renderRace();
+    renderComparisonTable();
   </script>
 </body>
 </html>
