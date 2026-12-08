@@ -7,6 +7,15 @@ CANDIDATE_DIRS = [Path("Pdf_input"), Path("pdf_input"), Path("PDF_INPUT")]
 RACE_INPUT_FILE = Path("race_input.json")
 OUTPUT_FILE = Path("races.json")
 
+KNOWN_JOCKEYS = [
+    "J. Hondier", "T. Dumouch", "L. Beaubois", "C. Lefèbvre", "C. Lefebvre",
+    "L. Philipperon", "J. Phelippe", "Mme L. Neprasova", "N. Ferreira",
+    "G. Sanchez", "B. Marchand", "T. Beaurain", "E. Puillet-Roda",
+    "A. Pollioni", "D. Ubeda", "A. Gautron", "A. Chesneau", "J. Majorcryk",
+    "G. Champier", "M. Grandin", "C. Lecoeuvre", "S. Pasquier", "A. Vilchien",
+    "A. Crastus"
+]
+
 
 def clean_or_dash(val):
     if val is None:
@@ -27,7 +36,6 @@ def normalize_race_input_file(path: Path) -> list:
         return []
 
     raw_text = path.read_text(encoding="utf-8").strip()
-    # إصلاح حالة إذا كان الملف يبدأ بـ "Race_info": { بدون قوس فتح خارجي
     if raw_text.startswith('"Race_info"') or raw_text.startswith('"race_info"'):
         raw_text = "{" + raw_text + "}"
 
@@ -115,9 +123,60 @@ def extract_text_from_pdf(pdf_path: Path) -> str:
     return "\n".join(parts)
 
 
-def parse_race_from_pdf(pdf_path: Path) -> dict:
+def parse_horse_line(line: str, distance: str):
+    # مثال: 1 Ecurie Zingaro 1 WILD FUN FRh J. Hondier 70 67 58 H b. 4 ...
+    m = re.match(r"^\d{1,2}\s+.+?\s+(\d{1,2})\s+([A-ZÀ-ÖØ-öø-ÿ0-9'\-\.\(\)\s]+?)(?:\s+(?:" + "|".join(re.escape(j) for j in KNOWN_JOCKEYS) + r")|\s+\d{2}(?:,\d)?\s)", line)
+    if not m:
+        return None
+
+    h_num = clean_or_dash(m.group(1))
+    raw_horse = re.sub(r"\s+", " ", m.group(2)).strip()
+    # إزالة لاحقة الجنس/الخصاء الملاصقة لاسم الحصان إن وجدت مثل FRh أو (AQ)gh
+    horse_name = clean_or_dash(re.sub(r"\s*\([^)]*\)\s*[a-z]{1,3}$|\s+[A-Z]{1,2}[a-z]{1,2}$", "", raw_horse).strip() or raw_horse)
+
+    jockey = "-"
+    for j in KNOWN_JOCKEYS:
+        if re.search(r"\b" + re.escape(j) + r"\b", line):
+            jockey = j
+            break
+
+    # استخراج الأداء الأخير في نهاية السطر إن وجد (مثل 76j 6s 2s 5s 2s 2h)
+    perf_match = re.search(r"\b(\d{1,3}j(?:\s+(?:\(\d{2}\)\s*)?[0-9A-Za-z]+)+)\s*$", line)
+    perf_str = perf_match.group(1).strip() if perf_match else "-"
+
+    comment_parts = []
+    if jockey != "-":
+        comment_parts.append(f"J: {jockey}")
+    if perf_str != "-":
+        comment_parts.append(f"Perf: {perf_str}")
+    comment_str = " | ".join(comment_parts) if comment_parts else "-"
+
+    return {
+        "horse_num": h_num,
+        "num": h_num,
+        "horse": horse_name,
+        "pds": "-",
+        "jockey": jockey,
+        "jh": "-",
+        "rest_days": "-",
+        "arr_prt": "-",
+        "last_6_races": perf_str,
+        "last_600m": "-",
+        "last_400m": "-",
+        "last_200m": "-",
+        "avg_speed": "-",
+        "avg_earnings": "-",
+        "avg_200m_6r": "-",
+        "last_race_comment": comment_str,
+        "distance": distance,
+        "positions_history": [],
+        "history": [],
+    }
+
+
+def parse_races_from_pdf(pdf_path: Path) -> list:
     raw_text = extract_text_from_pdf(pdf_path)
-    lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
+    lines = [re.sub(r"\s+", " ", ln).strip() for ln in raw_text.splitlines() if ln.strip()]
     joined = "\n".join(lines)
 
     date_match = re.search(
@@ -127,18 +186,20 @@ def parse_race_from_pdf(pdf_path: Path) -> dict:
     )
     race_date = clean_or_dash(date_match.group(1) if date_match else None)
 
-    dist_match = re.search(r"\b(\d{3,4})\s*m\b", joined, re.IGNORECASE)
-    distance = clean_or_dash(f"{dist_match.group(1)}m" if dist_match else None)
+    dist_match = re.search(r"Dist\.\s*(\d[\d\s]{2,5})\s*m|\b(\d[\d\s]{2,5})\s*m\b", joined, re.IGNORECASE)
+    raw_dist = (dist_match.group(1) or dist_match.group(2)).replace(" ", "") if dist_match else None
+    distance = clean_or_dash(f"{raw_dist}m" if raw_dist else None)
 
     reunion_match = re.search(r"\b(R\d{1,2})\b", joined, re.IGNORECASE)
-    course_match = re.search(r"\b(C\d{1,2})\b", joined, re.IGNORECASE)
     reunion = clean_or_dash(reunion_match.group(1).upper() if reunion_match else "R1")
-    race_code = clean_or_dash(course_match.group(1).upper() if course_match else pdf_path.stem.upper())
+
+    course_match = re.search(r"\b(\d{1,2}e\s+Course\b[^\n]*|C\d{1,2})\b", joined, re.IGNORECASE)
+    race_code = clean_or_dash(course_match.group(1).strip() if course_match else pdf_path.stem.upper())
 
     track = "-"
-    for ln in lines[:8]:
+    for ln in lines[:12]:
         m_track = re.search(
-            r"\b(PARISLONGCHAMP|CHANTILLY|SAINT-CLOUD|DEAUVILLE|FONTAINEBLEAU|MAISON-LAFFITTE|COMPIEGNE|COMPIÈGNE|LYON-PARILLY|LYON LA SOIE|TOULOUSE|BORDEAUX|MARSEILLE-BORELY|CAGNES-SUR-MER|ANGERS|NANTES|STRASBOURG|VICHY|CLAIREFONTAINE|ARGENTAN|KHEMISSET|ANFA|MEKNES|SETTAT)\b",
+            r"\b(PARISLONGCHAMP|PARIS-LONGCHAMP|CHANTILLY|SAINT-CLOUD|DEAUVILLE|FONTAINEBLEAU|MAISON-LAFFITTE|COMPIEGNE|COMPIÈGNE|LYON-PARILLY|LYON LA SOIE|TOULOUSE|BORDEAUX|MARSEILLE-BORELY|CAGNES-SUR-MER|ANGERS|NANTES|STRASBOURG|VICHY|CLAIREFONTAINE|ARGENTAN|KHEMISSET|ANFA|MEKNES|SETTAT)\b",
             ln,
             re.IGNORECASE,
         )
@@ -147,34 +208,14 @@ def parse_race_from_pdf(pdf_path: Path) -> dict:
             break
 
     horses = []
+    seen_nums = set()
     for ln in lines:
-        m_horse = re.match(r"^#?(\d{1,2})\s+([A-ZÀ-ÖØ-öø-ÿ][A-ZÀ-ÖØ-öø-ÿ0-9\s'\-\.]{1,35})$", ln)
-        if m_horse:
-            h_num = clean_or_dash(m_horse.group(1))
-            h_name = clean_or_dash(m_horse.group(2))
-            horses.append({
-                "horse_num": h_num,
-                "num": h_num,
-                "horse": h_name,
-                "pds": "-",
-                "jockey": "-",
-                "jh": "-",
-                "rest_days": "-",
-                "arr_prt": "-",
-                "last_6_races": "-",
-                "last_600m": "-",
-                "last_400m": "-",
-                "last_200m": "-",
-                "avg_speed": "-",
-                "avg_earnings": "-",
-                "avg_200m_6r": "-",
-                "last_race_comment": "-",
-                "distance": distance,
-                "positions_history": [],
-                "history": [],
-            })
+        h_obj = parse_horse_line(ln, distance)
+        if h_obj and h_obj["horse_num"] not in seen_nums:
+            seen_nums.add(h_obj["horse_num"])
+            horses.append(h_obj)
 
-    return {
+    return [{
         "track": track,
         "reunion": reunion,
         "race_code": race_code,
@@ -182,7 +223,7 @@ def parse_race_from_pdf(pdf_path: Path) -> dict:
         "distance": distance,
         "source_pdf": pdf_path.name,
         "horses": horses,
-    }
+    }]
 
 
 def main():
@@ -201,7 +242,7 @@ def main():
         )
         for pdf_file in pdf_files:
             try:
-                races.append(parse_race_from_pdf(pdf_file))
+                races.extend(parse_races_from_pdf(pdf_file))
             except Exception:
                 races.append({
                     "track": "-",
