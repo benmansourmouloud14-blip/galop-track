@@ -15,6 +15,7 @@
       --text: #eef4fb;
       --muted: #93a9c6;
       --accent: #38bdf8;
+      --match: rgba(56, 189, 248, 0.22);
       --up: #16a34a;
       --down: #dc2626;
       --flat: #475569;
@@ -60,6 +61,45 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+    }
+
+    .search-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 180px;
+      background: #0b182a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
     }
 
     .btn {
@@ -168,6 +208,10 @@
 
     tbody tr.horse-row:nth-child(odd)  { background: var(--row); }
     tbody tr.horse-row:nth-child(even) { background: var(--row-alt); }
+    tbody tr.horse-row.matched {
+      background: var(--match);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
 
     [contenteditable="true"] {
       outline: none;
@@ -247,6 +291,29 @@
       </div>
     </div>
 
+    <div class="search-box">
+      <div class="search-row">
+        <span class="search-label">بحث دفعة واحدة (حتى 16):</span>
+        <input
+          type="text"
+          id="batchSearchInput"
+          class="search-input"
+          placeholder="مثال: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 أو أسماء..."
+        />
+        <button class="btn primary" id="applyBatchBtn">بحث 16</button>
+        <button class="btn" id="clearBatchBtn">مسح</button>
+      </div>
+      <div class="search-row">
+        <span class="search-label">بحث عادي:</span>
+        <input
+          type="text"
+          id="singleSearchInput"
+          class="search-input"
+          placeholder="ابحث برقم أو اسم حصان أو سباق..."
+        />
+      </div>
+    </div>
+
     <div id="racesList"></div>
   </div>
 
@@ -269,6 +336,8 @@
     ];
 
     let races = loadRaces();
+    let batchTokens = [];
+    let singleQuery = "";
 
     function loadRaces() {
       try {
@@ -297,6 +366,37 @@
       return s ? s : "-";
     }
 
+    function parseBatchTokens(raw) {
+      return String(raw || "")
+        .split(/[\s,،;|\n]+/)
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean)
+        .slice(0, 16);
+    }
+
+    function isHorseMatched(h, raceTitle) {
+      const numStr = String(h.num ?? "").trim().toLowerCase();
+      const horseStr = String(h.horse ?? "").trim().toLowerCase();
+      const comStr = String(h.com ?? "").trim().toLowerCase();
+      const titleStr = String(raceTitle ?? "").trim().toLowerCase();
+
+      const batchHit =
+        batchTokens.length > 0 &&
+        batchTokens.some((tok) => numStr === tok || horseStr.includes(tok));
+
+      const singleHit =
+        singleQuery.length > 0 &&
+        (numStr.includes(singleQuery) ||
+          horseStr.includes(singleQuery) ||
+          comStr.includes(singleQuery) ||
+          titleStr.includes(singleQuery));
+
+      return {
+        matched: batchHit || singleHit,
+        hasFilter: batchTokens.length > 0 || singleQuery.length > 0
+      };
+    }
+
     function nextTrend(t) {
       if (t === "flat") return "up";
       if (t === "up") return "down";
@@ -319,8 +419,13 @@
       );
 
       sorted.forEach((race) => {
+        const hasAnyMatch = (race.horses || []).some(
+          (h) => isHorseMatched(h, race.title).matched
+        );
+        const isOpen = race.open || (hasAnyMatch && (batchTokens.length > 0 || singleQuery.length > 0));
+
         const card = document.createElement("div");
-        card.className = "race-card" + (race.open ? " open" : "");
+        card.className = "race-card" + (isOpen ? " open" : "");
 
         const header = document.createElement("div");
         header.className = "race-header";
@@ -378,7 +483,7 @@
 
         const caret = document.createElement("div");
         caret.className = "caret";
-        caret.textContent = race.open ? "▲" : "▼";
+        caret.textContent = isOpen ? "▲" : "▼";
         caret.addEventListener("click", () => {
           race.open = !race.open;
           saveRaces();
@@ -413,8 +518,11 @@
 
         const tbody = table.querySelector("tbody");
         (race.horses || []).forEach((h, idx) => {
+          const matchInfo = isHorseMatched(h, race.title);
+          if (matchInfo.hasFilter && !matchInfo.matched) return;
+
           const tr = document.createElement("tr");
-          tr.className = "horse-row";
+          tr.className = "horse-row" + (matchInfo.matched ? " matched" : "");
 
           const makeEditableTd = (key, cls = "") => {
             const td = document.createElement("td");
@@ -431,10 +539,8 @@
             return td;
           };
 
-          // N°
           tr.appendChild(makeEditableTd("num", "col-num"));
 
-          // CHEVAL + سهم الحركة
           const tdHorse = document.createElement("td");
           tdHorse.className = "col-horse";
           const trendSpan = document.createElement("span");
@@ -461,12 +567,10 @@
           tdHorse.appendChild(nameSpan);
           tr.appendChild(tdHorse);
 
-          // الأعمدة الرقمية والنصية
           tr.appendChild(makeEditableTd("moyVts"));
           tr.appendChild(makeEditableTd("moyG"));
           tr.appendChild(makeEditableTd("moy200m"));
 
-          // 200M داخل شارة
           const td200 = document.createElement("td");
           const pill = document.createElement("span");
           pill.className = "pill-200";
@@ -482,7 +586,6 @@
 
           tr.appendChild(makeEditableTd("com"));
 
-          // زر حذف صف
           const tdDel = document.createElement("td");
           const delBtn = document.createElement("button");
           delBtn.className = "del-row";
@@ -506,6 +609,32 @@
         root.appendChild(card);
       });
     }
+
+    document.getElementById("applyBatchBtn").addEventListener("click", () => {
+      const raw = document.getElementById("batchSearchInput").value;
+      batchTokens = parseBatchTokens(raw);
+      saveRaces(`بحث دفعة واحدة: ${batchTokens.length} عنصر`);
+      render();
+    });
+
+    document.getElementById("batchSearchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        batchTokens = parseBatchTokens(e.target.value);
+        saveRaces(`بحث دفعة واحدة: ${batchTokens.length} عنصر`);
+        render();
+      }
+    });
+
+    document.getElementById("clearBatchBtn").addEventListener("click", () => {
+      document.getElementById("batchSearchInput").value = "";
+      batchTokens = [];
+      render();
+    });
+
+    document.getElementById("singleSearchInput").addEventListener("input", (e) => {
+      singleQuery = String(e.target.value || "").trim().toLowerCase();
+      render();
+    });
 
     document.getElementById("addRaceBtn").addEventListener("click", () => {
       const today = new Date().toISOString().slice(0, 10);
