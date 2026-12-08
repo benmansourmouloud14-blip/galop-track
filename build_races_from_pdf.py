@@ -1,81 +1,68 @@
-def _parse_runner_chunk(chunk: str, distance: str) -> dict | None:
-    clean_chunk = re.sub(r"\s+", " ", chunk).strip()
-    if not clean_chunk:
-        return None
+def _extract_runners_from_section(sec_text: str, distance: str) -> list[dict[str, Any]]:
+    flat = re.sub(r"\s+", " ", sec_text).strip()
+    if not flat:
+        return []
 
-    # استبعاد الترويسات والإحصاءات العامة وشروط السباق
-    if re.search(
-        r"(?i)^(Propriétaires|Poulains|Pouliches|Entraîneurs|Origines|Arrivée\s*:|Mutuel\s*:|Code des Courses|LES DIVERSES MENTIONS|Programme déposé|Parcours\s+n°|Référence\s*:|Pour\s+pouliches|Pour\s+tous|Les\s+remises|Cette\s+épreuve|\d+\s+Engts)",
-        clean_chunk,
-    ):
-        return None
-
-    # مطابقة: <رقم1> <مالك> <رقم2> <اسم الحصان> <باقي السطر>
-    m = re.match(
-        r"^\d{1,2}\s+.+?\s+(\d{1,2})\s+([A-ZÀ-ÖØ-öø-ÿ0-9'’\-\(\)\s]{2,55}?)(?=\s+(?:Mme\.?\s+|M\.?\s+)?[A-ZÀ-ÖØ-öø-ÿ]{1,4}\.?\s+[A-ZÀ-ÖØ-öø-ÿ]|\s+\d{2}(?:,\d+)?\b|\s+~|\s*$)(.*)$",
-        clean_chunk,
+    # تحديد بداية كل مشارك: <رقم1> <مالك> <رقم2> <اسم الحصان>
+    starts = list(
+        re.finditer(
+            r"(?:^|\s)(\d{1,2})\s+([A-ZÀ-ÖØ-öø-ÿ0-9'’\-\./&\s]{2,50}?)\s+(\d{1,2})\s+([A-ZÀ-ÖØ-öø-ÿ0-9'’\-\(\)\s]{2,55}?)(?=\s+(?:Mme\.?\s+|M\.?\s+)?[A-ZÀ-ÖØ-öø-ÿ]{1,4}\.?\s+[A-ZÀ-ÖØ-öø-ÿ]|\s+\d{2}(?:,\d+)?\b|\s+~|\s*$)",
+            flat,
+        )
     )
-    if not m:
-        return None
 
-    h_num = _clean_dash(m.group(1))
-    if not h_num.isdigit() or not (1 <= int(h_num) <= 35):
-        return None
+    horses: list[dict[str, Any]] = []
+    seen_nums: set[str] = set()
 
-    raw_horse = _clean_dash(m.group(2))
-    if raw_horse == "-":
-        return None
+    for idx, m in enumerate(starts):
+        h_num = _clean_dash(m.group(3))
+        if not h_num.isdigit() or not (1 <= int(h_num) <= 35):
+            continue
+        if h_num in seen_nums:
+            continue
 
-    horse_name = re.sub(
-        r"(?:\s+(?:FR|IRE|GB|GER|USA|ITY|SPA|POL|SWI|JPN|AQ|A|SF|AA|AR|AC|AK))+$",
-        "",
-        raw_horse,
-        flags=re.IGNORECASE,
-    ).strip()
-    horse_name = re.sub(r"(?:gh|h|g|b|gr|al|n\.)$", "", horse_name).strip()
-    horse_name = _clean_dash(horse_name)
+        horse_name = _clean_horse_name(m.group(4))
+        if horse_name == "-":
+            continue
 
-    if horse_name == "-" or re.fullmatch(r"(?:[A-Z]{1,3}\.?\s*){1,4}", horse_name):
-        return None
+        seg_start = m.start()
+        seg_end = starts[idx + 1].start() if idx + 1 < len(starts) else len(flat)
+        segment = flat[seg_start:seg_end]
 
-    tail = _clean_dash(m.group(3))
+        jockey = _extract_jockey(segment)
+        perf_m = re.search(r"\b(\d+j(?:\s+[0-9A-Za-z\(\)]+)*)", segment)
+        last_6_races = _clean_dash(perf_m.group(1)) if perf_m else "-"
 
-    # استخراج الفارس (يدعم J. Hondier، JF. Rambur، Mme ...، إلخ)
-    j_match = re.search(
-        r"\b((?:Mme\.?\s+|M\.?\s+)?[A-ZÀ-ÖØ-öø-ÿ]{1,4}\.?\s+[A-ZÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'\-]*(?:\s+[A-ZÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'\-]*)?)(?=\s+\d{2}(?:,\d+)?\b|\s+~|\s*$)",
-        tail,
-    )
-    jockey = _clean_dash(j_match.group(1)) if j_match else "-"
+        comment_parts: list[str] = []
+        if jockey != "-":
+            comment_parts.append(f"J: {jockey}")
+        if last_6_races != "-":
+            comment_parts.append(f"Perf: {last_6_races}")
+        comment = " | ".join(comment_parts) if comment_parts else "-"
 
-    # استخراج سجل الأداء إذا بدأ بـ <رقم>j ، وإلا يبقى "-"
-    perf_match = re.search(r"\b(\d+j(?:\s+[0-9A-Za-z\(\)]+)*)$", tail)
-    last_6_races = _clean_dash(perf_match.group(1)) if perf_match else "-"
+        seen_nums.add(h_num)
+        horses.append(
+            {
+                "horse_num": h_num,
+                "num": h_num,
+                "horse": horse_name,
+                "pds": "-",
+                "jockey": jockey,
+                "jh": "-",
+                "rest_days": "-",
+                "arr_prt": "-",
+                "last_6_races": last_6_races,
+                "last_600m": "-",
+                "last_400m": "-",
+                "last_200m": "-",
+                "avg_speed": "-",
+                "avg_earnings": "-",
+                "avg_200m_6r": "-",
+                "last_race_comment": comment,
+                "distance": distance,
+                "positions_history": [],
+                "history": [],
+            }
+        )
 
-    comment_parts = []
-    if jockey != "-":
-        comment_parts.append(f"J: {jockey}")
-    if last_6_races != "-":
-        comment_parts.append(f"Perf: {last_6_races}")
-    comment = " | ".join(comment_parts) if comment_parts else "-"
-
-    return {
-        "horse_num": h_num,
-        "num": h_num,
-        "horse": horse_name,
-        "pds": "-",
-        "jockey": jockey,
-        "jh": "-",
-        "rest_days": "-",
-        "arr_prt": "-",
-        "last_6_races": last_6_races,
-        "last_600m": "-",
-        "last_400m": "-",
-        "last_200m": "-",
-        "avg_speed": "-",
-        "avg_earnings": "-",
-        "avg_200m_6r": "-",
-        "last_race_comment": comment,
-        "distance": distance,
-        "positions_history": [],
-        "history": [],
-    }
+    return horses
