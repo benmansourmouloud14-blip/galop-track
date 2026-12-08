@@ -123,16 +123,36 @@ def extract_text_from_pdf(pdf_path: Path) -> str:
     return "\n".join(parts)
 
 
+def is_valid_horse_name(name: str) -> bool:
+    s = name.strip()
+    if not s or len(s) < 2:
+        return False
+    # رفض الأسماء التي هي مجرد أرقام أو كسور/أوزان
+    if re.fullmatch(r"[\d\s,\.\-\+/]+", s):
+        return False
+    # يجب أن تحتوي على أحرف أبجدية واضحة
+    letters_only = re.sub(r"[^A-Za-zÀ-ÖØ-öø-ÿ]", "", s)
+    return len(letters_only) >= 2
+
+
 def parse_horse_line(line: str, distance: str):
-    # مثال: 1 Ecurie Zingaro 1 WILD FUN FRh J. Hondier 70 67 58 H b. 4 ...
-    m = re.match(r"^\d{1,2}\s+.+?\s+(\d{1,2})\s+([A-ZÀ-ÖØ-öø-ÿ0-9'\-\.\(\)\s]+?)(?:\s+(?:" + "|".join(re.escape(j) for j in KNOWN_JOCKEYS) + r")|\s+\d{2}(?:,\d)?\s)", line)
+    jockey_pattern = "|".join(re.escape(j) for j in KNOWN_JOCKEYS)
+    m = re.match(
+        rf"^\d{{1,2}}\s+.+?\s+(\d{{1,2}})\s+([A-ZÀ-ÖØ-öø-ÿ][A-ZÀ-ÖØ-öø-ÿ0-9'\-\.\(\)\s]+?)(?:\s+(?:{jockey_pattern})|\s+\d{{2}}(?:,\d)?\s)",
+        line,
+    )
     if not m:
         return None
 
     h_num = clean_or_dash(m.group(1))
     raw_horse = re.sub(r"\s+", " ", m.group(2)).strip()
-    # إزالة لاحقة الجنس/الخصاء الملاصقة لاسم الحصان إن وجدت مثل FRh أو (AQ)gh
-    horse_name = clean_or_dash(re.sub(r"\s*\([^)]*\)\s*[a-z]{1,3}$|\s+[A-Z]{1,2}[a-z]{1,2}$", "", raw_horse).strip() or raw_horse)
+
+    # إزالة لاحقة مثل (AQ)gh أو FRh فقط إذا كانت متصلة بنهاية الاسم
+    cleaned_horse = re.sub(r"\s*\([^)]*\)\s*[a-z]{1,3}$|\s+[A-Z]{1,2}[a-z]{1,2}$", "", raw_horse).strip()
+    horse_name = cleaned_horse if is_valid_horse_name(cleaned_horse) else raw_horse
+
+    if not is_valid_horse_name(horse_name):
+        return None
 
     jockey = "-"
     for j in KNOWN_JOCKEYS:
@@ -140,7 +160,6 @@ def parse_horse_line(line: str, distance: str):
             jockey = j
             break
 
-    # استخراج الأداء الأخير في نهاية السطر إن وجد (مثل 76j 6s 2s 5s 2s 2h)
     perf_match = re.search(r"\b(\d{1,3}j(?:\s+(?:\(\d{2}\)\s*)?[0-9A-Za-z]+)+)\s*$", line)
     perf_str = perf_match.group(1).strip() if perf_match else "-"
 
@@ -154,7 +173,7 @@ def parse_horse_line(line: str, distance: str):
     return {
         "horse_num": h_num,
         "num": h_num,
-        "horse": horse_name,
+        "horse": clean_or_dash(horse_name),
         "pds": "-",
         "jockey": jockey,
         "jh": "-",
