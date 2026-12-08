@@ -7,6 +7,15 @@ CANDIDATE_DIRS = [Path("Pdf_input"), Path("pdf_input"), Path("PDF_INPUT")]
 RACE_INPUT_FILE = Path("race_input.json")
 OUTPUT_FILE = Path("races.json")
 
+KNOWN_JOCKEYS = [
+    "J. Hondier", "T. Dumouch", "L. Beaubois", "C. Lefèbvre", "C. Lefebvre",
+    "L. Philipperon", "J. Phelippe", "Mme L. Neprasova", "N. Ferreira",
+    "G. Sanchez", "B. Marchand", "T. Beaurain", "E. Puillet-Roda",
+    "A. Pollioni", "D. Ubeda", "A. Gautron", "A. Chesneau", "J. Majorcryk",
+    "G. Champier", "M. Grandin", "C. Lecoeuvre", "S. Pasquier", "A. Vilchien",
+    "A. Crastus"
+]
+
 
 def clean_or_dash(val):
     if val is None:
@@ -20,6 +29,14 @@ def find_input_dir() -> Path:
         if d.exists() and d.is_dir():
             return d
     return CANDIDATE_DIRS[0]
+
+
+def horse_num_sort_key(horse_obj: dict):
+    raw_num = str(horse_obj.get("horse_num") or horse_obj.get("num") or "").strip()
+    m = re.search(r"\d+", raw_num)
+    if m:
+        return (0, int(m.group(0)), raw_num)
+    return (1, 999999, raw_num)
 
 
 def normalize_race_input_file(path: Path) -> list:
@@ -91,6 +108,8 @@ def normalize_race_input_file(path: Path) -> list:
             "history": history_items,
         })
 
+    horses.sort(key=horse_num_sort_key)
+
     return [{
         "track": track,
         "reunion": "R1",
@@ -114,9 +133,92 @@ def extract_text_from_pdf(pdf_path: Path) -> str:
     return "\n".join(parts)
 
 
-def parse_race_from_pdf(pdf_path: Path) -> dict:
+def is_valid_horse_name(name: str) -> bool:
+    s = name.strip()
+    if not s or len(s) < 2:
+        return False
+    if re.fullmatch(r"[\d\s,\.\-\+/]+", s):
+        return False
+    letters_only = re.sub(r"[^A-Za-zÀ-ÖØ-öø-ÿ]", "", s)
+    return len(letters_only) >= 2
+
+
+def clean_horse_suffix(raw_horse: str) -> str:
+    s = re.sub(r"\s+", " ", raw_horse).strip()
+    s = re.sub(r"\s*\((?:AQ|IRE|GB|GER|JPN|POL|SWI|FR)\)(?:[a-z]{1,3})?$", "", s, flags=re.IGNORECASE).strip()
+    s = re.sub(r"\s+(?:FRh|FRg|FR)$", "", s).strip()
+    return s
+
+
+def parse_horse_line(line: str, distance: str):
+    jockey_pattern = "|".join(re.escape(j) for j in KNOWN_JOCKEYS)
+    m = re.match(
+        rf"^\d{{1,2}}\s+.+?\s+(\d{{1,2}})\s+([A-ZÀ-ÖØ-öø-ÿ][A-ZÀ-ÖØ-öø-ÿ0-9'\-\.\(\)\s]+?)(?:\s+(?:{jockey_pattern})|\s+\d{{2}}(?:,\d)?\s)",
+        line,
+    )
+    if not m:
+        return None
+
+    h_num = clean_or_dash(m.group(1))
+    horse_name = clean_horse_suffix(m.group(2))
+
+    if not is_valid_horse_name(horse_name):
+        return None
+
+    jockey = "-"
+    for j in KNOWN_JOCKEYS:
+        if re.search(r"\b" + re.escape(j) + r"\b", line):
+            jockey = j
+            break
+
+    perf_match = re.search(r"\b(\d{1,3}j(?:\s+(?:\(\d{2}\)\s*)?[0-9A-Za-z]+)+)\s*$", line)
+    perf_str = perf_match.group(1).strip() if perf_match else "-"
+
+    comment_parts = []
+    if jockey != "-":
+        comment_parts.append(f"J: {jockey}")
+    if perf_str != "-":
+        comment_parts.append(f"Perf: {perf_str}")
+    comment_str = " | ".join(comment_parts) if comment_parts else "-"
+
+    return {
+        "horse_num": h_num,
+        "num": h_num,
+        "horse": clean_or_dash(horse_name),
+        "pds": "-",
+        "jockey": jockey,
+        "jh": "-",
+        "rest_days": "-",
+        "arr_prt": "-",
+        "last_6_races": perf_str,
+        "last_600m": "-",
+        "last_400m": "-",
+        "last_200m": "-",
+        "avg_speed": "-",
+        "avg_earnings": "-",
+        "avg_200m_6r": "-",
+        "last_race_comment": comment_str,
+        "distance": distance,
+        "positions_history": [],
+        "history": [],
+    }
+
+
+def detect_track(lines: list) -> str:
+    for ln in lines[:15]:
+        m_track = re.search(
+            r"\b(PARISLONGCHAMP|PARIS-LONGCHAMP|CHANTILLY|SAINT-CLOUD|DEAUVILLE|FONTAINEBLEAU|MAISON-LAFFITTE|COMPIEGNE|COMPIÈGNE|LYON-PARILLY|LYON LA SOIE|TOULOUSE|BORDEAUX|MARSEILLE-BORELY|CAGNES-SUR-MER|ANGERS|NANTES|STRASBOURG|VICHY|CLAIREFONTAINE|ARGENTAN|KHEMISSET|ANFA|MEKNES|SETTAT)\b",
+            ln,
+            re.IGNORECASE,
+        )
+        if m_track:
+            return m_track.group(1).upper()
+    return "-"
+
+
+def parse_races_from_pdf(pdf_path: Path) -> list:
     raw_text = extract_text_from_pdf(pdf_path)
-    lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
+    lines = [re.sub(r"\s+", " ", ln).strip() for ln in raw_text.splitlines() if ln.strip()]
     joined = "\n".join(lines)
 
     date_match = re.search(
@@ -126,62 +228,53 @@ def parse_race_from_pdf(pdf_path: Path) -> dict:
     )
     race_date = clean_or_dash(date_match.group(1) if date_match else None)
 
-    dist_match = re.search(r"\b(\d{3,4})\s*m\b", joined, re.IGNORECASE)
-    distance = clean_or_dash(f"{dist_match.group(1)}m" if dist_match else None)
-
     reunion_match = re.search(r"\b(R\d{1,2})\b", joined, re.IGNORECASE)
-    course_match = re.search(r"\b(C\d{1,2})\b", joined, re.IGNORECASE)
     reunion = clean_or_dash(reunion_match.group(1).upper() if reunion_match else "R1")
-    race_code = clean_or_dash(course_match.group(1).upper() if course_match else pdf_path.stem.upper())
+    track = detect_track(lines)
 
-    track = "-"
-    for ln in lines[:8]:
-        m_track = re.search(
-            r"\b(PARISLONGCHAMP|CHANTILLY|SAINT-CLOUD|DEAUVILLE|FONTAINEBLEAU|MAISON-LAFFITTE|COMPIEGNE|COMPIÈGNE|LYON-PARILLY|LYON LA SOIE|TOULOUSE|BORDEAUX|MARSEILLE-BORELY|CAGNES-SUR-MER|ANGERS|NANTES|STRASBOURG|VICHY|CLAIREFONTAINE|ARGENTAN|KHEMISSET|ANFA|MEKNES|SETTAT)\b",
-            ln,
-            re.IGNORECASE,
-        )
-        if m_track:
-            track = m_track.group(1).upper()
-            break
+    course_starts = [
+        m.start()
+        for m in re.finditer(r"\b\d{1,2}e\s+Course\b[^\n]*", joined, re.IGNORECASE)
+    ]
 
-    horses = []
-    for ln in lines:
-        m_horse = re.match(r"^#?(\d{1,2})\s+([A-ZÀ-ÖØ-öø-ÿ][A-ZÀ-ÖØ-öø-ÿ0-9\s'\-\.]{1,35})$", ln)
-        if m_horse:
-            h_num = clean_or_dash(m_horse.group(1))
-            h_name = clean_or_dash(m_horse.group(2))
-            horses.append({
-                "horse_num": h_num,
-                "num": h_num,
-                "horse": h_name,
-                "pds": "-",
-                "jockey": "-",
-                "jh": "-",
-                "rest_days": "-",
-                "arr_prt": "-",
-                "last_6_races": "-",
-                "last_600m": "-",
-                "last_400m": "-",
-                "last_200m": "-",
-                "avg_speed": "-",
-                "avg_earnings": "-",
-                "avg_200m_6r": "-",
-                "last_race_comment": "-",
-                "distance": distance,
-                "positions_history": [],
-                "history": [],
-            })
+    blocks = []
+    if len(course_starts) >= 2:
+        for idx, start_pos in enumerate(course_starts):
+            end_pos = course_starts[idx + 1] if idx + 1 < len(course_starts) else len(joined)
+            blocks.append(joined[start_pos:end_pos])
+    else:
+        blocks.append(joined)
 
-    return {
-        "track": track,
-        "reunion": reunion,
-        "race_code": race_code,
-        "date": race_date,
-        "distance": distance,
-        "source_pdf": pdf_path.name,
-        "horses": horses,
-    }
+    extracted_races = []
+    for idx, block in enumerate(blocks, start=1):
+        b_lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
+        header_line = b_lines[0] if b_lines else pdf_path.stem.upper()
+
+        dist_match = re.search(r"Dist\.\s*(\d[\d\s]{2,5})\s*m|\b(\d[\d\s]{2,5})\s*m\b", block, re.IGNORECASE)
+        raw_dist = (dist_match.group(1) or dist_match.group(2)).replace(" ", "") if dist_match else None
+        distance = clean_or_dash(f"{raw_dist}m" if raw_dist else None)
+
+        horses = []
+        seen_nums = set()
+        for ln in b_lines:
+            h_obj = parse_horse_line(ln, distance)
+            if h_obj and h_obj["horse_num"] not in seen_nums:
+                seen_nums.add(h_obj["horse_num"])
+                horses.append(h_obj)
+
+        horses.sort(key=horse_num_sort_key)
+
+        extracted_races.append({
+            "track": track,
+            "reunion": reunion,
+            "race_code": clean_or_dash(header_line if len(course_starts) >= 1 else pdf_path.stem.upper()),
+            "date": race_date,
+            "distance": distance,
+            "source_pdf": pdf_path.name,
+            "horses": horses,
+        })
+
+    return extracted_races
 
 
 def main():
@@ -200,7 +293,7 @@ def main():
         )
         for pdf_file in pdf_files:
             try:
-                races.append(parse_race_from_pdf(pdf_file))
+                races.extend(parse_races_from_pdf(pdf_file))
             except Exception:
                 races.append({
                     "track": "-",
@@ -211,6 +304,10 @@ def main():
                     "source_pdf": pdf_file.name,
                     "horses": [],
                 })
+
+    for race in races:
+        if isinstance(race.get("horses"), list):
+            race["horses"].sort(key=horse_num_sort_key)
 
     payload = {"races": races}
     OUTPUT_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
