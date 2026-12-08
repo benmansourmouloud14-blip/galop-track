@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الجدول الموحد للخيول — T4 / T5 / ARR</title>
+  <title>الجدول الموحد للخيول — فرز مباشر</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -16,8 +16,6 @@
       --accent: #38bdf8;
       --ok: #34d399;
       --warn: #fbbf24;
-      --focus-bg: rgba(56, 189, 248, 0.14);
-      --focus-border: rgba(56, 189, 248, 0.45);
       --gold: #fbbf24;
       --silver: #cbd5e1;
       --bronze: #f59e0b;
@@ -36,7 +34,7 @@
     }
 
     .app {
-      max-width: 1320px;
+      max-width: 1280px;
       margin: 0 auto;
     }
 
@@ -132,12 +130,6 @@
       border-color: #10b981;
     }
 
-    .btn.focus-btn.active {
-      background: rgba(56, 189, 248, 0.22);
-      color: #7dd3fc;
-      border-color: var(--accent);
-    }
-
     .btn.small {
       padding: 4px 8px;
       font-size: 11px;
@@ -179,17 +171,6 @@
 
     th:hover { color: var(--accent); }
 
-    .t45-col {
-      font-weight: 700;
-      color: #bae6fd;
-    }
-
-    .focus-mode .t45-col {
-      background: var(--focus-bg);
-      color: #7dd3fc;
-      box-shadow: inset 0 0 0 1px var(--focus-border);
-    }
-
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255, 255, 255, 0.02); }
 
@@ -200,7 +181,7 @@
 
     .races-box-panel {
       width: 100%;
-      min-width: 310px;
+      min-width: 300px;
       border: 1px solid #334155;
       border-radius: 8px;
       background: #0d1526;
@@ -291,7 +272,7 @@
   <div class="app">
     <div class="card" id="importerCard">
       <div class="top-bar">
-        <h1>الجدول الموحد للخيول — T4 / T5 / ARR</h1>
+        <h1>الجدول الموحد للخيول — فرز مباشر</h1>
         <div class="meta" id="horsesCountMeta">0 حصان في الجدول الموحد</div>
       </div>
 
@@ -300,29 +281,25 @@
         <input type="text" id="searchInput" class="input" placeholder="بحث باسم الحصان أو الجوكي أو الرقم..." />
       </div>
 
-      <textarea id="pasteDataArea" class="textarea" placeholder="اختر ملف PDF أو أكثر (الصفحة الأولى لكل ملف) أو الصق بيانات الخيول..."></textarea>
+      <textarea id="pasteDataArea" class="textarea" placeholder="اختر أكثر من 8 ملفات PDF دفعة واحدة (يقرأ الصفحة الأولى من كل ملف ويفرز تلقائياً) أو الصق البيانات..."></textarea>
 
       <div class="btn-row" style="margin-top: 8px;">
-        <button type="button" id="applyPastedBtn" class="btn primary">إضافة الخيول إلى الجدول الموحد</button>
-        <button type="button" id="focusT45Btn" class="btn focus-btn active">تركيز T4 / T5: مفعل</button>
+        <button type="button" id="applyPastedBtn" class="btn primary">إضافة وفرز في الجدول الموحد</button>
         <button type="button" id="saveTableBtn" class="btn save">حفظ الجدول الموحد</button>
         <button type="button" id="clearPasteBtn" class="btn">مسح النص</button>
         <button type="button" id="clearTableBtn" class="btn">تفريغ الجدول</button>
       </div>
-      <div class="status-msg" id="importStatus">جاهز لإفراز T4 و T5 و ARR بدقة بدون أي تخمين أو أخطاء.</div>
+      <div class="status-msg" id="importStatus">جاهز لاستقبال أكثر من 8 ملفات PDF دفعة واحدة وفرز الخيول تلقائياً.</div>
     </div>
 
     <div class="card">
       <div class="table-wrap" id="tableWrap">
-        <table id="unifiedTable" class="focus-mode">
+        <table id="unifiedTable">
           <thead>
             <tr>
               <th data-key="partant">N°</th>
               <th data-key="cheval">CHEVAL</th>
-              <th data-key="t4" class="t45-col">T4</th>
-              <th data-key="t5" class="t45-col">T5</th>
               <th data-key="arrivee">ARR</th>
-              <th data-key="rapide_200m">200mRap</th>
               <th data-key="sec_200_arr">200-ARR</th>
               <th data-key="derniers_600m">Der600m</th>
               <th data-key="vitesse_max">VMax</th>
@@ -336,7 +313,7 @@
         </table>
       </div>
       <div class="note">
-        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. الترتيب: <strong>T4</strong> ثم <strong>T5</strong> ثم <strong>ARR</strong>.
+        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. يتم الفرز تلقائياً حسب <strong>ARR</strong> عند إضافة الملفات.
       </div>
     </div>
   </div>
@@ -346,7 +323,7 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const UNIFIED_HORSES_KEY = "galop_unified_horses_v3";
+    const UNIFIED_HORSES_KEY = "galop_unified_horses_v4";
 
     function loadUnifiedHorses() {
       try {
@@ -369,17 +346,14 @@
     let searchQuery = "";
     let sortKey = null;
     let sortAsc = true;
-    let focusT45 = true;
     const unlockedHorses = new Set();
 
     const countMetaEl = document.getElementById("horsesCountMeta");
-    const unifiedTableEl = document.getElementById("unifiedTable");
     const bodyEl = document.getElementById("runnersBody");
     const searchEl = document.getElementById("searchInput");
     const fileUploadInput = document.getElementById("fileUploadInput");
     const pasteDataArea = document.getElementById("pasteDataArea");
     const applyPastedBtn = document.getElementById("applyPastedBtn");
-    const focusT45Btn = document.getElementById("focusT45Btn");
     const saveTableBtn = document.getElementById("saveTableBtn");
     const clearPasteBtn = document.getElementById("clearPasteBtn");
     const clearTableBtn = document.getElementById("clearTableBtn");
@@ -412,16 +386,19 @@
       return NOISE_KEYWORDS.some(k => s.includes(k));
     }
 
-    function extractHorseNameOnly(rawHorseValue) {
+    function formatShortHorseName(rawHorseValue) {
       if (!rawHorseValue || rawHorseValue === "-" || isNoiseRow(rawHorseValue)) return "-";
-      const clean = String(rawHorseValue).replace(/^-+/, "").trim();
-      const parts = clean.split("|").map(p => p.trim()).filter(Boolean);
-      return parts.length > 0 ? parts[0] : "-";
+      let clean = String(rawHorseValue).replace(/^-+/, "").trim();
+      clean = clean.split("|")[0].trim();
+      clean = clean.replace(/\s*\([^)]*\)\s*/g, " ").trim();
+      clean = clean.replace(/\s+/g, " ").trim();
+      if (!clean || isNoiseRow(clean)) return "-";
+      return clean;
     }
 
     function sortHorsesDefault(list) {
       return [...(list || [])]
-        .filter(r => extractHorseNameOnly(r.cheval) !== "-")
+        .filter(r => formatShortHorseName(r.cheval) !== "-")
         .sort((a, b) => {
           const aArr = String(a.arrivee || "-").trim().toUpperCase();
           const bArr = String(b.arrivee || "-").trim().toUpperCase();
@@ -433,17 +410,14 @@
     }
 
     function upsertHorseIntoUnifiedTable(runner, raceLabel, silentSave = false) {
-      const cleanName = extractHorseNameOnly(runner.cheval);
-      if (!cleanName || cleanName === "-") return false;
+      const shortName = formatShortHorseName(runner.cheval);
+      if (!shortName || shortName === "-") return false;
 
-      const t4Val = runner.t4 && runner.t4 !== "-" ? String(runner.t4).trim() : "-";
-      const t5Val = runner.t5 && runner.t5 !== "-" ? String(runner.t5).trim() : "-";
       const arrVal = runner.arrivee && runner.arrivee !== "-" ? String(runner.arrivee).trim() : "-";
-
-      const summaryLine = `${raceLabel} | T4:${t4Val} | T5:${t5Val} | ARR:${arrVal} | 600m:${runner.derniers_600m || "-"} | VMax:${runner.vitesse_max || "-"} | Tps:${runner.temps_officiel || "-"} | J:${runner.jockey || "-"}`;
+      const summaryLine = `${raceLabel} | ARR:${arrVal} | 600m:${runner.derniers_600m || "-"} | VMax:${runner.vitesse_max || "-"} | Tps:${runner.temps_officiel || "-"} | J:${runner.jockey || "-"}`;
 
       const existingIdx = unifiedHorses.findIndex(
-        h => extractHorseNameOnly(h.cheval).toLowerCase() === cleanName.toLowerCase()
+        h => formatShortHorseName(h.cheval).toLowerCase() === shortName.toLowerCase()
       );
 
       if (existingIdx !== -1) {
@@ -455,11 +429,8 @@
 
         unifiedHorses[existingIdx] = {
           partant: runner.partant || prev.partant || "-",
-          cheval: cleanName,
-          t4: t4Val,
-          t5: t5Val,
+          cheval: shortName,
           arrivee: arrVal,
-          rapide_200m: runner.rapide_200m || "-",
           sec_200_arr: runner.sec_200_arr || "-",
           derniers_600m: runner.derniers_600m || "-",
           vitesse_max: runner.vitesse_max || "-",
@@ -470,11 +441,8 @@
       } else {
         unifiedHorses.push({
           partant: runner.partant || "-",
-          cheval: cleanName,
-          t4: t4Val,
-          t5: t5Val,
+          cheval: shortName,
           arrivee: arrVal,
-          rapide_200m: runner.rapide_200m || "-",
           sec_200_arr: runner.sec_200_arr || "-",
           derniers_600m: runner.derniers_600m || "-",
           vitesse_max: runner.vitesse_max || "-",
@@ -490,7 +458,7 @@
 
     function removeHorseFromUnified(horseName) {
       unifiedHorses = unifiedHorses.filter(
-        h => extractHorseNameOnly(h.cheval).toLowerCase() !== horseName.toLowerCase()
+        h => formatShortHorseName(h.cheval).toLowerCase() !== horseName.toLowerCase()
       );
       saveUnifiedHorses();
       renderUnifiedTable();
@@ -498,7 +466,7 @@
     }
 
     function renderRacesBox(horseObj) {
-      const key = extractHorseNameOnly(horseObj.cheval).toLowerCase();
+      const key = formatShortHorseName(horseObj.cheval).toLowerCase();
       const lines = Array.isArray(horseObj.history) && horseObj.history.length ? horseObj.history : ["-"];
       const isUnlocked = unlockedHorses.has(key);
       const arrow = isUnlocked ? "▲" : "▼";
@@ -529,21 +497,18 @@
     }
 
     function renderUnifiedTable() {
-      unifiedTableEl.classList.toggle("focus-mode", focusT45);
-      focusT45Btn.classList.toggle("active", focusT45);
-      focusT45Btn.textContent = focusT45 ? "تركيز T4 / T5: مفعل" : "تركيز T4 / T5: متوقف";
-
+      unifiedHorses = sortHorsesDefault(unifiedHorses);
       countMetaEl.textContent = `${unifiedHorses.length} حصان في الجدول الموحد`;
 
       if (!unifiedHorses.length) {
-        bodyEl.innerHTML = `<tr><td colspan="13" style="text-align:center; color:var(--muted); padding:18px;">الجدول الموحد فارغ حالياً. اختر ملف PDF أو أكثر لإضافة الخيول.</td></tr>`;
+        bodyEl.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:18px;">الجدول الموحد فارغ حالياً. اختر أكثر من 8 ملفات PDF أو أكثر لإضافة وفرز الخيول.</td></tr>`;
         return;
       }
 
       const q = searchQuery.trim().toLowerCase();
-      let list = sortHorsesDefault(unifiedHorses).filter(r => {
+      let list = unifiedHorses.filter(r => {
         if (!q) return true;
-        const hName = extractHorseNameOnly(r.cheval).toLowerCase();
+        const hName = formatShortHorseName(r.cheval).toLowerCase();
         return (
           hName.includes(q) ||
           String(r.jockey || "").toLowerCase().includes(q) ||
@@ -553,8 +518,8 @@
 
       if (sortKey) {
         list = [...list].sort((a, b) => {
-          const av = sortKey === "cheval" ? parseComparable(extractHorseNameOnly(a.cheval)) : parseComparable(a[sortKey]);
-          const bv = sortKey === "cheval" ? parseComparable(extractHorseNameOnly(b.cheval)) : parseComparable(b[sortKey]);
+          const av = sortKey === "cheval" ? parseComparable(formatShortHorseName(a.cheval)) : parseComparable(a[sortKey]);
+          const bv = sortKey === "cheval" ? parseComparable(formatShortHorseName(b.cheval)) : parseComparable(b[sortKey]);
           if (av === null && bv === null) return 0;
           if (av === null) return 1;
           if (bv === null) return -1;
@@ -568,16 +533,13 @@
       bodyEl.innerHTML = "";
       list.forEach(r => {
         const tr = document.createElement("tr");
-        const horseName = extractHorseNameOnly(r.cheval);
+        const horseName = formatShortHorseName(r.cheval);
         const arrClass = r.arrivee === "1" ? "pos-1" : r.arrivee === "2" ? "pos-2" : r.arrivee === "3" ? "pos-3" : "";
 
         tr.innerHTML = `
           <td>${r.partant || "-"}</td>
           <td class="horse-name-only">${horseName}</td>
-          <td class="t45-col">${r.t4 || "-"}</td>
-          <td class="t45-col">${r.t5 || "-"}</td>
           <td class="${arrClass}">${r.arrivee || "-"}</td>
-          <td>${r.rapide_200m || "-"}</td>
           <td>${r.sec_200_arr || "-"}</td>
           <td>${r.derniers_600m || "-"}</td>
           <td>${r.vitesse_max || "-"}</td>
@@ -590,17 +552,6 @@
         `;
         bodyEl.appendChild(tr);
       });
-    }
-
-    function extractPositionsFromLine(rest) {
-      // استخراج أرقام المراكز/الأماكن الصريحة الملاصقة لتوقيتات المقاطع مثل: 00:58.53 9
-      const pairedMatches = [...rest.matchAll(/\b00:\d{2}\.\d{2}\s+(\d{1,2})\b/g)];
-      const positions = pairedMatches.map(m => m[1]);
-
-      // إذا وردت أرقام أماكن صريحة في السطر (ترتيب T4 ثم T5) نأخذها كما هي بدون أي تخمين
-      const t4Pos = positions.length >= 2 ? positions[positions.length - 2] : "-";
-      const t5Pos = positions.length >= 1 ? positions[positions.length - 1] : "-";
-      return { t4Pos, t5Pos };
     }
 
     function parseHorsesFromFirstPageText(rawPdfText) {
@@ -626,8 +577,8 @@
         if (!runnerMatch) continue;
 
         const partant = runnerMatch[1];
-        const cheval = runnerMatch[2].trim();
-        if (isNoiseRow(cheval) || cheval.length < 2) continue;
+        const cheval = formatShortHorseName(runnerMatch[2]);
+        if (!cheval || cheval === "-" || cheval.length < 2) continue;
 
         const rest = line.slice(runnerMatch[0].length).trim();
         const isNP = /\bNON PARTANT\b|\bNP\b/i.test(rest);
@@ -643,19 +594,13 @@
         const sec200_arr = secTimes.length >= 2 ? secTimes[secTimes.length - 2] : "-";
         const der600m = secTimes.length >= 1 ? secTimes[secTimes.length - 1] : "-";
 
-        // إفراز أماكن الجري T4 ثم T5 بدقة دون تخمين
-        const { t4Pos, t5Pos } = extractPositionsFromLine(rest);
-
         runners.push({
           partant,
           cheval,
           jockey,
-          t4: t4Pos,
-          t5: t5Pos,
           arrivee,
-          rapide_200m: "-",
-          sec_200_arr: sec200_arr,
-          derniers_600m: der600m,
+          sec_200_arr,
+          derniers_600m,
           vitesse_max: vmax,
           temps_officiel: officialTime
         });
@@ -683,9 +628,10 @@
           list.forEach(item => {
             if (upsertHorseIntoUnifiedTable(item, item._label || "JSON", true)) count += 1;
           });
+          unifiedHorses = sortHorsesDefault(unifiedHorses);
           saveUnifiedHorses();
           renderUnifiedTable();
-          setStatus(`${statusPrefix}تمت إضافة/تحديث ${count} حصان في الجدول الموحد.`);
+          setStatus(`${statusPrefix}تمت إضافة وفرز ${count} حصان في الجدول الموحد.`);
           return count;
         }
       } catch (e) {}
@@ -696,9 +642,10 @@
         runners.forEach(r => {
           if (upsertHorseIntoUnifiedTable(r, raceLabel, true)) count += 1;
         });
+        unifiedHorses = sortHorsesDefault(unifiedHorses);
         saveUnifiedHorses();
         renderUnifiedTable();
-        setStatus(`${statusPrefix}تمت إضافة/تحديث ${count} حصان (${raceLabel}) مع T4 / T5 / ARR في الجدول الموحد.`);
+        setStatus(`${statusPrefix}تمت إضافة وفرز ${count} حصان (${raceLabel}) في الجدول الموحد.`);
         return count;
       }
 
@@ -761,24 +708,22 @@
       };
     });
 
-    focusT45Btn.addEventListener("click", () => {
-      focusT45 = !focusT45;
-      renderUnifiedTable();
-    });
-
     searchEl.addEventListener("input", e => {
       searchQuery = e.target.value;
       renderUnifiedTable();
     });
 
     applyPastedBtn.addEventListener("click", () => {
+      sortKey = null;
+      sortAsc = true;
       ingestIntoUnifiedTable(pasteDataArea.value);
     });
 
     saveTableBtn.addEventListener("click", () => {
+      unifiedHorses = sortHorsesDefault(unifiedHorses);
       saveUnifiedHorses();
       renderUnifiedTable();
-      setStatus(`تم حفظ الجدول الموحد (${unifiedHorses.length} حصان) بنجاح.`);
+      setStatus(`تم حفظ وفرز الجدول الموحد (${unifiedHorses.length} حصان) بنجاح.`);
     });
 
     clearPasteBtn.addEventListener("click", () => {
@@ -799,13 +744,16 @@
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
 
+      sortKey = null;
+      sortAsc = true;
+
       let totalHorsesAdded = 0;
       let processedFiles = 0;
       const combinedPreviews = [];
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        setStatus(`جاري قراءة الملف (${i + 1} من ${files.length}): ${file.name} — الصفحة الأولى فقط...`);
+        setStatus(`جاري قراءة وفرز الملف (${i + 1} من ${files.length}): ${file.name}...`);
 
         try {
           let text = "";
@@ -827,9 +775,10 @@
       }
 
       pasteDataArea.value = combinedPreviews.join("\n\n");
+      unifiedHorses = sortHorsesDefault(unifiedHorses);
       saveUnifiedHorses();
       renderUnifiedTable();
-      setStatus(`اكتملت معالجة ${processedFiles} من أصل ${files.length} ملف (إجمالي الخيول المضافة/المحدثة: ${totalHorsesAdded}).`);
+      setStatus(`اكتملت قراءة وفرز ${processedFiles} من أصل ${files.length} ملف (إجمالي الخيول في الجدول: ${unifiedHorses.length}).`);
     });
 
     renderUnifiedTable();
