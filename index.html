@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEAUVILLE — سجل الخيول وتتبع السباقات (PDF + JSON)</title>
+  <title>DEAUVILLE — جدول التتبع وسجل السباقات</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -35,7 +35,7 @@
     }
 
     .app {
-      max-width: 1220px;
+      max-width: 1280px;
       margin: 0 auto;
     }
 
@@ -95,7 +95,7 @@
     }
 
     .textarea {
-      min-height: 90px;
+      min-height: 82px;
       font-family: monospace;
       font-size: 12px;
       resize: vertical;
@@ -211,16 +211,20 @@
     }
 
     th, td {
-      padding: 8px 10px;
+      padding: 8px 9px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
+      white-space: nowrap;
+    }
+
+    td.races-cell {
+      white-space: normal;
     }
 
     th {
       background: var(--panel-2);
       color: var(--muted);
       font-weight: 700;
-      white-space: nowrap;
       cursor: pointer;
       user-select: none;
     }
@@ -232,9 +236,7 @@
 
     .horse-name-only {
       font-weight: 700;
-      white-space: nowrap;
       color: var(--text);
-      padding-inline-end: 8px;
     }
 
     .races-box-panel {
@@ -338,13 +340,13 @@
   <div class="app">
     <div class="card">
       <div class="top-bar">
-        <h1>DEAUVILLE — إحصاءات التتبع وسجل السباقات</h1>
+        <h1>DEAUVILLE — جدول التتبع وسجل السباقات</h1>
         <div class="meta" id="meetingMeta"></div>
       </div>
 
       <div class="controls-grid">
         <input type="text" id="searchInput" class="input" placeholder="بحث باسم الحصان أو الجوكي أو الرقم..." />
-        <input type="text" id="compareInput" class="input" placeholder="إضافة خيول للمقارنة (مثال: CALAS, HIGHBARI)..." />
+        <input type="text" id="compareInput" class="input" placeholder="إضافة خيول للمقارنة (مثال: KIEVSKY, NEYSHAPUR)..." />
       </div>
 
       <div class="btn-row" style="margin-bottom: 10px;">
@@ -362,19 +364,19 @@
     </div>
 
     <div class="card" id="importerCard">
-      <h2>إضافة سباق مباشرة (يدعم PDF و TXT و JSON و CSV)</h2>
+      <h2>إضافة سباق من الصفحة الأولى لملف PDF (أو لصق/JSON)</h2>
       <div class="controls-grid">
-        <input type="text" id="newRaceCode" class="input" placeholder="رمز السباق (اختياري لـ PDF — مثال: C9)" />
-        <input type="text" id="newRaceTitle" class="input" placeholder="عنوان السباق (اختياري لـ PDF)" />
-        <input type="number" id="newRaceDist" class="input" placeholder="المسافة بالمتر (اختياري — مثال: 1600)" />
+        <input type="text" id="newRaceCode" class="input" placeholder="رمز السباق (يُلتقط تلقائياً من PDF مثل C8)" />
+        <input type="text" id="newRaceTitle" class="input" placeholder="عنوان السباق (يُلتقط تلقائياً من PDF)" />
+        <input type="number" id="newRaceDist" class="input" placeholder="المسافة بالمتر (تُلتقط تلقائياً مثل 1900)" />
         <input type="file" id="fileUploadInput" class="input" accept=".pdf,.txt,.json,.csv,.tsv,application/pdf,text/*" />
       </div>
-      <textarea id="pasteDataArea" class="textarea" placeholder="اختر ملف PDF من الأعلى ليُقرأ ويُفرز تلقائياً هنا، أو الصق نص/JSON السباق مباشرة..."></textarea>
+      <textarea id="pasteDataArea" class="textarea" placeholder="يقرأ الصفحة الأولى فقط من ملف PDF ويستخرج جدول المشاركين دون صفحات المنحنيات..."></textarea>
       <div class="btn-row" style="margin-top: 8px;">
         <button type="button" id="applyPastedBtn" class="btn primary">تطبيق وإضافة إلى الجدول</button>
         <button type="button" id="clearPasteBtn" class="btn">مسح النص</button>
       </div>
-      <div class="status-msg" id="importStatus">جاهز لقراءة ملفات PDF أو TXT أو JSON مباشرة في المتصفح.</div>
+      <div class="status-msg" id="importStatus">جاهز لقراءة الصفحة الأولى من ملف PDF مباشرة في المتصفح.</div>
     </div>
 
     <div class="card">
@@ -384,17 +386,17 @@
           <thead>
             <tr>
               <th data-key="partant">N°</th>
-              <th data-key="corde">Cde</th>
               <th data-key="cheval">CHEVAL</th>
               <th>مقارنة</th>
               <th data-key="arrivee">Arr</th>
-              <th data-key="temps_officiel">TpsOf</th>
-              <th data-key="vitesse_max">VMax</th>
+              <th data-key="t5">T5</th>
+              <th data-key="t4">T4</th>
               <th data-key="rapide_200m">200mRap</th>
               <th data-key="sec_400_200">400-200</th>
               <th data-key="sec_200_arr">200-ARR</th>
               <th data-key="derniers_600m">Der600m</th>
-              <th data-key="parcouru_vs_1er">ParcVs1</th>
+              <th data-key="vitesse_max">VMax</th>
+              <th data-key="temps_officiel">TpsOf</th>
               <th data-key="jockey">Jockey</th>
               <th>RACES BOX</th>
             </tr>
@@ -403,7 +405,7 @@
         </table>
       </div>
       <div class="note">
-        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. يتم فرز المشاركين تلقائياً حسب الوصول (Arr) مع إبقاء NP في الأسفل.
+        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. يتم الاعتماد على الصفحة الأولى من ملف التتبع لتفادي تكرار صفحات المنحنيات.
       </div>
     </div>
   </div>
@@ -417,27 +419,16 @@
   },
   "races": [
     {
-      "code": "C1",
-      "title": "PRIX DES TERRES NOIRES",
-      "distance_m": 1600,
-      "redk_1er": "1'06\"08",
+      "code": "C8",
+      "title": "PRIX DE LA CROIX L'OIGNON",
+      "distance_m": 1900,
+      "redk_1er": "1'01\"79",
       "runners": [
-        {"partant": "1", "corde": "10", "cheval": "CALAS", "jockey": "M. GUYON", "arrivee": "1", "temps_officiel": "1'45\"73", "vitesse_max": "62,64", "rapide_200m": "00:12.19", "sec_400_200": "00:12.19", "sec_200_arr": "00:12.82", "derniers_600m": "00:37.45", "parcouru_vs_1er": "-"},
-        {"partant": "16", "corde": "8", "cheval": "HIGHBARI", "jockey": "P. REMOUE", "arrivee": "2", "temps_officiel": "1'45\"77", "vitesse_max": "63,25", "rapide_200m": "00:12.00", "sec_400_200": "00:12.00", "sec_200_arr": "00:12.85", "derniers_600m": "00:37.29", "parcouru_vs_1er": "9,85"},
-        {"partant": "4", "corde": "2", "cheval": "OLYMPIC MESSAGE", "jockey": "PC. BOUDOT", "arrivee": "3", "temps_officiel": "1'46\"20", "vitesse_max": "62,03", "rapide_200m": "00:12.34", "sec_400_200": "00:12.43", "sec_200_arr": "00:13.00", "derniers_600m": "00:38.01", "parcouru_vs_1er": "2,20"},
-        {"partant": "10", "corde": "15", "cheval": "GALORD", "jockey": "E. HARDOUIN", "arrivee": "4", "temps_officiel": "1'46\"24", "vitesse_max": "62,50", "rapide_200m": "00:12.09", "sec_400_200": "00:12.09", "sec_200_arr": "00:12.70", "derniers_600m": "00:37.18", "parcouru_vs_1er": "4,66"},
-        {"partant": "2", "corde": "5", "cheval": "PURPLE LION", "jockey": "H. BOUTIN", "arrivee": "5", "temps_officiel": "1'46\"38", "vitesse_max": "61,67", "rapide_200m": "00:12.14", "sec_400_200": "00:12.14", "sec_200_arr": "00:13.06", "derniers_600m": "00:37.59", "parcouru_vs_1er": "5,13"},
-        {"partant": "9", "corde": "13", "cheval": "HARPER", "jockey": "A. POUCHIN", "arrivee": "6", "temps_officiel": "-", "vitesse_max": "60,52", "rapide_200m": "00:12.34", "sec_400_200": "00:12.34", "sec_200_arr": "00:13.03", "derniers_600m": "00:38.07", "parcouru_vs_1er": "1,19"},
-        {"partant": "6", "corde": "12", "cheval": "MONTGAUDRY", "jockey": "S. PASQUIER", "arrivee": "7", "temps_officiel": "-", "vitesse_max": "62,50", "rapide_200m": "00:12.07", "sec_400_200": "00:12.07", "sec_200_arr": "00:13.35", "derniers_600m": "00:37.77", "parcouru_vs_1er": "7,81"},
-        {"partant": "7", "corde": "4", "cheval": "NO LIMIT DREAM", "jockey": "T. PICCONE", "arrivee": "8", "temps_officiel": "-", "vitesse_max": "62,35", "rapide_200m": "00:12.27", "sec_400_200": "00:12.46", "sec_200_arr": "00:13.35", "derniers_600m": "00:38.28", "parcouru_vs_1er": "-1,24"},
-        {"partant": "15", "corde": "3", "cheval": "GITANO", "jockey": "T. TRULLIER", "arrivee": "9", "temps_officiel": "-", "vitesse_max": "61,42", "rapide_200m": "00:12.29", "sec_400_200": "00:12.36", "sec_200_arr": "00:13.46", "derniers_600m": "00:38.26", "parcouru_vs_1er": "-1,17"},
-        {"partant": "8", "corde": "6", "cheval": "FREJA", "jockey": "A. LEMAITRE", "arrivee": "10", "temps_officiel": "-", "vitesse_max": "62,78", "rapide_200m": "00:12.27", "sec_400_200": "00:12.52", "sec_200_arr": "00:13.39", "derniers_600m": "00:38.54", "parcouru_vs_1er": "0,38"},
-        {"partant": "11", "corde": "16", "cheval": "WESTMINSTER NIGHT", "jockey": "Mme F. VALLE SKAR", "arrivee": "11", "temps_officiel": "-", "vitesse_max": "63,14", "rapide_200m": "00:12.30", "sec_400_200": "00:12.67", "sec_200_arr": "00:14.13", "derniers_600m": "00:39.34", "parcouru_vs_1er": "7,77"},
-        {"partant": "14", "corde": "7", "cheval": "MARHARRY", "jockey": "J. MOISAN", "arrivee": "12", "temps_officiel": "-", "vitesse_max": "64,66", "rapide_200m": "00:12.09", "sec_400_200": "00:12.28", "sec_200_arr": "00:13.81", "derniers_600m": "00:38.77", "parcouru_vs_1er": "22,00"},
-        {"partant": "3", "corde": "11", "cheval": "FELIX AUX ORMES", "jockey": "C. DEMURO", "arrivee": "13", "temps_officiel": "-", "vitesse_max": "63,83", "rapide_200m": "00:12.24", "sec_400_200": "00:12.82", "sec_200_arr": "00:14.40", "derniers_600m": "00:39.76", "parcouru_vs_1er": "12,83"},
-        {"partant": "12", "corde": "14", "cheval": "SHINNING OCEAN", "jockey": "M. FAVRIAUX", "arrivee": "14", "temps_officiel": "-", "vitesse_max": "62,64", "rapide_200m": "00:12.41", "sec_400_200": "00:12.87", "sec_200_arr": "00:16.24", "derniers_600m": "00:41.85", "parcouru_vs_1er": "6,66"},
-        {"partant": "13", "corde": "9", "cheval": "CELESTIN", "jockey": "M. MARQUETTE", "arrivee": "15", "temps_officiel": "-", "vitesse_max": "61,16", "rapide_200m": "00:12.27", "sec_400_200": "00:14.03", "sec_200_arr": "00:17.84", "derniers_600m": "00:44.49", "parcouru_vs_1er": "8,54"},
-        {"partant": "5", "corde": "1", "cheval": "KRASKHOV", "jockey": "NON PARTANT", "arrivee": "NP", "temps_officiel": "-", "vitesse_max": "-", "rapide_200m": "-", "sec_400_200": "-", "sec_200_arr": "-", "derniers_600m": "-", "parcouru_vs_1er": "-"}
+        {"partant": "8", "corde": "6", "cheval": "KIEVSKY", "jockey": "E. HARDOUIN", "arrivee": "1", "t5": "00:11.85", "t4": "00:11.82", "rapide_200m": "00:11.42", "sec_400_200": "00:11.42", "sec_200_arr": "00:11.76", "derniers_600m": "00:35.04", "vitesse_max": "64,51", "temps_officiel": "1'57\"41", "parcouru_vs_1er": "-"},
+        {"partant": "3", "corde": "5", "cheval": "NEYSHAPUR", "jockey": "J. MOISAN", "arrivee": "2", "t5": "00:11.84", "t4": "00:11.85", "rapide_200m": "00:11.65", "sec_400_200": "00:11.66", "sec_200_arr": "00:12.43", "derniers_600m": "00:35.94", "vitesse_max": "65,09", "temps_officiel": "1'57\"49", "parcouru_vs_1er": "1,34"},
+        {"partant": "7", "corde": "1", "cheval": "EVER FAST", "jockey": "M. BARZALONA", "arrivee": "3", "t5": "-", "t4": "-", "rapide_200m": "00:11.66", "sec_400_200": "00:11.66", "sec_200_arr": "00:12.29", "derniers_600m": "00:35.70", "vitesse_max": "63,68", "temps_officiel": "1'57\"55", "parcouru_vs_1er": "-9,17"},
+        {"partant": "1", "corde": "11", "cheval": "ARTURO", "jockey": "C. DEMURO", "arrivee": "4", "t5": "-", "t4": "-", "rapide_200m": "00:11.68", "sec_400_200": "00:11.68", "sec_200_arr": "00:12.20", "derniers_600m": "00:35.75", "vitesse_max": "65,34", "temps_officiel": "1'57\"56", "parcouru_vs_1er": "0,64"},
+        {"partant": "4", "corde": "3", "cheval": "MAIZIERES", "jockey": "Mme D. SANTIAGO", "arrivee": "5", "t5": "-", "t4": "-", "rapide_200m": "00:11.62", "sec_400_200": "00:11.62", "sec_200_arr": "00:12.18", "derniers_600m": "00:35.65", "vitesse_max": "64,40", "temps_officiel": "1'57\"61", "parcouru_vs_1er": "-9,59"}
       ]
     }
   ]
@@ -449,7 +440,7 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const STORAGE_KEY = "galop_track_db_v2";
+    const STORAGE_KEY = "galop_track_db_v3";
     const DEFAULT_DB = JSON.parse(document.getElementById("races-data").textContent);
 
     function loadDB() {
@@ -495,27 +486,51 @@
     const clearPasteBtn = document.getElementById("clearPasteBtn");
     const importStatusEl = document.getElementById("importStatus");
 
+    const NOISE_KEYWORDS = [
+      "statistiques tracking",
+      "tronçons de 200m",
+      "temps de passage",
+      "durée du tronçon",
+      "vitesse moyenne",
+      "nombre de foulées",
+      "position en course",
+      "complete data set",
+      "powered by mclloyd",
+      "redk du 1er",
+      "temps officiel",
+      "derniers 600m",
+      "parcouru vs"
+    ];
+
     function setStatus(msg, isWarn = false) {
       importStatusEl.textContent = msg;
       importStatusEl.className = isWarn ? "status-msg warn" : "status-msg";
     }
 
+    function isNoiseRow(val) {
+      const s = String(val || "").trim().toLowerCase();
+      if (!s || s === "-") return true;
+      return NOISE_KEYWORDS.some(k => s.includes(k));
+    }
+
     function extractHorseNameOnly(rawHorseValue) {
-      if (!rawHorseValue || rawHorseValue === "-") return "-";
+      if (!rawHorseValue || rawHorseValue === "-" || isNoiseRow(rawHorseValue)) return "-";
       const clean = String(rawHorseValue).replace(/^-+/, "").trim();
       const parts = clean.split("|").map(p => p.trim()).filter(Boolean);
       return parts.length > 0 ? parts[0] : "-";
     }
 
     function sortRunnersDefault(runners) {
-      return [...(runners || [])].sort((a, b) => {
-        const aArr = String(a.arrivee || "-").trim().toUpperCase();
-        const bArr = String(b.arrivee || "-").trim().toUpperCase();
-        const aNum = /^\d+$/.test(aArr) && Number(aArr) > 0 ? Number(aArr) : 9999;
-        const bNum = /^\d+$/.test(bArr) && Number(bArr) > 0 ? Number(bArr) : 9999;
-        if (aNum !== bNum) return aNum - bNum;
-        return Number(a.partant || 999) - Number(b.partant || 999);
-      });
+      return [...(runners || [])]
+        .filter(r => extractHorseNameOnly(r.cheval) !== "-")
+        .sort((a, b) => {
+          const aArr = String(a.arrivee || "-").trim().toUpperCase();
+          const bArr = String(b.arrivee || "-").trim().toUpperCase();
+          const aNum = /^\d+$/.test(aArr) && Number(aArr) > 0 ? Number(aArr) : 9999;
+          const bNum = /^\d+$/.test(bArr) && Number(bArr) > 0 ? Number(bArr) : 9999;
+          if (aNum !== bNum) return aNum - bNum;
+          return Number(a.partant || 999) - Number(b.partant || 999);
+        });
     }
 
     function addHorseToCompare(rawName) {
@@ -560,7 +575,7 @@
           return `
             <tr>
               <td class="horse-name-only">${horseName}</td>
-              <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+              <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
               <td><button type="button" class="btn small" onclick="removeHorseFromCompare('${horseName.replace(/'/g, "\\'")}')">إزالة</button></td>
             </tr>
           `;
@@ -571,9 +586,11 @@
             <td class="horse-name-only">${horseName}</td>
             <td>${race.code} (${race.distance_m}m)</td>
             <td>${runner.arrivee || "-"}</td>
-            <td>${runner.temps_officiel || "-"}</td>
+            <td>${runner.t5 || "-"}</td>
+            <td>${runner.t4 || "-"}</td>
             <td>${runner.derniers_600m || "-"}</td>
             <td>${runner.vitesse_max || "-"}</td>
+            <td>${runner.temps_officiel || "-"}</td>
             <td>${runner.jockey || "-"}</td>
             <td><button type="button" class="btn small" onclick="removeHorseFromCompare('${horseName.replace(/'/g, "\\'")}')">إزالة</button></td>
           </tr>
@@ -588,9 +605,11 @@
                 <th>CHEVAL</th>
                 <th>RACE</th>
                 <th>Arr</th>
-                <th>TpsOf</th>
+                <th>T5</th>
+                <th>T4</th>
                 <th>Der600m</th>
                 <th>VMax</th>
+                <th>TpsOf</th>
                 <th>Jockey</th>
                 <th>إجراء</th>
               </tr>
@@ -610,7 +629,7 @@
           if (extractHorseNameOnly(r.cheval).toLowerCase() === target) {
             entries.push({
               raceOrder: raceIdx,
-              line: `${DB.meeting.date} | ${DB.meeting.track} | ${race.code} ${race.title} | ${race.distance_m}m | Arr:${r.arrivee || "-"} | Tps:${r.temps_officiel || "-"} | 600m:${r.derniers_600m || "-"} | VMax:${r.vitesse_max || "-"} | J:${r.jockey || "-"}`
+              line: `${DB.meeting.date} | ${DB.meeting.track} | ${race.code} ${race.title} | ${race.distance_m}m | Arr:${r.arrivee || "-"} | T5:${r.t5 || "-"} | T4:${r.t4 || "-"} | 600m:${r.derniers_600m || "-"} | VMax:${r.vitesse_max || "-"} | Tps:${r.temps_officiel || "-"} | J:${r.jockey || "-"}`
             });
           }
         });
@@ -680,7 +699,7 @@
         <div class="pills">
           <span class="pill">Distance: ${race.distance_m}m</span>
           <span class="pill">Redk 1er: ${race.redk_1er || "-"}</span>
-          <span class="pill">Partants: ${(race.runners || []).length}</span>
+          <span class="pill">Partants: ${sortRunnersDefault(race.runners).length}</span>
         </div>
       `;
 
@@ -718,7 +737,6 @@
 
         tr.innerHTML = `
           <td>${r.partant || "-"}</td>
-          <td>${r.corde || "-"}</td>
           <td class="horse-name-only">${horseName}</td>
           <td>
             <button type="button" class="btn small ${inCompare ? "success" : ""}" data-add-horse="${horseName.replace(/"/g, "&quot;")}">
@@ -726,90 +744,92 @@
             </button>
           </td>
           <td class="${arrClass}">${r.arrivee || "-"}</td>
-          <td>${r.temps_officiel || "-"}</td>
-          <td>${r.vitesse_max || "-"}</td>
+          <td>${r.t5 || "-"}</td>
+          <td>${r.t4 || "-"}</td>
           <td>${r.rapide_200m || "-"}</td>
           <td>${r.sec_400_200 || "-"}</td>
           <td>${r.sec_200_arr || "-"}</td>
           <td>${r.derniers_600m || "-"}</td>
-          <td>${r.parcouru_vs_1er || "-"}</td>
+          <td>${r.vitesse_max || "-"}</td>
+          <td>${r.temps_officiel || "-"}</td>
           <td>${r.jockey || "-"}</td>
-          <td>${renderRacesBox(horseName)}</td>
+          <td class="races-cell">${renderRacesBox(horseName)}</td>
         `;
         bodyEl.appendChild(tr);
       });
     }
 
-    function parseTrackingPdfText(rawPdfText) {
+    function parseFirstPageTrackingText(rawPdfText) {
       const lines = rawPdfText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const parsedRaces = [];
-      let currentRace = null;
+      const joined = lines.join(" ");
 
-      const ensureRace = (code, title, dist) => {
-        const existing = parsedRaces.find(r => r.code === code);
-        if (existing) return existing;
-        const rObj = {
-          code: code || (document.getElementById("newRaceCode").value || `C${DB.races.length + parsedRaces.length + 1}`).trim(),
-          title: title || (document.getElementById("newRaceTitle").value || "COURSE PDF").trim(),
-          distance_m: Number(dist) || Number(document.getElementById("newRaceDist").value) || 1600,
-          redk_1er: "-",
-          runners: []
-        };
-        parsedRaces.push(rObj);
-        return rObj;
-      };
+      const codeMatch = joined.match(/\b(C\d{1,2})\b/i);
+      const distMatch = joined.match(/\b(\d{3,4})\s*m\b/i);
+      const titleMatch = joined.match(/\bC\d{1,2}\s*[-–]\s*([A-Z0-9'’\s.-]{3,45}?)\s*[-–]\s*\d{3,4}m/i);
+      const redkMatch = joined.match(/Redk(?:\s+du\s+1er)?[:\s]*([0-9]'[0-9]{2}"[0-9]{2})/i);
+
+      const code = (document.getElementById("newRaceCode").value || (codeMatch ? codeMatch[1].toUpperCase() : "C8")).trim();
+      const title = (document.getElementById("newRaceTitle").value || (titleMatch ? titleMatch[1].trim() : "COURSE PDF")).trim();
+      const distance_m = Number(document.getElementById("newRaceDist").value) || (distMatch ? Number(distMatch[1]) : 1900);
+
+      const runners = [];
 
       for (const line of lines) {
-        // اكتشاف ترويسة السباق مثل: C1 - PRIX ... 1600m
-        const raceHeaderMatch = line.match(/\b(C\d+)\b\s*[-–:]?\s*([A-Z0-9\s'’.-]{3,50})?\s*(\d{3,4})\s*m/i);
-        if (raceHeaderMatch) {
-          currentRace = ensureRace(
-            raceHeaderMatch[1].toUpperCase(),
-            (raceHeaderMatch[2] || "COURSE PDF").trim(),
-            raceHeaderMatch[3]
-          );
-          continue;
-        }
+        if (isNoiseRow(line)) continue;
 
-        // استخراج سطر مشارك من جدول التتبع: N° Cde CHEVAL ... أو Arr N° Cde CHEVAL ...
-        const times = line.match(/\b\d{2}:\d{2}\.\d{2}\b/g) || [];
-        const officialTime = (line.match(/\b\d'\d{2}"\d{2}\b/) || [])[0] || "-";
-        const vmax = (line.match(/\b\d{2}[.,]\d{2}\b/) || [])[0] || "-";
+        // مطابقة سطر مشارك في جدول الصفحة الأولى: رقم المشارك (1..25) متبوعاً باسم الحصان بالأحرف اللاتينية الكبيرة
+        const runnerMatch = line.match(/^(\d{1,2})\s+([A-Z][A-Z0-9'’\s-]{2,28}?)(?=\s+(?:\d{1,2}|NP|DAI|ARR|TB|[A-Z]\.|Mme|Mlle|\d{2}[.,]\d{2}|\d'\d{2}"\d{2}|00:))/);
+        if (!runnerMatch) continue;
 
-        // نمط سطر مشارك يبدأ برقمين (N° و Cde) ثم اسم الحصان بحروف كبيرة
-        const runnerMatch = line.match(/^(\d{1,2})\s+(\d{1,2})\s+([A-Z][A-Z0-9'’\s-]{2,28}?)(?=\s+(?:[A-Z]\.|Mme|Mlle|NON|\d|'|00:))/);
-        if (runnerMatch) {
-          if (!currentRace) currentRace = ensureRace();
-          const partant = runnerMatch[1];
-          const corde = runnerMatch[2];
-          const cheval = runnerMatch[3].trim();
+        const partant = runnerMatch[1];
+        const cheval = runnerMatch[2].trim();
+        if (isNoiseRow(cheval) || cheval.length < 2) continue;
 
-          const rest = line.slice(runnerMatch[0].length).trim();
-          const isNP = /\bNON PARTANT\b|\bNP\b/i.test(rest);
-          const arrMatch = rest.match(/\b(\d{1,2}|NP|DAI|ARR|TB)\b/);
-          const arrivee = isNP ? "NP" : (arrMatch ? arrMatch[1] : "-");
+        const rest = line.slice(runnerMatch[0].length).trim();
+        const isNP = /\bNON PARTANT\b|\bNP\b/i.test(rest);
+        const arrMatch = rest.match(/\b(\d{1,2}|NP|DAI|ARR|TB)\b/);
+        const arrivee = isNP ? "NP" : (arrMatch ? arrMatch[1] : "-");
 
-          const jockeyMatch = rest.match(/\b((?:Mme|Mlle)?\s*[A-Z]{1,2}\.\s*[A-Z][A-Z\s'-]{2,22})/);
-          const jockey = isNP ? "NON PARTANT" : (jockeyMatch ? jockeyMatch[1].trim() : "-");
+        const jockeyMatch = rest.match(/\b((?:Mme|Mlle)?\s*[A-Z]{1,2}\.\s*[A-Z][A-Z\s'-]{2,22})/);
+        const jockey = isNP ? "NON PARTANT" : (jockeyMatch ? jockeyMatch[1].trim() : "-");
 
-          currentRace.runners.push({
-            partant,
-            corde,
-            cheval,
-            jockey,
-            arrivee,
-            temps_officiel: officialTime,
-            vitesse_max: vmax,
-            rapide_200m: times[0] || "-",
-            sec_400_200: times[1] || "-",
-            sec_200_arr: times[2] || "-",
-            derniers_600m: times[3] || "-",
-            parcouru_vs_1er: "-"
-          });
-        }
+        const officialTime = (rest.match(/\b\d'\d{2}"\d{2}\b/) || [])[0] || "-";
+        const vmax = (rest.match(/\b\d{2}[.,]\d{2}\b/) || [])[0] || "-";
+        const secTimes = rest.match(/\b00:\d{2}\.\d{2}\b/g) || [];
+        const parcVs1 = (rest.match(/\s(-?\d+[.,]\d{2})\s*$/) || [])[1] || "-";
+
+        // التقط القيم المتاحة فقط دون أي تقدير أو تخمين
+        const t5 = secTimes.length >= 5 ? secTimes[secTimes.length - 5] : "-";
+        const t4 = secTimes.length >= 4 ? secTimes[secTimes.length - 4] : "-";
+        const sec400_200 = secTimes.length >= 3 ? secTimes[secTimes.length - 3] : "-";
+        const sec200_arr = secTimes.length >= 2 ? secTimes[secTimes.length - 2] : "-";
+        const der600m = secTimes.length >= 1 ? secTimes[secTimes.length - 1] : "-";
+
+        runners.push({
+          partant,
+          corde: "-",
+          cheval,
+          jockey,
+          arrivee,
+          t5,
+          t4,
+          rapide_200m: "-",
+          sec_400_200: sec400_200,
+          sec_200_arr: sec200_arr,
+          derniers_600m: der600m,
+          vitesse_max: vmax,
+          temps_officiel: officialTime,
+          parcouru_vs_1er: parcVs1
+        });
       }
 
-      return parsedRaces.filter(r => r.runners.length > 0);
+      return {
+        code,
+        title,
+        distance_m,
+        redk_1er: redkMatch ? redkMatch[1] : "-",
+        runners: sortRunnersDefault(runners)
+      };
     }
 
     function ingestTextData(rawText) {
@@ -819,7 +839,6 @@
         return;
       }
 
-      // 1. محاولة JSON
       try {
         const parsed = JSON.parse(trimmed);
         if (parsed && Array.isArray(parsed.races) && parsed.races.length > 0) {
@@ -836,104 +855,53 @@
           setStatus(`تمت إضافة/تحديث ${parsed.races.length} سباق من JSON بنجاح.`);
           return;
         }
-        if (parsed && parsed.code && Array.isArray(parsed.runners)) {
-          parsed.runners = sortRunnersDefault(parsed.runners);
-          const idx = DB.races.findIndex(r => r.code === parsed.code);
-          if (idx !== -1) DB.races[idx] = parsed;
-          else DB.races.push(parsed);
-          saveDB();
-          activeRaceIdx = DB.races.findIndex(r => r.code === parsed.code);
-          renderMetaAndTabs();
-          renderRace();
-          renderComparisonTable();
-          setStatus(`تمت إضافة/تحديث السباق ${parsed.code} من JSON بنجاح.`);
-          return;
-        }
       } catch (e) {}
 
-      // 2. محاولة تحليل نص PDF مستخرج
-      const pdfRaces = parseTrackingPdfText(trimmed);
-      if (pdfRaces.length > 0) {
-        pdfRaces.forEach(newRace => {
-          newRace.runners = sortRunnersDefault(newRace.runners);
-          const idx = DB.races.findIndex(r => r.code === newRace.code);
-          if (idx !== -1) DB.races[idx] = newRace;
-          else DB.races.push(newRace);
-        });
+      const parsedRace = parseFirstPageTrackingText(trimmed);
+      if (parsedRace.runners.length > 0) {
+        const idx = DB.races.findIndex(r => r.code === parsedRace.code);
+        if (idx !== -1) DB.races[idx] = parsedRace;
+        else DB.races.push(parsedRace);
+
         saveDB();
-        activeRaceIdx = DB.races.findIndex(r => r.code === pdfRaces[0].code);
+        activeRaceIdx = DB.races.findIndex(r => r.code === parsedRace.code);
         renderMetaAndTabs();
         renderRace();
         renderComparisonTable();
-        const totalRunners = pdfRaces.reduce((acc, r) => acc + r.runners.length, 0);
-        setStatus(`تمت قراءة وفرز ${pdfRaces.length} سباق (${totalRunners} حصان) من الـ PDF وإضافتها للجدول.`);
+        setStatus(`تم استخراج ${parsedRace.runners.length} حصان من الصفحة الأولى للسباق ${parsedRace.code} وتنظيم الجدول.`);
         return;
       }
 
-      // 3. محاولة الأسطر المفصولة بـ | أو ; أو Tab
-      const code = (document.getElementById("newRaceCode").value || `C${DB.races.length + 1}`).trim();
-      const title = (document.getElementById("newRaceTitle").value || "COURSE AJOUTEE").trim();
-      const distance_m = Number(document.getElementById("newRaceDist").value) || 1600;
-
-      const lines = trimmed.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const runners = sortRunnersDefault(lines.map(line => {
-        const cols = line.split(/[|;\t]+/).map(c => c.trim());
-        return {
-          partant: cols[0] || "-",
-          corde: cols[1] || "-",
-          cheval: cols[2] || "-",
-          jockey: cols[3] || "-",
-          arrivee: cols[4] || "-",
-          temps_officiel: cols[5] || "-",
-          vitesse_max: cols[6] || "-",
-          rapide_200m: cols[7] || "-",
-          sec_400_200: cols[8] || "-",
-          sec_200_arr: cols[9] || "-",
-          derniers_600m: cols[10] || "-",
-          parcouru_vs_1er: cols[11] || "-"
-        };
-      }));
-
-      const existingIdx = DB.races.findIndex(r => r.code === code);
-      const raceObj = { code, title, distance_m, redk_1er: "-", runners };
-      if (existingIdx !== -1) DB.races[existingIdx] = raceObj;
-      else DB.races.push(raceObj);
-
-      saveDB();
-      activeRaceIdx = DB.races.findIndex(r => r.code === code);
-      renderMetaAndTabs();
-      renderRace();
-      renderComparisonTable();
-      setStatus(`تمت قراءة وفرز ${lines.length} سطر وإضافتها إلى السباق ${code}.`);
+      setStatus("لم يتم العثور على أسطر مشاركين صالحة في النص المدخل.", true);
     }
 
-    async function extractTextFromPdfFile(file) {
+    async function extractFirstPageTextFromPdfFile(file) {
       if (!window.pdfjsLib) {
         throw new Error("مكتبة PDF.js غير محملة — تأكد من الاتصال بالإنترنت.");
       }
       const buffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-      let fullText = "";
 
-      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-        const page = await pdf.getPage(pageNum);
-        const content = await page.getTextContent();
-        // تجميع العناصر حسب الإحداثي العمودي Y للحفاظ على بنية كل سطر في الجدول
-        const rowsMap = new Map();
-        for (const item of content.items) {
-          const str = (item.str || "").trim();
-          if (!str) continue;
-          const yKey = Math.round(item.transform[5] / 3) * 3;
-          if (!rowsMap.has(yKey)) rowsMap.set(yKey, []);
-          rowsMap.get(yKey).push({ x: item.transform[4], str });
-        }
-        const sortedY = [...rowsMap.keys()].sort((a, b) => b - a);
-        for (const y of sortedY) {
-          const lineItems = rowsMap.get(y).sort((a, b) => a.x - b.x);
-          fullText += lineItems.map(i => i.str).join(" ") + "\n";
-        }
+      // نقرأ الصفحة الأولى فقط لأنها تحتوي على جدول السباق الكامل
+      const page = await pdf.getPage(1);
+      const content = await page.getTextContent();
+      const rowsMap = new Map();
+
+      for (const item of content.items) {
+        const str = (item.str || "").trim();
+        if (!str) continue;
+        const yKey = Math.round(item.transform[5] / 3) * 3;
+        if (!rowsMap.has(yKey)) rowsMap.set(yKey, []);
+        rowsMap.get(yKey).push({ x: item.transform[4], str });
       }
-      return fullText;
+
+      const sortedY = [...rowsMap.keys()].sort((a, b) => b - a);
+      let firstPageText = "";
+      for (const y of sortedY) {
+        const lineItems = rowsMap.get(y).sort((a, b) => a.x - b.x);
+        firstPageText += lineItems.map(i => i.str).join(" ") + "\n";
+      }
+      return firstPageText;
     }
 
     document.addEventListener("click", e => {
@@ -995,12 +963,12 @@
       if (!file) return;
 
       if (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf") {
-        setStatus(`جاري استخراج النص من ملف PDF (${file.name})...`);
+        setStatus(`جاري قراءة الصفحة الأولى من ملف PDF (${file.name})...`);
         try {
-          const extracted = await extractTextFromPdfFile(file);
+          const extracted = await extractFirstPageTextFromPdfFile(file);
           pasteDataArea.value = extracted;
           if (!extracted.trim()) {
-            setStatus("ملف الـ PDF لا يحتوي على نص قابل للاستخراج (قد يكون صورة ممسوحة ضوئياً).", true);
+            setStatus("الصفحة الأولى في ملف الـ PDF لا تحتوي على نص قابل للاستخراج.", true);
             return;
           }
           ingestTextData(extracted);
@@ -1015,13 +983,10 @@
         const text = String(reader.result || "");
         pasteDataArea.value = text;
         if (!text.trim()) {
-          setStatus(`تم اختيار الملف (${file.name}) ولكنه فارغ.`, true);
+          setStatus(`الملف (${file.name}) فارغ.`, true);
           return;
         }
         ingestTextData(text);
-      };
-      reader.onerror = () => {
-        setStatus(`تعذر قراءة الملف (${file.name}).`, true);
       };
       reader.readAsText(file, "utf-8");
     });
