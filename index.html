@@ -1,39 +1,41 @@
-/* خانة الحصان: الاسم فقط */
-.horse-name-only {
-  font-weight: 700;
-  white-space: nowrap;
-  padding-inline-end: 8px;
-}
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    .horse-name-only {
+      font-weight: 700;
+      white-space: nowrap;
+      padding-inline-end: 8px;
+    }
 
-/* حاوية السباقات: سباق واحد فوق الآخر */
-.horse-races-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  min-width: 280px;
-}
+    .horse-races-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      min-width: 280px;
+    }
 
-/* مستطيل طويل وعريض لكل سباق */
-.race-history-box {
-  display: block;
-  width: 100%;
-  min-height: 38px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #334155;
-  background: #0f172a;
-  color: #f8fafc;
-  font-family: monospace;
-  font-size: 12.5px;
-  line-height: 1.45;
-  white-space: normal;
-  overflow-x: auto;
-  word-break: break-word;
-}
+    .race-history-box {
+      display: block;
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+      white-space: normal;
+      overflow-x: auto;
+      word-break: break-word;
+    }
 
-/* تمييز السباق الأحدث في الأعلى */
-.race-history-box.latest-race {
-  border-color: #38bdf8;
-  background: #132238;
-}
+    .race-history-box.latest-race {
+      border-color: #38bdf8;
+      background: #132238;
+    }
+  </style>
+</head>
