@@ -32,7 +32,7 @@
     }
 
     .container {
-      max-width: 1020px;
+      max-width: 1040px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -63,7 +63,7 @@
       flex-wrap: wrap;
     }
 
-    .search-box {
+    .panel-box {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -86,7 +86,7 @@
       font-weight: 700;
     }
 
-    .search-input {
+    .search-input, .paste-area {
       flex: 1;
       min-width: 170px;
       background: #0b182a;
@@ -94,15 +94,22 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 7px 10px;
-      font-size: 12.5px;
+      font-size: 12px;
       outline: none;
     }
 
-    .search-input:focus {
+    .paste-area {
+      width: 100%;
+      min-height: 54px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      line-height: 1.4;
+    }
+
+    .search-input:focus, .paste-area:focus {
       border-color: var(--accent);
     }
 
-    /* شريط المقارنة العلوي للـ 16 خيلاً متجاورين */
     .compare-strip {
       display: none;
       background: #0c1b2f;
@@ -120,8 +127,8 @@
     }
 
     .cmp-card {
-      min-width: 145px;
-      max-width: 165px;
+      min-width: 185px;
+      max-width: 240px;
       background: var(--row);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -129,7 +136,7 @@
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
       font-size: 11.5px;
     }
 
@@ -157,6 +164,27 @@
       color: var(--muted);
       font-size: 11px;
       line-height: 1.35;
+    }
+
+    .cmp-runs {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 2px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      color: #dbeafe;
+    }
+
+    .cmp-run-line {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: rgba(11, 24, 42, 0.75);
+      padding: 2px 5px;
+      border-radius: 4px;
     }
 
     .btn {
@@ -350,8 +378,8 @@
   <div class="container">
     <div class="topbar">
       <div>
-        <h1>COURSES &amp; CLASSEMENTS — COMPARAISON (MAX 16)</h1>
-        <div class="status" id="statusMsg">اكتب الخيول للمقارنة جنباً إلى جنب (الحفظ تلقائي)</div>
+        <h1>COURSES &amp; CLASSEMENTS — COMPARAISON &amp; SUIVI</h1>
+        <div class="status" id="statusMsg">جاهز للصق بيانات التتبع والكتابة المباشرة</div>
       </div>
       <div class="topbar-actions">
         <button class="btn primary" id="addRaceBtn">+ سباق جديد</button>
@@ -360,14 +388,31 @@
       </div>
     </div>
 
-    <div class="search-box">
+    <!-- مستطيل لصق بيانات التتبع الخام دفعة واحدة -->
+    <div class="panel-box">
+      <div class="search-row">
+        <span class="search-label">لصق بيانات الخيل دفعة واحدة (كل سباق تتبع في سطر/مستقيم):</span>
+      </div>
+      <textarea
+        id="bulkHorsePasteInput"
+        class="paste-area"
+        placeholder="مثال: ZUCHETTO | 5 | 5 | 6 | 34.81 | 1200m | 04/08/26 | DEA | PC.BOU | 6/11 ZUCHETTO | 8 | 7 | 4 | 35.57 | 1400m | 10/07/26 | COM | P.LED | 4/9 ..."
+      ></textarea>
+      <div class="search-row">
+        <button class="btn primary" id="applyBulkHorseBtn">تطبيق بيانات الخيل</button>
+        <button class="btn" id="clearBulkHorseBtn">تفريغ</button>
+      </div>
+    </div>
+
+    <!-- بحث جماعي ومقارنة حتى 16 خيلاً -->
+    <div class="panel-box">
       <div class="search-row">
         <span class="search-label">مقارنة حتى 16 خيلاً:</span>
         <input
           type="text"
           id="batchSearchInput"
           class="search-input"
-          placeholder="اكتب اسم/رقم الأول ثم الثاني بجانبه... (مثال: ALPHA BETA GAMMA)"
+          placeholder="اكتب اسم/رقم الأول ثم الثاني بجانبه... (مثال: ZUCHETTO, ALPHA)"
         />
         <button class="btn primary" id="applyBatchBtn">مقارنة</button>
         <button class="btn" id="clearBatchBtn">مسح</button>
@@ -383,7 +428,7 @@
       </div>
     </div>
 
-    <!-- شريط المقارنة العلوي الذي يظهر فيه الخيول المختارة جنباً إلى جنب -->
+    <!-- شريط المقارنة العلوي للخيول المختارة -->
     <div id="compareStrip" class="compare-strip"></div>
 
     <div id="racesList"></div>
@@ -402,9 +447,9 @@
         searchOpen: false,
         raceQuery: "",
         horses: [
-          { num: "1", horse: "CHEVAL ALPHA", trend: "up",   delta: "+2", moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-" },
-          { num: "2", horse: "CHEVAL BETA",  trend: "down", delta: "-1", moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-" },
-          { num: "3", horse: "CHEVAL GAMMA", trend: "flat", delta: "-",  moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-" }
+          { num: "1", horse: "ZUCHETTO", trend: "flat", delta: "-", moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-", trackingLines: [] },
+          { num: "2", horse: "CHEVAL BETA", trend: "down", delta: "-1", moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-", trackingLines: [] },
+          { num: "3", horse: "CHEVAL GAMMA", trend: "flat", delta: "-", moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-", trackingLines: [] }
         ]
       }
     ];
@@ -430,14 +475,129 @@
         const el = document.getElementById("statusMsg");
         el.textContent = msg;
         setTimeout(() => {
-          el.textContent = "اكتب الخيول للمقارنة جنباً إلى جنب (الحفظ تلقائي)";
-        }, 2000);
+          el.textContent = "جاهز للصق بيانات التتبع والكتابة المباشرة";
+        }, 2200);
       }
     }
 
     function cleanVal(txt) {
       const s = String(txt || "").replace(/\s+/g, " ").trim();
       return s ? s : "-";
+    }
+
+    // يفكك السلاسل المفصولة بـ | إلى أسطر تتبع مستقلة دون أي تخمين أو حسابات غير موجودة
+    function parseTrackingBlob(rawText) {
+      const text = String(rawText || "").replace(/\r\n/g, "\n").trim();
+      if (!text) return [];
+
+      const parts = text.split("|").map((p) => p.replace(/\s+/g, " ").trim()).filter(Boolean);
+      if (!parts.length) return [];
+
+      let horseName = "-";
+      const firstPart = parts[0];
+      const firstTokens = firstPart.split(" ");
+      if (firstTokens.length >= 2 && !/^\d/.test(firstTokens[0]) && firstTokens[0] !== "—") {
+        horseName = cleanVal(firstTokens[0]);
+        parts[0] = cleanVal(firstTokens.slice(1).join(" "));
+      }
+
+      const lines = [];
+      let current = [];
+
+      for (const tok of parts) {
+        const cleanTok = tok === "—" || tok === "-" ? "-" : tok;
+        const startsNewRun =
+          current.length > 0 &&
+          (cleanTok.toLowerCase() === horseName.toLowerCase() ||
+            /^\d{2}\/\d{2}\/\d{2,4}$/.test(current[current.length - 1]));
+
+        if (startsNewRun) {
+          lines.push(current.join(" | "));
+          current = [];
+        }
+
+        if (cleanTok.toLowerCase() === horseName.toLowerCase() && current.length > 0) {
+          lines.push(current.join(" | "));
+          current = [];
+          continue;
+        }
+
+        if (cleanTok.toLowerCase() !== horseName.toLowerCase()) {
+          current.push(cleanTok);
+        }
+      }
+
+      if (current.length > 0) {
+        lines.push(current.join(" | "));
+      }
+
+      return { horseName, lines };
+    }
+
+    function applyBulkHorseText() {
+      const raw = document.getElementById("bulkHorsePasteInput").value;
+      const parsed = parseTrackingBlob(raw);
+      if (!parsed || !parsed.lines || !parsed.lines.length) {
+        saveRaces("لم يتم العثور على بيانات تتبع صالحة");
+        return;
+      }
+
+      const targetName = parsed.horseName !== "-" ? parsed.horseName.toUpperCase() : "-";
+      let matchedHorse = null;
+      let matchedRace = null;
+
+      for (const r of races) {
+        const found = (r.horses || []).find(
+          (h) => String(h.horse || "").trim().toUpperCase() === targetName
+        );
+        if (found) {
+          matchedHorse = found;
+          matchedRace = r;
+          break;
+        }
+      }
+
+      if (!matchedHorse) {
+        matchedRace = races[0];
+        if (!matchedRace) {
+          const today = new Date().toISOString().slice(0, 10);
+          matchedRace = {
+            id: "r_" + Date.now(),
+            dateISO: today,
+            title: `COURSE — ${today}`,
+            tag: "ARCHIVE",
+            open: true,
+            searchOpen: false,
+            raceQuery: "",
+            horses: []
+          };
+          races.unshift(matchedRace);
+        }
+        matchedHorse = {
+          num: String((matchedRace.horses?.length || 0) + 1),
+          horse: targetName,
+          trend: "flat",
+          delta: "-",
+          moyVts: "-",
+          moyG: "-",
+          moy200m: "-",
+          last200m: "-",
+          com: "-",
+          trackingLines: []
+        };
+        matchedRace.horses.push(matchedHorse);
+      }
+
+      matchedHorse.trackingLines = parsed.lines;
+      matchedRace.open = true;
+
+      if (!batchTokens.includes(targetName.toLowerCase())) {
+        batchTokens = [...batchTokens.slice(0, 15), targetName.toLowerCase()];
+        document.getElementById("batchSearchInput").value = batchTokens.join(", ");
+      }
+
+      saveRaces(`تم حفظ ${parsed.lines.length} سطر تتبع للحصان ${targetName}`);
+      render();
     }
 
     function parseBatchTokens(raw) {
@@ -465,7 +625,13 @@
       const numStr = String(h.num ?? "").trim().toLowerCase();
       const horseStr = String(h.horse ?? "").trim().toLowerCase();
       const comStr = String(h.com ?? "").trim().toLowerCase();
-      return numStr === tok || horseStr.includes(tok) || comStr.includes(tok);
+      const linesStr = (h.trackingLines || []).join(" ").toLowerCase();
+      return (
+        numStr === tok ||
+        horseStr.includes(tok) ||
+        comStr.includes(tok) ||
+        linesStr.includes(tok)
+      );
     }
 
     function renderCompareStrip() {
@@ -483,14 +649,13 @@
         for (const r of races) {
           const found = (r.horses || []).find((h) => matchToken(h, tok));
           if (found) {
-            items.push({ token: tok, raceTitle: r.title || "-", horse: found });
+            items.push({ token: tok, horse: found });
             break;
           }
         }
         if (!items.some((x) => x.token === tok)) {
           items.push({
             token: tok,
-            raceTitle: "-",
             horse: {
               num: "-",
               horse: tok.toUpperCase(),
@@ -500,7 +665,8 @@
               moyG: "-",
               moy200m: "-",
               last200m: "-",
-              com: "-"
+              com: "-",
+              trackingLines: []
             }
           });
         }
@@ -509,6 +675,13 @@
       strip.classList.add("active");
       items.slice(0, 16).forEach((it) => {
         const h = it.horse;
+        const lines = Array.isArray(h.trackingLines) ? h.trackingLines : [];
+        const linesHtml = lines.length
+          ? `<div class="cmp-runs">${lines
+              .map((ln) => `<div class="cmp-run-line" title="${ln}">${ln}</div>`)
+              .join("")}</div>`
+          : "";
+
         const card = document.createElement("div");
         card.className = "cmp-card";
         card.innerHTML = `
@@ -521,6 +694,7 @@
             VTS: ${h.moyVts ?? "-"} | 200M: ${h.last200m ?? "-"}<br/>
             COM: ${h.com ?? "-"}
           </div>
+          ${linesHtml}
         `;
         strip.appendChild(card);
       });
@@ -562,7 +736,6 @@
         tools.className = "race-tools";
         tools.innerHTML = `<span class="badge-archive">${race.tag || "ARCHIVE"}</span>`;
 
-        // رمز البحث للخيول داخل السباق
         const searchIconBtn = document.createElement("button");
         searchIconBtn.className = "btn";
         searchIconBtn.textContent = "🔍 بحث";
@@ -586,7 +759,8 @@
             moyG: "-",
             moy200m: "-",
             last200m: "-",
-            com: "-"
+            com: "-",
+            trackingLines: []
           });
           race.open = true;
           saveRaces("تمت إضافة صف جديد");
@@ -623,7 +797,6 @@
         const body = document.createElement("div");
         body.className = "race-body";
 
-        // شريط البحث الداخلي الخاص بالسباق
         const rSearchBar = document.createElement("div");
         rSearchBar.className = "race-search-bar" + (race.searchOpen || rQuery ? " open" : "");
         const rInput = document.createElement("input");
@@ -757,6 +930,11 @@
       });
     }
 
+    document.getElementById("applyBulkHorseBtn").addEventListener("click", applyBulkHorseText);
+    document.getElementById("clearBulkHorseBtn").addEventListener("click", () => {
+      document.getElementById("bulkHorsePasteInput").value = "";
+    });
+
     const batchInputEl = document.getElementById("batchSearchInput");
     batchInputEl.addEventListener("input", (e) => {
       batchTokens = parseBatchTokens(e.target.value);
@@ -790,7 +968,7 @@
         searchOpen: false,
         raceQuery: "",
         horses: [
-          { num: "1", horse: "-", trend: "flat", delta: "-", moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-" }
+          { num: "1", horse: "-", trend: "flat", delta: "-", moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-", trackingLines: [] }
         ]
       });
       saveRaces("تمت إضافة سباق جديد");
