@@ -221,9 +221,21 @@ def merge_races(existing: list[dict[str, Any]], incoming: list[dict[str, Any]]) 
     return list(by_key.values())
 
 
+def _find_pdf_files(pdf_dir: Path) -> list[Path]:
+    if pdf_dir.exists() and pdf_dir.is_dir():
+        return sorted(pdf_dir.glob("*.pdf"))
+    for p in Path(".").iterdir():
+        if p.is_dir() and p.name.lower() == "pdf_input":
+            return sorted(p.glob("*.pdf"))
+    return []
+
+
 def main() -> None:
     pdf_dir = Path("Pdf_input")
     out_path = Path("races.json")
+
+    pdf_files = _find_pdf_files(pdf_dir)
+    print("pdf_dir:", pdf_dir, "| found_pdfs:", [p.name for p in pdf_files])
 
     existing: list[dict[str, Any]] = []
     if out_path.exists():
@@ -237,10 +249,9 @@ def main() -> None:
             existing = []
 
     incoming: list[dict[str, Any]] = []
-    if pdf_dir.exists():
-        for pdf_file in sorted(pdf_dir.glob("*.pdf")):
-            raw_text = _extract_pdf_text(pdf_file)
-            incoming.extend(parse_race_from_text(raw_text, pdf_file.name))
+    for pdf_file in pdf_files:
+        raw_text = _extract_pdf_text(pdf_file)
+        incoming.extend(parse_race_from_text(raw_text, pdf_file.name))
 
     for r in incoming:
         print(r.get("track"), "|", r.get("race_code"), "| count:", len(r.get("horses", [])))
