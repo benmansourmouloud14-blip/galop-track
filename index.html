@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TurfoStats — Édition Directe</title>
+  <title>TurfoStats — Comparaison & Édition</title>
   <style>
     :root {
       --bg: #081220;
@@ -32,7 +32,7 @@
     }
 
     .container {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -88,7 +88,7 @@
 
     .search-input {
       flex: 1;
-      min-width: 180px;
+      min-width: 170px;
       background: #0b182a;
       color: var(--text);
       border: 1px solid var(--border);
@@ -100,6 +100,63 @@
 
     .search-input:focus {
       border-color: var(--accent);
+    }
+
+    /* شريط المقارنة العلوي للـ 16 خيلاً متجاورين */
+    .compare-strip {
+      display: none;
+      background: #0c1b2f;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px;
+      gap: 8px;
+      overflow-x: auto;
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    .compare-strip.active {
+      display: flex;
+    }
+
+    .cmp-card {
+      min-width: 145px;
+      max-width: 165px;
+      background: var(--row);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+    }
+
+    .cmp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      gap: 4px;
+    }
+
+    .cmp-num {
+      color: var(--accent);
+    }
+
+    .cmp-name {
+      font-weight: 800;
+      font-size: 12.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cmp-meta {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
     }
 
     .btn {
@@ -166,6 +223,19 @@
       border-radius: 5px;
     }
 
+    .race-search-bar {
+      display: none;
+      padding: 8px 12px;
+      background: #0d1b2e;
+      border-bottom: 1px solid var(--border);
+      gap: 6px;
+      align-items: center;
+    }
+
+    .race-search-bar.open {
+      display: flex;
+    }
+
     .caret {
       color: var(--muted);
       font-size: 14px;
@@ -202,7 +272,6 @@
       font-size: 11px;
       color: var(--muted);
       background: #0e1d31;
-      cursor: pointer;
       user-select: none;
     }
 
@@ -281,8 +350,8 @@
   <div class="container">
     <div class="topbar">
       <div>
-        <h1>COURSES &amp; CLASSEMENTS — ÉDITION DIRECTE</h1>
-        <div class="status" id="statusMsg">اضغط على أي خلية للكتابة مباشرة (الحفظ تلقائي)</div>
+        <h1>COURSES &amp; CLASSEMENTS — COMPARAISON (MAX 16)</h1>
+        <div class="status" id="statusMsg">اكتب الخيول للمقارنة جنباً إلى جنب (الحفظ تلقائي)</div>
       </div>
       <div class="topbar-actions">
         <button class="btn primary" id="addRaceBtn">+ سباق جديد</button>
@@ -293,26 +362,29 @@
 
     <div class="search-box">
       <div class="search-row">
-        <span class="search-label">بحث دفعة واحدة (حتى 16):</span>
+        <span class="search-label">مقارنة حتى 16 خيلاً:</span>
         <input
           type="text"
           id="batchSearchInput"
           class="search-input"
-          placeholder="مثال: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 أو أسماء..."
+          placeholder="اكتب اسم/رقم الأول ثم الثاني بجانبه... (مثال: ALPHA BETA GAMMA)"
         />
-        <button class="btn primary" id="applyBatchBtn">بحث 16</button>
+        <button class="btn primary" id="applyBatchBtn">مقارنة</button>
         <button class="btn" id="clearBatchBtn">مسح</button>
       </div>
       <div class="search-row">
-        <span class="search-label">بحث عادي:</span>
+        <span class="search-label">بحث سريع:</span>
         <input
           type="text"
           id="singleSearchInput"
           class="search-input"
-          placeholder="ابحث برقم أو اسم حصان أو سباق..."
+          placeholder="ابحث باسم أو رقم حصان أو سباق..."
         />
       </div>
     </div>
+
+    <!-- شريط المقارنة العلوي الذي يظهر فيه الخيول المختارة جنباً إلى جنب -->
+    <div id="compareStrip" class="compare-strip"></div>
 
     <div id="racesList"></div>
   </div>
@@ -327,6 +399,8 @@
         title: "CHANTILLY — RÉUNION 1 • 1RE COURSE PRIX EXEMPLE (1900m) — 8 décembre 2026",
         tag: "ARCHIVE",
         open: true,
+        searchOpen: false,
+        raceQuery: "",
         horses: [
           { num: "1", horse: "CHEVAL ALPHA", trend: "up",   delta: "+2", moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-" },
           { num: "2", horse: "CHEVAL BETA",  trend: "down", delta: "-1", moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-" },
@@ -356,7 +430,7 @@
         const el = document.getElementById("statusMsg");
         el.textContent = msg;
         setTimeout(() => {
-          el.textContent = "اضغط على أي خلية للكتابة مباشرة (الحفظ تلقائي)";
+          el.textContent = "اكتب الخيول للمقارنة جنباً إلى جنب (الحفظ تلقائي)";
         }, 2000);
       }
     }
@@ -368,33 +442,10 @@
 
     function parseBatchTokens(raw) {
       return String(raw || "")
-        .split(/[\s,،;|\n]+/)
+        .split(/[,،;|\n]+/)
         .map((t) => t.trim().toLowerCase())
         .filter(Boolean)
         .slice(0, 16);
-    }
-
-    function isHorseMatched(h, raceTitle) {
-      const numStr = String(h.num ?? "").trim().toLowerCase();
-      const horseStr = String(h.horse ?? "").trim().toLowerCase();
-      const comStr = String(h.com ?? "").trim().toLowerCase();
-      const titleStr = String(raceTitle ?? "").trim().toLowerCase();
-
-      const batchHit =
-        batchTokens.length > 0 &&
-        batchTokens.some((tok) => numStr === tok || horseStr.includes(tok));
-
-      const singleHit =
-        singleQuery.length > 0 &&
-        (numStr.includes(singleQuery) ||
-          horseStr.includes(singleQuery) ||
-          comStr.includes(singleQuery) ||
-          titleStr.includes(singleQuery));
-
-      return {
-        matched: batchHit || singleHit,
-        hasFilter: batchTokens.length > 0 || singleQuery.length > 0
-      };
     }
 
     function nextTrend(t) {
@@ -410,7 +461,74 @@
       return `<span class="trend flat" title="اضغط لتغيير السهم">-</span>`;
     }
 
+    function matchToken(h, tok) {
+      const numStr = String(h.num ?? "").trim().toLowerCase();
+      const horseStr = String(h.horse ?? "").trim().toLowerCase();
+      const comStr = String(h.com ?? "").trim().toLowerCase();
+      return numStr === tok || horseStr.includes(tok) || comStr.includes(tok);
+    }
+
+    function renderCompareStrip() {
+      const strip = document.getElementById("compareStrip");
+      strip.innerHTML = "";
+
+      const activeTokens = batchTokens.slice(0, 16);
+      if (!activeTokens.length) {
+        strip.classList.remove("active");
+        return;
+      }
+
+      const items = [];
+      activeTokens.forEach((tok) => {
+        for (const r of races) {
+          const found = (r.horses || []).find((h) => matchToken(h, tok));
+          if (found) {
+            items.push({ token: tok, raceTitle: r.title || "-", horse: found });
+            break;
+          }
+        }
+        if (!items.some((x) => x.token === tok)) {
+          items.push({
+            token: tok,
+            raceTitle: "-",
+            horse: {
+              num: "-",
+              horse: tok.toUpperCase(),
+              trend: "flat",
+              delta: "-",
+              moyVts: "-",
+              moyG: "-",
+              moy200m: "-",
+              last200m: "-",
+              com: "-"
+            }
+          });
+        }
+      });
+
+      strip.classList.add("active");
+      items.slice(0, 16).forEach((it) => {
+        const h = it.horse;
+        const card = document.createElement("div");
+        card.className = "cmp-card";
+        card.innerHTML = `
+          <div class="cmp-top">
+            <span class="cmp-num">#${h.num ?? "-"}</span>
+            <span>${trendHtml(h)}</span>
+          </div>
+          <div class="cmp-name">${h.horse ?? "-"}</div>
+          <div class="cmp-meta">
+            VTS: ${h.moyVts ?? "-"} | 200M: ${h.last200m ?? "-"}<br/>
+            COM: ${h.com ?? "-"}
+          </div>
+        `;
+        strip.appendChild(card);
+      });
+    }
+
     function render() {
+      renderCompareStrip();
+
       const root = document.getElementById("racesList");
       root.innerHTML = "";
 
@@ -419,10 +537,8 @@
       );
 
       sorted.forEach((race) => {
-        const hasAnyMatch = (race.horses || []).some(
-          (h) => isHorseMatched(h, race.title).matched
-        );
-        const isOpen = race.open || (hasAnyMatch && (batchTokens.length > 0 || singleQuery.length > 0));
+        const rQuery = String(race.raceQuery || "").trim().toLowerCase();
+        const isOpen = race.open || batchTokens.length > 0 || singleQuery.length > 0 || rQuery.length > 0;
 
         const card = document.createElement("div");
         card.className = "race-card" + (isOpen ? " open" : "");
@@ -445,6 +561,16 @@
         const tools = document.createElement("div");
         tools.className = "race-tools";
         tools.innerHTML = `<span class="badge-archive">${race.tag || "ARCHIVE"}</span>`;
+
+        // رمز البحث للخيول داخل السباق
+        const searchIconBtn = document.createElement("button");
+        searchIconBtn.className = "btn";
+        searchIconBtn.textContent = "🔍 بحث";
+        searchIconBtn.addEventListener("click", () => {
+          race.searchOpen = !race.searchOpen;
+          race.open = true;
+          render();
+        });
 
         const addHorseBtn = document.createElement("button");
         addHorseBtn.className = "btn";
@@ -476,6 +602,7 @@
           render();
         });
 
+        tools.appendChild(searchIconBtn);
         tools.appendChild(addHorseBtn);
         tools.appendChild(delRaceBtn);
         left.appendChild(titleDiv);
@@ -495,6 +622,21 @@
 
         const body = document.createElement("div");
         body.className = "race-body";
+
+        // شريط البحث الداخلي الخاص بالسباق
+        const rSearchBar = document.createElement("div");
+        rSearchBar.className = "race-search-bar" + (race.searchOpen || rQuery ? " open" : "");
+        const rInput = document.createElement("input");
+        rInput.type = "text";
+        rInput.className = "search-input";
+        rInput.placeholder = "ابحث عن حصان داخل هذا السباق...";
+        rInput.value = race.raceQuery || "";
+        rInput.addEventListener("input", (e) => {
+          race.raceQuery = e.target.value;
+          render();
+        });
+        rSearchBar.appendChild(rInput);
+        body.appendChild(rSearchBar);
 
         const wrap = document.createElement("div");
         wrap.className = "table-wrap";
@@ -518,11 +660,13 @@
 
         const tbody = table.querySelector("tbody");
         (race.horses || []).forEach((h, idx) => {
-          const matchInfo = isHorseMatched(h, race.title);
-          if (matchInfo.hasFilter && !matchInfo.matched) return;
+          const hitBatch = batchTokens.some((tok) => matchToken(h, tok));
+          const hitSingle = singleQuery && matchToken(h, singleQuery);
+          const hitRace = rQuery && matchToken(h, rQuery);
+          const isMatched = hitBatch || hitSingle || hitRace;
 
           const tr = document.createElement("tr");
-          tr.className = "horse-row" + (matchInfo.matched ? " matched" : "");
+          tr.className = "horse-row" + (isMatched ? " matched" : "");
 
           const makeEditableTd = (key, cls = "") => {
             const td = document.createElement("td");
@@ -534,6 +678,7 @@
               h[key] = cleanVal(span.textContent);
               span.textContent = h[key];
               saveRaces("تم الحفظ");
+              renderCompareStrip();
             });
             td.appendChild(span);
             return td;
@@ -561,6 +706,7 @@
             h.horse = cleanVal(nameSpan.textContent);
             nameSpan.textContent = h.horse;
             saveRaces("تم الحفظ");
+            renderCompareStrip();
           });
 
           tdHorse.appendChild(trendSpan);
@@ -580,6 +726,7 @@
             h.last200m = cleanVal(pill.textContent);
             pill.textContent = h.last200m;
             saveRaces("تم الحفظ");
+            renderCompareStrip();
           });
           td200.appendChild(pill);
           tr.appendChild(td200);
@@ -610,23 +757,19 @@
       });
     }
 
+    const batchInputEl = document.getElementById("batchSearchInput");
+    batchInputEl.addEventListener("input", (e) => {
+      batchTokens = parseBatchTokens(e.target.value);
+      renderCompareStrip();
+    });
+
     document.getElementById("applyBatchBtn").addEventListener("click", () => {
-      const raw = document.getElementById("batchSearchInput").value;
-      batchTokens = parseBatchTokens(raw);
-      saveRaces(`بحث دفعة واحدة: ${batchTokens.length} عنصر`);
+      batchTokens = parseBatchTokens(batchInputEl.value);
       render();
     });
 
-    document.getElementById("batchSearchInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        batchTokens = parseBatchTokens(e.target.value);
-        saveRaces(`بحث دفعة واحدة: ${batchTokens.length} عنصر`);
-        render();
-      }
-    });
-
     document.getElementById("clearBatchBtn").addEventListener("click", () => {
-      document.getElementById("batchSearchInput").value = "";
+      batchInputEl.value = "";
       batchTokens = [];
       render();
     });
@@ -644,6 +787,8 @@
         title: `NOUVELLE COURSE — RÉUNION 1 • 1RE COURSE (-) — ${today}`,
         tag: "ARCHIVE",
         open: true,
+        searchOpen: false,
+        raceQuery: "",
         horses: [
           { num: "1", horse: "-", trend: "flat", delta: "-", moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-" }
         ]
