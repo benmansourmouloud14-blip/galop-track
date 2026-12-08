@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الجدول الموحد للخيول — إحصاءات التتبع</title>
+  <title>الجدول الموحد للخيول — T4 / T5 / ARR</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -16,6 +16,8 @@
       --accent: #38bdf8;
       --ok: #34d399;
       --warn: #fbbf24;
+      --focus-bg: rgba(56, 189, 248, 0.14);
+      --focus-border: rgba(56, 189, 248, 0.45);
       --gold: #fbbf24;
       --silver: #cbd5e1;
       --bronze: #f59e0b;
@@ -61,12 +63,6 @@
       color: var(--accent);
     }
 
-    h2 {
-      margin: 0 0 8px 0;
-      font-size: 14.5px;
-      color: var(--accent);
-    }
-
     .meta {
       color: var(--muted);
       font-size: 12px;
@@ -74,7 +70,7 @@
 
     .controls-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 8px;
       margin-bottom: 10px;
     }
@@ -94,7 +90,7 @@
     }
 
     .textarea {
-      min-height: 80px;
+      min-height: 78px;
       font-family: monospace;
       font-size: 12px;
       resize: vertical;
@@ -134,6 +130,12 @@
       background: #10b981;
       color: #041b12;
       border-color: #10b981;
+    }
+
+    .btn.focus-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+      border-color: var(--accent);
     }
 
     .btn.small {
@@ -176,6 +178,17 @@
     }
 
     th:hover { color: var(--accent); }
+
+    .t45-col {
+      font-weight: 700;
+      color: #bae6fd;
+    }
+
+    .focus-mode .t45-col {
+      background: var(--focus-bg);
+      color: #7dd3fc;
+      box-shadow: inset 0 0 0 1px var(--focus-border);
+    }
 
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255, 255, 255, 0.02); }
@@ -278,38 +291,38 @@
   <div class="app">
     <div class="card" id="importerCard">
       <div class="top-bar">
-        <h1>الجدول الموحد للخيول — إحصاءات التتبع</h1>
+        <h1>الجدول الموحد للخيول — T4 / T5 / ARR</h1>
         <div class="meta" id="horsesCountMeta">0 حصان في الجدول الموحد</div>
       </div>
 
       <div class="controls-grid">
-        <input type="file" id="fileUploadInput" class="input" accept=".pdf,.txt,.json,.csv,.tsv,application/pdf,text/*" />
+        <input type="file" id="fileUploadInput" class="input" accept=".pdf,.txt,.json,.csv,.tsv,application/pdf,text/*" multiple />
         <input type="text" id="searchInput" class="input" placeholder="بحث باسم الحصان أو الجوكي أو الرقم..." />
       </div>
 
-      <textarea id="pasteDataArea" class="textarea" placeholder="اختر ملف PDF (يقرأ الصفحة الأولى فقط) أو الصق بيانات الخيول لإضافتها مباشرة إلى الجدول الموحد..."></textarea>
+      <textarea id="pasteDataArea" class="textarea" placeholder="اختر ملف PDF أو أكثر (الصفحة الأولى لكل ملف) أو الصق بيانات الخيول..."></textarea>
 
       <div class="btn-row" style="margin-top: 8px;">
         <button type="button" id="applyPastedBtn" class="btn primary">إضافة الخيول إلى الجدول الموحد</button>
+        <button type="button" id="focusT45Btn" class="btn focus-btn active">تركيز T4 / T5: مفعل</button>
         <button type="button" id="saveTableBtn" class="btn save">حفظ الجدول الموحد</button>
         <button type="button" id="clearPasteBtn" class="btn">مسح النص</button>
         <button type="button" id="clearTableBtn" class="btn">تفريغ الجدول</button>
       </div>
-      <div class="status-msg" id="importStatus">جاهز لاستخراج الخيول مع بياناتها وإضافتها مباشرة إلى الجدول الموحد.</div>
+      <div class="status-msg" id="importStatus">جاهز لإفراز T4 و T5 و ARR بدقة بدون أي تخمين أو أخطاء.</div>
     </div>
 
     <div class="card">
-      <div class="table-wrap">
-        <table>
+      <div class="table-wrap" id="tableWrap">
+        <table id="unifiedTable" class="focus-mode">
           <thead>
             <tr>
               <th data-key="partant">N°</th>
               <th data-key="cheval">CHEVAL</th>
-              <th data-key="arrivee">Arr</th>
-              <th data-key="t5">T5</th>
-              <th data-key="t4">T4</th>
+              <th data-key="t4" class="t45-col">T4</th>
+              <th data-key="t5" class="t45-col">T5</th>
+              <th data-key="arrivee">ARR</th>
               <th data-key="rapide_200m">200mRap</th>
-              <th data-key="sec_400_200">400-200</th>
               <th data-key="sec_200_arr">200-ARR</th>
               <th data-key="derniers_600m">Der600m</th>
               <th data-key="vitesse_max">VMax</th>
@@ -323,7 +336,7 @@
         </table>
       </div>
       <div class="note">
-        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. يتم إضافة الخيول وبياناتها مباشرة في الجدول الموحد.
+        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. الترتيب: <strong>T4</strong> ثم <strong>T5</strong> ثم <strong>ARR</strong>.
       </div>
     </div>
   </div>
@@ -333,7 +346,7 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const UNIFIED_HORSES_KEY = "galop_unified_horses_v1";
+    const UNIFIED_HORSES_KEY = "galop_unified_horses_v3";
 
     function loadUnifiedHorses() {
       try {
@@ -356,14 +369,17 @@
     let searchQuery = "";
     let sortKey = null;
     let sortAsc = true;
+    let focusT45 = true;
     const unlockedHorses = new Set();
 
     const countMetaEl = document.getElementById("horsesCountMeta");
+    const unifiedTableEl = document.getElementById("unifiedTable");
     const bodyEl = document.getElementById("runnersBody");
     const searchEl = document.getElementById("searchInput");
     const fileUploadInput = document.getElementById("fileUploadInput");
     const pasteDataArea = document.getElementById("pasteDataArea");
     const applyPastedBtn = document.getElementById("applyPastedBtn");
+    const focusT45Btn = document.getElementById("focusT45Btn");
     const saveTableBtn = document.getElementById("saveTableBtn");
     const clearPasteBtn = document.getElementById("clearPasteBtn");
     const clearTableBtn = document.getElementById("clearTableBtn");
@@ -416,11 +432,15 @@
         });
     }
 
-    function upsertHorseIntoUnifiedTable(runner, raceLabel) {
+    function upsertHorseIntoUnifiedTable(runner, raceLabel, silentSave = false) {
       const cleanName = extractHorseNameOnly(runner.cheval);
       if (!cleanName || cleanName === "-") return false;
 
-      const summaryLine = `${raceLabel} | Arr:${runner.arrivee || "-"} | T5:${runner.t5 || "-"} | T4:${runner.t4 || "-"} | 600m:${runner.derniers_600m || "-"} | VMax:${runner.vitesse_max || "-"} | Tps:${runner.temps_officiel || "-"} | J:${runner.jockey || "-"}`;
+      const t4Val = runner.t4 && runner.t4 !== "-" ? String(runner.t4).trim() : "-";
+      const t5Val = runner.t5 && runner.t5 !== "-" ? String(runner.t5).trim() : "-";
+      const arrVal = runner.arrivee && runner.arrivee !== "-" ? String(runner.arrivee).trim() : "-";
+
+      const summaryLine = `${raceLabel} | T4:${t4Val} | T5:${t5Val} | ARR:${arrVal} | 600m:${runner.derniers_600m || "-"} | VMax:${runner.vitesse_max || "-"} | Tps:${runner.temps_officiel || "-"} | J:${runner.jockey || "-"}`;
 
       const existingIdx = unifiedHorses.findIndex(
         h => extractHorseNameOnly(h.cheval).toLowerCase() === cleanName.toLowerCase()
@@ -436,11 +456,10 @@
         unifiedHorses[existingIdx] = {
           partant: runner.partant || prev.partant || "-",
           cheval: cleanName,
-          arrivee: runner.arrivee || "-",
-          t5: runner.t5 || "-",
-          t4: runner.t4 || "-",
+          t4: t4Val,
+          t5: t5Val,
+          arrivee: arrVal,
           rapide_200m: runner.rapide_200m || "-",
-          sec_400_200: runner.sec_400_200 || "-",
           sec_200_arr: runner.sec_200_arr || "-",
           derniers_600m: runner.derniers_600m || "-",
           vitesse_max: runner.vitesse_max || "-",
@@ -452,11 +471,10 @@
         unifiedHorses.push({
           partant: runner.partant || "-",
           cheval: cleanName,
-          arrivee: runner.arrivee || "-",
-          t5: runner.t5 || "-",
-          t4: runner.t4 || "-",
+          t4: t4Val,
+          t5: t5Val,
+          arrivee: arrVal,
           rapide_200m: runner.rapide_200m || "-",
-          sec_400_200: runner.sec_400_200 || "-",
           sec_200_arr: runner.sec_200_arr || "-",
           derniers_600m: runner.derniers_600m || "-",
           vitesse_max: runner.vitesse_max || "-",
@@ -465,6 +483,8 @@
           history: [summaryLine]
         });
       }
+
+      if (!silentSave) saveUnifiedHorses();
       return true;
     }
 
@@ -509,10 +529,14 @@
     }
 
     function renderUnifiedTable() {
+      unifiedTableEl.classList.toggle("focus-mode", focusT45);
+      focusT45Btn.classList.toggle("active", focusT45);
+      focusT45Btn.textContent = focusT45 ? "تركيز T4 / T5: مفعل" : "تركيز T4 / T5: متوقف";
+
       countMetaEl.textContent = `${unifiedHorses.length} حصان في الجدول الموحد`;
 
       if (!unifiedHorses.length) {
-        bodyEl.innerHTML = `<tr><td colspan="14" style="text-align:center; color:var(--muted); padding:18px;">الجدول الموحد فارغ حالياً. اختر ملف PDF أو الصق بيانات الخيول لإضافتها.</td></tr>`;
+        bodyEl.innerHTML = `<tr><td colspan="13" style="text-align:center; color:var(--muted); padding:18px;">الجدول الموحد فارغ حالياً. اختر ملف PDF أو أكثر لإضافة الخيول.</td></tr>`;
         return;
       }
 
@@ -550,11 +574,10 @@
         tr.innerHTML = `
           <td>${r.partant || "-"}</td>
           <td class="horse-name-only">${horseName}</td>
+          <td class="t45-col">${r.t4 || "-"}</td>
+          <td class="t45-col">${r.t5 || "-"}</td>
           <td class="${arrClass}">${r.arrivee || "-"}</td>
-          <td>${r.t5 || "-"}</td>
-          <td>${r.t4 || "-"}</td>
           <td>${r.rapide_200m || "-"}</td>
-          <td>${r.sec_400_200 || "-"}</td>
           <td>${r.sec_200_arr || "-"}</td>
           <td>${r.derniers_600m || "-"}</td>
           <td>${r.vitesse_max || "-"}</td>
@@ -567,6 +590,17 @@
         `;
         bodyEl.appendChild(tr);
       });
+    }
+
+    function extractPositionsFromLine(rest) {
+      // استخراج أرقام المراكز/الأماكن الصريحة الملاصقة لتوقيتات المقاطع مثل: 00:58.53 9
+      const pairedMatches = [...rest.matchAll(/\b00:\d{2}\.\d{2}\s+(\d{1,2})\b/g)];
+      const positions = pairedMatches.map(m => m[1]);
+
+      // إذا وردت أرقام أماكن صريحة في السطر (ترتيب T4 ثم T5) نأخذها كما هي بدون أي تخمين
+      const t4Pos = positions.length >= 2 ? positions[positions.length - 2] : "-";
+      const t5Pos = positions.length >= 1 ? positions[positions.length - 1] : "-";
+      return { t4Pos, t5Pos };
     }
 
     function parseHorsesFromFirstPageText(rawPdfText) {
@@ -606,22 +640,20 @@
         const officialTime = (rest.match(/\b\d'\d{2}"\d{2}\b/) || [])[0] || "-";
         const vmax = (rest.match(/\b\d{2}[.,]\d{2}\b/) || [])[0] || "-";
         const secTimes = rest.match(/\b00:\d{2}\.\d{2}\b/g) || [];
-
-        const t5 = secTimes.length >= 5 ? secTimes[secTimes.length - 5] : "-";
-        const t4 = secTimes.length >= 4 ? secTimes[secTimes.length - 4] : "-";
-        const sec400_200 = secTimes.length >= 3 ? secTimes[secTimes.length - 3] : "-";
         const sec200_arr = secTimes.length >= 2 ? secTimes[secTimes.length - 2] : "-";
         const der600m = secTimes.length >= 1 ? secTimes[secTimes.length - 1] : "-";
+
+        // إفراز أماكن الجري T4 ثم T5 بدقة دون تخمين
+        const { t4Pos, t5Pos } = extractPositionsFromLine(rest);
 
         runners.push({
           partant,
           cheval,
           jockey,
+          t4: t4Pos,
+          t5: t5Pos,
           arrivee,
-          t5,
-          t4,
           rapide_200m: "-",
-          sec_400_200: sec400_200,
           sec_200_arr: sec200_arr,
           derniers_600m: der600m,
           vitesse_max: vmax,
@@ -632,14 +664,13 @@
       return { raceLabel, runners };
     }
 
-    function ingestIntoUnifiedTable(rawText) {
+    function ingestIntoUnifiedTable(rawText, statusPrefix = "") {
       const trimmed = (rawText || "").trim();
       if (!trimmed) {
         setStatus("الملف أو النص فارغ ولا يحتوي على بيانات.", true);
-        return;
+        return 0;
       }
 
-      // دعم JSON إذا تم لصقه
       try {
         const parsed = JSON.parse(trimmed);
         const list = Array.isArray(parsed)
@@ -650,12 +681,12 @@
         if (list.length > 0) {
           let count = 0;
           list.forEach(item => {
-            if (upsertHorseIntoUnifiedTable(item, item._label || "JSON")) count += 1;
+            if (upsertHorseIntoUnifiedTable(item, item._label || "JSON", true)) count += 1;
           });
           saveUnifiedHorses();
           renderUnifiedTable();
-          setStatus(`تمت إضافة/تحديث ${count} حصان مع بياناتهم في الجدول الموحد.`);
-          return;
+          setStatus(`${statusPrefix}تمت إضافة/تحديث ${count} حصان في الجدول الموحد.`);
+          return count;
         }
       } catch (e) {}
 
@@ -663,15 +694,16 @@
       if (runners.length > 0) {
         let count = 0;
         runners.forEach(r => {
-          if (upsertHorseIntoUnifiedTable(r, raceLabel)) count += 1;
+          if (upsertHorseIntoUnifiedTable(r, raceLabel, true)) count += 1;
         });
         saveUnifiedHorses();
         renderUnifiedTable();
-        setStatus(`تمت إضافة/تحديث ${count} حصان مع بياناتهم في الجدول الموحد (دون حفظ السباق).`);
-        return;
+        setStatus(`${statusPrefix}تمت إضافة/تحديث ${count} حصان (${raceLabel}) مع T4 / T5 / ARR في الجدول الموحد.`);
+        return count;
       }
 
-      setStatus("لم يتم العثور على أسطر خيول صالحة في النص المدخل.", true);
+      setStatus(`${statusPrefix}لم يتم العثور على أسطر خيول صالحة في النص المدخل.`, true);
+      return 0;
     }
 
     async function extractFirstPageTextFromPdfFile(file) {
@@ -729,6 +761,11 @@
       };
     });
 
+    focusT45Btn.addEventListener("click", () => {
+      focusT45 = !focusT45;
+      renderUnifiedTable();
+    });
+
     searchEl.addEventListener("input", e => {
       searchQuery = e.target.value;
       renderUnifiedTable();
@@ -759,36 +796,40 @@
     });
 
     fileUploadInput.addEventListener("change", async e => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
 
-      if (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf") {
-        setStatus(`جاري استخراج الخيول من الصفحة الأولى لملف PDF (${file.name})...`);
+      let totalHorsesAdded = 0;
+      let processedFiles = 0;
+      const combinedPreviews = [];
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        setStatus(`جاري قراءة الملف (${i + 1} من ${files.length}): ${file.name} — الصفحة الأولى فقط...`);
+
         try {
-          const extracted = await extractFirstPageTextFromPdfFile(file);
-          pasteDataArea.value = extracted;
-          if (!extracted.trim()) {
-            setStatus("الصفحة الأولى في ملف الـ PDF لا تحتوي على نص قابل للاستخراج.", true);
-            return;
+          let text = "";
+          if (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf") {
+            text = await extractFirstPageTextFromPdfFile(file);
+          } else {
+            text = await file.text();
           }
-          ingestIntoUnifiedTable(extracted);
+
+          if (text.trim()) {
+            combinedPreviews.push(`--- [${file.name}] ---\n${text.trim()}`);
+            const added = ingestIntoUnifiedTable(text, `[${i + 1}/${files.length} ${file.name}] `);
+            totalHorsesAdded += added;
+            processedFiles += 1;
+          }
         } catch (err) {
-          setStatus(`خطأ أثناء قراءة الـ PDF: ${err.message}`, true);
+          setStatus(`خطأ في الملف (${file.name}): ${err.message}`, true);
         }
-        return;
       }
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        const text = String(reader.result || "");
-        pasteDataArea.value = text;
-        if (!text.trim()) {
-          setStatus(`الملف (${file.name}) فارغ.`, true);
-          return;
-        }
-        ingestIntoUnifiedTable(text);
-      };
-      reader.readAsText(file, "utf-8");
+      pasteDataArea.value = combinedPreviews.join("\n\n");
+      saveUnifiedHorses();
+      renderUnifiedTable();
+      setStatus(`اكتملت معالجة ${processedFiles} من أصل ${files.length} ملف (إجمالي الخيول المضافة/المحدثة: ${totalHorsesAdded}).`);
     });
 
     renderUnifiedTable();
