@@ -4,6 +4,7 @@ from pathlib import Path
 from pypdf import PdfReader
 
 CANDIDATE_DIRS = [Path("Pdf_input"), Path("pdf_input"), Path("PDF_INPUT")]
+RACE_INPUT_FILE = Path("race_input.json")
 OUTPUT_FILE = Path("races.json")
 
 
@@ -19,6 +20,54 @@ def find_input_dir() -> Path:
         if d.exists() and d.is_dir():
             return d
     return CANDIDATE_DIRS[0]
+
+
+def normalize_race_input_file(path: Path) -> list:
+    if not path.exists() or not path.is_file():
+        return []
+
+    data = json.loads(path.read_text(encoding="utf-8"))
+    info = data.get("race_info") or {}
+    raw_horses = data.get("races") or []
+
+    race_date = clean_or_dash(info.get("date"))
+    track = clean_or_dash(info.get("track"))
+    distance = clean_or_dash(info.get("distance"))
+    conditions = clean_or_dash(info.get("conditions"))
+    details = clean_or_dash(info.get("details"))
+
+    horses = []
+    for h in raw_horses:
+        if not isinstance(h, dict):
+            continue
+        pos_hist = h.get("positions_history")
+        horses.append({
+            "horse_num": clean_or_dash(h.get("num")),
+            "horse": clean_or_dash(h.get("horse")),
+            "pds": clean_or_dash(h.get("pds")),
+            "jockey": clean_or_dash(h.get("jockey")),
+            "jh": clean_or_dash(h.get("jh")),
+            "rest_days": clean_or_dash(h.get("rest_days")),
+            "arr_prt": clean_or_dash(h.get("arr_prt")),
+            "last_6_races": clean_or_dash(h.get("last_6_races")),
+            "last_600m": clean_or_dash(h.get("last_600m")),
+            "last_400m": clean_or_dash(h.get("last_400m")),
+            "last_200m": clean_or_dash(h.get("last_200m")),
+            "positions_history": pos_hist if isinstance(pos_hist, list) and pos_hist else [],
+            "distance": distance,
+        })
+
+    return [{
+        "track": track,
+        "reunion": "R1",
+        "race_code": clean_or_dash(info.get("time")) if str(info.get("time") or "").strip() else "RACE_INPUT",
+        "date": race_date,
+        "distance": distance,
+        "conditions": conditions,
+        "details": details,
+        "source_file": path.name,
+        "horses": horses,
+    }]
 
 
 def extract_text_from_pdf(pdf_path: Path) -> str:
@@ -75,7 +124,7 @@ def parse_race_from_pdf(pdf_path: Path) -> dict:
                 "last_200m": "-",
                 "last_race_comment": "-",
                 "distance": distance,
-                "history": []
+                "history": [],
             })
 
     return {
@@ -85,35 +134,41 @@ def parse_race_from_pdf(pdf_path: Path) -> dict:
         "date": race_date,
         "distance": distance,
         "source_pdf": pdf_path.name,
-        "horses": horses
+        "horses": horses,
     }
 
 
 def main():
-    input_dir = find_input_dir()
-    pdf_files = sorted(
-        [p for p in input_dir.iterdir() if p.is_file() and p.suffix.lower() == ".pdf"],
-        key=lambda p: p.name.lower()
-    )
-
     races = []
-    for pdf_file in pdf_files:
-        try:
-            races.append(parse_race_from_pdf(pdf_file))
-        except Exception:
-            races.append({
-                "track": "-",
-                "reunion": "R1",
-                "race_code": clean_or_dash(pdf_file.stem.upper()),
-                "date": "-",
-                "distance": "-",
-                "source_pdf": pdf_file.name,
-                "horses": []
-            })
+
+    try:
+        races.extend(normalize_race_input_file(RACE_INPUT_FILE))
+    except Exception:
+        pass
+
+    input_dir = find_input_dir()
+    if input_dir.exists() and input_dir.is_dir():
+        pdf_files = sorted(
+            [p for p in input_dir.iterdir() if p.is_file() and p.suffix.lower() == ".pdf"],
+            key=lambda p: p.name.lower(),
+        )
+        for pdf_file in pdf_files:
+            try:
+                races.append(parse_race_from_pdf(pdf_file))
+            except Exception:
+                races.append({
+                    "track": "-",
+                    "reunion": "R1",
+                    "race_code": clean_or_dash(pdf_file.stem.upper()),
+                    "date": "-",
+                    "distance": "-",
+                    "source_pdf": pdf_file.name,
+                    "horses": [],
+                })
 
     payload = {"races": races}
     OUTPUT_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Dir={input_dir} | PDFs={len(pdf_files)} | Generated {OUTPUT_FILE}")
+    print(f"Generated {OUTPUT_FILE} with {len(races)} race(s).")
 
 
 if __name__ == "__main__":
