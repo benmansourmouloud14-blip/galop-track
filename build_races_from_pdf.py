@@ -3,7 +3,6 @@ import re
 from pathlib import Path
 from pypdf import PdfReader
 
-# يدعم Pdf_input أولاً ويلتقط أي ملفات pdf إن وُجدت
 PDF_DIR = Path("Pdf_input") if Path("Pdf_input").exists() else Path("pdf_input")
 OUTPUT_JSON = Path("races.json")
 
@@ -27,13 +26,13 @@ def _clean_dash(val) -> str:
     if val is None:
         return "-"
     s = re.sub(r"\s+", " ", str(val)).strip()
-    return "-" if not s or s in {"-.", "--"} else s
+    return "-" if not s or s in {"-.", "--", "–"} else s
 
 
 def _norm_horse_name(name: str) -> str:
     s = _clean_dash(name).upper()
-    s = re.sub(r"\((?:AQ|FR|IRE|GB|GER|USA|ITY|SPA)\)", "", s)
-    s = re.sub(r"\b(?:FR|IRE|GB|GER|USA|ITY|SPA)\b", "", s)
+    s = re.sub(r"\((?:AQ|FR|IRE|GB|GER|USA|ITY|SPA|POL|SWI|JPN|A|SF|AA|AR|AC|AK)\)", "", s)
+    s = re.sub(r"\b(?:FR|IRE|GB|GER|USA|ITY|SPA|POL|SWI|JPN)\b", "", s)
     s = re.sub(r"[^A-Z0-9\s'-]", " ", s)
     return re.sub(r"\s+", " ", s).strip()
 
@@ -75,6 +74,36 @@ def _sort_key_desc(date_str: str, fallback_idx: int) -> tuple[int, tuple[int, in
     return (0, (0, 0, 0), -fallback_idx)
 
 
+def _split_time_to_cs(t_str: str) -> int | None:
+    m = re.fullmatch(r"(\d{2}):(\d{2})\.(\d{2})", t_str.strip())
+    if not m:
+        return None
+    mins = int(m.group(1))
+    secs = int(m.group(2))
+    cs = int(m.group(3))
+    return ((mins * 60 + secs) * 100) + cs
+
+
+def _format_cs_to_time(total_cs: int) -> str:
+    mins = total_cs // 6000
+    rem = total_cs % 6000
+    secs = rem // 100
+    cs = rem % 100
+    return f"{mins:02d}:{secs:02d}.{cs:02d}"
+
+
+def _sum_last_splits(splits: list[str], count: int) -> str:
+    if len(splits) < count:
+        return "-"
+    total_cs = 0
+    for sp in splits[-count:]:
+        val = _split_time_to_cs(sp)
+        if val is None:
+            return "-"
+        total_cs += val
+    return _format_cs_to_time(total_cs)
+
+
 def extract_text_from_pdf(pdf_path: Path) -> str:
     reader = PdfReader(str(pdf_path))
     return "\n".join(page.extract_text() or "" for page in reader.pages)
@@ -97,95 +126,194 @@ def _detect_date(text: str) -> str:
     return _clean_dash(m.group(1) if m else None)
 
 
-def _is_tracking_pdf(text: str) -> bool:
+def _extract_distance_from_section(sec_text: str) -> str:
+    m_dist = re.search(r"\bDist\.?\s*(\d[\d\s]{2,5})\s*m\b", sec_text, re.IGNORECASE)
+    if m_dist:
+        digits = re.sub(r"\s+", "", m_dist.group(1))
+        if digits.isdigit() and 800 <= int(digits) <= 6000:
+            return f"{int(digits)}m"
+
+    m_alt = re.search(r"\b([1-5]\s?\d{3})\s*m\b", sec_text, re.IGNORECASE)
+    if m_alt:
+        digits = re.sub(r"\s+", "", m_alt.group(1))
+        if digits.isdigit() and 800 <= int(digits) <= 6000:
+            return f"{int(digits)}m"
+
+    return "-"
+
+
+def _is_tracking_text(text: str) -> bool:
     return bool(
         re.search(
-            r"(?i)\b(Statistiques Tracking|Données de tracking|Derniers 600m|Vitesse maximale|Vitesse moyenne|Rang d'arrivée)\b",
+            r"(?m)^[A-Z0-9' -]{2,35}\n(?:Mme\.?\s+|M\.?\s+)?[A-ZÀ-ÖØ-öø-ÿ]{1,4}\.?\s+[A-ZÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'\- ]{1,25}\n\d{1,2}\s+\d{2},\d{2}",
             text,
         )
+        or re.search(r"(?m)^T\d+\s*\n\s*\d{2}:\d{2}\.\d{2}", text)
     )
 
 
-def parse_tracking_pdf(text: str, source_name: str) -> dict[str, list[dict]]:
-    track = _detect_track(text)
-    race_date = _detect_date(text)
-    dist_m = re.search(r"\b(\d{3,4})\s*m\b", text, re.IGNORECASE)
+def parse_tracking_blocks(raw_text: str, source_name: str) -> dict[str, list[dict]]:
+    """
+    يستخرج كتل التتبع مثل:
+    8
+    (6)
+    KIEVSKY
+    E. HARDOUIN
+    1 64,51
+    ...
+    00:11.76
+    1'57"41
+    """
+    track = _detect_track(raw_text)
+    race_date = _detect_date(raw_text)
+    dist_m = re.search(r"\b(\d{3,4})\s*m\b", raw_text, re.IGNORECASE)
     distance = _clean_dash(f"{dist_m.group(1)}m" if dist_m else None)
 
-    part_nums = re.findall(r"(?m)^\s*(\d{1,2})\s*\n\s*\(\d{1,2}\)", text)
-    total_runners = str(len(set(part_nums))) if part_nums else "-"
-
     found: dict[str, list[dict]] = {}
-    blocks = re.split(r"(?m)(?=Cheval\s*\n\s*\|\s*[A-Z0-9' -]+)", text)
+    lines = [re.sub(r"\s+", " ", ln).strip() for ln in raw_text.splitlines() if ln.strip()]
 
-    for blk in blocks[1:]:
-        h_m = re.search(r"Cheval\s*\n\s*\|\s*([A-Z0-9' -]+)", blk)
-        if not h_m:
-            continue
-        horse_name = _clean_dash(h_m.group(1))
-        nk = _norm_horse_name(horse_name)
-        if not nk or nk == "-":
-            continue
+    i = 0
+    while i < len(lines) - 2:
+        if re.fullmatch(r"\d{1,2}", lines[i]):
+            h_num = lines[i]
+            j_idx = i + 1
+            if j_idx < len(lines) and re.fullmatch(r"\(\d{1,2}\)", lines[j_idx]):
+                j_idx += 1
 
-        jock_m = re.search(r"Jockey\s*\n\s*\|\s*([^\n]+)", blk)
-        jockey = _clean_dash(jock_m.group(1) if jock_m else None)
+            if j_idx + 2 < len(lines):
+                horse_cand = lines[j_idx]
+                jockey_cand = lines[j_idx + 1]
+                speed_line = lines[j_idx + 2]
 
-        rang_m = re.search(r"Rang d'arrivée\s*\n\s*\|\s*(\d{1,2})", blk)
-        rang = _clean_dash(rang_m.group(1) if rang_m else None)
-        pos_run = f"{rang}/{total_runners}" if (rang != "-" and total_runners != "-") else rang
+                m_spd = re.match(r"^(\d{1,2})\s+(\d{2},\d{2})$", speed_line)
+                if m_spd and re.fullmatch(r"[A-Z0-9' -]{2,35}", horse_cand):
+                    nk = _norm_horse_name(horse_cand)
+                    rank_val = _clean_dash(m_spd.group(1))
+                    speed_val = _clean_dash(m_spd.group(2))
+                    jockey_val = _clean_dash(jockey_cand)
 
-        vmax_m = re.search(r"Vitesse maximale\s*\n\s*\|\s*(?:\([^\n]+\)\s*\n\s*)?(\d+(?:,\d+)?)", blk)
-        v_max = _clean_dash(vmax_m.group(1) if vmax_m else None)
+                    # جمع مقاطع الأزمنة داخل كتلة هذا الحصان حتى بداية حصان آخر أو نهاية النص
+                    k = j_idx + 3
+                    split_times: list[str] = []
+                    while k < len(lines):
+                        if (
+                            k + 3 < len(lines)
+                            and re.fullmatch(r"\d{1,2}", lines[k])
+                            and re.fullmatch(r"[A-Z0-9' -]{2,35}", lines[k + 2] if not re.fullmatch(r"\(\d{1,2}\)", lines[k + 1]) else lines[k + 2])
+                        ):
+                            break
+                        if re.fullmatch(r"\d{2}:\d{2}\.\d{2}", lines[k]):
+                            split_times.append(lines[k])
+                        k += 1
 
-        avg_m = re.search(r"Vitesse moyenne\s*\n\s*\|\s*(\d+(?:,\d+)?)", blk)
-        avg_spd = _clean_dash(avg_m.group(1) if avg_m else None)
-        speed = v_max if v_max != "-" else avg_spd
+                    # في هذا النسق يظهر بعد كل مقطع (زمن مقطع) ثم (زمن تراكمي)؛ نلتقط أزمنة المقاطع الفردية إن أمكن
+                    individual_splits: list[str] = []
+                    for idx_t, t_val in enumerate(split_times):
+                        if idx_t == 0:
+                            individual_splits.append(t_val)
+                        elif idx_t % 2 == 1:
+                            individual_splits.append(t_val)
 
-        times_all = re.findall(r"\b\d{2}:\d{2}\.\d{2}\b", blk)
-        last_200m = _clean_dash(times_all[-2] if len(times_all) >= 2 else None)
-        post_arr = _clean_dash(times_all[-1] if len(times_all) >= 1 else None)
+                    last_200m = _clean_dash(individual_splits[-1] if individual_splits else None)
+                    last_600m = _sum_last_splits(individual_splits, 3)
 
-        found.setdefault(nk, []).append({
-            "date": race_date,
-            "track": track,
-            "distance": distance,
-            "jockey": jockey,
-            "pos_run": pos_run,
-            "last_600m": "-",
-            "last_200m": last_200m,
-            "post_arr": post_arr,
-            "speed": speed,
-            "earnings": "-",
-            "source_pdf": source_name,
-        })
+                    found.setdefault(nk, []).append({
+                        "date": race_date,
+                        "track": track,
+                        "distance": distance,
+                        "jockey": jockey_val,
+                        "pos_run": rank_val,
+                        "last_600m": last_600m,
+                        "last_200m": last_200m,
+                        "post_arr": "-",
+                        "speed": speed_val,
+                        "earnings": "-",
+                        "source_pdf": source_name,
+                        "horse_num": h_num,
+                    })
+                    i = k
+                    continue
+        i += 1
 
     return found
 
 
-def _extract_jockey_from_line(line: str, horse_name: str) -> str:
-    idx = line.find(horse_name)
-    if idx == -1:
-        return "-"
-    tail = line[idx + len(horse_name):].strip()
+def _parse_runner_line(line: str, distance: str) -> dict | None:
     m = re.match(
-        r"^[\|\s\)\(Þ\*\~]*((?:Mme\s+|M\.?\s+)?[A-ZÀ-ÖØ-öø-ÿ]{1,4}\.?\s*[A-ZÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'\-]{1,25})",
-        tail,
+        r"^(\d{1,2})\s+(.+?)\s+(\d{1,2})\s+([A-ZÀ-ÖØ-öø-ÿ0-9'’\-\(\)\s]{2,45}?)\s+"
+        r"((?:Mme\.?\s+|M\.?\s+)?[A-ZÀ-ÖØ-öø-ÿ]{1,4}\.?\s+[A-ZÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'\-\s]{1,25}?)\s+"
+        r"(\d+(?:,\d+)?)\b(.*)$",
+        line,
     )
-    if m:
-        cand = _clean_dash(m.group(1))
-        if not re.fullmatch(r"\d+(?:,\d+)?\s*(?:kg|m)?", cand, re.IGNORECASE):
-            return cand
-    return "-"
+    if not m:
+        return None
+
+    h_num = _clean_dash(m.group(3))
+    num_int = int(h_num) if h_num.isdigit() else -1
+    if num_int < 1 or num_int > 30:
+        return None
+
+    raw_horse_block = _clean_dash(m.group(4))
+    if raw_horse_block == "-":
+        return None
+
+    horse_name = re.sub(
+        r"(?:\s+(?:FR|IRE|GB|GER|USA|ITY|SPA|POL|SWI|JPN|AQ|A|SF|AA|AR|AC|AK))+$",
+        "",
+        raw_horse_block,
+        flags=re.IGNORECASE,
+    ).strip()
+    horse_name = _clean_dash(horse_name)
+
+    if horse_name == "-" or re.fullmatch(r"(?:[A-Z]{1,3}\.?\s*){1,4}", horse_name):
+        return None
+
+    jockey = _clean_dash(m.group(5))
+    tail = m.group(6).strip()
+
+    perf_match = re.search(r"(\d+j\s+.*)$", tail)
+    last_6_races = _clean_dash(perf_match.group(1) if perf_match else None)
+    comment = (
+        f"J: {jockey} | Perf: {last_6_races}"
+        if (jockey != "-" and last_6_races != "-")
+        else (f"J: {jockey}" if jockey != "-" else (f"Perf: {last_6_races}" if last_6_races != "-" else "-"))
+    )
+
+    return {
+        "horse_num": h_num,
+        "num": h_num,
+        "horse": horse_name,
+        "pds": "-",
+        "jockey": jockey,
+        "jh": "-",
+        "rest_days": "-",
+        "arr_prt": "-",
+        "last_6_races": last_6_races,
+        "last_600m": "-",
+        "last_400m": "-",
+        "last_200m": "-",
+        "avg_speed": "-",
+        "avg_earnings": "-",
+        "avg_200m_6r": "-",
+        "last_race_comment": comment,
+        "distance": distance,
+        "positions_history": [],
+        "history": [],
+    }
 
 
-def parse_race_from_pdf(pdf_path: Path, raw_text: str) -> list[dict]:
+def parse_race_from_text(raw_text: str, source_name: str) -> list[dict]:
     lines = [re.sub(r"\s+", " ", ln).strip() for ln in raw_text.splitlines() if ln.strip()]
     joined = "\n".join(lines)
 
     track = _detect_track(joined)
     race_date = _detect_date(joined)
-    reunion_m = re.search(r"\b(R\d{1,2})\b", joined, re.IGNORECASE)
-    reunion = _clean_dash(reunion_m.group(1).upper() if reunion_m else "R1")
+    reunion_m = re.search(r"\b(RÉUNION\s+\d+|R\d{1,2})\b", joined, re.IGNORECASE)
+    reunion = "R3" if (reunion_m and "3" in reunion_m.group(1)) else (
+        _clean_dash(re.search(r"\b\d+\b", reunion_m.group(1)).group(0)) if reunion_m else "-"
+    )
+    if reunion != "-" and not reunion.startswith("R"):
+        reunion = f"R{reunion}"
 
     course_splits = list(re.finditer(r"(?im)^(\d{1,2}(?:re|e|ème|º)\s+Course)\b", joined))
     sections = []
@@ -195,13 +323,14 @@ def parse_race_from_pdf(pdf_path: Path, raw_text: str) -> list[dict]:
             end = course_splits[i + 1].start() if i + 1 < len(course_splits) else len(joined)
             sections.append((match.group(1).strip(), joined[start:end]))
     else:
-        sections.append((pdf_path.stem.upper(), joined))
+        sections.append((Path(source_name).stem.upper(), joined))
 
     races_out = []
     for sec_label, sec_text in sections:
         sec_lines = [ln.strip() for ln in sec_text.splitlines() if ln.strip()]
+
         prix_m = re.search(
-            r"(?im)\b(PRIX\s+[A-ZÀ-ÖØ-öø-ÿ0-9'\-\s]{2,45}?)(?=\s*(?:\(|Steeple|Haies|Plat|Dist\.|\n|$))",
+            r"(?im)^\d{1,2}(?:re|e|ème|º)\s+Course\s+(PRIX\s+[A-ZÀ-ÖØ-öø-ÿ0-9'’\-\s]{2,50}?)(?=\s*(?:\n|Opérations:|$))",
             sec_text,
         )
         prix_title = _clean_dash(prix_m.group(1) if prix_m else None)
@@ -211,60 +340,22 @@ def parse_race_from_pdf(pdf_path: Path, raw_text: str) -> list[dict]:
             else _clean_dash(sec_label)
         )
 
-        dist_m = re.search(r"\b(\d{3,4})\s*m\b", sec_text, re.IGNORECASE)
-        distance = _clean_dash(f"{dist_m.group(1)}m" if dist_m else None)
+        distance = _extract_distance_from_section(sec_text)
 
         horses = []
         seen_nums = set()
 
         for ln in sec_lines:
             if re.search(
-                r"(?i)\b(Propriétaires|Entraîneurs|Origines|Engts|Forf\.|Référence:|Arrivée:|Code des Courses|LES JEUX)\b",
+                r"(?i)^(Propriétaires|Entraîneurs|Origines|Arrivée\s*:|Code des Courses|LES DIVERSES MENTIONS|Programme déposé)",
                 ln,
             ):
                 continue
 
-            m_horse = re.search(
-                r"(?:^|\|\s*|\s)(\d{1,2})\s+([A-ZÀ-ÖØ-öø-ÿ][A-ZÀ-ÖØ-öø-ÿ0-9\(\)\.'’\-]*(?:\s+[A-ZÀ-ÖØ-öø-ÿ0-9\(\)\.'’\-]+){0,4})",
-                ln,
-            )
-            if not m_horse:
-                continue
-
-            h_num = _clean_dash(m_horse.group(1))
-            raw_horse = re.sub(r"[Þ\*~]+$", "", m_horse.group(2).strip()).strip()
-            if re.fullmatch(r"(?:COURSE|PARTANTS|PRIX|EUROS|MÈTRES|METRES)", raw_horse, re.IGNORECASE):
-                continue
-
-            h_name = _clean_dash(raw_horse)
-            num_int = int(h_num) if h_num.isdigit() else -1
-            if num_int < 1 or num_int > 30 or h_name == "-" or h_num in seen_nums:
-                continue
-
-            seen_nums.add(h_num)
-            jockey = _extract_jockey_from_line(ln, raw_horse)
-
-            horses.append({
-                "horse_num": h_num,
-                "num": h_num,
-                "horse": h_name,
-                "pds": "-",
-                "jockey": jockey,
-                "jh": "-",
-                "rest_days": "-",
-                "arr_prt": "-",
-                "last_6_races": "-",
-                "last_600m": "-",
-                "last_400m": "-",
-                "last_200m": "-",
-                "avg_speed": "-",
-                "avg_earnings": "-",
-                "avg_200m_6r": "-",
-                "last_race_comment": "-",
-                "distance": distance,
-                "positions_history": [],
-                "history": [],
-            })
+            runner = _parse_runner_line(ln, distance)
+            if runner and runner["num"] not in seen_nums:
+                seen_nums.add(runner["num"])
+                horses.append(runner)
 
         races_out.append({
             "track": track,
@@ -272,7 +363,7 @@ def parse_race_from_pdf(pdf_path: Path, raw_text: str) -> list[dict]:
             "race_code": race_code,
             "date": race_date,
             "distance": distance,
-            "source_pdf": pdf_path.name,
+            "source_pdf": source_name,
             "horses": horses,
         })
 
@@ -414,12 +505,12 @@ def main():
 
     for pdf_path in sorted(PDF_DIR.glob("*.pdf")):
         raw_text = extract_text_from_pdf(pdf_path)
-        if _is_tracking_pdf(raw_text):
-            found = parse_tracking_pdf(raw_text, pdf_path.name)
+        if _is_tracking_text(raw_text):
+            found = parse_tracking_blocks(raw_text, pdf_path.name)
             for nk, recs in found.items():
                 tracking_records.setdefault(nk, []).extend(recs)
         else:
-            incoming_races.extend(parse_race_from_pdf(pdf_path, raw_text))
+            incoming_races.extend(parse_race_from_text(raw_text, pdf_path.name))
 
     existing_races = load_existing_races(OUTPUT_JSON)
     merged = merge_races(existing_races, incoming_races)
