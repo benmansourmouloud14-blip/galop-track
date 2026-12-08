@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TurfoStats — Comparaison & Édition</title>
+  <title>TurfoStats — Structure Organisée</title>
   <style>
     :root {
       --bg: #081220;
@@ -32,7 +32,7 @@
     }
 
     .container {
-      max-width: 1040px;
+      max-width: 1020px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -86,7 +86,7 @@
       font-weight: 700;
     }
 
-    .search-input, .paste-area {
+    .search-input, .plain-box {
       flex: 1;
       min-width: 170px;
       background: #0b182a;
@@ -98,15 +98,16 @@
       outline: none;
     }
 
-    .paste-area {
+    .plain-box {
       width: 100%;
-      min-height: 72px;
+      min-height: 78px;
       resize: vertical;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       line-height: 1.45;
+      white-space: pre;
     }
 
-    .search-input:focus, .paste-area:focus {
+    .search-input:focus, .plain-box:focus {
       border-color: var(--accent);
     }
 
@@ -128,7 +129,7 @@
 
     .cmp-card {
       min-width: 190px;
-      max-width: 250px;
+      max-width: 245px;
       background: var(--row);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -148,10 +149,7 @@
       gap: 4px;
     }
 
-    .cmp-num {
-      color: var(--accent);
-    }
-
+    .cmp-num { color: var(--accent); }
     .cmp-name {
       font-weight: 800;
       font-size: 12.5px;
@@ -182,7 +180,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      background: rgba(11, 24, 42, 0.8);
+      background: rgba(11, 24, 42, 0.85);
       padding: 3px 6px;
       border-radius: 4px;
     }
@@ -260,9 +258,7 @@
       align-items: center;
     }
 
-    .race-search-bar.open {
-      display: flex;
-    }
+    .race-search-bar.open { display: flex; }
 
     .caret {
       color: var(--muted);
@@ -294,6 +290,9 @@
       text-align: left;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       white-space: nowrap;
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     th {
@@ -314,11 +313,19 @@
       outline: none;
       border-radius: 4px;
       padding: 2px 4px;
+      display: inline-block;
+      max-width: 170px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
     }
 
     [contenteditable="true"]:focus {
       background: rgba(56, 189, 248, 0.16);
       box-shadow: inset 0 0 0 1px var(--accent);
+      max-width: none;
+      overflow: visible;
     }
 
     .col-num {
@@ -327,9 +334,7 @@
       width: 36px;
     }
 
-    .col-horse {
-      font-weight: 800;
-    }
+    .col-horse { font-weight: 800; }
 
     .trend {
       display: inline-flex;
@@ -378,8 +383,8 @@
   <div class="container">
     <div class="topbar">
       <div>
-        <h1>COURSES &amp; CLASSEMENTS — COMPARAISON &amp; SUIVI</h1>
-        <div class="status" id="statusMsg">كل سباق تتبع في سطر مستقل لوضوح المقارنة</div>
+        <h1>COURSES &amp; CLASSEMENTS — ORGANISATION PLAIN TEXT</h1>
+        <div class="status" id="statusMsg">الجدول منضبط ومخزن التتبع مفصول لسهولة المقارنة</div>
       </div>
       <div class="topbar-actions">
         <button class="btn primary" id="addRaceBtn">+ سباق جديد</button>
@@ -388,24 +393,25 @@
       </div>
     </div>
 
-    <!-- مستطيل لصق سباقات التتبع: كل سباق تتبع في سطر مستقل -->
+    <!-- مخزن Plain Text منظم: كل سباق تتبع في سطر مستقل -->
     <div class="panel-box">
       <div class="search-row">
-        <span class="search-label">بيانات تتبع الخيل (كل سباق تتبع في سطر مستقل):</span>
+        <span class="search-label">مخزن Plain Text المنظم (كل سباق تتبع في سطر واحد):</span>
       </div>
       <textarea
-        id="bulkHorsePasteInput"
-        class="paste-area"
-        placeholder="5 | 4 | 7 | ...
-8 | 7 | 9 | ..."
+        id="plainTextStore"
+        class="plain-box"
+        placeholder="مثال:
+CHEVAL | 5 | 4 | 7 | -
+CHEVAL | 8 | 7 | 9 | -"
       ></textarea>
       <div class="search-row">
-        <button class="btn primary" id="applyBulkHorseBtn">تطبيق الأسطر</button>
-        <button class="btn" id="clearBulkHorseBtn">تفريغ</button>
+        <button class="btn primary" id="applyPlainBtn">حفظ وربط بالمقارنة</button>
+        <button class="btn" id="clearPlainBtn">تفريغ</button>
       </div>
     </div>
 
-    <!-- بحث جماعي ومقارنة حتى 16 خيلاً -->
+    <!-- مقارنة حتى 16 خيلاً جنباً إلى جنب -->
     <div class="panel-box">
       <div class="search-row">
         <span class="search-label">مقارنة حتى 16 خيلاً:</span>
@@ -413,7 +419,7 @@
           type="text"
           id="batchSearchInput"
           class="search-input"
-          placeholder="اكتب اسم/رقم الأول ثم الثاني بجانبه... (مثال: 1, 2, 3)"
+          placeholder="اكتب اسم/رقم الأول ثم الثاني بجانبه... (حتى 16)"
         />
         <button class="btn primary" id="applyBatchBtn">مقارنة</button>
         <button class="btn" id="clearBatchBtn">مسح</button>
@@ -429,28 +435,24 @@
       </div>
     </div>
 
-    <!-- شريط المقارنة العلوي للخيول المختارة -->
     <div id="compareStrip" class="compare-strip"></div>
-
     <div id="racesList"></div>
   </div>
 
   <script>
-    const STORAGE_KEY = "turfostats_manual_races_v1";
+    const STORAGE_KEY = "turfostats_organized_v1";
 
     const DEFAULT_RACES = [
       {
         id: "r1",
         dateISO: "2026-12-08",
-        title: "CHANTILLY — RÉUNION 1 • 1RE COURSE PRIX EXEMPLE (1900m) — 8 décembre 2026",
+        title: "COURSE — RÉUNION 1 • 1RE COURSE (-) — 8 décembre 2026",
         tag: "ARCHIVE",
         open: true,
         searchOpen: false,
         raceQuery: "",
         horses: [
-          { num: "1", horse: "CHEVAL ALPHA", trend: "up",   delta: "+2", moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-", trackingLines: [] },
-          { num: "2", horse: "CHEVAL BETA",  trend: "down", delta: "-1", moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-", trackingLines: [] },
-          { num: "3", horse: "CHEVAL GAMMA", trend: "flat", delta: "-",  moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-", trackingLines: [] }
+          { num: "1", horse: "-", trend: "flat", delta: "-", moyVts: "-", moyG: "-", moy200m: "-", last200m: "-", com: "-", trackingLines: [] }
         ]
       }
     ];
@@ -476,7 +478,7 @@
         const el = document.getElementById("statusMsg");
         el.textContent = msg;
         setTimeout(() => {
-          el.textContent = "كل سباق تتبع في سطر مستقل لوضوح المقارنة";
+          el.textContent = "الجدول منضبط ومخزن التتبع مفصول لسهولة المقارنة";
         }, 2200);
       }
     }
@@ -486,36 +488,41 @@
       return s ? s : "-";
     }
 
-    // يفصل كل سباق تتبع في سطر مستقل بدون أي تخمين أو تعديل للأرقام
-    function splitTrackingLines(rawText) {
-      return String(rawText || "")
+    // يحفظ كل سطر غير فارغ كسباق تتبع مستقل دون أي تخمين أو حسابات
+    function parsePlainLines(rawText) {
+      const lines = String(rawText || "")
         .replace(/\r\n/g, "\n")
         .split("\n")
         .map((ln) => {
-          const cleaned = ln
-            .split("|")
-            .map((cell) => {
-              const c = cell.replace(/\s+/g, " ").trim();
-              return !c || c === "—" ? "-" : c;
-            })
-            .filter(Boolean);
-          return cleaned.join(" | ");
+          const parts = ln.split("|").map((c) => {
+            const t = c.replace(/\s+/g, " ").trim();
+            return !t || t === "—" ? "-" : t;
+          });
+          return parts.filter(Boolean).join(" | ");
         })
         .filter(Boolean);
+
+      let horseKey = "-";
+      if (lines.length > 0) {
+        const firstCell = lines[0].split("|")[0].trim();
+        if (firstCell && firstCell !== "-" && !/^\d+(\.\d+)?$/.test(firstCell)) {
+          horseKey = firstCell;
+        }
+      }
+      return { horseKey, lines };
     }
 
-    function applyBulkHorseText() {
-      const raw = document.getElementById("bulkHorsePasteInput").value;
-      const lines = splitTrackingLines(raw);
-      if (!lines.length) {
-        saveRaces("لم يتم إدخال أسطر تتبع");
+    function applyPlainStore() {
+      const raw = document.getElementById("plainTextStore").value;
+      const parsed = parsePlainLines(raw);
+      if (!parsed.lines.length) {
+        saveRaces("لا توجد أسطر لحفظها");
         return;
       }
 
-      let targetRace = races[0];
-      if (!targetRace) {
+      if (!races.length) {
         const today = new Date().toISOString().slice(0, 10);
-        targetRace = {
+        races.unshift({
           id: "r_" + Date.now(),
           dateISO: today,
           title: `COURSE — ${today}`,
@@ -524,38 +531,49 @@
           searchOpen: false,
           raceQuery: "",
           horses: []
-        };
-        races.unshift(targetRace);
+        });
       }
 
+      const targetRace = races[0];
       let targetHorse = null;
-      if (batchTokens.length > 0) {
+
+      if (parsed.horseKey !== "-") {
+        targetHorse = (targetRace.horses || []).find(
+          (h) => String(h.horse || "").trim().toLowerCase() === parsed.horseKey.toLowerCase()
+        );
+        if (!targetHorse) {
+          targetHorse = {
+            num: String((targetRace.horses?.length || 0) + 1),
+            horse: parsed.horseKey.toUpperCase(),
+            trend: "flat",
+            delta: "-",
+            moyVts: "-",
+            moyG: "-",
+            moy200m: "-",
+            last200m: "-",
+            com: "-",
+            trackingLines: []
+          };
+          targetRace.horses.push(targetHorse);
+        }
+      } else if (batchTokens.length > 0) {
         const lastTok = batchTokens[batchTokens.length - 1];
         targetHorse = (targetRace.horses || []).find((h) => matchToken(h, lastTok));
       }
+
       if (!targetHorse && targetRace.horses?.length) {
         targetHorse = targetRace.horses[0];
       }
-      if (!targetHorse) {
-        targetHorse = {
-          num: "1",
-          horse: "-",
-          trend: "flat",
-          delta: "-",
-          moyVts: "-",
-          moyG: "-",
-          moy200m: "-",
-          last200m: "-",
-          com: "-",
-          trackingLines: []
-        };
-        targetRace.horses.push(targetHorse);
-      }
 
-      targetHorse.trackingLines = lines;
+      targetHorse.trackingLines = parsed.lines;
       targetRace.open = true;
 
-      saveRaces(`تم حفظ ${lines.length} سطر تتبع (كل سباق في سطر)`);
+      if (parsed.horseKey !== "-" && !batchTokens.includes(parsed.horseKey.toLowerCase())) {
+        batchTokens = [...batchTokens.slice(0, 15), parsed.horseKey.toLowerCase()];
+        document.getElementById("batchSearchInput").value = batchTokens.join(", ");
+      }
+
+      saveRaces(`تم حفظ ${parsed.lines.length} سطر تتبع بنجاح`);
       render();
     }
 
@@ -585,12 +603,7 @@
       const horseStr = String(h.horse ?? "").trim().toLowerCase();
       const comStr = String(h.com ?? "").trim().toLowerCase();
       const linesStr = (h.trackingLines || []).join(" ").toLowerCase();
-      return (
-        numStr === tok ||
-        horseStr.includes(tok) ||
-        comStr.includes(tok) ||
-        linesStr.includes(tok)
-      );
+      return numStr === tok || horseStr.includes(tok) || comStr.includes(tok) || linesStr.includes(tok);
     }
 
     function renderCompareStrip() {
@@ -636,9 +649,7 @@
         const h = it.horse;
         const lines = Array.isArray(h.trackingLines) ? h.trackingLines : [];
         const linesHtml = lines.length
-          ? `<div class="cmp-runs">${lines
-              .map((ln) => `<div class="cmp-run-line" title="${ln}">${ln}</div>`)
-              .join("")}</div>`
+          ? `<div class="cmp-runs">${lines.map((ln) => `<div class="cmp-run-line" title="${ln}">${ln}</div>`).join("")}</div>`
           : "";
 
         const card = document.createElement("div");
@@ -889,9 +900,9 @@
       });
     }
 
-    document.getElementById("applyBulkHorseBtn").addEventListener("click", applyBulkHorseText);
-    document.getElementById("clearBulkHorseBtn").addEventListener("click", () => {
-      document.getElementById("bulkHorsePasteInput").value = "";
+    document.getElementById("applyPlainBtn").addEventListener("click", applyPlainStore);
+    document.getElementById("clearPlainBtn").addEventListener("click", () => {
+      document.getElementById("plainTextStore").value = "";
     });
 
     const batchInputEl = document.getElementById("batchSearchInput");
@@ -944,7 +955,7 @@
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
-      if (confirm("هل تريد استعادة المثال الافتراضي؟")) {
+      if (confirm("هل تريد استعادة الجدول الفارغ الافتراضي؟")) {
         races = JSON.parse(JSON.stringify(DEFAULT_RACES));
         saveRaces("تمت إعادة الضبط");
         render();
