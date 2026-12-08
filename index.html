@@ -100,10 +100,11 @@
 
     .paste-area {
       width: 100%;
-      min-height: 54px;
+      min-height: 76px;
       resize: vertical;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      line-height: 1.4;
+      line-height: 1.45;
+      white-space: pre;
     }
 
     .search-input:focus, .paste-area:focus {
@@ -127,8 +128,8 @@
     }
 
     .cmp-card {
-      min-width: 185px;
-      max-width: 240px;
+      min-width: 195px;
+      max-width: 260px;
       background: var(--row);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -183,7 +184,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       background: rgba(11, 24, 42, 0.75);
-      padding: 2px 5px;
+      padding: 3px 6px;
       border-radius: 4px;
     }
 
@@ -379,7 +380,7 @@
     <div class="topbar">
       <div>
         <h1>COURSES &amp; CLASSEMENTS — COMPARAISON &amp; SUIVI</h1>
-        <div class="status" id="statusMsg">جاهز للصق بيانات التتبع والكتابة المباشرة</div>
+        <div class="status" id="statusMsg">كل سباق تتبع في سطر مستقل وحده</div>
       </div>
       <div class="topbar-actions">
         <button class="btn primary" id="addRaceBtn">+ سباق جديد</button>
@@ -388,18 +389,19 @@
       </div>
     </div>
 
-    <!-- مستطيل لصق بيانات التتبع الخام دفعة واحدة -->
+    <!-- مستطيل لصق سباقات التتبع: كل سباق تتبع في سطر واحد -->
     <div class="panel-box">
       <div class="search-row">
-        <span class="search-label">لصق بيانات الخيل دفعة واحدة (كل سباق تتبع في سطر/مستقيم):</span>
+        <span class="search-label">لصق سباقات التتبع (كل سباق تتبع في سطر واحد):</span>
       </div>
       <textarea
         id="bulkHorsePasteInput"
         class="paste-area"
-        placeholder="مثال: ZUCHETTO | 5 | 5 | 6 | 34.81 | 1200m | 04/08/26 | DEA | PC.BOU | 6/11 ZUCHETTO | 8 | 7 | 4 | 35.57 | 1400m | 10/07/26 | COM | P.LED | 4/9 ..."
+        placeholder="السطر 1: ZUCHETTO | 5 | 5 | 6 | 34.81 | 1200m | 04/08/26 | DEA | PC.BOU | 6/11
+السطر 2: ZUCHETTO | 8 | 7 | 4 | 35.57 | 1400m | 10/07/26 | COM | P.LED | 4/9"
       ></textarea>
       <div class="search-row">
-        <button class="btn primary" id="applyBulkHorseBtn">تطبيق بيانات الخيل</button>
+        <button class="btn primary" id="applyBulkHorseBtn">تطبيق الأسطر</button>
         <button class="btn" id="clearBulkHorseBtn">تفريغ</button>
       </div>
     </div>
@@ -475,7 +477,7 @@
         const el = document.getElementById("statusMsg");
         el.textContent = msg;
         setTimeout(() => {
-          el.textContent = "جاهز للصق بيانات التتبع والكتابة المباشرة";
+          el.textContent = "كل سباق تتبع في سطر مستقل وحده";
         }, 2200);
       }
     }
@@ -485,60 +487,61 @@
       return s ? s : "-";
     }
 
-    // يفكك السلاسل المفصولة بـ | إلى أسطر تتبع مستقلة دون أي تخمين أو حسابات غير موجودة
-    function parseTrackingBlob(rawText) {
-      const text = String(rawText || "").replace(/\r\n/g, "\n").trim();
-      if (!text) return [];
+    // كل سطر غير فارغ يمثل سباق تتبع واحداً مستقلاً دون أي تخمين أو حسابات غير موجودة
+    function parseSingleLinePerRace(rawText) {
+      const rawLines = String(rawText || "")
+        .replace(/\r\n/g, "\n")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
 
-      const parts = text.split("|").map((p) => p.replace(/\s+/g, " ").trim()).filter(Boolean);
-      if (!parts.length) return [];
+      if (!rawLines.length) return { horseName: "-", lines: [] };
 
       let horseName = "-";
-      const firstPart = parts[0];
-      const firstTokens = firstPart.split(" ");
-      if (firstTokens.length >= 2 && !/^\d/.test(firstTokens[0]) && firstTokens[0] !== "—") {
-        horseName = cleanVal(firstTokens[0]);
-        parts[0] = cleanVal(firstTokens.slice(1).join(" "));
-      }
+      const cleanedLines = [];
 
-      const lines = [];
-      let current = [];
+      for (const ln of rawLines) {
+        const parts = ln.split("|").map((p) => {
+          const t = p.replace(/\s+/g, " ").trim();
+          return !t || t === "—" ? "-" : t;
+        });
 
-      for (const tok of parts) {
-        const cleanTok = tok === "—" || tok === "-" ? "-" : tok;
-        const startsNewRun =
-          current.length > 0 &&
-          (cleanTok.toLowerCase() === horseName.toLowerCase() ||
-            /^\d{2}\/\d{2}\/\d{2,4}$/.test(current[current.length - 1]));
+        if (!parts.length) continue;
 
-        if (startsNewRun) {
-          lines.push(current.join(" | "));
-          current = [];
+        const firstTokens = parts[0].split(" ");
+        if (
+          horseName === "-" &&
+          firstTokens.length >= 2 &&
+          !/^\d/.test(firstTokens[0]) &&
+          firstTokens[0] !== "-"
+        ) {
+          horseName = cleanVal(firstTokens[0]);
         }
 
-        if (cleanTok.toLowerCase() === horseName.toLowerCase() && current.length > 0) {
-          lines.push(current.join(" | "));
-          current = [];
-          continue;
+        if (
+          horseName !== "-" &&
+          parts[0].toLowerCase().startsWith(horseName.toLowerCase() + " ")
+        ) {
+          parts[0] = cleanVal(parts[0].slice(horseName.length));
+        } else if (
+          horseName !== "-" &&
+          parts[0].toLowerCase() === horseName.toLowerCase()
+        ) {
+          parts.shift();
         }
 
-        if (cleanTok.toLowerCase() !== horseName.toLowerCase()) {
-          current.push(cleanTok);
-        }
+        const lineStr = parts.join(" | ").trim();
+        if (lineStr) cleanedLines.push(lineStr);
       }
 
-      if (current.length > 0) {
-        lines.push(current.join(" | "));
-      }
-
-      return { horseName, lines };
+      return { horseName, lines: cleanedLines };
     }
 
     function applyBulkHorseText() {
       const raw = document.getElementById("bulkHorsePasteInput").value;
-      const parsed = parseTrackingBlob(raw);
-      if (!parsed || !parsed.lines || !parsed.lines.length) {
-        saveRaces("لم يتم العثور على بيانات تتبع صالحة");
+      const parsed = parseSingleLinePerRace(raw);
+      if (!parsed.lines.length) {
+        saveRaces("لم يتم العثور على أسطر تتبع صالحة");
         return;
       }
 
@@ -591,12 +594,12 @@
       matchedHorse.trackingLines = parsed.lines;
       matchedRace.open = true;
 
-      if (!batchTokens.includes(targetName.toLowerCase())) {
+      if (targetName !== "-" && !batchTokens.includes(targetName.toLowerCase())) {
         batchTokens = [...batchTokens.slice(0, 15), targetName.toLowerCase()];
         document.getElementById("batchSearchInput").value = batchTokens.join(", ");
       }
 
-      saveRaces(`تم حفظ ${parsed.lines.length} سطر تتبع للحصان ${targetName}`);
+      saveRaces(`تم حفظ ${parsed.lines.length} سباق تتبع (كل سباق في سطر)`);
       render();
     }
 
