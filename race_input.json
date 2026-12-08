@@ -1,5 +1,15 @@
 [
   {
+    "race_info": {
+      "date": "06/12/2026",
+      "track": "TURFOSTATS",
+      "time": "",
+      "conditions": "Course Galop - Chronos & Segments (Deuxième course)",
+      "distance": "",
+      "details": "Classement par lot : temps le plus bas = plus rapide (600M / 400M / 200M)"
+    }
+  },
+  {
     "track": "CAGNES-SUR-MER",
     "reunion": "R1",
     "race_code": "6e Course PRIX DOMINGO PEREA",
@@ -16,7 +26,7 @@
         "jh": "-",
         "rest_days": "-",
         "arr_prt": "-",
-        "last_6_races": "40j 4c 2s 7c Jc",
+        "last_6_races": "(40) 4c 2s 7c Jc",
         "last_600m": "-",
         "last_400m": "-",
         "last_200m": "-",
@@ -37,7 +47,7 @@
         "jh": "-",
         "rest_days": "-",
         "arr_prt": "-",
-        "last_6_races": "26j 2s 4c 2c (25) 2c",
+        "last_6_races": "(26j) 2s 4c 2c (25) 2c",
         "last_600m": "-",
         "last_400m": "-",
         "last_200m": "-",
@@ -48,6 +58,110 @@
         "distance": "3500m",
         "positions_history": [],
         "history": []
+      }
+    ],
+    "races": [
+      {
+        "num": "1",
+        "horse": "FASTER THAN ROCKET",
+        "pds": "Place 1 • V.Max 64.50 km/h",
+        "jockey": "M. GRANDIN",
+        "jh": "-",
+        "rest_days": "-",
+        "arr_prt": "01:36.84",
+        "last_8_races": "DEP-1000m: 00:38.28 (5e) | 1000-800m: 00:11.61 (00:49.89 5e) | 800-600m: 00:12.19 (01:02.08 5e) | 600-400m: 00:12.07 (01:14.15 7e) | 400-200m: 00:11.29 (01:25.44 1er) | 200m-ARR: 00:11.40 (01:36.84 1er)",
+        "last_600m": "00:34.76",
+        "last_400m": "00:22.69",
+        "last_200m": "00:11.40",
+        "positions_history": [
+          "DEP-1000m: 5e (00:38.28)",
+          "1000-800m: 5e (00:49.89)",
+          "800-600m: 5e (01:02.08)",
+          "600-400m: 7e (01:14.15)",
+          "400-200m: 1er (01:25.44)",
+          "200m-ARR: 1er (01:36.84)"
+        ]
+      },
+      {
+        "num": "2",
+        "horse": "LORD CHANCELLOR",
+        "pds": "Place 2 • V.Max 62.60 km/h",
+        "jockey": "C.LECOEUVRE",
+        "jh": "-",
+        "rest_days": "-",
+        "arr_prt": "01:37.34 (+8.20m)",
+        "last_8_races": "DEP-1000m: 00:38.03 (3e) | 1000-800m: 00:11.57 (00:49.60 3e) | 800-600m: 00:12.19 (01:01.78 3e) | 600-400m: 00:12.15 (01:13.93 3e) | 400-200m: 00:11.58 (01:25.52 3e) | 200m-ARR: 00:11.82 (01:37.34 2e)",
+        "last_600m": "00:35.55",
+        "last_400m": "00:23.40",
+        "last_200m": "00:11.82",
+        "positions_history": [
+          "DEP-1000m: 3e (00:38.03)",
+          "1000-800m: 3e (00:49.60)",
+          "800-600m: 3e (01:01.78)",
+          "600-400m: 3e (01:13.93)",
+          "400-200m: 3e (01:25.52)",
+          "200m-ARR: 2e (01:37.34)"
+        ]
+      },
+      {
+        "num": "4",
+        "horse": "COLOMBY",
+        "pds": "Place 3 • V.Max 64.90 km/h",
+        "jockey": "S.PASQUIER",
+        "jh": "37.5",
+        "rest_days": "-",
+        "arr_prt": "01:37.43 (+9.16m)",
+        "last_8_races": "DEP-1000m: 00:38.62 (8e) | 1000-800m: 00:11.54 (00:50.16 7e) | 800-600m: 00:12.25 (01:02.41 8e) | 600-400m: 00:11.62 (01:14.04 4e) | 400-200m: 00:11.46 (01:25.50 2e) | 200m-ARR: 00:11.93 (01:37.43 3e)",
+        "last_600m": "00:35.01",
+        "last_400m": "00:23.39",
+        "last_200m": "00:11.93",
+        "positions_history": [
+          "DEP-1000m: 8e (00:38.62)",
+          "1000-800m: 7e (00:50.16)",
+          "800-600m: 8e (01:02.41)",
+          "600-400m: 4e (01:14.04)",
+          "400-200m: 2e (01:25.50)",
+          "200m-ARR: 3e (01:37.43)"
+        ]
+      },
+      {
+        "num": "6",
+        "horse": "FEELGOOD",
+        "pds": "Place 4 • V.Max 62.30 km/h",
+        "jockey": "A.VILCHIEN",
+        "jh": "38.5",
+        "rest_days": "-",
+        "arr_prt": "01:37.85 (+16.32m)",
+        "last_8_races": "DEP-1000m: 00:37.70 (1er) | 1000-800m: 00:11.62 (00:49.32 1er) | 800-600m: 00:12.25 (01:01.56 1er) | 600-400m: 00:12.24 (01:13.80 1er) | 400-200m: 00:11.85 (01:25.65 4e) | 200m-ARR: 00:12.20 (01:37.85 4e)",
+        "last_600m": "00:36.29",
+        "last_400m": "00:24.05",
+        "last_200m": "00:12.20",
+        "positions_history": [
+          "DEP-1000m: 1er (00:37.70)",
+          "1000-800m: 1er (00:49.32)",
+          "800-600m: 1er (01:01.56)",
+          "600-400m: 1er (01:13.80)",
+          "400-200m: 4e (01:25.65)",
+          "200m-ARR: 4e (01:37.85)"
+        ]
+      },
+      {
+        "num": "9",
+        "horse": "BARISTO",
+        "pds": "Place 5 • V.Max 63.00 km/h",
+        "jockey": "A.CRASTUS",
+        "jh": "31.0",
+        "rest_days": "-",
+        "arr_prt": "-",
+        "last_8_races": "DEP-1000m: 00:38.61 (7e) | 1000-800m: 00:11.57 (00:50.18 8e) | 800-600m: 00:12.17 (01:02.35 7e)",
+        "last_600m": "-",
+        "last_400m": "-",
+        "last_200m": "-",
+        "positions_history": [
+          "DEP-1000m: 7e (00:38.61)",
+          "1000-800m: 8e (00:50.18)",
+          "800-600m: 7e (01:02.35)"
+        ]
       }
     ]
   },
@@ -68,7 +182,7 @@
         "jh": "-",
         "rest_days": "-",
         "arr_prt": "-",
-        "last_6_races": "26j 5h 1h 4 2",
+        "last_6_races": "(26) 5h 1h 4 2",
         "last_600m": "-",
         "last_400m": "-",
         "last_200m": "-",
@@ -89,7 +203,7 @@
         "jh": "-",
         "rest_days": "-",
         "arr_prt": "-",
-        "last_6_races": "26j 5h 3h 2h Jh Jh",
+        "last_6_races": "(26) 5h 3h 2h Jh Jh",
         "last_600m": "-",
         "last_400m": "-",
         "last_200m": "-",
@@ -110,7 +224,7 @@
         "jh": "-",
         "rest_days": "-",
         "arr_prt": "-",
-        "last_6_races": "18j 6h 6h 9h 0 1",
+        "last_6_races": "(18) 6h 6h 9h 0 1",
         "last_600m": "-",
         "last_400m": "-",
         "last_200m": "-",
