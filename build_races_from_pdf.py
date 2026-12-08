@@ -3,7 +3,8 @@ import re
 from pathlib import Path
 from pypdf import PdfReader
 
-PDF_DIR = Path("Pdf_input")
+# يدعم Pdf_input أولاً ويلتقط أي ملفات pdf إن وُجدت
+PDF_DIR = Path("Pdf_input") if Path("Pdf_input").exists() else Path("pdf_input")
 OUTPUT_JSON = Path("races.json")
 
 _MONTHS_FR = {
@@ -96,6 +97,71 @@ def _detect_date(text: str) -> str:
     return _clean_dash(m.group(1) if m else None)
 
 
+def _is_tracking_pdf(text: str) -> bool:
+    return bool(
+        re.search(
+            r"(?i)\b(Statistiques Tracking|Données de tracking|Derniers 600m|Vitesse maximale|Vitesse moyenne|Rang d'arrivée)\b",
+            text,
+        )
+    )
+
+
+def parse_tracking_pdf(text: str, source_name: str) -> dict[str, list[dict]]:
+    track = _detect_track(text)
+    race_date = _detect_date(text)
+    dist_m = re.search(r"\b(\d{3,4})\s*m\b", text, re.IGNORECASE)
+    distance = _clean_dash(f"{dist_m.group(1)}m" if dist_m else None)
+
+    part_nums = re.findall(r"(?m)^\s*(\d{1,2})\s*\n\s*\(\d{1,2}\)", text)
+    total_runners = str(len(set(part_nums))) if part_nums else "-"
+
+    found: dict[str, list[dict]] = {}
+    blocks = re.split(r"(?m)(?=Cheval\s*\n\s*\|\s*[A-Z0-9' -]+)", text)
+
+    for blk in blocks[1:]:
+        h_m = re.search(r"Cheval\s*\n\s*\|\s*([A-Z0-9' -]+)", blk)
+        if not h_m:
+            continue
+        horse_name = _clean_dash(h_m.group(1))
+        nk = _norm_horse_name(horse_name)
+        if not nk or nk == "-":
+            continue
+
+        jock_m = re.search(r"Jockey\s*\n\s*\|\s*([^\n]+)", blk)
+        jockey = _clean_dash(jock_m.group(1) if jock_m else None)
+
+        rang_m = re.search(r"Rang d'arrivée\s*\n\s*\|\s*(\d{1,2})", blk)
+        rang = _clean_dash(rang_m.group(1) if rang_m else None)
+        pos_run = f"{rang}/{total_runners}" if (rang != "-" and total_runners != "-") else rang
+
+        vmax_m = re.search(r"Vitesse maximale\s*\n\s*\|\s*(?:\([^\n]+\)\s*\n\s*)?(\d+(?:,\d+)?)", blk)
+        v_max = _clean_dash(vmax_m.group(1) if vmax_m else None)
+
+        avg_m = re.search(r"Vitesse moyenne\s*\n\s*\|\s*(\d+(?:,\d+)?)", blk)
+        avg_spd = _clean_dash(avg_m.group(1) if avg_m else None)
+        speed = v_max if v_max != "-" else avg_spd
+
+        times_all = re.findall(r"\b\d{2}:\d{2}\.\d{2}\b", blk)
+        last_200m = _clean_dash(times_all[-2] if len(times_all) >= 2 else None)
+        post_arr = _clean_dash(times_all[-1] if len(times_all) >= 1 else None)
+
+        found.setdefault(nk, []).append({
+            "date": race_date,
+            "track": track,
+            "distance": distance,
+            "jockey": jockey,
+            "pos_run": pos_run,
+            "last_600m": "-",
+            "last_200m": last_200m,
+            "post_arr": post_arr,
+            "speed": speed,
+            "earnings": "-",
+            "source_pdf": source_name,
+        })
+
+    return found
+
+
 def _extract_jockey_from_line(line: str, horse_name: str) -> str:
     idx = line.find(horse_name)
     if idx == -1:
@@ -112,8 +178,7 @@ def _extract_jockey_from_line(line: str, horse_name: str) -> str:
     return "-"
 
 
-def parse_race_from_pdf(pdf_path: Path) -> list[dict]:
-    raw_text = extract_text_from_pdf(pdf_path)
+def parse_race_from_pdf(pdf_path: Path, raw_text: str) -> list[dict]:
     lines = [re.sub(r"\s+", " ", ln).strip() for ln in raw_text.splitlines() if ln.strip()]
     joined = "\n".join(lines)
 
@@ -215,10 +280,6 @@ def parse_race_from_pdf(pdf_path: Path) -> list[dict]:
 
 
 def attach_history_up_to_8(races: list[dict], extra_records: dict[str, list[dict]] | None = None) -> list[dict]:
-    """
-    يبني لكل حصان سجل history (بحد أقصى 8 سباقات) مرتباً من الأحدث إلى الأقدم،
-    ويرتّب السباقات من الأحدث إلى الأقدم دون أي تخمين أو تقريب.
-    """
     pool_by_horse: dict[str, list[tuple[tuple[int, tuple[int, int, int], int], dict]]] = {}
     seq_counter = 0
 
@@ -348,13 +409,21 @@ def merge_races(existing: list[dict], incoming: list[dict]) -> list[dict]:
 
 def main():
     PDF_DIR.mkdir(parents=True, exist_ok=True)
-    incoming_races = []
+    incoming_races: list[dict] = []
+    tracking_records: dict[str, list[dict]] = {}
+
     for pdf_path in sorted(PDF_DIR.glob("*.pdf")):
-        incoming_races.extend(parse_race_from_pdf(pdf_path))
+        raw_text = extract_text_from_pdf(pdf_path)
+        if _is_tracking_pdf(raw_text):
+            found = parse_tracking_pdf(raw_text, pdf_path.name)
+            for nk, recs in found.items():
+                tracking_records.setdefault(nk, []).extend(recs)
+        else:
+            incoming_races.extend(parse_race_from_pdf(pdf_path, raw_text))
 
     existing_races = load_existing_races(OUTPUT_JSON)
     merged = merge_races(existing_races, incoming_races)
-    final_races = attach_history_up_to_8(merged)
+    final_races = attach_history_up_to_8(merged, extra_records=tracking_records)
 
     OUTPUT_JSON.write_text(
         json.dumps(final_races, ensure_ascii=False, indent=2),
