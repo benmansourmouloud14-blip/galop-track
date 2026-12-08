@@ -1,41 +1,818 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEAUVILLE — سجل الخيول وتتبع السباقات</title>
   <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #131c31;
+      --panel-2: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #283548;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--accent);
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input, .btn {
+      border-radius: 8px;
+      font-size: 13px;
+      padding: 8px 11px;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #051926;
+      border-color: var(--accent);
+    }
+
+    .race-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #051926;
+      border-color: var(--accent);
+    }
+
+    .race-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .race-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      direction: ltr;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th:hover {
+      color: var(--accent);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
     .horse-name-only {
       font-weight: 700;
       white-space: nowrap;
-      padding-inline-end: 8px;
+      color: var(--text);
+      padding-inline-end: 10px;
     }
 
-    .horse-races-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    /* مستطيل السباقات: كل سباق في سطر مستقل + سهم فتح القفل */
+    .races-box-panel {
       width: 100%;
-      min-width: 280px;
+      min-width: 320px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: #0d1526;
+      padding: 8px 10px;
+      font-family: monospace;
+      font-size: 12px;
     }
 
-    .race-history-box {
+    .races-box-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #1e293b;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .lock-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #17253b;
+      color: #e2e8f0;
+      border: 1px solid #38bdf8;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lock-toggle-btn.unlocked {
+      background: #0f291e;
+      border-color: #34d399;
+      color: #a7f3d0;
+    }
+
+    .race-single-line {
       display: block;
       width: 100%;
-      min-height: 38px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #f8fafc;
-      font-family: monospace;
-      font-size: 12.5px;
-      line-height: 1.45;
-      white-space: normal;
+      white-space: nowrap;
       overflow-x: auto;
-      word-break: break-word;
+      padding: 5px 8px;
+      margin-bottom: 5px;
+      border-radius: 6px;
+      border: 1px solid #243247;
+      background: #131d33;
+      color: #f8fafc;
+      line-height: 1.4;
     }
 
-    .race-history-box.latest-race {
+    .race-single-line:last-child {
+      margin-bottom: 0;
+    }
+
+    .race-single-line.latest-race {
       border-color: #38bdf8;
-      background: #132238;
+      background: #172742;
+    }
+
+    .races-box-panel.locked .race-single-line:not(.latest-race) {
+      display: none;
+    }
+
+    .pos-1 { color: var(--gold); font-weight: 700; }
+    .pos-2 { color: var(--silver); font-weight: 700; }
+    .pos-3 { color: var(--bronze); font-weight: 700; }
+
+    .compare-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .compare-box.active {
+      display: block;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
     }
   </style>
 </head>
+<body>
+  <div class="app">
+    <div class="card">
+      <div class="top-bar">
+        <h1>DEAUVILLE — إحصاءات التتبع وسجل السباقات</h1>
+        <div class="meta" id="meetingMeta"></div>
+      </div>
+
+      <div class="controls-grid">
+        <input type="text" id="searchInput" class="input" placeholder="بحث باسم الحصان أو الجوكي أو الرقم..." />
+        <input type="text" id="compareInput" class="input" placeholder="مقارنة خيول (مثال: CALAS, HIGHBARI)..." />
+      </div>
+
+      <div class="btn-row" style="margin-bottom: 10px;">
+        <button type="button" id="compareBtn" class="btn primary">مقارنة</button>
+        <button type="button" id="clearBtn" class="btn">مسح</button>
+      </div>
+
+      <div class="race-tabs" id="raceTabs"></div>
+      <div class="compare-box" id="compareBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="race-header" id="raceHeader"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-key="partant">N°</th>
+              <th data-key="corde">Cde</th>
+              <th data-key="cheval">CHEVAL</th>
+              <th data-key="arrivee">Arr</th>
+              <th data-key="temps_officiel">TpsOf</th>
+              <th data-key="vitesse_max">VMax</th>
+              <th data-key="rapide_200m">200mRap</th>
+              <th data-key="sec_400_200">400-200</th>
+              <th data-key="sec_200_arr">200-ARR</th>
+              <th data-key="derniers_600m">Der600m</th>
+              <th data-key="parcouru_vs_1er">ParcVs1</th>
+              <th data-key="jockey">Jockey</th>
+              <th>RACES BOX</th>
+            </tr>
+          </thead>
+          <tbody id="runnersBody"></tbody>
+        </table>
+      </div>
+      <div class="note">
+        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. كل سباق يظهر في سطر واحد داخل مستطيل السجل مع سهم فتح/إغلاق القفل لعرض كامل السجل أو الأحدث فقط.
+      </div>
+    </div>
+  </div>
+
+  <script id="races-data" type="application/json">
+{
+  "meeting": {
+    "track": "DEAUVILLE",
+    "date": "mardi 1 septembre 2026",
+    "source": "France Galop / McLloyd"
+  },
+  "races": [
+    {
+      "code": "C1",
+      "title": "PRIX DES TERRES NOIRES",
+      "distance_m": 1600,
+      "redk_1er": "1'06\"08",
+      "runners": [
+        {"partant": "1", "corde": "10", "cheval": "CALAS", "jockey": "M. GUYON", "arrivee": "1", "temps_officiel": "1'45\"73", "vitesse_max": "62,64", "rapide_200m": "00:12.19", "sec_400_200": "00:12.19", "sec_200_arr": "00:12.82", "derniers_600m": "00:37.45", "parcouru_vs_1er": "-"},
+        {"partant": "16", "corde": "8", "cheval": "HIGHBARI", "jockey": "P. REMOUE", "arrivee": "2", "temps_officiel": "1'45\"77", "vitesse_max": "63,25", "rapide_200m": "00:12.00", "sec_400_200": "00:12.00", "sec_200_arr": "00:12.85", "derniers_600m": "00:37.29", "parcouru_vs_1er": "9,85"},
+        {"partant": "4", "corde": "2", "cheval": "OLYMPIC MESSAGE", "jockey": "PC. BOUDOT", "arrivee": "3", "temps_officiel": "1'46\"20", "vitesse_max": "62,03", "rapide_200m": "00:12.34", "sec_400_200": "00:12.43", "sec_200_arr": "00:13.00", "derniers_600m": "00:38.01", "parcouru_vs_1er": "2,20"},
+        {"partant": "10", "corde": "15", "cheval": "GALORD", "jockey": "E. HARDOUIN", "arrivee": "4", "temps_officiel": "1'46\"24", "vitesse_max": "62,50", "rapide_200m": "00:12.09", "sec_400_200": "00:12.09", "sec_200_arr": "00:12.70", "derniers_600m": "00:37.18", "parcouru_vs_1er": "4,66"},
+        {"partant": "2", "corde": "5", "cheval": "PURPLE LION", "jockey": "H. BOUTIN", "arrivee": "5", "temps_officiel": "1'46\"38", "vitesse_max": "61,67", "rapide_200m": "00:12.14", "sec_400_200": "00:12.14", "sec_200_arr": "00:13.06", "derniers_600m": "00:37.59", "parcouru_vs_1er": "5,13"},
+        {"partant": "9", "corde": "13", "cheval": "HARPER", "jockey": "A. POUCHIN", "arrivee": "6", "temps_officiel": "-", "vitesse_max": "60,52", "rapide_200m": "00:12.34", "sec_400_200": "00:12.34", "sec_200_arr": "00:13.03", "derniers_600m": "00:38.07", "parcouru_vs_1er": "1,19"},
+        {"partant": "6", "corde": "12", "cheval": "MONTGAUDRY", "jockey": "S. PASQUIER", "arrivee": "7", "temps_officiel": "-", "vitesse_max": "62,50", "rapide_200m": "00:12.07", "sec_400_200": "00:12.07", "sec_200_arr": "00:13.35", "derniers_600m": "00:37.77", "parcouru_vs_1er": "7,81"},
+        {"partant": "7", "corde": "4", "cheval": "NO LIMIT DREAM", "jockey": "T. PICCONE", "arrivee": "8", "temps_officiel": "-", "vitesse_max": "62,35", "rapide_200m": "00:12.27", "sec_400_200": "00:12.46", "sec_200_arr": "00:13.35", "derniers_600m": "00:38.28", "parcouru_vs_1er": "-1,24"},
+        {"partant": "15", "corde": "3", "cheval": "GITANO", "jockey": "T. TRULLIER", "arrivee": "9", "temps_officiel": "-", "vitesse_max": "61,42", "rapide_200m": "00:12.29", "sec_400_200": "00:12.36", "sec_200_arr": "00:13.46", "derniers_600m": "00:38.26", "parcouru_vs_1er": "-1,17"},
+        {"partant": "8", "corde": "6", "cheval": "FREJA", "jockey": "A. LEMAITRE", "arrivee": "10", "temps_officiel": "-", "vitesse_max": "62,78", "rapide_200m": "00:12.27", "sec_400_200": "00:12.52", "sec_200_arr": "00:13.39", "derniers_600m": "00:38.54", "parcouru_vs_1er": "0,38"},
+        {"partant": "11", "corde": "16", "cheval": "WESTMINSTER NIGHT", "jockey": "Mme F. VALLE SKAR", "arrivee": "11", "temps_officiel": "-", "vitesse_max": "63,14", "rapide_200m": "00:12.30", "sec_400_200": "00:12.67", "sec_200_arr": "00:14.13", "derniers_600m": "00:39.34", "parcouru_vs_1er": "7,77"},
+        {"partant": "14", "corde": "7", "cheval": "MARHARRY", "jockey": "J. MOISAN", "arrivee": "12", "temps_officiel": "-", "vitesse_max": "64,66", "rapide_200m": "00:12.09", "sec_400_200": "00:12.28", "sec_200_arr": "00:13.81", "derniers_600m": "00:38.77", "parcouru_vs_1er": "22,00"},
+        {"partant": "3", "corde": "11", "cheval": "FELIX AUX ORMES", "jockey": "C. DEMURO", "arrivee": "13", "temps_officiel": "-", "vitesse_max": "63,83", "rapide_200m": "00:12.24", "sec_400_200": "00:12.82", "sec_200_arr": "00:14.40", "derniers_600m": "00:39.76", "parcouru_vs_1er": "12,83"},
+        {"partant": "12", "corde": "14", "cheval": "SHINNING OCEAN", "jockey": "M. FAVRIAUX", "arrivee": "14", "temps_officiel": "-", "vitesse_max": "62,64", "rapide_200m": "00:12.41", "sec_400_200": "00:12.87", "sec_200_arr": "00:16.24", "derniers_600m": "00:41.85", "parcouru_vs_1er": "6,66"},
+        {"partant": "13", "corde": "9", "cheval": "CELESTIN", "jockey": "M. MARQUETTE", "arrivee": "15", "temps_officiel": "-", "vitesse_max": "61,16", "rapide_200m": "00:12.27", "sec_400_200": "00:14.03", "sec_200_arr": "00:17.84", "derniers_600m": "00:44.49", "parcouru_vs_1er": "8,54"},
+        {"partant": "5", "corde": "1", "cheval": "KRASKHOV", "jockey": "NON PARTANT", "arrivee": "NP", "temps_officiel": "-", "vitesse_max": "-", "rapide_200m": "-", "sec_400_200": "-", "sec_200_arr": "-", "derniers_600m": "-", "parcouru_vs_1er": "-"}
+      ]
+    },
+    {
+      "code": "C2",
+      "title": "PRIX DE MONTPENSIER",
+      "distance_m": 1200,
+      "redk_1er": "1'02\"70",
+      "runners": [
+        {"partant": "2", "corde": "3", "cheval": "DREAM OF GLORY", "jockey": "M. BARZALONA", "arrivee": "1", "temps_officiel": "1'15\"24", "vitesse_max": "65,16", "rapide_200m": "00:11.75", "sec_400_200": "00:12.20", "sec_200_arr": "00:12.91", "derniers_600m": "00:37.24", "parcouru_vs_1er": "-"},
+        {"partant": "7", "corde": "6", "cheval": "ENFANT PARADIS", "jockey": "Mme F. VALLE SKAR", "arrivee": "2", "temps_officiel": "1'15\"46", "vitesse_max": "63,22", "rapide_200m": "00:11.79", "sec_400_200": "00:11.79", "sec_200_arr": "00:12.90", "derniers_600m": "00:36.68", "parcouru_vs_1er": "-1,11"},
+        {"partant": "6", "corde": "5", "cheval": "GOKITA", "jockey": "T. TRULLIER", "arrivee": "3", "temps_officiel": "1'15\"54", "vitesse_max": "64,08", "rapide_200m": "00:11.86", "sec_400_200": "00:11.86", "sec_200_arr": "00:13.17", "derniers_600m": "00:37.01", "parcouru_vs_1er": "-0,61"},
+        {"partant": "5", "corde": "1", "cheval": "QUIET STRENGTH", "jockey": "L. ARMANCE", "arrivee": "4", "temps_officiel": "1'15\"63", "vitesse_max": "64,26", "rapide_200m": "00:11.92", "sec_400_200": "00:11.92", "sec_200_arr": "00:12.96", "derniers_600m": "00:36.86", "parcouru_vs_1er": "-0,31"},
+        {"partant": "3", "corde": "2", "cheval": "CLOUDBUSTING", "jockey": "PC. BOUDOT", "arrivee": "5", "temps_officiel": "1'16\"15", "vitesse_max": "62,93", "rapide_200m": "00:11.98", "sec_400_200": "00:12.07", "sec_200_arr": "00:13.10", "derniers_600m": "00:37.15", "parcouru_vs_1er": "-0,69"},
+        {"partant": "1", "corde": "7", "cheval": "KATA TJUTA", "jockey": "A. BARON", "arrivee": "6", "temps_officiel": "-", "vitesse_max": "63,94", "rapide_200m": "00:11.91", "sec_400_200": "00:12.15", "sec_200_arr": "00:13.59", "derniers_600m": "00:37.77", "parcouru_vs_1er": "-0,33"},
+        {"partant": "4", "corde": "4", "cheval": "OLYMPIQUE", "jockey": "M. GUYON", "arrivee": "7", "temps_officiel": "-", "vitesse_max": "68,00", "rapide_200m": "00:11.83", "sec_400_200": "00:12.85", "sec_200_arr": "00:13.96", "derniers_600m": "00:39.24", "parcouru_vs_1er": "-1,47"}
+      ]
+    },
+    {
+      "code": "C3",
+      "title": "L'EXPRESS",
+      "distance_m": 900,
+      "redk_1er": "1'03\"13",
+      "runners": [
+        {"partant": "10", "corde": "9", "cheval": "KOUTSOUNAKOS", "jockey": "Mme F. VALLE SKAR", "arrivee": "1", "temps_officiel": "0'56\"82", "vitesse_max": "67,32", "rapide_200m": "00:10.89", "sec_400_200": "00:11.49", "sec_200_arr": "00:12.91", "derniers_600m": "00:35.51", "parcouru_vs_1er": "-"},
+        {"partant": "9", "corde": "11", "cheval": "QUIET WIFE", "jockey": "E. HARDOUIN", "arrivee": "2", "temps_officiel": "0'56\"82", "vitesse_max": "66,89", "rapide_200m": "00:11.00", "sec_400_200": "00:11.44", "sec_200_arr": "00:12.41", "derniers_600m": "00:35.00", "parcouru_vs_1er": "0,23"},
+        {"partant": "7", "corde": "8", "cheval": "GIORGIANA", "jockey": "L. BOISSEAU", "arrivee": "3", "temps_officiel": "0'57\"27", "vitesse_max": "69,16", "rapide_200m": "00:11.04", "sec_400_200": "00:11.58", "sec_200_arr": "00:12.90", "derniers_600m": "00:35.62", "parcouru_vs_1er": "-2,78"},
+        {"partant": "11", "corde": "10", "cheval": "CLAIM THE STARS", "jockey": "Mme C. PACAUT", "arrivee": "4", "temps_officiel": "0'57\"46", "vitesse_max": "67,46", "rapide_200m": "00:11.00", "sec_400_200": "00:11.64", "sec_200_arr": "00:12.92", "derniers_600m": "00:35.58", "parcouru_vs_1er": "-0,96"},
+        {"partant": "6", "corde": "7", "cheval": "PRADARO", "jockey": "A. LEMAITRE", "arrivee": "5", "temps_officiel": "0'57\"51", "vitesse_max": "67,07", "rapide_200m": "00:10.97", "sec_400_200": "00:11.85", "sec_200_arr": "00:13.08", "derniers_600m": "00:36.12", "parcouru_vs_1er": "-0,47"},
+        {"partant": "3", "corde": "4", "cheval": "BAILEYS BACHELOR", "jockey": "P. BAZIRE", "arrivee": "6", "temps_officiel": "-", "vitesse_max": "66,42", "rapide_200m": "00:10.98", "sec_400_200": "00:11.66", "sec_200_arr": "00:13.42", "derniers_600m": "00:36.24", "parcouru_vs_1er": "-1,04"},
+        {"partant": "4", "corde": "6", "cheval": "IMPITOYABLE", "jockey": "C. DEMURO", "arrivee": "7", "temps_officiel": "-", "vitesse_max": "67,32", "rapide_200m": "00:10.95", "sec_400_200": "00:11.86", "sec_200_arr": "00:13.14", "derniers_600m": "00:36.21", "parcouru_vs_1er": "-0,84"},
+        {"partant": "1", "corde": "2", "cheval": "SWEET AS", "jockey": "H. BOUTIN", "arrivee": "8", "temps_officiel": "-", "vitesse_max": "67,21", "rapide_200m": "00:10.97", "sec_400_200": "00:11.80", "sec_200_arr": "00:13.35", "derniers_600m": "00:36.45", "parcouru_vs_1er": "-1,28"},
+        {"partant": "8", "corde": "1", "cheval": "FREE MOVEMENT", "jockey": "T. PICCONE", "arrivee": "9", "temps_officiel": "-", "vitesse_max": "68,22", "rapide_200m": "00:10.86", "sec_400_200": "00:11.82", "sec_200_arr": "00:13.62", "derniers_600m": "00:36.65", "parcouru_vs_1er": "-1,04"},
+        {"partant": "2", "corde": "5", "cheval": "LE CENTRAL", "jockey": "Mme L. GALLO", "arrivee": "10", "temps_officiel": "-", "vitesse_max": "68,83", "rapide_200m": "00:11.00", "sec_400_200": "00:11.94", "sec_200_arr": "00:13.60", "derniers_600m": "00:36.85", "parcouru_vs_1er": "-0,05"},
+        {"partant": "5", "corde": "3", "cheval": "KAMAND", "jockey": "M. GRANDIN", "arrivee": "11", "temps_officiel": "-", "vitesse_max": "68,11", "rapide_200m": "00:11.02", "sec_400_200": "00:11.87", "sec_200_arr": "00:13.79", "derniers_600m": "00:36.81", "parcouru_vs_1er": "-0,59"}
+      ]
+    },
+    {
+      "code": "C4",
+      "title": "PRIX DE L'HERMITAGE",
+      "distance_m": 1600,
+      "redk_1er": "1'05\"78",
+      "runners": [
+        {"partant": "4", "corde": "8", "cheval": "IRRESITIBLEMENT", "jockey": "A. MADAMET", "arrivee": "1", "temps_officiel": "1'45\"25", "vitesse_max": "65,30", "rapide_200m": "00:12.05", "sec_400_200": "00:12.13", "sec_200_arr": "00:13.00", "derniers_600m": "00:37.78", "parcouru_vs_1er": "-"},
+        {"partant": "9", "corde": "12", "cheval": "EMERALD ANGEL", "jockey": "P. BAZIRE", "arrivee": "2", "temps_officiel": "1'45\"87", "vitesse_max": "64,22", "rapide_200m": "00:12.25", "sec_400_200": "00:12.26", "sec_200_arr": "00:13.25", "derniers_600m": "00:38.25", "parcouru_vs_1er": "-1,03"},
+        {"partant": "11", "corde": "7", "cheval": "ESPARTINAS", "jockey": "L. BOISSEAU", "arrivee": "3", "temps_officiel": "1'45\"89", "vitesse_max": "63,32", "rapide_200m": "00:12.15", "sec_400_200": "00:12.15", "sec_200_arr": "00:13.35", "derniers_600m": "00:38.19", "parcouru_vs_1er": "-17,61"},
+        {"partant": "7", "corde": "2", "cheval": "DREAM MACHINE", "jockey": "T. TRULLIER", "arrivee": "4", "temps_officiel": "1'46\"01", "vitesse_max": "62,24", "rapide_200m": "00:12.44", "sec_400_200": "00:12.44", "sec_200_arr": "00:13.17", "derniers_600m": "00:38.36", "parcouru_vs_1er": "-21,56"},
+        {"partant": "1", "corde": "1", "cheval": "SILENCIO", "jockey": "P. LE DIGABEL", "arrivee": "5", "temps_officiel": "1'46\"04", "vitesse_max": "65,30", "rapide_200m": "00:12.17", "sec_400_200": "00:12.17", "sec_200_arr": "00:13.30", "derniers_600m": "00:38.11", "parcouru_vs_1er": "-16,50"},
+        {"partant": "3", "corde": "6", "cheval": "DORADO", "jockey": "M. GRANDIN", "arrivee": "6", "temps_officiel": "1'46\"08", "vitesse_max": "64,15", "rapide_200m": "00:12.42", "sec_400_200": "00:12.42", "sec_200_arr": "00:13.47", "derniers_600m": "00:38.67", "parcouru_vs_1er": "-23,45"},
+        {"partant": "12", "corde": "10", "cheval": "DUSKWIND", "jockey": "M. GUYON", "arrivee": "7", "temps_officiel": "1'46\"15", "vitesse_max": "63,65", "rapide_200m": "00:12.46", "sec_400_200": "00:12.46", "sec_200_arr": "00:13.66", "derniers_600m": "00:38.97", "parcouru_vs_1er": "-16,42"},
+        {"partant": "2", "corde": "11", "cheval": "GLORY KING", "jockey": "A. POUCHIN", "arrivee": "8", "temps_officiel": "1'47\"43", "vitesse_max": "63,32", "rapide_200m": "00:12.31", "sec_400_200": "00:12.65", "sec_200_arr": "00:14.68", "derniers_600m": "00:40.07", "parcouru_vs_1er": "-3,30"},
+        {"partant": "6", "corde": "3", "cheval": "VIENNA'S PRIDE", "jockey": "E. HARDOUIN", "arrivee": "9", "temps_officiel": "1'47\"65", "vitesse_max": "63,94", "rapide_200m": "00:12.50", "sec_400_200": "00:12.66", "sec_200_arr": "00:14.22", "derniers_600m": "00:39.72", "parcouru_vs_1er": "-21,16"},
+        {"partant": "10", "corde": "5", "cheval": "WOODBRIDGE", "jockey": "G. SEIGNEUL", "arrivee": "10", "temps_officiel": "1'49\"50", "vitesse_max": "63,65", "rapide_200m": "00:12.34", "sec_400_200": "00:12.99", "sec_200_arr": "00:15.80", "derniers_600m": "00:41.63", "parcouru_vs_1er": "-5,01"},
+        {"partant": "8", "corde": "4", "cheval": "CADEAU DE NOEL", "jockey": "C. DEMURO", "arrivee": "11", "temps_officiel": "2'05\"76", "vitesse_max": "62,06", "rapide_200m": "00:00.61", "sec_400_200": "00:18.58", "sec_200_arr": "00:00.61", "derniers_600m": "00:38.20", "parcouru_vs_1er": "-5,35"},
+        {"partant": "5", "corde": "9", "cheval": "D'ARTAGNAN", "jockey": "NON PARTANT", "arrivee": "NP", "temps_officiel": "-", "vitesse_max": "-", "rapide_200m": "-", "sec_400_200": "-", "sec_200_arr": "-", "derniers_600m": "-", "parcouru_vs_1er": "-"}
+      ]
+    },
+    {
+      "code": "C5",
+      "title": "PRIX DU CAMP DE CESAR",
+      "distance_m": 1600,
+      "redk_1er": "1'07\"76",
+      "runners": [
+        {"partant": "2", "corde": "2", "cheval": "LIGHT WAKEUP", "jockey": "M. GUYON", "arrivee": "1", "temps_officiel": "1'48\"43", "vitesse_max": "61,27", "rapide_200m": "00:12.11", "sec_400_200": "00:12.11", "sec_200_arr": "00:12.46", "derniers_600m": "00:37.44", "parcouru_vs_1er": "-"},
+        {"partant": "6", "corde": "7", "cheval": "ASTRA DREAM", "jockey": "Mme M. VELON", "arrivee": "2", "temps_officiel": "1'48\"47", "vitesse_max": "62,14", "rapide_200m": "00:12.09", "sec_400_200": "00:12.09", "sec_200_arr": "00:12.58", "derniers_600m": "00:37.61", "parcouru_vs_1er": "7,40"},
+        {"partant": "5", "corde": "9", "cheval": "LUNALA", "jockey": "M. GRANDIN", "arrivee": "3", "temps_officiel": "1'48\"51", "vitesse_max": "63,47", "rapide_200m": "00:11.72", "sec_400_200": "00:11.72", "sec_200_arr": "00:12.43", "derniers_600m": "00:36.95", "parcouru_vs_1er": "3,25"},
+        {"partant": "3", "corde": "10", "cheval": "TRUE VALUE", "jockey": "Mme F. VALLE SKAR", "arrivee": "4", "temps_officiel": "1'48\"51", "vitesse_max": "63,86", "rapide_200m": "00:11.97", "sec_400_200": "00:11.97", "sec_200_arr": "00:12.65", "derniers_600m": "00:37.54", "parcouru_vs_1er": "12,33"},
+        {"partant": "9", "corde": "3", "cheval": "BAILEYS ECLAIR", "jockey": "M. FAVRIAUX", "arrivee": "5", "temps_officiel": "1'48\"70", "vitesse_max": "61,63", "rapide_200m": "00:12.09", "sec_400_200": "00:12.09", "sec_200_arr": "00:12.67", "derniers_600m": "00:37.53", "parcouru_vs_1er": "1,77"},
+        {"partant": "10", "corde": "5", "cheval": "REDRUNNER", "jockey": "L. BOISSEAU", "arrivee": "6", "temps_officiel": "-", "vitesse_max": "62,96", "rapide_200m": "00:11.93", "sec_400_200": "00:11.93", "sec_200_arr": "00:12.69", "derniers_600m": "00:37.57", "parcouru_vs_1er": "6,21"},
+        {"partant": "4", "corde": "11", "cheval": "LADY LUCK", "jockey": "A. LEMAITRE", "arrivee": "7", "temps_officiel": "-", "vitesse_max": "63,00", "rapide_200m": "00:12.02", "sec_400_200": "00:12.02", "sec_200_arr": "00:12.97", "derniers_600m": "00:37.93", "parcouru_vs_1er": "14,69"},
+        {"partant": "8", "corde": "4", "cheval": "JIJI MY LOVE", "jockey": "A. HAMELIN", "arrivee": "8", "temps_officiel": "-", "vitesse_max": "62,71", "rapide_200m": "00:12.07", "sec_400_200": "00:12.07", "sec_200_arr": "00:12.89", "derniers_600m": "00:37.76", "parcouru_vs_1er": "0,48"},
+        {"partant": "7", "corde": "8", "cheval": "AUTUMN TWILIGHT", "jockey": "A. POUCHIN", "arrivee": "9", "temps_officiel": "-", "vitesse_max": "61,31", "rapide_200m": "00:12.21", "sec_400_200": "00:12.21", "sec_200_arr": "00:13.12", "derniers_600m": "00:38.26", "parcouru_vs_1er": "1,71"},
+        {"partant": "11", "corde": "1", "cheval": "ZAAHIR", "jockey": "H. LEBOUC", "arrivee": "10", "temps_officiel": "-", "vitesse_max": "59,51", "rapide_200m": "00:12.46", "sec_400_200": "00:12.46", "sec_200_arr": "00:13.29", "derniers_600m": "00:38.72", "parcouru_vs_1er": "0,54"},
+        {"partant": "1", "corde": "6", "cheval": "LORD ASRIEL D ALME", "jockey": "PC. BOUDOT", "arrivee": "11", "temps_officiel": "-", "vitesse_max": "61,63", "rapide_200m": "00:12.11", "sec_400_200": "00:12.11", "sec_200_arr": "00:13.45", "derniers_600m": "00:38.50", "parcouru_vs_1er": "2,27"}
+      ]
+    },
+    {
+      "code": "C6",
+      "title": "PRIX DE L'ETANG DE TOUTEVOIE",
+      "distance_m": 1600,
+      "redk_1er": "1'07\"51",
+      "runners": [
+        {"partant": "1", "corde": "1", "cheval": "MODERN SPIRIT", "jockey": "T. TRULLIER", "arrivee": "1", "temps_officiel": "1'48\"02", "vitesse_max": "62,71", "rapide_200m": "00:11.87", "sec_400_200": "00:11.87", "sec_200_arr": "00:12.43", "derniers_600m": "00:37.01", "parcouru_vs_1er": "-"},
+        {"partant": "6", "corde": "11", "cheval": "CELTIC ARYAAN", "jockey": "A. POUCHIN", "arrivee": "2", "temps_officiel": "1'48\"07", "vitesse_max": "63,04", "rapide_200m": "00:11.87", "sec_400_200": "00:11.87", "sec_200_arr": "00:12.28", "derniers_600m": "00:36.89", "parcouru_vs_1er": "6,36"},
+        {"partant": "10", "corde": "2", "cheval": "MARKSWOMAN", "jockey": "Mme L. GALLO", "arrivee": "3", "temps_officiel": "1'48\"20", "vitesse_max": "63,76", "rapide_200m": "00:11.77", "sec_400_200": "00:11.77", "sec_200_arr": "00:12.34", "derniers_600m": "00:36.85", "parcouru_vs_1er": "1,63"},
+        {"partant": "3", "corde": "4", "cheval": "STEADY SUCCESS", "jockey": "PC. BOUDOT", "arrivee": "4", "temps_officiel": "1'48\"21", "vitesse_max": "63,79", "rapide_200m": "00:11.70", "sec_400_200": "00:11.70", "sec_200_arr": "00:12.41", "derniers_600m": "00:36.77", "parcouru_vs_1er": "1,75"},
+        {"partant": "9", "corde": "5", "cheval": "PAMELA BOUM", "jockey": "E. HARDOUIN", "arrivee": "5", "temps_officiel": "1'48\"30", "vitesse_max": "64,12", "rapide_200m": "00:11.79", "sec_400_200": "00:11.79", "sec_200_arr": "00:12.17", "derniers_600m": "00:36.69", "parcouru_vs_1er": "1,15"},
+        {"partant": "4", "corde": "7", "cheval": "ALCOTAN", "jockey": "M. FAVRIAUX", "arrivee": "6", "temps_officiel": "-", "vitesse_max": "63,40", "rapide_200m": "00:11.77", "sec_400_200": "00:11.77", "sec_200_arr": "00:12.21", "derniers_600m": "00:36.71", "parcouru_vs_1er": "8,46"},
+        {"partant": "11", "corde": "10", "cheval": "MISSOURI", "jockey": "A. MADAMET", "arrivee": "7", "temps_officiel": "-", "vitesse_max": "63,86", "rapide_200m": "00:11.63", "sec_400_200": "00:11.63", "sec_200_arr": "00:12.31", "derniers_600m": "00:36.47", "parcouru_vs_1er": "7,80"},
+        {"partant": "5", "corde": "8", "cheval": "ROYAL SHAKE", "jockey": "M. BARZALONA", "arrivee": "8", "temps_officiel": "-", "vitesse_max": "63,79", "rapide_200m": "00:11.79", "sec_400_200": "00:11.79", "sec_200_arr": "00:12.30", "derniers_600m": "00:36.85", "parcouru_vs_1er": "1,58"},
+        {"partant": "8", "corde": "6", "cheval": "WHATAHERO", "jockey": "Mme L. GROSSO", "arrivee": "9", "temps_officiel": "-", "vitesse_max": "62,39", "rapide_200m": "00:11.95", "sec_400_200": "00:11.95", "sec_200_arr": "00:12.54", "derniers_600m": "00:37.19", "parcouru_vs_1er": "3,86"},
+        {"partant": "7", "corde": "9", "cheval": "REGALIENNE", "jockey": "L. BOISSEAU", "arrivee": "10", "temps_officiel": "-", "vitesse_max": "62,71", "rapide_200m": "00:11.92", "sec_400_200": "00:11.92", "sec_200_arr": "00:12.55", "derniers_600m": "00:37.18", "parcouru_vs_1er": "1,91"},
+        {"partant": "2", "corde": "3", "cheval": "LIGHTNING RAID", "jockey": "P. BAZIRE", "arrivee": "0", "temps_officiel": "-", "vitesse_max": "-", "rapide_200m": "-", "sec_400_200": "-", "sec_200_arr": "-", "derniers_600m": "-", "parcouru_vs_1er": "-"}
+      ]
+    },
+    {
+      "code": "C7",
+      "title": "PRIX DU MARAIS DOZET",
+      "distance_m": 1600,
+      "redk_1er": "1'06\"36",
+      "runners": [
+        {"partant": "2", "corde": "9", "cheval": "BOLKHOV", "jockey": "PC. BOUDOT", "arrivee": "1", "temps_officiel": "1'46\"18", "vitesse_max": "63,40", "rapide_200m": "00:11.76", "sec_400_200": "00:11.76", "sec_200_arr": "00:12.61", "derniers_600m": "00:36.86", "parcouru_vs_1er": "-"},
+        {"partant": "3", "corde": "10", "cheval": "BABY HARTWOOD", "jockey": "C. DEMURO", "arrivee": "2", "temps_officiel": "1'46\"27", "vitesse_max": "62,03", "rapide_200m": "00:11.99", "sec_400_200": "00:11.99", "sec_200_arr": "00:12.80", "derniers_600m": "00:37.13", "parcouru_vs_1er": "4,65"},
+        {"partant": "7", "corde": "11", "cheval": "AMORCITA", "jockey": "T. PICCONE", "arrivee": "3", "temps_officiel": "1'46\"37", "vitesse_max": "62,82", "rapide_200m": "00:12.30", "sec_400_200": "00:12.30", "sec_200_arr": "00:13.14", "derniers_600m": "00:37.78", "parcouru_vs_1er": "0,60"},
+        {"partant": "11", "corde": "4", "cheval": "MURRAY", "jockey": "Mme M. VELON", "arrivee": "4", "temps_officiel": "1'46\"42", "vitesse_max": "62,71", "rapide_200m": "00:11.92", "sec_400_200": "00:11.92", "sec_200_arr": "00:12.74", "derniers_600m": "00:37.12", "parcouru_vs_1er": "6,50"},
+        {"partant": "1", "corde": "3", "cheval": "HAYEJOHN", "jockey": "Mme D. SANTIAGO", "arrivee": "5", "temps_officiel": "1'46\"51", "vitesse_max": "62,06", "rapide_200m": "00:11.98", "sec_400_200": "00:11.98", "sec_200_arr": "00:12.60", "derniers_600m": "00:37.10", "parcouru_vs_1er": "1,85"},
+        {"partant": "6", "corde": "5", "cheval": "LISIPPO", "jockey": "A. HAMELIN", "arrivee": "6", "temps_officiel": "-", "vitesse_max": "65,02", "rapide_200m": "00:12.04", "sec_400_200": "00:12.04", "sec_200_arr": "00:13.37", "derniers_600m": "00:37.81", "parcouru_vs_1er": "13,75"},
+        {"partant": "10", "corde": "6", "cheval": "MASTER PAT", "jockey": "D. PROVOST", "arrivee": "7", "temps_officiel": "-", "vitesse_max": "62,53", "rapide_200m": "00:12.12", "sec_400_200": "00:12.12", "sec_200_arr": "00:13.24", "derniers_600m": "00:37.85", "parcouru_vs_1er": "6,23"},
+        {"partant": "4", "corde": "1", "cheval": "OUT OF THE BLUE", "jockey": "H. BOUTIN", "arrivee": "8", "temps_officiel": "-", "vitesse_max": "62,03", "rapide_200m": "00:12.23", "sec_400_200": "00:12.23", "sec_200_arr": "00:13.13", "derniers_600m": "00:37.80", "parcouru_vs_1er": "6,51"},
+        {"partant": "5", "corde": "2", "cheval": "ARTISTIC MAN", "jockey": "H. LEBOUC", "arrivee": "9", "temps_officiel": "-", "vitesse_max": "62,60", "rapide_200m": "00:12.33", "sec_400_200": "00:12.33", "sec_200_arr": "00:13.23", "derniers_600m": "00:38.03", "parcouru_vs_1er": "4,23"},
+        {"partant": "8", "corde": "8", "cheval": "FASTER", "jockey": "Mme L. GROSSO", "arrivee": "10", "temps_officiel": "-", "vitesse_max": "62,17", "rapide_200m": "00:12.46", "sec_400_200": "00:12.55", "sec_200_arr": "00:13.38", "derniers_600m": "00:38.40", "parcouru_vs_1er": "4,01"},
+        {"partant": "9", "corde": "7", "cheval": "SPRING HEART", "jockey": "Mme S. TISON", "arrivee": "11", "temps_officiel": "-", "vitesse_max": "62,21", "rapide_200m": "00:12.16", "sec_400_200": "00:12.16", "sec_200_arr": "00:13.42", "derniers_600m": "00:38.05", "parcouru_vs_1er": "2,13"}
+      ]
+    },
+    {
+      "code": "C8",
+      "title": "PRIX DE LA CROIX L'OIGNON",
+      "distance_m": 1900,
+      "redk_1er": "1'01\"79",
+      "runners": [
+        {"partant": "8", "corde": "6", "cheval": "KIEVSKY", "jockey": "E. HARDOUIN", "arrivee": "1", "temps_officiel": "1'57\"41", "vitesse_max": "64,51", "rapide_200m": "00:11.42", "sec_400_200": "00:11.42", "sec_200_arr": "00:11.76", "derniers_600m": "00:35.04", "parcouru_vs_1er": "-"},
+        {"partant": "3", "corde": "5", "cheval": "NEYSHAPUR", "jockey": "J. MOISAN", "arrivee": "2", "temps_officiel": "1'57\"49", "vitesse_max": "65,09", "rapide_200m": "00:11.65", "sec_400_200": "00:11.66", "sec_200_arr": "00:12.43", "derniers_600m": "00:35.94", "parcouru_vs_1er": "1,34"},
+        {"partant": "7", "corde": "1", "cheval": "EVER FAST", "jockey": "M. BARZALONA", "arrivee": "3", "temps_officiel": "1'57\"55", "vitesse_max": "63,68", "rapide_200m": "00:11.66", "sec_400_200": "00:11.66", "sec_200_arr": "00:12.29", "derniers_600m": "00:35.70", "parcouru_vs_1er": "-9,17"},
+        {"partant": "1", "corde": "11", "cheval": "ARTURO", "jockey": "C. DEMURO", "arrivee": "4", "temps_officiel": "1'57\"56", "vitesse_max": "65,34", "rapide_200m": "00:11.68", "sec_400_200": "00:11.68", "sec_200_arr": "00:12.20", "derniers_600m": "00:35.75", "parcouru_vs_1er": "0,64"},
+        {"partant": "4", "corde": "3", "cheval": "MAIZIERES", "jockey": "Mme D. SANTIAGO", "arrivee": "5", "temps_officiel": "1'57\"61", "vitesse_max": "64,40", "rapide_200m": "00:11.62", "sec_400_200": "00:11.62", "sec_200_arr": "00:12.18", "derniers_600m": "00:35.65", "parcouru_vs_1er": "-9,59"},
+        {"partant": "12", "corde": "8", "cheval": "HAVANA SIX", "jockey": "M. GUYON", "arrivee": "6", "temps_officiel": "1'57\"67", "vitesse_max": "65,12", "rapide_200m": "00:11.54", "sec_400_200": "00:11.54", "sec_200_arr": "00:12.15", "derniers_600m": "00:35.49", "parcouru_vs_1er": "2,43"},
+        {"partant": "5", "corde": "4", "cheval": "SEIGNEUR", "jockey": "Mme S. TISON", "arrivee": "7", "temps_officiel": "1'57\"91", "vitesse_max": "65,12", "rapide_200m": "00:11.58", "sec_400_200": "00:11.58", "sec_200_arr": "00:12.37", "derniers_600m": "00:35.66", "parcouru_vs_1er": "-6,09"},
+        {"partant": "10", "corde": "7", "cheval": "FLY HALF", "jockey": "Mme F. VALLE SKAR", "arrivee": "8", "temps_officiel": "1'58\"00", "vitesse_max": "66,46", "rapide_200m": "00:11.42", "sec_400_200": "00:11.42", "sec_200_arr": "00:12.07", "derniers_600m": "00:35.24", "parcouru_vs_1er": "-1,39"},
+        {"partant": "2", "corde": "13", "cheval": "ODIN NORMANDY", "jockey": "A. VILCHIEN", "arrivee": "9", "temps_officiel": "1'58\"24", "vitesse_max": "65,48", "rapide_200m": "00:11.45", "sec_400_200": "00:11.45", "sec_200_arr": "00:12.16", "derniers_600m": "00:35.23", "parcouru_vs_1er": "-3,95"},
+        {"partant": "9", "corde": "2", "cheval": "DRUIDE", "jockey": "W. LEVESQUE", "arrivee": "10", "temps_officiel": "1'58\"96", "vitesse_max": "64,01", "rapide_200m": "00:11.86", "sec_400_200": "-", "sec_200_arr": "00:13.13", "derniers_600m": "00:36.86", "parcouru_vs_1er": "-10,28"},
+        {"partant": "6", "corde": "10", "cheval": "VALHALLA", "jockey": "M. GRANDIN", "arrivee": "11", "temps_officiel": "2'01\"91", "vitesse_max": "65,23", "rapide_200m": "00:11.88", "sec_400_200": "00:12.34", "sec_200_arr": "00:15.79", "derniers_600m": "00:40.04", "parcouru_vs_1er": "-0,65"},
+        {"partant": "11", "corde": "9", "cheval": "HOLLYHOCK", "jockey": "P. BAZIRE", "arrivee": "12", "temps_officiel": "2'02\"68", "vitesse_max": "65,66", "rapide_200m": "00:11.89", "sec_400_200": "00:12.49", "sec_200_arr": "00:15.29", "derniers_600m": "00:39.89", "parcouru_vs_1er": "3,39"},
+        {"partant": "13", "corde": "12", "cheval": "ANIMA SANA", "jockey": "T. TRULLIER", "arrivee": "13", "temps_officiel": "2'09\"81", "vitesse_max": "63,11", "rapide_200m": "00:12.55", "sec_400_200": "00:15.53", "sec_200_arr": "00:15.89", "derniers_600m": "00:44.37", "parcouru_vs_1er": "1,75"}
+      ]
+    }
+  ]
+}
+  </script>
+
+  <script>
+    const DB = JSON.parse(document.getElementById("races-data").textContent);
+    let activeRaceIdx = 0;
+    let searchQuery = "";
+    let compareQuery = "";
+    let sortKey = null;
+    let sortAsc = true;
+    const unlockedHorses = new Set();
+
+    const metaEl = document.getElementById("meetingMeta");
+    const tabsEl = document.getElementById("raceTabs");
+    const headerEl = document.getElementById("raceHeader");
+    const bodyEl = document.getElementById("runnersBody");
+    const searchEl = document.getElementById("searchInput");
+    const compareEl = document.getElementById("compareInput");
+    const compareBtn = document.getElementById("compareBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const compareBox = document.getElementById("compareBox");
+
+    metaEl.textContent = `${DB.meeting.track} • ${DB.meeting.date} • ${DB.meeting.source}`;
+
+    function extractHorseNameOnly(rawHorseValue) {
+      if (!rawHorseValue || rawHorseValue === "-") return "-";
+      const clean = String(rawHorseValue).replace(/^-+/, "").trim();
+      const parts = clean.split("|").map(p => p.trim()).filter(Boolean);
+      return parts.length > 0 ? parts[0] : "-";
+    }
+
+    function parseRaceDateValue(dateStr) {
+      if (!dateStr || dateStr === "-") return null;
+      const dmy = String(dateStr).trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (dmy) {
+        const ts = new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1])).getTime();
+        return Number.isNaN(ts) ? null : ts;
+      }
+      const parsed = Date.parse(dateStr);
+      return Number.isNaN(parsed) ? null : parsed;
+    }
+
+    function sortRacesNewestFirst(racesList) {
+      if (!Array.isArray(racesList) || racesList.length === 0) return [];
+      const withDates = racesList.map((r, idx) => ({
+        item: r,
+        idx,
+        ts: r && typeof r === "object" ? parseRaceDateValue(r.date) : null
+      }));
+      if (withDates.some(x => x.ts !== null)) {
+        return withDates
+          .sort((a, b) => {
+            if (a.ts === null && b.ts === null) return b.idx - a.idx;
+            if (a.ts === null) return 1;
+            if (b.ts === null) return -1;
+            return b.ts - a.ts;
+          })
+          .map(x => x.item);
+      }
+      return [...racesList].reverse();
+    }
+
+    function buildHorseRaceLines(horseName) {
+      const target = extractHorseNameOnly(horseName).toLowerCase();
+      const entries = [];
+
+      DB.races.forEach((race, raceIdx) => {
+        (race.runners || []).forEach(r => {
+          if (extractHorseNameOnly(r.cheval).toLowerCase() === target) {
+            entries.push({
+              date: DB.meeting.date,
+              raceOrder: raceIdx,
+              line: `${DB.meeting.date} | ${DB.meeting.track} | ${race.code} ${race.title} | ${race.distance_m}m | Arr:${r.arrivee} | Tps:${r.temps_officiel} | 600m:${r.derniers_600m} | VMax:${r.vitesse_max} | J:${r.jockey}`
+            });
+          }
+        });
+      });
+
+      const sorted = sortRacesNewestFirst(entries);
+      if (sorted.length > 0 && entries.every(e => parseRaceDateValue(e.date) === null)) {
+        return [...entries].sort((a, b) => b.raceOrder - a.raceOrder).map(e => e.line);
+      }
+      return sorted.map(e => e.line);
+    }
+
+    function renderRacesBox(horseName) {
+      const key = extractHorseNameOnly(horseName).toLowerCase();
+      const lines = buildHorseRaceLines(horseName);
+      if (!lines.length) {
+        return `<div class="races-box-panel locked" data-horse-key="${key}"><div class="race-single-line latest-race">-</div></div>`;
+      }
+      const isUnlocked = unlockedHorses.has(key);
+      const arrow = isUnlocked ? "▲" : "▼";
+      const label = isUnlocked ? "قفل السجل" : `فتح السجل (${lines.length})`;
+
+      const linesHtml = lines
+        .map((line, idx) => `<div class="race-single-line${idx === 0 ? " latest-race" : ""}">${line}</div>`)
+        .join("");
+
+      return `
+        <div class="races-box-panel ${isUnlocked ? "unlocked" : "locked"}" data-horse-key="${key}">
+          <div class="races-box-top">
+            <span>RACES (${lines.length})</span>
+            <button type="button" class="lock-toggle-btn ${isUnlocked ? "unlocked" : ""}" data-horse-key="${key}">
+              <span>${arrow}</span>
+              <span>${label}</span>
+            </button>
+          </div>
+          ${linesHtml}
+        </div>
+      `;
+    }
+
+    function parseComparable(val) {
+      if (!val || val === "-") return null;
+      const num = parseFloat(String(val).replace(",", ".").replace(/[^0-9.-]/g, ""));
+      return Number.isNaN(num) ? String(val).toLowerCase() : num;
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = "";
+      DB.races.forEach((race, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn" + (idx === activeRaceIdx ? " active" : "");
+        btn.textContent = `${race.code} (${race.distance_m}m)`;
+        btn.onclick = () => {
+          activeRaceIdx = idx;
+          sortKey = null;
+          sortAsc = true;
+          renderTabs();
+          renderRace();
+        };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderComparison() {
+      const terms = compareQuery
+        .split(/[,،]+/)
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+
+      if (!terms.length) {
+        compareBox.className = "compare-box";
+        compareBox.innerHTML = "";
+        return;
+      }
+
+      const matches = [];
+      DB.races.forEach(race => {
+        (race.runners || []).forEach(r => {
+          const hName = extractHorseNameOnly(r.cheval);
+          if (terms.some(t => hName.toLowerCase().includes(t) || String(r.partant) === t)) {
+            matches.push({ race, runner: r, horseName: hName });
+          }
+        });
+      });
+
+      compareBox.className = "compare-box active";
+      if (!matches.length) {
+        compareBox.innerHTML = `<div class="meta">لا توجد نتائج مطابقة للمقارنة.</div>`;
+        return;
+      }
+
+      compareBox.innerHTML = matches.map(m => `
+        <div style="margin-bottom: 10px;">
+          <div class="horse-name-only" style="margin-bottom: 6px;">${m.horseName} (${m.race.code} - Arr: ${m.runner.arrivee})</div>
+          ${renderRacesBox(m.horseName)}
+        </div>
+      `).join("");
+    }
+
+    function renderRace() {
+      const race = DB.races[activeRaceIdx];
+      headerEl.innerHTML = `
+        <div class="race-title">${race.code} — ${race.title}</div>
+        <div class="pills">
+          <span class="pill">Distance: ${race.distance_m}m</span>
+          <span class="pill">Redk 1er: ${race.redk_1er}</span>
+          <span class="pill">Partants: ${race.runners.length}</span>
+        </div>
+      `;
+
+      const q = searchQuery.trim().toLowerCase();
+      let list = (race.runners || []).filter(r => {
+        if (!q) return true;
+        const hName = extractHorseNameOnly(r.cheval).toLowerCase();
+        return (
+          hName.includes(q) ||
+          String(r.jockey || "").toLowerCase().includes(q) ||
+          String(r.partant || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (sortKey) {
+        list = [...list].sort((a, b) => {
+          const av = sortKey === "cheval" ? parseComparable(extractHorseNameOnly(a.cheval)) : parseComparable(a[sortKey]);
+          const bv = sortKey === "cheval" ? parseComparable(extractHorseNameOnly(b.cheval)) : parseComparable(b[sortKey]);
+          if (av === null && bv === null) return 0;
+          if (av === null) return 1;
+          if (bv === null) return -1;
+          if (typeof av === "number" && typeof bv === "number") {
+            return sortAsc ? av - bv : bv - av;
+          }
+          return sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+        });
+      }
+
+      bodyEl.innerHTML = "";
+      list.forEach(r => {
+        const tr = document.createElement("tr");
+        const horseName = extractHorseNameOnly(r.cheval);
+        const arrClass = r.arrivee === "1" ? "pos-1" : r.arrivee === "2" ? "pos-2" : r.arrivee === "3" ? "pos-3" : "";
+
+        tr.innerHTML = `
+          <td>${r.partant}</td>
+          <td>${r.corde}</td>
+          <td class="horse-name-only">${horseName}</td>
+          <td class="${arrClass}">${r.arrivee}</td>
+          <td>${r.temps_officiel}</td>
+          <td>${r.vitesse_max}</td>
+          <td>${r.rapide_200m}</td>
+          <td>${r.sec_400_200}</td>
+          <td>${r.sec_200_arr}</td>
+          <td>${r.derniers_600m}</td>
+          <td>${r.parcouru_vs_1er}</td>
+          <td>${r.jockey}</td>
+          <td>${renderRacesBox(horseName)}</td>
+        `;
+        bodyEl.appendChild(tr);
+      });
+    }
+
+    document.addEventListener("click", e => {
+      const btn = e.target.closest(".lock-toggle-btn");
+      if (!btn) return;
+      const key = btn.getAttribute("data-horse-key");
+      if (!key) return;
+      if (unlockedHorses.has(key)) {
+        unlockedHorses.delete(key);
+      } else {
+        unlockedHorses.add(key);
+      }
+      renderRace();
+      renderComparison();
+    });
+
+    document.querySelectorAll("th[data-key]").forEach(th => {
+      th.onclick = () => {
+        const key = th.getAttribute("data-key");
+        if (sortKey === key) {
+          sortAsc = !sortAsc;
+        } else {
+          sortKey = key;
+          sortAsc = true;
+        }
+        renderRace();
+      };
+    });
+
+    searchEl.addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderRace();
+    });
+
+    compareBtn.addEventListener("click", () => {
+      compareQuery = compareEl.value;
+      renderComparison();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      searchQuery = "";
+      compareQuery = "";
+      searchEl.value = "";
+      compareEl.value = "";
+      sortKey = null;
+      sortAsc = true;
+      unlockedHorses.clear();
+      renderComparison();
+      renderRace();
+    });
+
+    renderTabs();
+    renderRace();
+  </script>
+</body>
+</html>
