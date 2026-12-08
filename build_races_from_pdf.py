@@ -26,8 +26,13 @@ def normalize_race_input_file(path: Path) -> list:
     if not path.exists() or not path.is_file():
         return []
 
-    data = json.loads(path.read_text(encoding="utf-8"))
-    info = data.get("race_info") or {}
+    raw_text = path.read_text(encoding="utf-8").strip()
+    # إصلاح حالة إذا كان الملف يبدأ بـ "Race_info": { بدون قوس فتح خارجي
+    if raw_text.startswith('"Race_info"') or raw_text.startswith('"race_info"'):
+        raw_text = "{" + raw_text + "}"
+
+    data = json.loads(raw_text)
+    info = data.get("race_info") or data.get("Race_info") or {}
     raw_horses = data.get("races") or []
 
     race_date = clean_or_dash(info.get("date"))
@@ -40,21 +45,51 @@ def normalize_race_input_file(path: Path) -> list:
     for h in raw_horses:
         if not isinstance(h, dict):
             continue
+
+        num_val = clean_or_dash(h.get("num"))
+        horse_name = clean_or_dash(h.get("horse"))
+        pds_val = clean_or_dash(h.get("pds"))
+        jockey_val = clean_or_dash(h.get("jockey"))
+        jh_val = clean_or_dash(h.get("jh"))
+        rest_val = clean_or_dash(h.get("rest_days"))
+        arr_prt_val = clean_or_dash(h.get("arr_prt"))
+        last_6_val = clean_or_dash(h.get("last_6_races") or h.get("last_8_races"))
+        last_600_val = clean_or_dash(h.get("last_600m"))
+        last_400_val = clean_or_dash(h.get("last_400m"))
+        last_200_val = clean_or_dash(h.get("last_200m"))
+
         pos_hist = h.get("positions_history")
+        history_items = pos_hist if isinstance(pos_hist, list) and pos_hist else []
+
+        comment_parts = []
+        if pds_val != "-":
+            comment_parts.append(pds_val)
+        if jockey_val != "-":
+            comment_parts.append(f"J: {jockey_val}")
+        if arr_prt_val != "-":
+            comment_parts.append(f"Arr: {arr_prt_val}")
+        comment_str = " | ".join(comment_parts) if comment_parts else "-"
+
         horses.append({
-            "horse_num": clean_or_dash(h.get("num")),
-            "horse": clean_or_dash(h.get("horse")),
-            "pds": clean_or_dash(h.get("pds")),
-            "jockey": clean_or_dash(h.get("jockey")),
-            "jh": clean_or_dash(h.get("jh")),
-            "rest_days": clean_or_dash(h.get("rest_days")),
-            "arr_prt": clean_or_dash(h.get("arr_prt")),
-            "last_6_races": clean_or_dash(h.get("last_6_races")),
-            "last_600m": clean_or_dash(h.get("last_600m")),
-            "last_400m": clean_or_dash(h.get("last_400m")),
-            "last_200m": clean_or_dash(h.get("last_200m")),
-            "positions_history": pos_hist if isinstance(pos_hist, list) and pos_hist else [],
+            "horse_num": num_val,
+            "num": num_val,
+            "horse": horse_name,
+            "pds": pds_val,
+            "jockey": jockey_val,
+            "jh": jh_val,
+            "rest_days": rest_val,
+            "arr_prt": arr_prt_val,
+            "last_6_races": last_6_val,
+            "last_600m": last_600_val,
+            "last_400m": last_400_val,
+            "last_200m": last_200_val,
+            "avg_speed": "-",
+            "avg_earnings": "-",
+            "avg_200m_6r": "-",
+            "last_race_comment": comment_str,
             "distance": distance,
+            "positions_history": history_items,
+            "history": history_items,
         })
 
     return [{
@@ -115,15 +150,27 @@ def parse_race_from_pdf(pdf_path: Path) -> dict:
     for ln in lines:
         m_horse = re.match(r"^#?(\d{1,2})\s+([A-ZÀ-ÖØ-öø-ÿ][A-ZÀ-ÖØ-öø-ÿ0-9\s'\-\.]{1,35})$", ln)
         if m_horse:
+            h_num = clean_or_dash(m_horse.group(1))
+            h_name = clean_or_dash(m_horse.group(2))
             horses.append({
-                "horse_num": clean_or_dash(m_horse.group(1)),
-                "horse": clean_or_dash(m_horse.group(2)),
+                "horse_num": h_num,
+                "num": h_num,
+                "horse": h_name,
+                "pds": "-",
+                "jockey": "-",
+                "jh": "-",
+                "rest_days": "-",
+                "arr_prt": "-",
+                "last_6_races": "-",
+                "last_600m": "-",
+                "last_400m": "-",
+                "last_200m": "-",
                 "avg_speed": "-",
                 "avg_earnings": "-",
                 "avg_200m_6r": "-",
-                "last_200m": "-",
                 "last_race_comment": "-",
                 "distance": distance,
+                "positions_history": [],
                 "history": [],
             })
 
