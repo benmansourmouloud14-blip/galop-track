@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الجدول الموحد للخيول — تتبع الوصول وتعليق AI</title>
+  <title>الجدول الموحد للخيول — سجل مرتب و NOT</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -36,7 +36,7 @@
     }
 
     .app {
-      max-width: 1320px;
+      max-width: 1360px;
       margin: 0 auto;
     }
 
@@ -159,10 +159,10 @@
       white-space: nowrap;
     }
 
-    td.ai-cell {
+    td.runs-cell, td.not-cell {
       white-space: normal;
-      min-width: 220px;
-      max-width: 340px;
+      min-width: 240px;
+      max-width: 360px;
     }
 
     th {
@@ -183,7 +183,25 @@
       color: var(--text);
     }
 
-    .ai-note-box {
+    .run-entry {
+      display: block;
+      padding: 4px 7px;
+      margin-bottom: 4px;
+      border-radius: 6px;
+      background: #0d1526;
+      border: 1px solid #243247;
+      font-family: monospace;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+
+    .run-entry:last-child { margin-bottom: 0; }
+    .run-entry.latest {
+      border-color: var(--accent);
+      background: #172742;
+    }
+
+    .not-note-box {
       display: block;
       padding: 5px 8px;
       border-radius: 7px;
@@ -220,7 +238,7 @@
   <div class="app">
     <div class="card" id="importerCard">
       <div class="top-bar">
-        <h1>الجدول الموحد للخيول — تتبع الوصول وتعليق AI</h1>
+        <h1>الجدول الموحد للخيول — سجل مرتب و NOT</h1>
         <div class="meta" id="horsesCountMeta">0 حصان في الجدول الموحد</div>
       </div>
 
@@ -237,7 +255,7 @@
         <button type="button" id="clearPasteBtn" class="btn">مسح النص</button>
         <button type="button" id="clearTableBtn" class="btn">تفريغ الجدول</button>
       </div>
-      <div class="status-msg" id="importStatus">جاهز لاستقبال الملفات وإضافة وفرز وحفظ الخيول.</div>
+      <div class="status-msg" id="importStatus">جاهز لاستقبال الملفات وتنظيم سجل كل حصان من الأحدث إلى الأقدم بدون تكرار.</div>
     </div>
 
     <div class="card">
@@ -254,7 +272,8 @@
               <th data-key="vitesse_max">VMax</th>
               <th data-key="temps_officiel">TpsOf</th>
               <th data-key="jockey">Jockey</th>
-              <th data-key="ai_comment">تعليق AI</th>
+              <th>البيانات (الأحدث ← الأقدم)</th>
+              <th data-key="not_comment">NOT</th>
               <th>حذف</th>
             </tr>
           </thead>
@@ -262,7 +281,7 @@
         </table>
       </div>
       <div class="note">
-        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. تعليق <strong>AI</strong> يعتمد على بيانات تتبع الوصول المسجلة فقط.
+        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. اسم واحد لكل حصان، والبيانات مرتبة من الأحدث إلى الأقدم، و<strong>NOT</strong> يعلّق على تتبع الوصول ومراكز ما قبل النهاية / آخر 600م الصريحة فقط.
       </div>
     </div>
   </div>
@@ -273,7 +292,7 @@
         pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
       }
 
-      const UNIFIED_HORSES_KEY = "galop_unified_horses_v7";
+      const UNIFIED_HORSES_KEY = "galop_unified_horses_v8";
       const NOISE_KEYWORDS = [
         "statistiques tracking",
         "tronçons de 200m",
@@ -334,6 +353,29 @@
         return clean;
       }
 
+      function parseDateToTimestamp(rawText) {
+        const str = String(rawText || "");
+        const dmy = str.match(/\b(\d{2})[/-](\d{2})[/-](20\d{2})\b/);
+        if (dmy) {
+          const ts = Date.UTC(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+          return Number.isNaN(ts) ? 0 : ts;
+        }
+        const ymd = str.match(/\b(20\d{2})[/-](\d{2})[/-](\d{2})\b/);
+        if (ymd) {
+          const ts = Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
+          return Number.isNaN(ts) ? 0 : ts;
+        }
+        const fr = str.match(/\b(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(20\d{2})\b/i);
+        if (fr) {
+          const m = MONTHS_FR[fr[2].toLowerCase()];
+          if (m) {
+            const ts = Date.UTC(Number(fr[3]), Number(m) - 1, Number(fr[1]));
+            return Number.isNaN(ts) ? 0 : ts;
+          }
+        }
+        return 0;
+      }
+
       function formatShortDate(rawText) {
         const numericMatch = String(rawText || "").match(/\b(\d{2}[/-]\d{2}[/-]\d{4}|\d{4}[/-]\d{2}[/-]\d{2})\b/);
         if (numericMatch) return numericMatch[1];
@@ -367,42 +409,58 @@
         return arrClean !== "-" ? arrClean : partClean;
       }
 
-      function buildArrivalAiComment(record) {
-        const arrRaw = String(record.arrivee || "-").trim().toUpperCase();
-        const arrPart = String(record.arr_part || record.arrivee || "-").trim();
-        const sec200 = String(record.sec_200_arr || "-").trim();
-        const der600 = String(record.derniers_600m || "-").trim();
-        const vmax = String(record.vitesse_max || "-").trim();
+      function extractPreFinishPositions(rawText) {
+        // استخراج أرقام المراكز الصريحة المقترنة بمقاطع التتبع فقط (بدون أي تخمين)
+        const paired = [...String(rawText || "").matchAll(/\b00:\d{2}\.\d{2}\s+(\d{1,2})\b/g)];
+        return paired.map(function (m) { return m[1]; });
+      }
 
-        const parts = [];
+      function buildNotComment(latestEntry, entriesList) {
+        const current = latestEntry || {};
+        const arrRaw = String(current.arrivee || "-").trim().toUpperCase();
+        const arrPart = String(current.arr_part || current.arrivee || "-").trim();
+        const sec200 = String(current.sec_200_arr || "-").trim();
+        const der600 = String(current.derniers_600m || "-").trim();
+        const prePos = Array.isArray(current.pre_positions) ? current.pre_positions : [];
+
+        const notes = [];
 
         if (/^\d+$/.test(arrRaw)) {
-          const pos = Number(arrRaw);
-          if (pos === 1) {
-            parts.push(`حسم الوصول في المركز الأول (${arrPart})`);
-          } else if (pos === 2) {
-            parts.push(`حل ثانياً في الوصول (${arrPart})`);
-          } else if (pos === 3) {
-            parts.push(`أنهى السباق ثالثاً في الوصول (${arrPart})`);
-          } else {
-            parts.push(`وصول في المركز ${arrPart}`);
-          }
+          notes.push(`وصول: ${arrPart}`);
         } else if (arrRaw && arrRaw !== "-") {
-          parts.push(`حالة الوصول المسجلة: ${arrPart}`);
+          notes.push(`وصول: ${arrPart}`);
+        }
+
+        if (prePos.length > 0) {
+          notes.push(`مراكز التتبع قبل النهاية: ${prePos.join(" → ")}`);
+        } else {
+          notes.push("مراكز التتبع قبل النهاية: -");
+        }
+
+        if (der600 !== "-") {
+          notes.push(`آخر 600م: ${der600}`);
+        } else {
+          notes.push("آخر 600م: -");
         }
 
         if (sec200 !== "-") {
-          parts.push(`آخر 200م: ${sec200}`);
-        }
-        if (der600 !== "-") {
-          parts.push(`آخر 600م: ${der600}`);
-        }
-        if (vmax !== "-") {
-          parts.push(`سرعة قصوى مسجلة: ${vmax}`);
+          notes.push(`200-ARR: ${sec200}`);
         }
 
-        if (!parts.length) return "-";
-        return parts.join(" • ");
+        if (Array.isArray(entriesList) && entriesList.length > 1) {
+          notes.push(`عدد المشاركات المجمعة: ${entriesList.length}`);
+        }
+
+        return notes.join(" | ");
+      }
+
+      function sortEntriesNewestFirst(entries) {
+        return [...(entries || [])].sort(function (a, b) {
+          const tsA = Number(a.date_ts || 0);
+          const tsB = Number(b.date_ts || 0);
+          if (tsA !== tsB) return tsB - tsA;
+          return Number(b.seq || 0) - Number(a.seq || 0);
+        });
       }
 
       function sortHorsesDefault(list) {
@@ -430,6 +488,7 @@
       }
 
       let unifiedHorses = loadUnifiedHorses();
+      let entryCounter = 0;
 
       function saveUnifiedHorses() {
         unifiedHorses = sortHorsesDefault(unifiedHorses);
@@ -442,13 +501,17 @@
         const shortName = formatShortHorseName(runner.cheval);
         if (!shortName || shortName === "-") return false;
 
+        entryCounter += 1;
         const arrVal = runner.arrivee && runner.arrivee !== "-" ? String(runner.arrivee).trim() : "-";
         const dateDistVal = runner.date_dist && runner.date_dist !== "-" ? String(runner.date_dist).trim() : "-";
         const arrPartVal = runner.arr_part && runner.arr_part !== "-" ? String(runner.arr_part).trim() : arrVal;
+        const dateTs = Number(runner.date_ts) || parseDateToTimestamp(dateDistVal);
+        const prePositions = Array.isArray(runner.pre_positions) ? runner.pre_positions : [];
 
-        const mergedObj = {
+        const newEntry = {
+          seq: entryCounter,
+          date_ts: dateTs,
           partant: runner.partant || "-",
-          cheval: shortName,
           date_dist: dateDistVal,
           arr_part: arrPartVal,
           arrivee: arrVal,
@@ -456,32 +519,54 @@
           derniers_600m: runner.derniers_600m || "-",
           vitesse_max: runner.vitesse_max || "-",
           temps_officiel: runner.temps_officiel || "-",
-          jockey: runner.jockey || "-"
+          jockey: runner.jockey || "-",
+          pre_positions: prePositions
         };
-        mergedObj.ai_comment = buildArrivalAiComment(mergedObj);
 
         const existingIdx = unifiedHorses.findIndex(function (h) {
           return formatShortHorseName(h.cheval).toLowerCase() === shortName.toLowerCase();
         });
 
+        let entries = [];
         if (existingIdx !== -1) {
-          const prev = unifiedHorses[existingIdx];
-          const updated = {
-            partant: mergedObj.partant !== "-" ? mergedObj.partant : (prev.partant || "-"),
-            cheval: shortName,
-            date_dist: mergedObj.date_dist !== "-" ? mergedObj.date_dist : (prev.date_dist || "-"),
-            arr_part: mergedObj.arr_part !== "-" ? mergedObj.arr_part : (prev.arr_part || "-"),
-            arrivee: mergedObj.arrivee !== "-" ? mergedObj.arrivee : (prev.arrivee || "-"),
-            sec_200_arr: mergedObj.sec_200_arr !== "-" ? mergedObj.sec_200_arr : (prev.sec_200_arr || "-"),
-            derniers_600m: mergedObj.derniers_600m !== "-" ? mergedObj.derniers_600m : (prev.derniers_600m || "-"),
-            vitesse_max: mergedObj.vitesse_max !== "-" ? mergedObj.vitesse_max : (prev.vitesse_max || "-"),
-            temps_officiel: mergedObj.temps_officiel !== "-" ? mergedObj.temps_officiel : (prev.temps_officiel || "-"),
-            jockey: mergedObj.jockey !== "-" ? mergedObj.jockey : (prev.jockey || "-")
-          };
-          updated.ai_comment = buildArrivalAiComment(updated);
-          unifiedHorses[existingIdx] = updated;
+          entries = Array.isArray(unifiedHorses[existingIdx].entries) ? [...unifiedHorses[existingIdx].entries] : [];
+        }
+
+        const dupIdx = entries.findIndex(function (e) {
+          return e.date_dist === newEntry.date_dist &&
+            e.arr_part === newEntry.arr_part &&
+            e.temps_officiel === newEntry.temps_officiel &&
+            e.derniers_600m === newEntry.derniers_600m;
+        });
+
+        if (dupIdx !== -1) {
+          entries[dupIdx] = Object.assign({}, entries[dupIdx], newEntry);
         } else {
-          unifiedHorses.push(mergedObj);
+          entries.push(newEntry);
+        }
+
+        entries = sortEntriesNewestFirst(entries);
+        const latest = entries[0] || newEntry;
+
+        const horseRecord = {
+          partant: latest.partant || "-",
+          cheval: shortName,
+          date_dist: latest.date_dist || "-",
+          arr_part: latest.arr_part || "-",
+          arrivee: latest.arrivee || "-",
+          sec_200_arr: latest.sec_200_arr || "-",
+          derniers_600m: latest.derniers_600m || "-",
+          vitesse_max: latest.vitesse_max || "-",
+          temps_officiel: latest.temps_officiel || "-",
+          jockey: latest.jockey || "-",
+          entries: entries,
+          not_comment: buildNotComment(latest, entries)
+        };
+
+        if (existingIdx !== -1) {
+          unifiedHorses[existingIdx] = horseRecord;
+        } else {
+          unifiedHorses.push(horseRecord);
         }
 
         return true;
@@ -496,6 +581,18 @@
         setStatus(`تمت إزالة ${horseName} من الجدول الموحد.`);
       }
 
+      function renderEntriesColumn(horseObj) {
+        const entries = sortEntriesNewestFirst(horseObj.entries || []);
+        if (!entries.length) {
+          return `<span class="run-entry latest">-</span>`;
+        }
+
+        return entries.map(function (en, idx) {
+          const line = `${en.date_dist || "-"} | Arr:${en.arr_part || "-"} | 200-ARR:${en.sec_200_arr || "-"} | 600m:${en.derniers_600m || "-"} | VMax:${en.vitesse_max || "-"} | Tps:${en.temps_officiel || "-"} | J:${en.jockey || "-"}`;
+          return `<div class="run-entry${idx === 0 ? " latest" : ""}">${line}</div>`;
+        }).join("");
+      }
+
       function parseComparable(val) {
         if (!val || val === "-") return null;
         const num = parseFloat(String(val).replace(",", ".").replace(/[^0-9.-]/g, ""));
@@ -507,7 +604,7 @@
         countMetaEl.textContent = `${unifiedHorses.length} حصان في الجدول الموحد`;
 
         if (!unifiedHorses.length) {
-          bodyEl.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:18px;">الجدول الموحد فارغ حالياً.</td></tr>`;
+          bodyEl.innerHTML = `<tr><td colspan="12" style="text-align:center; color:var(--muted); padding:18px;">الجدول الموحد فارغ حالياً.</td></tr>`;
           return;
         }
 
@@ -515,13 +612,15 @@
         let list = unifiedHorses.filter(function (r) {
           if (!q) return true;
           const hName = formatShortHorseName(r.cheval).toLowerCase();
+          const entriesStr = JSON.stringify(r.entries || []).toLowerCase();
           return (
             hName.includes(q) ||
             String(r.jockey || "").toLowerCase().includes(q) ||
             String(r.partant || "").toLowerCase().includes(q) ||
             String(r.date_dist || "").toLowerCase().includes(q) ||
             String(r.arr_part || "").toLowerCase().includes(q) ||
-            String(r.ai_comment || "").toLowerCase().includes(q)
+            String(r.not_comment || "").toLowerCase().includes(q) ||
+            entriesStr.includes(q)
           );
         });
 
@@ -544,7 +643,8 @@
           const tr = document.createElement("tr");
           const horseName = formatShortHorseName(r.cheval);
           const arrClass = r.arrivee === "1" ? "pos-1" : r.arrivee === "2" ? "pos-2" : r.arrivee === "3" ? "pos-3" : "";
-          const aiText = r.ai_comment && r.ai_comment !== "-" ? r.ai_comment : buildArrivalAiComment(r);
+          const orderedEntries = sortEntriesNewestFirst(r.entries || []);
+          const notText = r.not_comment && r.not_comment !== "-" ? r.not_comment : buildNotComment(orderedEntries[0] || r, orderedEntries);
 
           tr.innerHTML = `
             <td>${r.partant || "-"}</td>
@@ -556,7 +656,8 @@
             <td>${r.vitesse_max || "-"}</td>
             <td>${r.temps_officiel || "-"}</td>
             <td>${r.jockey || "-"}</td>
-            <td class="ai-cell"><span class="ai-note-box">${aiText}</span></td>
+            <td class="runs-cell">${renderEntriesColumn(r)}</td>
+            <td class="not-cell"><span class="not-note-box">${notText}</span></td>
             <td>
               <button type="button" class="btn small" data-remove-horse="${horseName.replace(/"/g, "&quot;")}">حذف</button>
             </td>
@@ -571,6 +672,7 @@
 
         const codeMatch = joined.match(/\b(C\d{1,2})\b/i);
         const dateDist = formatDateAndDistance(joined);
+        const dateTs = parseDateToTimestamp(joined);
         const raceLabel = [codeMatch ? codeMatch[1].toUpperCase() : "", dateDist !== "-" ? dateDist : ""].filter(Boolean).join(" ") || "PDF";
 
         const rawRunners = [];
@@ -599,6 +701,7 @@
           const secTimes = rest.match(/\b00:\d{2}\.\d{2}\b/g) || [];
           const sec200_arr = secTimes.length >= 2 ? secTimes[secTimes.length - 2] : "-";
           const der600m = secTimes.length >= 1 ? secTimes[secTimes.length - 1] : "-";
+          const prePositions = extractPreFinishPositions(rest);
 
           rawRunners.push({
             partant: partant,
@@ -608,7 +711,8 @@
             sec_200_arr: sec200_arr,
             derniers_600m: der600m,
             vitesse_max: vmax,
-            temps_officiel: officialTime
+            temps_officiel: officialTime,
+            pre_positions: prePositions
           });
         }
 
@@ -619,6 +723,7 @@
         const runners = rawRunners.map(function (r) {
           return Object.assign({}, r, {
             date_dist: dateDist,
+            date_ts: dateTs,
             arr_part: formatArrAndPartants(r.arrivee, partantsTotal)
           });
         });
@@ -642,9 +747,11 @@
                 ? parsed.races.flatMap(function (r) {
                     const total = (r.runners || []).length;
                     const dd = formatDateAndDistance(`${r.date || ""} ${r.distance_m ? r.distance_m + "m" : ""}`);
+                    const ts = parseDateToTimestamp(`${r.date || ""} ${dd}`);
                     return (r.runners || []).map(function (x) {
                       return Object.assign({}, x, {
                         date_dist: x.date_dist || dd,
+                        date_ts: x.date_ts || ts,
                         arr_part: x.arr_part || formatArrAndPartants(x.arrivee, total)
                       });
                     });
@@ -810,7 +917,7 @@
           if (pasteDataArea) pasteDataArea.value = combinedPreviews.join("\n\n");
           saveUnifiedHorses();
           renderUnifiedTable();
-          setStatus(`اكتملت قراءة وفرز ${processedFiles} من أصل ${files.length} ملف (إجمالي الخيول في الجدول: ${unifiedHorses.length}).`);
+          setStatus(`اكتملت قراءة وفرز ${processedFiles} من أصل ${files.length} ملف (إجمالي الخيول الفريدة في الجدول: ${unifiedHorses.length}).`);
         });
       }
 
