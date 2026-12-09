@@ -1,224 +1,821 @@
- 89 -       min-height: 92px;
- 89 +       min-height: 110px;
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الجدول الموحد للخيول — تتبع الوصول وتعليق AI</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #131c31;
+      --panel-2: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #283548;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --ai-bg: rgba(56, 189, 248, 0.12);
+      --ai-border: rgba(56, 189, 248, 0.35);
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #f59e0b;
+    }
 
- 395 -       <div class="status-msg" id="importStatus">جميع سجلات الخيل محفوظة. لم يتم مسحها تلقائياً.</div>
- 396 +       <div class="status-msg" id="importStatus">جميع سجلات الخيل محفوظة. لم يتم تفريغها تلقائياً.</div>
+    * { box-sizing: border-box; }
 
- 425 +       <input type="text" id="todayRaceTitleInput" class="input" placeholder="عنوان السباق (اختياري، سيستخرج تلقائياً إن وجد)" />
- 426 +       <input type="text" id="todayRaceDistInput" class="input" placeholder="مسافة السباق بالمتر (اختياري، مثال: 1600)" />
- 427 +     </div>
- 428 -     <textarea id="newRaceArea" class="textarea" placeholder="الصق السباق كاملاً هنا.. سيتم استخراج (الرقم، اسم الحصان، الفارس، الاحتمالات إن وجدت) تلقائياً. يُفضل فحص البيانات قبل الحفظ."></textarea>
- 428 +     <textarea id="newRaceArea" class="textarea" placeholder="الصق السباق كاملاً هنا.. سيتم استخراج (الرقم، اسم الحصان، الفارس، الاحتمالات إن وجدت) تلقائياً. 
-ل ج حتى لو كان موزعاً على أسطر متعددة ثم اسم الحصان ثم السباق كاملاً هنا (الاحتمالات)..."></textarea>
- 429 +     <div class="btn-row" style="margin-top: 8px; margin-bottom: 10px;">
- 430 +       <button type="button" id="saveTodayRaceBtn" class="btn save">حفظ السباق</button>
- 431 +       <button type="button" id="clearNewRaceBtn" class="btn">مسح الخانة</button>
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
 
- 467 +       (function () {
- 468 +         const UNIFIED_HORSES_KEY = "galop_unified_horses_v23";
- 469 +         const ALL_HORSE_KEYS = [
- 470 +           "galop_unified_horses_v23", "galop_unified_horses_v22", 
- 471 +           "galop_unified_horses_v21", "galop_unified_horses_v20", "galop_unified_horses_v19",
- 472 +           "galop_unified_horses_v18", "galop_unified_horses_v17", "galop_unified_horses_v16",
- 473 +           "galop_unified_horses_v15", "galop_unified_horses_v14", "galop_unified_horses_v13",
- 474 +           "galop_unified_horses_v12", "galop_unified_horses_v11", "galop_unified_horses_v10",
- 475 +           "galop_unified_horses_v9", "galop_unified_horses_v8", "galop_unified_horses_v7",
- 476 +           "galop_unified_horses_v6", "galop_unified_horses_v5", "galop_unified_horses_v4",
- 477 +           "galop_unified_horses_v3", "galop_unified_horses_v2", "galop_unified_horses_v1"
- 478 +         ];
- 479 +         const COMPARE_HORSES_KEY = "galop_compare_horses_v3";
- 480 +         const ALL_COMPARE_KEYS = ["galop_compare_horses_v3", "galop_compare_horses_v2", "galop_compare_horses_v1"];
- 481 +         const TODAY_RACES_KEY = "galop_today_races_v4";
- 482 +         const ALL_TODAY_KEYS = ["galop_today_races_v4", "galop_today_races_v3", "galop_today_races_v2", "galop_today_races_v1"];
+    .app {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
 
- 483 +         const NON_HORSE_TOKENS = new Set([
- 484 +           "MME", "MLLE", "MR", "ECURIE", "SCEA", "FAMILLE", "HARAS",
- 485 +           "EARL", "SAS", "SARL", "GIE", "STALLION", "MARE", "GELDING",
- 486 +           "PARTANTS", "ARRIVEE", "ARRIVÉE", "CHEVAL", "JOCKEY",
- 487 +           "DISQUALIFIE", "NON PARTANT", "COTES", "COTE", "PRIX", "COURSE", "REUNION", "RÉUNION",
- 488 +           "CORDE", "POIDS", "KG", "H.AQ.", "AQPS", "A.", "F.", "M.", "H."
- 489 +         ]);
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
 
- 491 +         const NOISE_KEYWORDS = [
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
 
- 552 +             let clean = String(rawHorseValue).replace(/\*+/g, "").trim();
- 553 +             clean = clean.split("/")[0].trim();
- 554 +             // إزالة لاحقة الجنس والعمر مثل "h. aq. 6 a." أو "f. 4 a." أو "m. 3 a."
- 555 +             clean = clean.replace(/\b(?:(h|f|m|hongre|femelle|male|mâle|jument|poulich|poulin)\b)?\.?[a-z]+\*?\.?\s*\d{1,2}\s*(?:a\.?\s*)?(?:ans)?$/i, "").trim();
- 556 +             clean = clean.replace(/\s*\(\*+\)\s*/g, " ").trim();
- 557 +             clean = clean.replace(/\s+/g, " ").trim();
- 558 +             if (!clean || isNoiseRow(clean)) return "-";
- 559 +             const upper = clean.toUpperCase();
- 560 +             if (NON_HORSE_TOKENS.has(upper)) return "-";
- 561 +             if (/(^(MME|MLLE|MR|ECURIE|SCEA|FAMILLE|HARAS|PRIX|COURSE|REUNION|RÉUNION|CORDE|POIDS)\b/i.test(clean)) return "-";
- 562 +             if (/^\d+\s*kg$/i.test(clean)) return "-";
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--accent);
+    }
 
- 574 +             const text = String(segText || "");
- 575 +             if (!text || /\bNON PARTANT\b|\bNP\b/i.test(text)) return "-";
- 576 +             // دعم صيغة "J : JOHNNY CHARRON" أو "J: LEO-PAUL BRECHET"
- 577 +             const jColon = text.match(/\bJ\s*:\s*([A-Za-z][A-Za-z.'-]{2,32})(?=\s*(?:E:\s*|-\s*|Corde\s*|\d{1,3}\s*kg\s*)|$)/i);
- 578 +             if (jColon) {
- 579 +               const c = cleanJockeyName(jColon[1].trim());
- 580 +               if (c !== "-") return c;
- 581 +             }
- 583 +             const m1 = text.match(/\b(?:(?:Mme|Mlle)\s+)?([A-Z]{1,2}\.\s*[A-Z][A-Z\s'-]{1,24})(?=\s*(?:\d{1,2}|NP|DAI|ARR|TB|\d{1,3}[.,]\d{1,2}|\d'\d{2}|\d{2}:\d{1,2}|00:|\d+\/\d+|\$))/);
- 584 +             if (m1) {
- 585 +               const prefix = m1[1] ? `${m1[1].trim()} ` : "";
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
 
- 607 +             const text = String(segText || "");
- 608 +             if (!text) return "-";
- 613 +             const frac = text.match(/\b(\d{1,2}\/\d{1,2})\b/);
- 614 +             if (frac) return frac[1];
- 616 +             const decMatches = [...text.matchAll(/(?<!\d{2}[.,])\b\d{1,2}[.,]\d{1,2}\b/g)];
- 617 +             for (let i = decMatches.length - 1; i >= 0; i--) {
- 618 +               const raw = decMatches[i][1];
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
 
- 974 +         function loadUnifiedHorses() {
- 975 +           try {
- 976 +             const mergedMap = new Map();
- 977 +             for (let k = 0; k < ALL_HORSE_KEYS.length; k++) {
- 978 +               try {
- 979 +                 const raw = localStorage.getItem(ALL_HORSE_KEYS[k]);
- 980 +                 if (!raw) continue;
- 981 +                 const arr = JSON.parse(raw);
- 982 +                 if (!Array.isArray(arr)) continue;
- 983 +                 arr.forEach(function (h) {
- 984 +                   const name = formatShortHorseName(h && h.cheval);
- 985 +                   if (name === "-") return;
- 986 +                   const key = name.toLowerCase();
- 987 +                   if (!mergedMap.has(key)) {
- 988 +                     mergedMap.set(key, Object.assign({}, h, { cheval: name, entries: Array.isArray(h.entries) ? [...h.entries] : [] }));
- 989 +                   } else {
- 990 +                     const prev = mergedMap.get(key);
- 991 +                     const combinedEntries = [...(prev.entries || []), ...(Array.isArray(h.entries) ? h.entries : [])];
- 992 +                     mergedMap.set(key, Object.assign({}, prev, { entries: combinedEntries }));
- 993 +                   }
- 994 +                 });
- 995 +               } catch (e) {
- 996 +               }
- 997 +             }
- 998 +             return sortHorsesDefault([...mergedMap.values()]);
- 999 +           } catch (e) {
-1000 +             return [];
-1001 +           }
-1002 +         }
+    .input, .textarea, .btn {
+      border-radius: 8px;
+      font-size: 13px;
+      padding: 8px 11px;
+    }
 
-1029 +         function loadComparedNames() {
-1030 +           try {
-1031 +             for (let k = 0; k < ALL_COMPARE_KEYS.length; k++) {
-1032 +               try {
-1033 +                 const raw = localStorage.getItem(ALL_COMPARE_KEYS[k]);
-1034 +                 if (!raw) continue;
-1035 +                 const arr = JSON.parse(raw);
-1036 +                 if (Array.isArray(arr)) return arr.map(function (x) { return formatShortHorseName(x); }).filter(function (x) { return x !== "-"; });
-1037 +               } catch (e) {}
-1038 +             }
-1039 +           } catch (e) {}
-1040 +           return [];
-1041 +         }
+    .input, .textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      outline: none;
+    }
 
-1049 +         function loadTodayRaces() {
-1050 +           try {
-1051 +             for (let k = 0; k < ALL_TODAY_KEYS.length; k++) {
-1052 +               try {
-1053 +                 const raw = localStorage.getItem(ALL_TODAY_KEYS[k]);
-1054 +                 if (!raw) continue;
-1055 +                 const arr = JSON.parse(raw);
-1056 +                 if (Array.isArray(arr) && arr.length > 0) return arr;
-1057 +               } catch (e) {}
-1058 +             }
-1059 +           } catch (e) {}
-1060 +           return [];
-1061 +         }
+    .textarea {
+      min-height: 82px;
+      font-family: monospace;
+      font-size: 12px;
+      resize: vertical;
+      direction: ltr;
+      text-align: left;
+    }
 
-1353 +         function parseFullRaceText(rawFullText) {
-1354 +           const lines = String(rawFullText || "").split(/\r?\n/).filter(Boolean).join(" ") || "";
-1355 +           const runners = [];
-1371 +           const seenKeys = new Set();
-1373 +           for (let i = 0; i < lines.length; i++) {
-1374 +             const line = lines[i];
-1375 +             if (isNoiseRow(line) || line === "+") continue;
-1377 +             // الحالة 1: سطر يحتوي على رقم متبوعاً باسم حصان في نفس السطر
-1378 +             const sameLineMatch = line.match(/^(\d{1,2})[\s\.\-]+([A-Za-z][A-Za-z0-9'-]{1,28})?(?:\s+(?:\d{1,2}|NP|DAI|ARR|TB)?(?:\s*[A-Z]{1,2}\.\s*[A-Z][A-Z\s'-]{1,24})?(?:\s*\d{1,3}[.,]\d{1,2})?(?:\s*\d{1,2}\/\d{1,2}|\d{2}:\d{1,2}|00:|\d+\/\d+|\$))/i);
-1379 +             if (sameLineMatch) {
-1380 +               const numVal = Number(sameLineMatch[1]);
-1381 +               const cheval = formatShortHorseName(sameLineMatch[2]);
-1382 +               if (numVal >= 1 && numVal <= 24 && cheval !== "-" && cheval.length >= 2) {
-1383 +                 const rest = line.slice(sameLineMatch[0].length).trim();
-1384 +                 const nextLines = lines.slice(i + 1, i + 5).join(" ");
-1385 +                 const ctx = `${rest} ${nextLines}`.trim();
-1386 +                 const key = `${numVal}_${cheval.toLowerCase()}`;
-1387 +                 if (!seenKeys.has(key)) {
-1388 +                   seenKeys.add(key);
-1389 +                   runners.push({
-1390 +                     partant: String(numVal),
-1391 +                     cheval: cheval,
-1392 +                     jockey: cleanJockeyName(ctx),
-1393 +                     cote: extractOddsFromSegment(ctx)
-1394 +                   });
-1395 +                 }
-1396 +                 continue;
-1397 +               }
-1398 +             }
-1400 +             // الحالة 2: رقم مستقل في سطر (مثل "5") والاسم في سطر لاحق
-1401 +             const soloNumMatch = line.match(/^(\d{1,2})$/);
-1402 +             if (soloNumMatch) {
-1403 +               const numVal = Number(soloNumMatch[1]);
-1404 +               if (numVal >= 1 && numVal <= 24) {
-1405 +                 let foundHorse = "-";
-1406 +                 let foundIdx = -1;
-1407 +                 for (let look = i + 1; look <= Math.min(lines.length - 1, i + 4); look++) {
-1408 +                   const candLine = lines[look];
-1409 +                   if (/^[؟:.]?[F|P|Cote|Cotes]\s*[:\-]/i.test(candLine) || /^\d+\s*kg$/i.test(candLine)) continue;
-1410 +                   const candHorse = formatShortHorseName(candLine);
-1411 +                   if (candHorse !== "-" && candHorse.length >= 2) {
-1412 +                     foundHorse = candHorse;
-1413 +                     foundIdx = look;
-1414 +                     break;
-1415 +                   }
-1416 +                 }
-1418 +                 if (foundHorse !== "-") {
-1419 +                   const blockEnd = Math.min(lines.length, foundIdx + 5);
-1420 +                   const blockText = lines.slice(foundIdx + 1, blockEnd).join(" ");
-1421 +                   const key = `${numVal}_${foundHorse.toLowerCase()}`;
-1422 +                   if (!seenKeys.has(key)) {
-1423 +                     seenKeys.add(key);
-1424 +                     runners.push({
-1425 +                       partant: String(numVal),
-1426 +                       cheval: foundHorse,
-1427 +                       jockey: cleanJockeyName(blockText),
-1428 +                       cote: extractOddsFromSegment(blockText)
-1429 +                     });
-1430 +                   }
-1431 +                 }
-1432 +               }
-1433 +             }
-1434 +           }
-1436 +           return runners;
+    .input:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
 
-1540 +             countMetaEl.textContent = `$${unifiedHorses.length} في حصان`;
-1543 +             bodyEl.innerHTML = '<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:18px;">لا توجد سجلات في الأرشيف.</td></tr>';
-1544 +             renderTodayRaces();
-1545 +             return;
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
 
-1647 +         function savePastedFullRace(rawText, customTitle, customDist) {
-1648 +           const trimmed = String(rawText || "").trim();
-1649 +           if (!trimmed) {
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
 
-1653 +             const parsed = parseFullRaceText(trimmed);
-1655 +             if (!parsed.runners.length) {
-1656 +               setStatus("لم يتم التعرف على أسطر خيل في النص المنسوخ! تأكد من وجود رقم فنيوياً باسم الحصان", true);
-1657 +               return false;
-1658 +             }
+    .btn.primary {
+      background: var(--accent);
+      color: #051926;
+      border-color: var(--accent);
+    }
 
-1675 +             todayRacesList.unshift(raceObj);
-1676 +             saveTodayRaces();
-1677 +             renderTodayRaces();
-1678 +             setStatus(`تم حفظ السباق "${cleanTitle}" بنجاح (حصان: رقم. اسم، فارس، احتمالات إن وجدت) ولا تنسَ "الأرشيف" تلقائياً.`);
-1679 +             return true;
+    .btn.save {
+      background: #10b981;
+      color: #041b12;
+      border-color: #10b981;
+    }
 
-1820 +             unifiedHorses = loadUnifiedHorses();
-1821 +             saveUnifiedHorses();
-1822 +             comparedHorseNames = loadComparedNames();
-1823 +             todayRacesList = loadTodayRaces();
-1824 +             renderUnifiedTable();
+    .btn.small {
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      direction: ltr;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      white-space: nowrap;
+    }
+
+    td.ai-cell {
+      white-space: normal;
+      min-width: 220px;
+      max-width: 340px;
+    }
+
+    th {
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th:hover { color: var(--accent); }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .horse-name-only {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .ai-note-box {
+      display: block;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--ai-bg);
+      border: 1px solid var(--ai-border);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      line-height: 1.4;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .pos-1 { color: var(--gold); font-weight: 700; }
+    .pos-2 { color: var(--silver); font-weight: 700; }
+    .pos-3 { color: var(--bronze); font-weight: 700; }
+
+    .status-msg {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ok);
+      word-break: break-word;
+    }
+
+    .status-msg.warn { color: var(--warn); }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card" id="importerCard">
+      <div class="top-bar">
+        <h1>الجدول الموحد للخيول — تتبع الوصول وتعليق AI</h1>
+        <div class="meta" id="horsesCountMeta">0 حصان في الجدول الموحد</div>
+      </div>
+
+      <div class="controls-grid">
+        <input type="file" id="fileUploadInput" class="input" accept=".pdf,.txt,.json,.csv,.tsv,application/pdf,text/*" multiple />
+        <input type="text" id="searchInput" class="input" placeholder="بحث باسم الحصان أو الجوكي أو الرقم..." />
+      </div>
+
+      <textarea id="pasteDataArea" class="textarea" placeholder="اختر ملفات PDF (أكثر من 8 ملفات دفعة واحدة — الصفحة الأولى لكل ملف) أو الصق بيانات الخيول..."></textarea>
+
+      <div class="btn-row" style="margin-top: 8px;">
+        <button type="button" id="applyPastedBtn" class="btn primary">إضافة وفرز في الجدول الموحد</button>
+        <button type="button" id="saveTableBtn" class="btn save">حفظ الجدول الموحد</button>
+        <button type="button" id="clearPasteBtn" class="btn">مسح النص</button>
+        <button type="button" id="clearTableBtn" class="btn">تفريغ الجدول</button>
+      </div>
+      <div class="status-msg" id="importStatus">جاهز لاستقبال الملفات وإضافة وفرز وحفظ الخيول.</div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap" id="tableWrap">
+        <table id="unifiedTable">
+          <thead>
+            <tr>
+              <th data-key="partant">N°</th>
+              <th data-key="cheval">CHEVAL</th>
+              <th data-key="date_dist">Date/Dist</th>
+              <th data-key="arr_part">Arr/Part</th>
+              <th data-key="sec_200_arr">200-ARR</th>
+              <th data-key="derniers_600m">Der600m</th>
+              <th data-key="vitesse_max">VMax</th>
+              <th data-key="temps_officiel">TpsOf</th>
+              <th data-key="jockey">Jockey</th>
+              <th data-key="ai_comment">تعليق AI</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="runnersBody"></tbody>
+        </table>
+      </div>
+      <div class="note">
+        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. تعليق <strong>AI</strong> يعتمد على بيانات تتبع الوصول المسجلة فقط.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+
+      const UNIFIED_HORSES_KEY = "galop_unified_horses_v7";
+      const NOISE_KEYWORDS = [
+        "statistiques tracking",
+        "tronçons de 200m",
+        "temps de passage",
+        "durée du tronçon",
+        "vitesse moyenne",
+        "nombre de foulées",
+        "position en course",
+        "complete data set",
+        "powered by mclloyd",
+        "redk du 1er",
+        "temps officiel",
+        "derniers 600m",
+        "parcouru vs"
+      ];
+
+      const MONTHS_FR = {
+        janvier: "01", février: "02", fevrier: "02", mars: "03", avril: "04",
+        mai: "05", juin: "06", juillet: "07", août: "08", aout: "08",
+        septembre: "09", octobre: "10", novembre: "11", décembre: "12", decembre: "12"
+      };
+
+      const countMetaEl = document.getElementById("horsesCountMeta");
+      const bodyEl = document.getElementById("runnersBody");
+      const searchEl = document.getElementById("searchInput");
+      const fileUploadInput = document.getElementById("fileUploadInput");
+      const pasteDataArea = document.getElementById("pasteDataArea");
+      const applyPastedBtn = document.getElementById("applyPastedBtn");
+      const saveTableBtn = document.getElementById("saveTableBtn");
+      const clearPasteBtn = document.getElementById("clearPasteBtn");
+      const clearTableBtn = document.getElementById("clearTableBtn");
+      const importStatusEl = document.getElementById("importStatus");
+
+      let searchQuery = "";
+      let sortKey = null;
+      let sortAsc = true;
+      let clickCounter = 0;
+
+      function setStatus(msg, isWarn) {
+        if (!importStatusEl) return;
+        importStatusEl.textContent = msg;
+        importStatusEl.className = isWarn ? "status-msg warn" : "status-msg";
+      }
+
+      function isNoiseRow(val) {
+        const s = String(val || "").trim().toLowerCase();
+        if (!s || s === "-") return true;
+        return NOISE_KEYWORDS.some(function (k) { return s.includes(k); });
+      }
+
+      function formatShortHorseName(rawHorseValue) {
+        if (!rawHorseValue || rawHorseValue === "-" || isNoiseRow(rawHorseValue)) return "-";
+        let clean = String(rawHorseValue).replace(/^-+/, "").trim();
+        clean = clean.split("|")[0].trim();
+        clean = clean.replace(/\s*\([^)]*\)\s*/g, " ").trim();
+        clean = clean.replace(/\s+/g, " ").trim();
+        if (!clean || isNoiseRow(clean)) return "-";
+        return clean;
+      }
+
+      function formatShortDate(rawText) {
+        const numericMatch = String(rawText || "").match(/\b(\d{2}[/-]\d{2}[/-]\d{4}|\d{4}[/-]\d{2}[/-]\d{2})\b/);
+        if (numericMatch) return numericMatch[1];
+
+        const frMatch = String(rawText || "").match(/\b(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(20\d{2})\b/i);
+        if (frMatch) {
+          const day = String(frMatch[1]).padStart(2, "0");
+          const month = MONTHS_FR[frMatch[2].toLowerCase()] || "-";
+          const year = frMatch[3];
+          if (month !== "-") return `${day}/${month}/${year}`;
+        }
+        return "-";
+      }
+
+      function formatDateAndDistance(rawText) {
+        const distMatch = String(rawText || "").match(/\b(\d{3,4})\s*m\b/i);
+        const distPart = distMatch ? `${distMatch[1]}m` : "-";
+        const datePart = formatShortDate(rawText);
+
+        if (datePart === "-" && distPart === "-") return "-";
+        if (datePart !== "-" && distPart !== "-") return `${datePart} ${distPart}`;
+        return datePart !== "-" ? datePart : distPart;
+      }
+
+      function formatArrAndPartants(arrVal, partantsCount) {
+        const arrClean = arrVal && String(arrVal).trim() !== "-" ? String(arrVal).trim() : "-";
+        const partClean = partantsCount && Number(partantsCount) > 0 ? String(partantsCount) : "-";
+
+        if (arrClean === "-" && partClean === "-") return "-";
+        if (arrClean !== "-" && partClean !== "-") return `${arrClean}/${partClean}`;
+        return arrClean !== "-" ? arrClean : partClean;
+      }
+
+      function buildArrivalAiComment(record) {
+        const arrRaw = String(record.arrivee || "-").trim().toUpperCase();
+        const arrPart = String(record.arr_part || record.arrivee || "-").trim();
+        const sec200 = String(record.sec_200_arr || "-").trim();
+        const der600 = String(record.derniers_600m || "-").trim();
+        const vmax = String(record.vitesse_max || "-").trim();
+
+        const parts = [];
+
+        if (/^\d+$/.test(arrRaw)) {
+          const pos = Number(arrRaw);
+          if (pos === 1) {
+            parts.push(`حسم الوصول في المركز الأول (${arrPart})`);
+          } else if (pos === 2) {
+            parts.push(`حل ثانياً في الوصول (${arrPart})`);
+          } else if (pos === 3) {
+            parts.push(`أنهى السباق ثالثاً في الوصول (${arrPart})`);
+          } else {
+            parts.push(`وصول في المركز ${arrPart}`);
+          }
+        } else if (arrRaw && arrRaw !== "-") {
+          parts.push(`حالة الوصول المسجلة: ${arrPart}`);
+        }
+
+        if (sec200 !== "-") {
+          parts.push(`آخر 200م: ${sec200}`);
+        }
+        if (der600 !== "-") {
+          parts.push(`آخر 600م: ${der600}`);
+        }
+        if (vmax !== "-") {
+          parts.push(`سرعة قصوى مسجلة: ${vmax}`);
+        }
+
+        if (!parts.length) return "-";
+        return parts.join(" • ");
+      }
+
+      function sortHorsesDefault(list) {
+        return [...(list || [])]
+          .filter(function (r) { return formatShortHorseName(r.cheval) !== "-"; })
+          .sort(function (a, b) {
+            const aArr = String(a.arrivee || "-").trim().toUpperCase();
+            const bArr = String(b.arrivee || "-").trim().toUpperCase();
+            const aNum = /^\d+$/.test(aArr) && Number(aArr) > 0 ? Number(aArr) : 9999;
+            const bNum = /^\d+$/.test(bArr) && Number(bArr) > 0 ? Number(bArr) : 9999;
+            if (aNum !== bNum) return aNum - bNum;
+            return Number(a.partant || 999) - Number(b.partant || 999);
+          });
+      }
+
+      function loadUnifiedHorses() {
+        try {
+          const saved = localStorage.getItem(UNIFIED_HORSES_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) return sortHorsesDefault(parsed);
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      let unifiedHorses = loadUnifiedHorses();
+
+      function saveUnifiedHorses() {
+        unifiedHorses = sortHorsesDefault(unifiedHorses);
+        try {
+          localStorage.setItem(UNIFIED_HORSES_KEY, JSON.stringify(unifiedHorses));
+        } catch (e) {}
+      }
+
+      function upsertHorseIntoUnifiedTable(runner) {
+        const shortName = formatShortHorseName(runner.cheval);
+        if (!shortName || shortName === "-") return false;
+
+        const arrVal = runner.arrivee && runner.arrivee !== "-" ? String(runner.arrivee).trim() : "-";
+        const dateDistVal = runner.date_dist && runner.date_dist !== "-" ? String(runner.date_dist).trim() : "-";
+        const arrPartVal = runner.arr_part && runner.arr_part !== "-" ? String(runner.arr_part).trim() : arrVal;
+
+        const mergedObj = {
+          partant: runner.partant || "-",
+          cheval: shortName,
+          date_dist: dateDistVal,
+          arr_part: arrPartVal,
+          arrivee: arrVal,
+          sec_200_arr: runner.sec_200_arr || "-",
+          derniers_600m: runner.derniers_600m || "-",
+          vitesse_max: runner.vitesse_max || "-",
+          temps_officiel: runner.temps_officiel || "-",
+          jockey: runner.jockey || "-"
+        };
+        mergedObj.ai_comment = buildArrivalAiComment(mergedObj);
+
+        const existingIdx = unifiedHorses.findIndex(function (h) {
+          return formatShortHorseName(h.cheval).toLowerCase() === shortName.toLowerCase();
+        });
+
+        if (existingIdx !== -1) {
+          const prev = unifiedHorses[existingIdx];
+          const updated = {
+            partant: mergedObj.partant !== "-" ? mergedObj.partant : (prev.partant || "-"),
+            cheval: shortName,
+            date_dist: mergedObj.date_dist !== "-" ? mergedObj.date_dist : (prev.date_dist || "-"),
+            arr_part: mergedObj.arr_part !== "-" ? mergedObj.arr_part : (prev.arr_part || "-"),
+            arrivee: mergedObj.arrivee !== "-" ? mergedObj.arrivee : (prev.arrivee || "-"),
+            sec_200_arr: mergedObj.sec_200_arr !== "-" ? mergedObj.sec_200_arr : (prev.sec_200_arr || "-"),
+            derniers_600m: mergedObj.derniers_600m !== "-" ? mergedObj.derniers_600m : (prev.derniers_600m || "-"),
+            vitesse_max: mergedObj.vitesse_max !== "-" ? mergedObj.vitesse_max : (prev.vitesse_max || "-"),
+            temps_officiel: mergedObj.temps_officiel !== "-" ? mergedObj.temps_officiel : (prev.temps_officiel || "-"),
+            jockey: mergedObj.jockey !== "-" ? mergedObj.jockey : (prev.jockey || "-")
+          };
+          updated.ai_comment = buildArrivalAiComment(updated);
+          unifiedHorses[existingIdx] = updated;
+        } else {
+          unifiedHorses.push(mergedObj);
+        }
+
+        return true;
+      }
+
+      function removeHorseFromUnified(horseName) {
+        unifiedHorses = unifiedHorses.filter(function (h) {
+          return formatShortHorseName(h.cheval).toLowerCase() !== String(horseName || "").toLowerCase();
+        });
+        saveUnifiedHorses();
+        renderUnifiedTable();
+        setStatus(`تمت إزالة ${horseName} من الجدول الموحد.`);
+      }
+
+      function parseComparable(val) {
+        if (!val || val === "-") return null;
+        const num = parseFloat(String(val).replace(",", ".").replace(/[^0-9.-]/g, ""));
+        return Number.isNaN(num) ? String(val).toLowerCase() : num;
+      }
+
+      function renderUnifiedTable() {
+        unifiedHorses = sortHorsesDefault(unifiedHorses);
+        countMetaEl.textContent = `${unifiedHorses.length} حصان في الجدول الموحد`;
+
+        if (!unifiedHorses.length) {
+          bodyEl.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:18px;">الجدول الموحد فارغ حالياً.</td></tr>`;
+          return;
+        }
+
+        const q = searchQuery.trim().toLowerCase();
+        let list = unifiedHorses.filter(function (r) {
+          if (!q) return true;
+          const hName = formatShortHorseName(r.cheval).toLowerCase();
+          return (
+            hName.includes(q) ||
+            String(r.jockey || "").toLowerCase().includes(q) ||
+            String(r.partant || "").toLowerCase().includes(q) ||
+            String(r.date_dist || "").toLowerCase().includes(q) ||
+            String(r.arr_part || "").toLowerCase().includes(q) ||
+            String(r.ai_comment || "").toLowerCase().includes(q)
+          );
+        });
+
+        if (sortKey) {
+          list = [...list].sort(function (a, b) {
+            const av = sortKey === "cheval" ? parseComparable(formatShortHorseName(a.cheval)) : parseComparable(a[sortKey]);
+            const bv = sortKey === "cheval" ? parseComparable(formatShortHorseName(b.cheval)) : parseComparable(b[sortKey]);
+            if (av === null && bv === null) return 0;
+            if (av === null) return 1;
+            if (bv === null) return -1;
+            if (typeof av === "number" && typeof bv === "number") {
+              return sortAsc ? av - bv : bv - av;
+            }
+            return sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+          });
+        }
+
+        bodyEl.innerHTML = "";
+        list.forEach(function (r) {
+          const tr = document.createElement("tr");
+          const horseName = formatShortHorseName(r.cheval);
+          const arrClass = r.arrivee === "1" ? "pos-1" : r.arrivee === "2" ? "pos-2" : r.arrivee === "3" ? "pos-3" : "";
+          const aiText = r.ai_comment && r.ai_comment !== "-" ? r.ai_comment : buildArrivalAiComment(r);
+
+          tr.innerHTML = `
+            <td>${r.partant || "-"}</td>
+            <td class="horse-name-only">${horseName}</td>
+            <td>${r.date_dist || "-"}</td>
+            <td class="${arrClass}">${r.arr_part || r.arrivee || "-"}</td>
+            <td>${r.sec_200_arr || "-"}</td>
+            <td>${r.derniers_600m || "-"}</td>
+            <td>${r.vitesse_max || "-"}</td>
+            <td>${r.temps_officiel || "-"}</td>
+            <td>${r.jockey || "-"}</td>
+            <td class="ai-cell"><span class="ai-note-box">${aiText}</span></td>
+            <td>
+              <button type="button" class="btn small" data-remove-horse="${horseName.replace(/"/g, "&quot;")}">حذف</button>
+            </td>
+          `;
+          bodyEl.appendChild(tr);
+        });
+      }
+
+      function parseHorsesFromFirstPageText(rawPdfText) {
+        const lines = String(rawPdfText || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        const joined = lines.join(" ");
+
+        const codeMatch = joined.match(/\b(C\d{1,2})\b/i);
+        const dateDist = formatDateAndDistance(joined);
+        const raceLabel = [codeMatch ? codeMatch[1].toUpperCase() : "", dateDist !== "-" ? dateDist : ""].filter(Boolean).join(" ") || "PDF";
+
+        const rawRunners = [];
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (isNoiseRow(line)) continue;
+
+          const runnerMatch = line.match(/^(\d{1,2})\s+([A-Z][A-Z0-9'’\s-]{2,28}?)(?=\s+(?:\d{1,2}|NP|DAI|ARR|TB|[A-Z]\.|Mme|Mlle|\d{2}[.,]\d{2}|\d'\d{2}"\d{2}|00:))/);
+          if (!runnerMatch) continue;
+
+          const partant = runnerMatch[1];
+          const cheval = formatShortHorseName(runnerMatch[2]);
+          if (!cheval || cheval === "-" || cheval.length < 2) continue;
+
+          const rest = line.slice(runnerMatch[0].length).trim();
+          const isNP = /\bNON PARTANT\b|\bNP\b/i.test(rest);
+          const arrMatch = rest.match(/\b(\d{1,2}|NP|DAI|ARR|TB)\b/);
+          const arrivee = isNP ? "NP" : (arrMatch ? arrMatch[1] : "-");
+
+          const jockeyMatch = rest.match(/\b((?:Mme|Mlle)?\s*[A-Z]{1,2}\.\s*[A-Z][A-Z\s'-]{2,22})/);
+          const jockey = isNP ? "NON PARTANT" : (jockeyMatch ? jockeyMatch[1].trim() : "-");
+
+          const officialTime = (rest.match(/\b\d'\d{2}"\d{2}\b/) || [])[0] || "-";
+          const vmax = (rest.match(/\b\d{2}[.,]\d{2}\b/) || [])[0] || "-";
+          const secTimes = rest.match(/\b00:\d{2}\.\d{2}\b/g) || [];
+          const sec200_arr = secTimes.length >= 2 ? secTimes[secTimes.length - 2] : "-";
+          const der600m = secTimes.length >= 1 ? secTimes[secTimes.length - 1] : "-";
+
+          rawRunners.push({
+            partant: partant,
+            cheval: cheval,
+            jockey: jockey,
+            arrivee: arrivee,
+            sec_200_arr: sec200_arr,
+            derniers_600m: der600m,
+            vitesse_max: vmax,
+            temps_officiel: officialTime
+          });
+        }
+
+        const partantsMatch = joined.match(/\bPartants?\s*[:\-]?\s*(\d{1,2})\b/i);
+        const activeRunnersCount = rawRunners.filter(function (r) { return String(r.arrivee).toUpperCase() !== "NP"; }).length;
+        const partantsTotal = partantsMatch ? Number(partantsMatch[1]) : (activeRunnersCount > 0 ? activeRunnersCount : rawRunners.length);
+
+        const runners = rawRunners.map(function (r) {
+          return Object.assign({}, r, {
+            date_dist: dateDist,
+            arr_part: formatArrAndPartants(r.arrivee, partantsTotal)
+          });
+        });
+
+        return { raceLabel: raceLabel, runners: runners };
+      }
+
+      function ingestIntoUnifiedTable(rawText, statusPrefix) {
+        const prefix = statusPrefix || "";
+        const trimmed = String(rawText || "").trim();
+        if (!trimmed) {
+          setStatus("لا يوجد نص في الخانة لإضافته وفرزه.", true);
+          return 0;
+        }
+
+        try {
+          const parsed = JSON.parse(trimmed);
+          const list = Array.isArray(parsed)
+            ? parsed
+            : (parsed && Array.isArray(parsed.races)
+                ? parsed.races.flatMap(function (r) {
+                    const total = (r.runners || []).length;
+                    const dd = formatDateAndDistance(`${r.date || ""} ${r.distance_m ? r.distance_m + "m" : ""}`);
+                    return (r.runners || []).map(function (x) {
+                      return Object.assign({}, x, {
+                        date_dist: x.date_dist || dd,
+                        arr_part: x.arr_part || formatArrAndPartants(x.arrivee, total)
+                      });
+                    });
+                  })
+                : []);
+          if (list.length > 0) {
+            let count = 0;
+            list.forEach(function (item) {
+              if (upsertHorseIntoUnifiedTable(item)) count += 1;
+            });
+            saveUnifiedHorses();
+            renderUnifiedTable();
+            setStatus(`${prefix}تمت إضافة وفرز ${count} حصان في الجدول الموحد.`);
+            return count;
+          }
+        } catch (e) {}
+
+        const parsedRace = parseHorsesFromFirstPageText(trimmed);
+        if (parsedRace.runners.length > 0) {
+          let count = 0;
+          parsedRace.runners.forEach(function (r) {
+            if (upsertHorseIntoUnifiedTable(r)) count += 1;
+          });
+          saveUnifiedHorses();
+          renderUnifiedTable();
+          setStatus(`${prefix}تمت إضافة وفرز ${count} حصان (${parsedRace.raceLabel}) في الجدول الموحد.`);
+          return count;
+        }
+
+        setStatus(`${prefix}لم يتم العثور على أسطر خيول صالحة في النص.`, true);
+        return 0;
+      }
+
+      async function extractFirstPageTextFromPdfFile(file) {
+        if (!window.pdfjsLib) {
+          throw new Error("مكتبة PDF.js غير محملة.");
+        }
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+
+        const page = await pdf.getPage(1);
+        const content = await page.getTextContent();
+        const rowsMap = new Map();
+
+        for (let i = 0; i < content.items.length; i++) {
+          const item = content.items[i];
+          const str = String(item.str || "").trim();
+          if (!str) continue;
+          const yKey = Math.round(item.transform[5] / 3) * 3;
+          if (!rowsMap.has(yKey)) rowsMap.set(yKey, []);
+          rowsMap.get(yKey).push({ x: item.transform[4], str: str });
+        }
+
+        const sortedY = [...rowsMap.keys()].sort(function (a, b) { return b - a; });
+        let firstPageText = "";
+        for (let i = 0; i < sortedY.length; i++) {
+          const y = sortedY[i];
+          const lineItems = rowsMap.get(y).sort(function (a, b) { return a.x - b.x; });
+          firstPageText += lineItems.map(function (it) { return it.str; }).join(" ") + "\n";
+        }
+        return firstPageText;
+      }
+
+      if (bodyEl) {
+        bodyEl.addEventListener("click", function (e) {
+          const removeBtn = e.target.closest("button[data-remove-horse]");
+          if (removeBtn) {
+            const hName = removeBtn.getAttribute("data-remove-horse");
+            removeHorseFromUnified(hName);
+          }
+        });
+      }
+
+      document.querySelectorAll("th[data-key]").forEach(function (th) {
+        th.addEventListener("click", function () {
+          const key = th.getAttribute("data-key");
+          if (sortKey === key) sortAsc = !sortAsc;
+          else { sortKey = key; sortAsc = true; }
+          renderUnifiedTable();
+        });
+      });
+
+      if (searchEl) {
+        searchEl.addEventListener("input", function (e) {
+          searchQuery = e.target.value;
+          renderUnifiedTable();
+        });
+      }
+
+      if (applyPastedBtn) {
+        applyPastedBtn.addEventListener("click", function () {
+          clickCounter += 1;
+          sortKey = null;
+          sortAsc = true;
+          const added = ingestIntoUnifiedTable(pasteDataArea ? pasteDataArea.value : "", `[تطبيق #${clickCounter}] `);
+          if (added === 0 && (!pasteDataArea || !pasteDataArea.value.trim())) {
+            setStatus(`تم الضغط على الزر (#${clickCounter}) — لا يوجد نص أو ملف محمّل بعد.`, true);
+          }
+        });
+      }
+
+      if (saveTableBtn) {
+        saveTableBtn.addEventListener("click", function () {
+          clickCounter += 1;
+          saveUnifiedHorses();
+          renderUnifiedTable();
+          setStatus(`تم حفظ الجدول الموحد (#${clickCounter}) — الإجمالي: ${unifiedHorses.length} حصان.`);
+        });
+      }
+
+      if (clearPasteBtn) {
+        clearPasteBtn.addEventListener("click", function () {
+          if (pasteDataArea) pasteDataArea.value = "";
+          if (fileUploadInput) fileUploadInput.value = "";
+          setStatus("تم مسح مربع النص.");
+        });
+      }
+
+      if (clearTableBtn) {
+        clearTableBtn.addEventListener("click", function () {
+          unifiedHorses = [];
+          saveUnifiedHorses();
+          renderUnifiedTable();
+          setStatus("تم تفريغ الجدول الموحد.");
+        });
+      }
+
+      if (fileUploadInput) {
+        fileUploadInput.addEventListener("change", async function (e) {
+          const files = Array.from((e.target && e.target.files) || []);
+          if (!files.length) return;
+
+          sortKey = null;
+          sortAsc = true;
+
+          let totalHorsesAdded = 0;
+          let processedFiles = 0;
+          const combinedPreviews = [];
+
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            setStatus(`جاري قراءة وفرز الملف (${i + 1} من ${files.length}): ${file.name}...`);
+
+            try {
+              let text = "";
+              if (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf") {
+                text = await extractFirstPageTextFromPdfFile(file);
+              } else {
+                text = await file.text();
+              }
+
+              if (text.trim()) {
+                combinedPreviews.push(`--- [${file.name}] ---\n${text.trim()}`);
+                const added = ingestIntoUnifiedTable(text, `[${i + 1}/${files.length} ${file.name}] `);
+                totalHorsesAdded += added;
+                processedFiles += 1;
+              }
+            } catch (err) {
+              setStatus(`خطأ في الملف (${file.name}): ${err.message}`, true);
+            }
+          }
+
+          if (pasteDataArea) pasteDataArea.value = combinedPreviews.join("\n\n");
+          saveUnifiedHorses();
+          renderUnifiedTable();
+          setStatus(`اكتملت قراءة وفرز ${processedFiles} من أصل ${files.length} ملف (إجمالي الخيول في الجدول: ${unifiedHorses.length}).`);
+        });
+      }
+
+      renderUnifiedTable();
+    })();
+  </script>
+</body>
+</html>
