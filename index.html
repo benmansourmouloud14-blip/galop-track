@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>الجدول الموحد للخيول — سباقات اليوم ومقارنة الخيل</title>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -86,7 +86,7 @@
     }
 
     .textarea {
-      min-height: 110px;
+      min-height: 100px;
       font-family: monospace;
       font-size: 12px;
       resize: vertical;
@@ -229,28 +229,3 @@
     .table-wrap {
       overflow-x: auto;
       border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      direction: ltr;
-      text-align: left;
-      font-variant-numeric: tabular-nums;
-      font-size: 12.5px;
-    }
-
-    th, td {
-      padding: 8px 9px;
-      border-bottom: 1px solid var(--border);
-      border-right: 1px solid #1e293b;
-      vertical-align: top;
-      white-space: nowrap;
-    }
-
-    th:last-child, td:last-child { border-right: none; }
-
-    td.stat-single-cell { white-space: normal; min-width: 135px; }
-    td.pspr-cell { white-space: normal; min-width: 180px; max-width: 280px; }
-    td.speed-cell { white-space: normal; min-width: 215
