@@ -86,7 +86,7 @@
     }
 
     .textarea {
-      min-height: 100px;
+      min-height: 110px;
       font-family: monospace;
       font-size: 12px;
       resize: vertical;
@@ -115,9 +115,31 @@
     .btn.danger { background: rgba(248, 113, 113, 0.14); color: #fca5a5; border-color: #ef4444; }
     .btn.small { padding: 4px 8px; font-size: 11px; }
 
+    .parsed-list {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 7px;
+    }
+
+    .parsed-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid #2b3d57;
+      font-family: monospace;
+      font-size: 12px;
+      direction: ltr;
+      text-align: left;
+    }
+
     .cmp-races-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 10px;
       margin-top: 10px;
     }
@@ -180,28 +202,62 @@
 </head>
 <body>
   <div class="app">
-    <!-- مستطيل مستقل للمقارنة والبحث عن الخيول -->
+    <!-- مستطيل المقارنة المستقل مع Choose Files للخيول والجداول والبيانات أسفله -->
     <section class="compare-standalone-box" id="standaloneCompareBox">
       <div class="top-bar">
-        <h2>مستطيل مقارنة وبحث الخيول المستقل ▲▼</h2>
+        <h2>مستطيل مقارنة الخيول المستقل (Choose Files + بيانات الخيول) ▲▼</h2>
         <span class="meta" id="compareSummaryMeta">0 سباق • 0 حصان</span>
       </div>
 
       <input type="file" id="comparePdfInput" class="input file-white" accept=".pdf,application/pdf" multiple />
 
-      <input type="text" id="compareSearchAddInput" class="input" placeholder="اكتب اسم حصان للبحث أو إضافته فوراً إلى مستطيل المقارنة..." dir="ltr" style="text-align:left;" />
-
       <div class="btn-row">
-        <button type="button" id="addCompareHorseBtn" class="btn small save">إضافة الاسم للمقارنة +</button>
         <button type="button" id="sortCompareAscBtn" class="btn small primary">فرز الخيول (أ-ي) ▲</button>
         <button type="button" id="sortCompareDescBtn" class="btn small">فرز الخيول (ي-أ) ▼</button>
         <button type="button" id="clearCompareBoxBtn" class="btn small danger">مسح المقارنة</button>
       </div>
 
+      <!-- بيانات الخيول أسفل خانة Choose Files مع نقل مباشر للمقارنة -->
       <div id="compareRacesContainer" class="cmp-races-grid">
-        <div class="meta">اختر ملفات PDF أو اكتب اسم حصان ليظهر هنا فوراً ويُحفظ قبل المغادرة.</div>
+        <div class="meta">اختر ملفات PDF عبر Choose Files أو الصق نص السباق في الأسفل لملء المقارنة تلقائياً.</div>
+      </div>
+
+      <div class="table-wrap" style="margin-top:12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>N°</th>
+              <th>CHEVAL</th>
+              <th>الفارس</th>
+              <th>السرعة القصوى</th>
+              <th>600m</th>
+              <th>نقل للمقارنة</th>
+            </tr>
+          </thead>
+          <tbody id="compareDetailsBody"></tbody>
+        </table>
       </div>
     </section>
+
+    <!-- مستطيل نسخ النص لتقطيع الخيول وملء مستطيل المقارنة مباشرة -->
+    <div class="card" id="pasteSplitterCard">
+      <div class="top-bar">
+        <h2>مستطيل نسخ النص وتقطيع الخيول (يملأ المقارنة مباشرة) ▲▼</h2>
+        <span class="meta" id="splitCountMeta">0 حصان مقطّع</span>
+      </div>
+
+      <input type="text" id="splitRaceLabelInput" class="input" placeholder="رمز السباق (اختياري، مثل C1 أو Pouliches)" dir="ltr" style="text-align:left; margin-bottom:8px;" />
+
+      <textarea id="pasteSplitArea" class="textarea" placeholder="الصق قائمة الخيول هنا، مثل:&#10;Pouliches&#10;1 DALIVANA Þ&#10;2 QASH QASH þ&#10;3 APPEL D'URGENCE Þ"></textarea>
+
+      <div class="btn-row">
+        <button type="button" id="splitAndFillCompareBtn" class="btn save">تقطيع وملء المقارنة مباشرة</button>
+        <button type="button" id="moveSelectedToCompareBtn" class="btn primary">نقل الخيول المحددة إلى المقارنة</button>
+        <button type="button" id="clearSplitAreaBtn" class="btn">مسح النص</button>
+      </div>
+
+      <div id="parsedSplitList" class="parsed-list"></div>
+    </div>
 
     <div class="card">
       <div class="top-bar">
@@ -271,7 +327,7 @@
         "MME", "MLLE", "MR", "ECURIE", "SCEA", "FAMILLE", "HARAS",
         "EARL", "SAS", "SARL", "GIE", "PARTANTS", "ARRIVEE", "ARRIVÉE",
         "CHEVAL", "JOCKEY", "NON PARTANT", "DISQUALIFIE", "CORDE", "POIDS",
-        "PRIME", "PROPRIETAIRE", "PROPRIÉTAIRE", "ALLOCATION", "FRANCE"
+        "POULICHES", "POULAINS", "CHEVAUX", "PRIX", "COURSE"
       ]);
 
       const statusEl = document.getElementById("statusMsg");
@@ -283,16 +339,19 @@
       const racesListEl = document.getElementById("racesList");
       const racesCountEl = document.getElementById("racesCount");
       const comparePdfInput = document.getElementById("comparePdfInput");
-      const compareSearchAddInput = document.getElementById("compareSearchAddInput");
-      const addCompareHorseBtn = document.getElementById("addCompareHorseBtn");
       const compareRacesContainer = document.getElementById("compareRacesContainer");
       const compareSummaryMeta = document.getElementById("compareSummaryMeta");
+      const compareDetailsBody = document.getElementById("compareDetailsBody");
+      const splitRaceLabelInput = document.getElementById("splitRaceLabelInput");
+      const pasteSplitArea = document.getElementById("pasteSplitArea");
+      const parsedSplitListEl = document.getElementById("parsedSplitList");
+      const splitCountMetaEl = document.getElementById("splitCountMeta");
 
       let horses = [];
       let races = [];
       let compareRaces = [];
       let compareSortAsc = true;
-      let compareFilterText = "";
+      let splitItems = [];
       let filterText = "";
       let sortField = null;
       let sortAsc = true;
@@ -388,61 +447,153 @@
         }
       }
 
-      function cleanHorseNameOnly(raw) {
-        let s = String(raw || "").trim();
-        // استبعاد النصوص التوضيحية الطويلة أو سطور النسب/المربين/الأوزان
-        if (!s || s.length < 2 || s.length > 26) return "";
-        if (s.includes("/") || s.includes("~") || s.includes("°") || s.includes(":")) return "";
-        if (/\b(?:prime|proprietaire|propriétaire|chevaux|nés|élevés|allocation|partants|corde|poids|kg|\d+j|\d+c|\d+h)\b/i.test(s)) return "";
-        s = s.replace(/\s*\([^)]*\)\s*/g, " ").trim();
-        s = s.replace(/\b(?:h|f|m|hongre|femelle|male|mâle|jument|pouliche|poulain)\b(?:\.[a-z]+)*\.?\s*\d{1,2}\s*(?:a\.?|ans?)?$/i, "").trim();
-        s = s.replace(/\s+/g, " ").trim();
-        if (!s || s.length < 2 || s.length > 26) return "";
-        const up = s.toUpperCase();
-        if (BLOCKED_NAMES.has(up)) return "";
-        if (/^(MME|MLLE|MR|ECURIE|SCEA|FAMILLE|HARAS|CORDE|POIDS)\b/i.test(s)) return "";
-        if (/^\d+(\s*kg)?$/i.test(s)) return "";
-        return s;
-      }
-
-      function extractRaceCode(text, fileName) {
-        const m1 = String(text || "").match(/\b(C\d{1,2})\b/i);
-        if (m1) return m1[1].toUpperCase();
-        const m2 = String(fileName || "").match(/\b(C\d{1,2})\b/i);
-        if (m2) return m2[1].toUpperCase();
-        return String(fileName || "RACE").replace(/\.pdf$/i, "").trim() || "RACE";
-      }
-
-      // جلب أسماء الخيول فقط من نص PDF بدقة
-      function extractHorseNamesOnlyFromText(pdfText) {
-        const lines = String(pdfText || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-        const names = [];
+      // تقطيع الخيول من النص مثل "1 DALIVANA Þ" أو "3 APPEL D'URGENCE Þ"
+      function cutHorsesFromText(rawText) {
+        const lines = String(rawText || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        const result = [];
         const seen = new Set();
 
         for (let i = 0; i < lines.length; i++) {
-          const line = lines[i];
-          const m = line.match(/^\d{1,2}[\s.\)-]+([A-ZÀ-ÿ][A-ZÀ-ÿ0-9'’\s-]{1,24}?)(?=\s+(?:\d{1,2}|NP|DAI|ARR|TB|(?:Mme|Mlle)\s+)?[A-Z]{1,2}\.?[\sA-Z]|\s+(?:\d{1,3}[.,]\d{1,2}|\d{1,2}\/\d{1,2}|00:|$))/i);
+          const m = lines[i].match(/^(\d{1,2})[\s.\)-]+(.+)$/);
           if (!m) continue;
+          const num = m[1].trim();
+          let name = m[2]
+            .replace(/[Þþ]/g, " ")
+            .replace(/\s+[A-Z]{1,2}$/, " ")
+            .replace(/\s+/g, " ")
+            .trim();
 
-          const cleaned = cleanHorseNameOnly(m[1]);
-          if (!cleaned) continue;
+          if (!name || name.length < 2) continue;
+          if (BLOCKED_NAMES.has(name.toUpperCase())) continue;
 
-          if (/^(?:J|E|P|Cote|Cotes)\s*[:\-]/i.test(cleaned)) continue;
-          if (/^[A-Z]{1,2}\.\s+[A-Z]/i.test(cleaned)) continue;
-
-          const key = cleaned.toLowerCase();
+          const key = `${num}_${name.toLowerCase()}`;
           if (!seen.has(key)) {
             seen.add(key);
-            names.push(cleaned);
+            result.push({ num: num, name: name, checked: true });
           }
         }
-        return names;
+        return result;
+      }
+
+      function mergeHorsesIntoCompare(raceLabel, horseNames) {
+        const code = String(raceLabel || "LISTE").trim() || "LISTE";
+        const cleanList = (horseNames || []).map(function (n) { return String(n || "").trim(); }).filter(Boolean);
+        if (!cleanList.length) return;
+
+        const idx = compareRaces.findIndex(function (r) { return r.raceCode === code; });
+        if (idx !== -1) {
+          compareRaces[idx].horses = Array.from(new Set([...(compareRaces[idx].horses || []), ...cleanList]));
+        } else {
+          compareRaces.push({ raceCode: code, horses: cleanList });
+        }
+        saveCompareRaces();
+      }
+
+      function findHorseDetailsInArchive(horseName) {
+        const target = String(horseName || "").trim().toLowerCase();
+        const found = horses.find(function (h) { return String(h.name || "").toLowerCase() === target; });
+        if (found) return found;
+        return { num: "-", name: horseName, jockey: "-", vmax: "-", s600: "-" };
+      }
+
+      function renderSplitPreview() {
+        if (!parsedSplitListEl || !splitCountMetaEl) return;
+        splitCountMetaEl.textContent = `${splitItems.length} حصان مقطّع`;
+        if (!splitItems.length) {
+          parsedSplitListEl.innerHTML = "";
+          return;
+        }
+        parsedSplitListEl.innerHTML = splitItems.map(function (item, idx) {
+          return `
+            <label class="parsed-item">
+              <span><input type="checkbox" data-split-chk="${idx}" ${item.checked ? "checked" : ""} /> #${item.num} ${item.name}</span>
+              <button type="button" class="btn small save" data-move-one="${idx}">إلى المقارنة</button>
+            </label>
+          `;
+        }).join("");
+      }
+
+      function sortRaceCodeLabel(a, b) {
+        const na = parseInt(String(a).replace(/\D+/g, ""), 10);
+        const nb = parseInt(String(b).replace(/\D+/g, ""), 10);
+        if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
+        return String(a).localeCompare(String(b));
+      }
+
+      function renderCompareBox() {
+        if (!compareRacesContainer || !compareSummaryMeta || !compareDetailsBody) return;
+        const sortedRaces = [...compareRaces].sort(function (a, b) {
+          return sortRaceCodeLabel(a.raceCode, b.raceCode);
+        });
+
+        const allUniqueNames = [];
+        const seenNames = new Set();
+
+        sortedRaces.forEach(function (r) {
+          (r.horses || []).forEach(function (h) {
+            const k = String(h).toLowerCase();
+            if (!seenNames.has(k)) {
+              seenNames.add(k);
+              allUniqueNames.push(String(h));
+            }
+          });
+        });
+
+        compareSummaryMeta.textContent = `${sortedRaces.length} سباق • ${allUniqueNames.length} حصان`;
+
+        if (!sortedRaces.length) {
+          compareRacesContainer.innerHTML = `<div class="meta">اختر ملفات PDF عبر Choose Files أو الصق نص السباق في الأسفل لملء المقارنة تلقائياً.</div>`;
+          compareDetailsBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:12px;">لا توجد خيول في المقارنة حالياً.</td></tr>`;
+          return;
+        }
+
+        compareRacesContainer.innerHTML = sortedRaces.map(function (race) {
+          const list = [...(race.horses || [])].sort(function (a, b) {
+            return compareSortAsc ? String(a).localeCompare(String(b)) : String(b).localeCompare(String(a));
+          });
+
+          const itemsHtml = list.map(function (hName) {
+            const safeName = String(hName).replace(/"/g, "&quot;");
+            return `
+              <div class="cmp-horse-row">
+                <span>${hName}</span>
+                <button type="button" class="btn small danger" data-del-cmp-name="${safeName}">×</button>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="cmp-race-card">
+              <div class="top-bar" style="margin-bottom:6px;">
+                <h3>${race.raceCode} (${list.length})</h3>
+                <button type="button" class="btn small danger" data-del-cmp-race="${race.raceCode}">إزالة</button>
+              </div>
+              ${itemsHtml || `<div class="meta">لا توجد خيول.</div>`}
+            </div>
+          `;
+        }).join("");
+
+        const sortedDetails = [...allUniqueNames].sort(function (a, b) {
+          return compareSortAsc ? a.localeCompare(b) : b.localeCompare(a);
+        });
+
+        compareDetailsBody.innerHTML = sortedDetails.map(function (hName) {
+          const det = findHorseDetailsInArchive(hName);
+          return `
+            <tr>
+              <td>${det.num}</td>
+              <td>${hName}</td>
+              <td>${det.jockey}</td>
+              <td>${det.vmax}</td>
+              <td>${det.s600}</td>
+              <td>✓ في المقارنة</td>
+            </tr>
+          `;
+        }).join("");
       }
 
       async function readPdfText(file) {
-        if (!window.pdfjsLib) {
-          throw new Error("مكتبة قراءة PDF غير متاحة حالياً.");
-        }
+        if (!window.pdfjsLib) throw new Error("مكتبة قراءة PDF غير متاحة حالياً.");
         if (pdfjsLib.GlobalWorkerOptions) {
           pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
         }
@@ -470,99 +621,19 @@
         return out;
       }
 
-      function sortRaceCodeLabel(a, b) {
-        const na = parseInt(String(a).replace(/\D+/g, ""), 10);
-        const nb = parseInt(String(b).replace(/\D+/g, ""), 10);
-        if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
-        return String(a).localeCompare(String(b));
-      }
-
-      function addHorseDirectToCompare(rawName) {
-        const cleaned = String(rawName || "").trim();
-        if (!cleaned) return false;
-        let manualRace = compareRaces.find(function (r) { return r.raceCode === "بحث / مختار"; });
-        if (!manualRace) {
-          manualRace = { raceCode: "بحث / مختار", horses: [] };
-          compareRaces.push(manualRace);
-        }
-        const exists = (manualRace.horses || []).some(function (h) {
-          return String(h).toLowerCase() === cleaned.toLowerCase();
-        });
-        if (!exists) {
-          manualRace.horses.push(cleaned);
-          saveCompareRaces();
-        }
-        renderCompareBox();
-        return true;
-      }
-
-      function renderCompareBox() {
-        if (!compareRacesContainer || !compareSummaryMeta) return;
-        const q = compareFilterText.trim().toLowerCase();
-        const sortedRaces = [...compareRaces].sort(function (a, b) {
-          return sortRaceCodeLabel(a.raceCode, b.raceCode);
-        });
-
-        let totalHorses = 0;
-        sortedRaces.forEach(function (r) {
-          totalHorses += Array.isArray(r.horses) ? r.horses.length : 0;
-        });
-        compareSummaryMeta.textContent = `${sortedRaces.length} سباق • ${totalHorses} حصان`;
-
-        if (!sortedRaces.length) {
-          compareRacesContainer.innerHTML = `<div class="meta">اختر ملفات PDF أو اكتب اسم حصان ليظهر هنا فوراً ويُحفظ قبل المغادرة.</div>`;
-          return;
-        }
-
-        compareRacesContainer.innerHTML = sortedRaces.map(function (race, rIdx) {
-          const list = [...(race.horses || [])]
-            .filter(function (h) {
-              if (!q) return true;
-              return String(h).toLowerCase().includes(q);
-            })
-            .sort(function (a, b) {
-              return compareSortAsc ? String(a).localeCompare(String(b)) : String(b).localeCompare(String(a));
-            });
-
-          const itemsHtml = list.map(function (hName, hIdx) {
-            const safeName = String(hName).replace(/"/g, "&quot;");
-            return `
-              <div class="cmp-horse-row">
-                <span>${hName}</span>
-                <button type="button" class="btn small danger" data-del-cmp-horse="${rIdx}|${hIdx}" data-cmp-name="${safeName}">×</button>
-              </div>
-            `;
-          }).join("");
-
-          return `
-            <div class="cmp-race-card">
-              <div class="top-bar" style="margin-bottom:6px;">
-                <h3>السباق ${race.raceCode} (${list.length})</h3>
-                <button type="button" class="btn small danger" data-del-cmp-race="${race.raceCode}">إزالة</button>
-              </div>
-              ${itemsHtml || `<div class="meta">لا توجد أسماء مطابقة.</div>`}
-            </div>
-          `;
-        }).join("");
+      function extractRaceCode(text, fileName) {
+        const m1 = String(text || "").match(/\b(C\d{1,2})\b/i);
+        if (m1) return m1[1].toUpperCase();
+        const m2 = String(fileName || "").match(/\b(C\d{1,2})\b/i);
+        if (m2) return m2[1].toUpperCase();
+        return String(fileName || "RACE").replace(/\.pdf$/i, "").trim() || "RACE";
       }
 
       function parseLinesToHorses(text) {
-        const lines = String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-        const out = [];
-        for (let i = 0; i < lines.length; i++) {
-          const m = lines[i].match(/^(\d{1,2})[\s.\)-]+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{1,30})$/);
-          if (m) {
-            const num = m[1];
-            const name = m[2].trim();
-            let jockey = "-";
-            if (i + 1 < lines.length) {
-              const jm = lines[i + 1].match(/^(?:J|Jockey)\s*[:\-]\s*(.+)$/i);
-              if (jm) jockey = jm[1].trim();
-            }
-            out.push({ num: num, name: name, jockey: jockey, vmax: "-", s600: "-" });
-          }
-        }
-        return out;
+        const cutList = cutHorsesFromText(text);
+        return cutList.map(function (x) {
+          return { num: x.num, name: x.name, jockey: "-", vmax: "-", s600: "-" };
+        });
       }
 
       function renderTable() {
@@ -637,6 +708,7 @@
       renderTable();
       renderRaces();
       renderCompareBox();
+      renderSplitPreview();
 
       window.addEventListener("beforeunload", function () {
         saveCompareRaces();
@@ -647,47 +719,74 @@
       comparePdfInput.addEventListener("change", async function (e) {
         const files = Array.from((e.target && e.target.files) || []);
         if (!files.length) return;
-        let extractedTotal = 0;
+        let totalAdded = 0;
 
         for (let i = 0; i < files.length; i++) {
           const f = files[i];
-          setStatus(`جاري جلب أسماء الخيول فقط من ${f.name} (${i + 1}/${files.length})...`);
+          setStatus(`جاري قراءة ${f.name} (${i + 1}/${files.length})...`);
           try {
             const text = await readPdfText(f);
             const code = extractRaceCode(text, f.name);
-            const horseNames = extractHorseNamesOnlyFromText(text);
-            extractedTotal += horseNames.length;
-
-            const existingIdx = compareRaces.findIndex(function (x) { return x.raceCode === code; });
-            if (existingIdx !== -1) {
-              const merged = Array.from(new Set([...(compareRaces[existingIdx].horses || []), ...horseNames]));
-              compareRaces[existingIdx].horses = merged;
-            } else {
-              compareRaces.push({ raceCode: code, horses: horseNames });
-            }
+            const cut = cutHorsesFromText(text);
+            const names = cut.map(function (x) { return x.name; });
+            totalAdded += names.length;
+            mergeHorsesIntoCompare(code, names);
           } catch (err) {
             setStatus(`تعذر قراءة ${f.name}: ${err.message}`, true);
           }
         }
 
-        saveCompareRaces();
         renderCompareBox();
-        setStatus(`تم جلب ${extractedTotal} اسم حصان فقط من ${files.length} ملف PDF وحفظها قبل المغادرة.`);
+        setStatus(`تمت إضافة ${totalAdded} حصان من ${files.length} ملف PDF إلى مستطيل المقارنة.`);
       });
 
-      compareSearchAddInput.addEventListener("input", function (e) {
-        compareFilterText = e.target.value || "";
+      document.getElementById("splitAndFillCompareBtn").addEventListener("click", function () {
+        const raw = pasteSplitArea ? pasteSplitArea.value : "";
+        splitItems = cutHorsesFromText(raw);
+        renderSplitPreview();
+
+        if (!splitItems.length) {
+          return setStatus("لم يتم العثور على أسطر خيول مرقمة صالحة للتقطيع.", true);
+        }
+
+        const label = (splitRaceLabelInput && splitRaceLabelInput.value.trim()) || "LISTE";
+        mergeHorsesIntoCompare(label, splitItems.map(function (x) { return x.name; }));
         renderCompareBox();
+        setStatus(`تم تقطيع ${splitItems.length} حصان وملء مستطيل المقارنة مباشرة.`);
       });
 
-      addCompareHorseBtn.addEventListener("click", function () {
-        const val = compareSearchAddInput ? compareSearchAddInput.value : "";
-        if (!String(val || "").trim()) return setStatus("اكتب اسم حصان أولاً.", true);
-        addHorseDirectToCompare(val);
-        compareSearchAddInput.value = "";
-        compareFilterText = "";
+      document.getElementById("moveSelectedToCompareBtn").addEventListener("click", function () {
+        const selected = splitItems.filter(function (x) { return x.checked; }).map(function (x) { return x.name; });
+        if (!selected.length) return setStatus("اختر حصاناً واحداً على الأقل للنقل.", true);
+        const label = (splitRaceLabelInput && splitRaceLabelInput.value.trim()) || "MÉLANGÉ";
+        mergeHorsesIntoCompare(label, selected);
         renderCompareBox();
-        setStatus(`تمت إضافة "${val.trim()}" إلى مستطيل المقارنة.`);
+        setStatus(`تم نقل ${selected.length} حصان مختار إلى جدول المقارنة.`);
+      });
+
+      parsedSplitListEl.addEventListener("change", function (e) {
+        const chk = e.target.closest("input[type='checkbox'][data-split-chk]");
+        if (!chk) return;
+        const idx = Number(chk.getAttribute("data-split-chk"));
+        if (splitItems[idx]) splitItems[idx].checked = chk.checked;
+      });
+
+      parsedSplitListEl.addEventListener("click", function (e) {
+        const btn = e.target.closest("button[data-move-one]");
+        if (!btn) return;
+        const idx = Number(btn.getAttribute("data-move-one"));
+        const item = splitItems[idx];
+        if (!item) return;
+        const label = (splitRaceLabelInput && splitRaceLabelInput.value.trim()) || "MÉLANGÉ";
+        mergeHorsesIntoCompare(label, [item.name]);
+        renderCompareBox();
+        setStatus(`تم نقل "${item.name}" إلى المقارنة.`);
+      });
+
+      document.getElementById("clearSplitAreaBtn").addEventListener("click", function () {
+        if (pasteSplitArea) pasteSplitArea.value = "";
+        splitItems = [];
+        renderSplitPreview();
       });
 
       document.getElementById("sortCompareAscBtn").addEventListener("click", function () {
@@ -719,7 +818,7 @@
           return;
         }
 
-        const delHorseBtn = e.target.closest("button[data-del-cmp-horse]");
+        const delHorseBtn = e.target.closest("button[data-del-cmp-name]");
         if (delHorseBtn) {
           const targetName = delHorseBtn.getAttribute("data-cmp-name") || "";
           compareRaces = compareRaces.map(function (r) {
