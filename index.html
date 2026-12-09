@@ -1,316 +1,224 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Galop</title>
-    <style>
-        /* ... أكواد CSS السابقة ... */
-        .textarea {
-            min-height: 110px;
-            font-family: monospace;
-            font-size: 12px;
-            resize: vertical;
-        }
-    </style>
-</head>
-<body>
-    <!-- ... الأجزاء السابقة من HTML ... -->
+ 89 -       min-height: 92px;
+ 89 +       min-height: 110px;
 
-    <div class="card" id="todayRacesSection">
-        <!-- ... -->
-        <div class="status-msg" id="importStatus">جميع سجلات الخيل محفوظة.</div>
-    </div>
+ 395 -       <div class="status-msg" id="importStatus">جميع سجلات الخيل محفوظة. لم يتم مسحها تلقائياً.</div>
+ 396 +       <div class="status-msg" id="importStatus">جميع سجلات الخيل محفوظة. لم يتم تفريغها تلقائياً.</div>
 
-    <div class="card">
-        <h2><span class="arrow-pair">▲▼</span> مسح</h2>
-        <!-- ... -->
-        <input type="text" id="todayRaceTitleInput" class="input" placeholder="عنوان السباق (اختياري، سيستخرج تلقائياً إن وجد)" />
-        <input type="text" id="todayRaceDistInput" class="input" placeholder="مسافة السباق بالمتر (اختياري، مثال: 1600)" />
-        
-        <textarea id="newRaceArea" class="textarea" placeholder="الصق السباق كاملاً هنا.. سيتم استخراج (الرقم، اسم الحصان، الفارس، الاحتمالات إن وجدت) تلقائياً. يُفضل فحص البيانات قبل الحفظ. 
-ل ج حتى لو كان موزعاً على أسطر متعددة ثم اسم الحصان ثم السباق كاملاً هنا (الاحتمالات)...."></textarea>
-        
-        <div class="btn-row" style="margin-top: 8px; margin-bottom: 10px;">
-            <button type="button" id="saveTodayRaceBtn" class="btn save">حفظ السباق</button>
-            <button type="button" id="clearNewRaceBtn" class="btn">مسح الخانة</button>
-        </div>
-    </div>
+ 425 +       <input type="text" id="todayRaceTitleInput" class="input" placeholder="عنوان السباق (اختياري، سيستخرج تلقائياً إن وجد)" />
+ 426 +       <input type="text" id="todayRaceDistInput" class="input" placeholder="مسافة السباق بالمتر (اختياري، مثال: 1600)" />
+ 427 +     </div>
+ 428 -     <textarea id="newRaceArea" class="textarea" placeholder="الصق السباق كاملاً هنا.. سيتم استخراج (الرقم، اسم الحصان، الفارس، الاحتمالات إن وجدت) تلقائياً. يُفضل فحص البيانات قبل الحفظ."></textarea>
+ 428 +     <textarea id="newRaceArea" class="textarea" placeholder="الصق السباق كاملاً هنا.. سيتم استخراج (الرقم، اسم الحصان، الفارس، الاحتمالات إن وجدت) تلقائياً. 
+ل ج حتى لو كان موزعاً على أسطر متعددة ثم اسم الحصان ثم السباق كاملاً هنا (الاحتمالات)..."></textarea>
+ 429 +     <div class="btn-row" style="margin-top: 8px; margin-bottom: 10px;">
+ 430 +       <button type="button" id="saveTodayRaceBtn" class="btn save">حفظ السباق</button>
+ 431 +       <button type="button" id="clearNewRaceBtn" class="btn">مسح الخانة</button>
 
-    <script>
-        (function () {
-            const UNIFIED_HORSES_KEY = "galop_unified_horses_v23";
-            const ALL_HORSE_KEYS = [
-                "galop_unified_horses_v23", "galop_unified_horses_v22", 
-                "galop_unified_horses_v21", "galop_unified_horses_v20", "galop_unified_horses_v19",
-                "galop_unified_horses_v18", "galop_unified_horses_v17", "galop_unified_horses_v16",
-                "galop_unified_horses_v15", "galop_unified_horses_v14", "galop_unified_horses_v13",
-                "galop_unified_horses_v12", "galop_unified_horses_v11", "galop_unified_horses_v10",
-                "galop_unified_horses_v9", "galop_unified_horses_v8", "galop_unified_horses_v7",
-                "galop_unified_horses_v6", "galop_unified_horses_v5", "galop_unified_horses_v4",
-                "galop_unified_horses_v3", "galop_unified_horses_v2", "galop_unified_horses_v1"
-            ];
-            
-            const COMPARE_HORSES_KEY = "galop_compare_horses_v3";
-            const ALL_COMPARE_KEYS = ["galop_compare_horses_v3", "galop_compare_horses_v2", "galop_compare_horses_v1"];
-            
-            const TODAY_RACES_KEY = "galop_today_races_v4";
-            const ALL_TODAY_KEYS = ["galop_today_races_v4", "galop_today_races_v3", "galop_today_races_v2", "galop_today_races_v1"];
+ 467 +       (function () {
+ 468 +         const UNIFIED_HORSES_KEY = "galop_unified_horses_v23";
+ 469 +         const ALL_HORSE_KEYS = [
+ 470 +           "galop_unified_horses_v23", "galop_unified_horses_v22", 
+ 471 +           "galop_unified_horses_v21", "galop_unified_horses_v20", "galop_unified_horses_v19",
+ 472 +           "galop_unified_horses_v18", "galop_unified_horses_v17", "galop_unified_horses_v16",
+ 473 +           "galop_unified_horses_v15", "galop_unified_horses_v14", "galop_unified_horses_v13",
+ 474 +           "galop_unified_horses_v12", "galop_unified_horses_v11", "galop_unified_horses_v10",
+ 475 +           "galop_unified_horses_v9", "galop_unified_horses_v8", "galop_unified_horses_v7",
+ 476 +           "galop_unified_horses_v6", "galop_unified_horses_v5", "galop_unified_horses_v4",
+ 477 +           "galop_unified_horses_v3", "galop_unified_horses_v2", "galop_unified_horses_v1"
+ 478 +         ];
+ 479 +         const COMPARE_HORSES_KEY = "galop_compare_horses_v3";
+ 480 +         const ALL_COMPARE_KEYS = ["galop_compare_horses_v3", "galop_compare_horses_v2", "galop_compare_horses_v1"];
+ 481 +         const TODAY_RACES_KEY = "galop_today_races_v4";
+ 482 +         const ALL_TODAY_KEYS = ["galop_today_races_v4", "galop_today_races_v3", "galop_today_races_v2", "galop_today_races_v1"];
 
-            const NON_HORSE_TOKENS = new Set([
-                "MME", "MLLE", "MR", "ECURIE", "SCEA", "FAMILLE", "HARAS",
-                "EARL", "SAS", "SARL", "GIE", "STALLION", "MARE", "GELDING",
-                "PARTANTS", "ARRIVEE", "ARRIVÉE", "CHEVAL", "JOCKEY",
-                "DISQUALIFIE", "NON PARTANT", "COTES", "COTE", "PRIX", "COURSE", "REUNION", "RÉUNION",
-                "CORDE", "POIDS", "KG", "H.AQ.", "AQPS", "A.", "F.", "M.", "H."
-            ]);
+ 483 +         const NON_HORSE_TOKENS = new Set([
+ 484 +           "MME", "MLLE", "MR", "ECURIE", "SCEA", "FAMILLE", "HARAS",
+ 485 +           "EARL", "SAS", "SARL", "GIE", "STALLION", "MARE", "GELDING",
+ 486 +           "PARTANTS", "ARRIVEE", "ARRIVÉE", "CHEVAL", "JOCKEY",
+ 487 +           "DISQUALIFIE", "NON PARTANT", "COTES", "COTE", "PRIX", "COURSE", "REUNION", "RÉUNION",
+ 488 +           "CORDE", "POIDS", "KG", "H.AQ.", "AQPS", "A.", "F.", "M.", "H."
+ 489 +         ]);
 
-            const NOISE_KEYWORDS = [
-                // ... الكلمات المفتاحية ...
-            ];
+ 491 +         const NOISE_KEYWORDS = [
 
-            function formatShortHorseName(rawHorseValue) {
-                if (!rawHorseValue || rawHorseValue === "-" || isNoiseRow(rawHorseValue)) return "-";
-                let clean = String(rawHorseValue).replace(/\*+/g, "").trim();
-                clean = clean.split("/")[0].trim();
-                
-                // إزالة لاحقة الجنس والعمر مثل "h. aq. 6 a." أو "f. 4 a." أو "m. 3 a."
-                clean = clean.replace(/\b(?:(h|f|m|hongre|femelle|male|mâle|jument|poulich|poulin)\b)?\.?[a-z]+\*?\.?\s*\d{1,2}\s*(?:a\.?\s*)?(?:ans)?$/i, "").trim();
-                
-                clean = clean.replace(/\s*\(\*+\)\s*/g, " ").trim();
-                clean = clean.replace(/\s+/g, " ").trim();
-                if (!clean || isNoiseRow(clean)) return "-";
-                const upper = clean.toUpperCase();
-                if (NON_HORSE_TOKENS.has(upper)) return "-";
-                
-                if (/(^(MME|MLLE|MR|ECURIE|SCEA|FAMILLE|HARAS|PRIX|COURSE|REUNION|RÉUNION|CORDE|POIDS)\b/i.test(clean)) return "-";
-                if (/^\d+\s*kg$/i.test(clean)) return "-";
-                
-                return clean;
-            }
+ 552 +             let clean = String(rawHorseValue).replace(/\*+/g, "").trim();
+ 553 +             clean = clean.split("/")[0].trim();
+ 554 +             // إزالة لاحقة الجنس والعمر مثل "h. aq. 6 a." أو "f. 4 a." أو "m. 3 a."
+ 555 +             clean = clean.replace(/\b(?:(h|f|m|hongre|femelle|male|mâle|jument|poulich|poulin)\b)?\.?[a-z]+\*?\.?\s*\d{1,2}\s*(?:a\.?\s*)?(?:ans)?$/i, "").trim();
+ 556 +             clean = clean.replace(/\s*\(\*+\)\s*/g, " ").trim();
+ 557 +             clean = clean.replace(/\s+/g, " ").trim();
+ 558 +             if (!clean || isNoiseRow(clean)) return "-";
+ 559 +             const upper = clean.toUpperCase();
+ 560 +             if (NON_HORSE_TOKENS.has(upper)) return "-";
+ 561 +             if (/(^(MME|MLLE|MR|ECURIE|SCEA|FAMILLE|HARAS|PRIX|COURSE|REUNION|RÉUNION|CORDE|POIDS)\b/i.test(clean)) return "-";
+ 562 +             if (/^\d+\s*kg$/i.test(clean)) return "-";
 
-            function cleanJockeyName(segText) {
-                const text = String(segText || "");
-                if (!text || /\bNON PARTANT\b|\bNP\b/i.test(text)) return "-";
-                
-                // دعم صيغة "J : JOHNNY CHARRON" أو "J: LEO-PAUL BRECHET"
-                const jColon = text.match(/\bJ\s*:\s*([A-Za-z][A-Za-z.'-]{2,32})(?=\s*(?:E:\s*|-\s*|Corde\s*|\d{1,3}\s*kg\s*)|$)/i);
-                if (jColon) {
-                    const c = cleanJockeyName(jColon[1].trim());
-                    if (c !== "-") return c;
-                }
-                
-                const m1 = text.match(/\b(?:(?:Mme|Mlle)\s+)?([A-Z]{1,2}\.\s*[A-Z][A-Z\s'-]{1,24})(?=\s*(?:\d{1,2}|NP|DAI|ARR|TB|\d{1,3}[.,]\d{1,2}|\d'\d{2}|\d{2}:\d{1,2}|00:|\d+\/\d+|\$))/);
-                if (m1) {
-                    const prefix = m1[1] ? `${m1[1].trim()} ` : "";
-                    // ... بقية منطق الدالة غير مكتمل في الصورة ...
-                }
-                return "-";
-            }
+ 574 +             const text = String(segText || "");
+ 575 +             if (!text || /\bNON PARTANT\b|\bNP\b/i.test(text)) return "-";
+ 576 +             // دعم صيغة "J : JOHNNY CHARRON" أو "J: LEO-PAUL BRECHET"
+ 577 +             const jColon = text.match(/\bJ\s*:\s*([A-Za-z][A-Za-z.'-]{2,32})(?=\s*(?:E:\s*|-\s*|Corde\s*|\d{1,3}\s*kg\s*)|$)/i);
+ 578 +             if (jColon) {
+ 579 +               const c = cleanJockeyName(jColon[1].trim());
+ 580 +               if (c !== "-") return c;
+ 581 +             }
+ 583 +             const m1 = text.match(/\b(?:(?:Mme|Mlle)\s+)?([A-Z]{1,2}\.\s*[A-Z][A-Z\s'-]{1,24})(?=\s*(?:\d{1,2}|NP|DAI|ARR|TB|\d{1,3}[.,]\d{1,2}|\d'\d{2}|\d{2}:\d{1,2}|00:|\d+\/\d+|\$))/);
+ 584 +             if (m1) {
+ 585 +               const prefix = m1[1] ? `${m1[1].trim()} ` : "";
 
-            function extractOddsFromSegment(segText) {
-                const text = String(segText || "");
-                if (!text) return "-";
-                
-                const frac = text.match(/\b(\d{1,2}\/\d{1,2})\b/);
-                if (frac) return frac[1];
-                
-                // أرقام عضريّة مثل 3,4 أو 12,5 أو 4.8 ليست صيغات فوزي (عادة السرعات)
-                // XX.XX (70-55 القصوى) ولا زمنه 00
-                const decMatches = [...text.matchAll(/(?<!\d{2}[.,])\b\d{1,2}[.,]\d{1,2}\b/g)];
-                for (let i = decMatches.length - 1; i >= 0; i--) {
-                    const raw = decMatches[i][1];
-                    // ... بقية منطق الدالة غير مكتمل في الصورة ...
-                }
-                return "-";
-            }
+ 607 +             const text = String(segText || "");
+ 608 +             if (!text) return "-";
+ 613 +             const frac = text.match(/\b(\d{1,2}\/\d{1,2})\b/);
+ 614 +             if (frac) return frac[1];
+ 616 +             const decMatches = [...text.matchAll(/(?<!\d{2}[.,])\b\d{1,2}[.,]\d{1,2}\b/g)];
+ 617 +             for (let i = decMatches.length - 1; i >= 0; i--) {
+ 618 +               const raw = decMatches[i][1];
 
-            // ... دوال أخرى ...
+ 974 +         function loadUnifiedHorses() {
+ 975 +           try {
+ 976 +             const mergedMap = new Map();
+ 977 +             for (let k = 0; k < ALL_HORSE_KEYS.length; k++) {
+ 978 +               try {
+ 979 +                 const raw = localStorage.getItem(ALL_HORSE_KEYS[k]);
+ 980 +                 if (!raw) continue;
+ 981 +                 const arr = JSON.parse(raw);
+ 982 +                 if (!Array.isArray(arr)) continue;
+ 983 +                 arr.forEach(function (h) {
+ 984 +                   const name = formatShortHorseName(h && h.cheval);
+ 985 +                   if (name === "-") return;
+ 986 +                   const key = name.toLowerCase();
+ 987 +                   if (!mergedMap.has(key)) {
+ 988 +                     mergedMap.set(key, Object.assign({}, h, { cheval: name, entries: Array.isArray(h.entries) ? [...h.entries] : [] }));
+ 989 +                   } else {
+ 990 +                     const prev = mergedMap.get(key);
+ 991 +                     const combinedEntries = [...(prev.entries || []), ...(Array.isArray(h.entries) ? h.entries : [])];
+ 992 +                     mergedMap.set(key, Object.assign({}, prev, { entries: combinedEntries }));
+ 993 +                   }
+ 994 +                 });
+ 995 +               } catch (e) {
+ 996 +               }
+ 997 +             }
+ 998 +             return sortHorsesDefault([...mergedMap.values()]);
+ 999 +           } catch (e) {
+1000 +             return [];
+1001 +           }
+1002 +         }
 
-            function loadUnifiedHorses() {
-                try {
-                    const direct = localStorage.getItem(UNIFIED_HORSES_KEY);
-                    if (direct) {
-                        const parsed = JSON.parse(direct);
-                        if (Array.isArray(parsed)) return sortHorsesDefault(parsed);
-                    }
+1029 +         function loadComparedNames() {
+1030 +           try {
+1031 +             for (let k = 0; k < ALL_COMPARE_KEYS.length; k++) {
+1032 +               try {
+1033 +                 const raw = localStorage.getItem(ALL_COMPARE_KEYS[k]);
+1034 +                 if (!raw) continue;
+1035 +                 const arr = JSON.parse(raw);
+1036 +                 if (Array.isArray(arr)) return arr.map(function (x) { return formatShortHorseName(x); }).filter(function (x) { return x !== "-"; });
+1037 +               } catch (e) {}
+1038 +             }
+1039 +           } catch (e) {}
+1040 +           return [];
+1041 +         }
 
-                    const mergedMap = new Map();
-                    for (let k = 0; k < ALL_HORSE_KEYS.length; k++) {
-                        try {
-                            const raw = localStorage.getItem(ALL_HORSE_KEYS[k]);
-                            if (!raw) continue;
-                            const arr = JSON.parse(raw);
-                            if (!Array.isArray(arr)) continue;
-                            arr.forEach(function (h) {
-                                const name = formatShortHorseName(h && h.cheval);
-                                if (name === "-") return;
-                                const key = name.toLowerCase();
-                                if (!mergedMap.has(key)) {
-                                    mergedMap.set(key, Object.assign({}, h, { cheval: name, entries: Array.isArray(h.entries) ? [...h.entries] : [] }));
-                                } else {
-                                    const prev = mergedMap.get(key);
-                                    const combinedEntries = [...(prev.entries || []), ...(Array.isArray(h.entries) ? h.entries : [])];
-                                    mergedMap.set(key, Object.assign({}, prev, { entries: combinedEntries }));
-                                }
-                            });
-                        } catch (e) {}
-                    }
-                    return sortHorsesDefault([...mergedMap.values()]);
-                } catch (e) {
-                    return [];
-                }
-            }
+1049 +         function loadTodayRaces() {
+1050 +           try {
+1051 +             for (let k = 0; k < ALL_TODAY_KEYS.length; k++) {
+1052 +               try {
+1053 +                 const raw = localStorage.getItem(ALL_TODAY_KEYS[k]);
+1054 +                 if (!raw) continue;
+1055 +                 const arr = JSON.parse(raw);
+1056 +                 if (Array.isArray(arr) && arr.length > 0) return arr;
+1057 +               } catch (e) {}
+1058 +             }
+1059 +           } catch (e) {}
+1060 +           return [];
+1061 +         }
 
-            function saveUnifiedHorses() {
-                // ... منطق الحفظ ...
-            }
+1353 +         function parseFullRaceText(rawFullText) {
+1354 +           const lines = String(rawFullText || "").split(/\r?\n/).filter(Boolean).join(" ") || "";
+1355 +           const runners = [];
+1371 +           const seenKeys = new Set();
+1373 +           for (let i = 0; i < lines.length; i++) {
+1374 +             const line = lines[i];
+1375 +             if (isNoiseRow(line) || line === "+") continue;
+1377 +             // الحالة 1: سطر يحتوي على رقم متبوعاً باسم حصان في نفس السطر
+1378 +             const sameLineMatch = line.match(/^(\d{1,2})[\s\.\-]+([A-Za-z][A-Za-z0-9'-]{1,28})?(?:\s+(?:\d{1,2}|NP|DAI|ARR|TB)?(?:\s*[A-Z]{1,2}\.\s*[A-Z][A-Z\s'-]{1,24})?(?:\s*\d{1,3}[.,]\d{1,2})?(?:\s*\d{1,2}\/\d{1,2}|\d{2}:\d{1,2}|00:|\d+\/\d+|\$))/i);
+1379 +             if (sameLineMatch) {
+1380 +               const numVal = Number(sameLineMatch[1]);
+1381 +               const cheval = formatShortHorseName(sameLineMatch[2]);
+1382 +               if (numVal >= 1 && numVal <= 24 && cheval !== "-" && cheval.length >= 2) {
+1383 +                 const rest = line.slice(sameLineMatch[0].length).trim();
+1384 +                 const nextLines = lines.slice(i + 1, i + 5).join(" ");
+1385 +                 const ctx = `${rest} ${nextLines}`.trim();
+1386 +                 const key = `${numVal}_${cheval.toLowerCase()}`;
+1387 +                 if (!seenKeys.has(key)) {
+1388 +                   seenKeys.add(key);
+1389 +                   runners.push({
+1390 +                     partant: String(numVal),
+1391 +                     cheval: cheval,
+1392 +                     jockey: cleanJockeyName(ctx),
+1393 +                     cote: extractOddsFromSegment(ctx)
+1394 +                   });
+1395 +                 }
+1396 +                 continue;
+1397 +               }
+1398 +             }
+1400 +             // الحالة 2: رقم مستقل في سطر (مثل "5") والاسم في سطر لاحق
+1401 +             const soloNumMatch = line.match(/^(\d{1,2})$/);
+1402 +             if (soloNumMatch) {
+1403 +               const numVal = Number(soloNumMatch[1]);
+1404 +               if (numVal >= 1 && numVal <= 24) {
+1405 +                 let foundHorse = "-";
+1406 +                 let foundIdx = -1;
+1407 +                 for (let look = i + 1; look <= Math.min(lines.length - 1, i + 4); look++) {
+1408 +                   const candLine = lines[look];
+1409 +                   if (/^[؟:.]?[F|P|Cote|Cotes]\s*[:\-]/i.test(candLine) || /^\d+\s*kg$/i.test(candLine)) continue;
+1410 +                   const candHorse = formatShortHorseName(candLine);
+1411 +                   if (candHorse !== "-" && candHorse.length >= 2) {
+1412 +                     foundHorse = candHorse;
+1413 +                     foundIdx = look;
+1414 +                     break;
+1415 +                   }
+1416 +                 }
+1418 +                 if (foundHorse !== "-") {
+1419 +                   const blockEnd = Math.min(lines.length, foundIdx + 5);
+1420 +                   const blockText = lines.slice(foundIdx + 1, blockEnd).join(" ");
+1421 +                   const key = `${numVal}_${foundHorse.toLowerCase()}`;
+1422 +                   if (!seenKeys.has(key)) {
+1423 +                     seenKeys.add(key);
+1424 +                     runners.push({
+1425 +                       partant: String(numVal),
+1426 +                       cheval: foundHorse,
+1427 +                       jockey: cleanJockeyName(blockText),
+1428 +                       cote: extractOddsFromSegment(blockText)
+1429 +                     });
+1430 +                   }
+1431 +                 }
+1432 +               }
+1433 +             }
+1434 +           }
+1436 +           return runners;
 
-            function loadComparedNames() {
-                try {
-                    for (let k = 0; k < ALL_COMPARE_KEYS.length; k++) {
-                        try {
-                            const raw = localStorage.getItem(ALL_COMPARE_KEYS[k]);
-                            if (!raw) continue;
-                            const arr = JSON.parse(raw);
-                            if (Array.isArray(arr)) return arr.map(function (x) { return formatShortHorseName(x); }).filter(function (x) { return x !== "-"; });
-                        } catch (e) {}
-                    }
-                } catch (e) {}
-                return [];
-            }
+1540 +             countMetaEl.textContent = `$${unifiedHorses.length} في حصان`;
+1543 +             bodyEl.innerHTML = '<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:18px;">لا توجد سجلات في الأرشيف.</td></tr>';
+1544 +             renderTodayRaces();
+1545 +             return;
 
-            function loadTodayRaces() {
-                try {
-                    for (let k = 0; k < ALL_TODAY_KEYS.length; k++) {
-                        try {
-                            const raw = localStorage.getItem(ALL_TODAY_KEYS[k]);
-                            if (!raw) continue;
-                            const arr = JSON.parse(raw);
-                            if (Array.isArray(arr) && arr.length > 0) return arr;
-                        } catch (e) {}
-                    }
-                } catch (e) {}
-                return [];
-            }
+1647 +         function savePastedFullRace(rawText, customTitle, customDist) {
+1648 +           const trimmed = String(rawText || "").trim();
+1649 +           if (!trimmed) {
 
-            function renderTodayRaces() {
-                if (!todayRacesContainerEl || !todayRacesCountMetaEl) return;
-                const orderedRaces = [...todayRacesList].sort(function (a, b) {
-                    // ... منطق الترتيب ...
-                });
-                // ... منطق العرض ...
-                
-                if (!unifiedHorses.length) {
-                    bodyEl.innerHTML = '<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:18px;">لا توجد سجلات في الأرشيف.</td></tr>';
-                    renderTodayRaces();
-                    return;
-                }
-                
-                renderTodayRaces();
-            }
+1653 +             const parsed = parseFullRaceText(trimmed);
+1655 +             if (!parsed.runners.length) {
+1656 +               setStatus("لم يتم التعرف على أسطر خيل في النص المنسوخ! تأكد من وجود رقم فنيوياً باسم الحصان", true);
+1657 +               return false;
+1658 +             }
 
-            function parseFullRaceText(rawFullText) {
-                const lines = String(rawFullText || "").split(/\r?\n/).filter(Boolean).join(" ") || "";
-                const runners = [];
-                const seenKeys = new Set();
+1675 +             todayRacesList.unshift(raceObj);
+1676 +             saveTodayRaces();
+1677 +             renderTodayRaces();
+1678 +             setStatus(`تم حفظ السباق "${cleanTitle}" بنجاح (حصان: رقم. اسم، فارس، احتمالات إن وجدت) ولا تنسَ "الأرشيف" تلقائياً.`);
+1679 +             return true;
 
-                for (let i = 0; i < lines.length; i++) {
-                    const line = lines[i];
-                    if (isNoiseRow(line) || line === "+") continue;
-                    
-                    // الحالة 1: سطر يحتوي على رقم متبوعاً باسم حصان في نفس السطر
-                    const sameLineMatch = line.match(/^(\d{1,2})[\s\.\-]+([A-Za-z][A-Za-z0-9'-]{1,28})?(?:\s+(?:\d{1,2}|NP|DAI|ARR|TB)?(?:\s*[A-Z]{1,2}\.\s*[A-Z][A-Z\s'-]{1,24})?(?:\s*\d{1,3}[.,]\d{1,2})?(?:\s*\d{1,2}\/\d{1,2}|\d{2}:\d{1,2}|00:|\d+\/\d+|\$))/i);
-                    
-                    if (sameLineMatch) {
-                        const numVal = Number(sameLineMatch[1]);
-                        const cheval = formatShortHorseName(sameLineMatch[2]);
-                        if (numVal >= 1 && numVal <= 24 && cheval !== "-" && cheval.length >= 2) {
-                            const rest = line.slice(sameLineMatch[0].length).trim();
-                            const nextLines = lines.slice(i + 1, i + 5).join(" ");
-                            const ctx = `${rest} ${nextLines}`.trim();
-                            const key = `${numVal}_${cheval.toLowerCase()}`;
-                            if (!seenKeys.has(key)) {
-                                seenKeys.add(key);
-                                runners.push({
-                                    partant: String(numVal),
-                                    cheval: cheval,
-                                    jockey: cleanJockeyName(ctx),
-                                    cote: extractOddsFromSegment(ctx)
-                                });
-                            }
-                            continue;
-                        }
-                    }
-
-                    // الحالة 2: رقم مستقل في سطر (مثل "5") والاسم في سطر لاحق
-                    const soloNumMatch = line.match(/^(\d{1,2})$/);
-                    if (soloNumMatch) {
-                        const numVal = Number(soloNumMatch[1]);
-                        if (numVal >= 1 && numVal <= 24) {
-                            let foundHorse = "-";
-                            let foundIdx = -1;
-                            for (let look = i + 1; look <= Math.min(lines.length - 1, i + 4); look++) {
-                                const candLine = lines[look];
-                                if (/^[؟:.]?[F|P|Cote|Cotes]\s*[:\-]/i.test(candLine) || /^\d+\s*kg$/i.test(candLine)) continue;
-                                
-                                const candHorse = formatShortHorseName(candLine);
-                                if (candHorse !== "-" && candHorse.length >= 2) {
-                                    foundHorse = candHorse;
-                                    foundIdx = look;
-                                    break;
-                                }
-                            }
-                            
-                            if (foundHorse !== "-") {
-                                const blockEnd = Math.min(lines.length, foundIdx + 5);
-                                const blockText = lines.slice(foundIdx + 1, blockEnd).join(" ");
-                                const key = `${numVal}_${foundHorse.toLowerCase()}`;
-                                if (!seenKeys.has(key)) {
-                                    seenKeys.add(key);
-                                    runners.push({
-                                        partant: String(numVal),
-                                        cheval: foundHorse,
-                                        jockey: cleanJockeyName(blockText),
-                                        cote: extractOddsFromSegment(blockText)
-                                    });
-                                }
-                            }
-                        }
-                    }
-                }
-                return runners;
-            }
-
-            function savePastedFullRace(rawText, customTitle, customDist) {
-                const trimmed = String(rawText || "").trim();
-                if (!trimmed) {
-                    // ...
-                }
-
-                const parsed = parseFullRaceText(trimmed);
-                if (!parsed.runners.length) {
-                    setStatus("لم يتم التعرف على أسطر خيل في النص المنسوخ! تأكد من وجود رقم فنيوياً باسم الحصان", true);
-                    return false;
-                }
-                
-                // ... منطق إضافة السباق للقائمة وحفظه ...
-                todayRacesList.unshift(raceObj);
-                saveTodayRaces();
-                renderTodayRaces();
-                setStatus(`تم حفظ السباق "${cleanTitle}" بنجاح (حصان: رقم. اسم، فارس، احتمالات إن وجدت) ولا تنسَ "الأرشيف" تلقائياً.`);
-                return true;
-            }
-            
-            // ... دوال التهيئة الأخرى ...
-
-            // مثال على التهيئة
-            unifiedHorses = loadUnifiedHorses();
-            saveUnifiedHorses();
-            comparedHorseNames = loadComparedNames();
-            todayRacesList = loadTodayRaces();
-            renderUnifiedTable();
-        })();
-    </script>
-</body>
-</html>
+1820 +             unifiedHorses = loadUnifiedHorses();
+1821 +             saveUnifiedHorses();
+1822 +             comparedHorseNames = loadComparedNames();
+1823 +             todayRacesList = loadTodayRaces();
+1824 +             renderUnifiedTable();
