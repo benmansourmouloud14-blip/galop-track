@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الجدول الموحد للخيول — استخراج اسم الفارس و J/H</title>
+  <title>الجدول الموحد للخيول</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -164,39 +164,12 @@
       border-right: none;
     }
 
-    td.mey-cell {
-      white-space: normal;
-      min-width: 185px;
-    }
-
-    td.pspr-cell {
-      white-space: normal;
-      min-width: 180px;
-      max-width: 280px;
-    }
-
-    td.speed-cell {
-      white-space: normal;
-      min-width: 210px;
-    }
-
-    td.jh-cell {
-      white-space: normal;
-      min-width: 210px;
-      max-width: 320px;
-    }
-
-    td.runs-cell {
-      white-space: normal;
-      min-width: 320px;
-      max-width: 500px;
-    }
-
-    td.not-cell {
-      white-space: normal;
-      min-width: 240px;
-      max-width: 360px;
-    }
+    td.mey-cell { white-space: normal; min-width: 185px; }
+    td.pspr-cell { white-space: normal; min-width: 180px; max-width: 280px; }
+    td.speed-cell { white-space: normal; min-width: 210px; }
+    td.jh-cell { white-space: normal; min-width: 210px; max-width: 320px; }
+    td.runs-cell { white-space: normal; min-width: 320px; max-width: 500px; }
+    td.not-cell { white-space: normal; min-width: 240px; max-width: 360px; }
 
     th {
       background: var(--panel-2);
@@ -207,14 +180,10 @@
     }
 
     th:hover { color: var(--accent); }
-
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255, 255, 255, 0.02); }
 
-    .horse-name-only {
-      font-weight: 700;
-      color: var(--text);
-    }
+    .horse-name-only { font-weight: 700; color: var(--text); }
 
     .mey-box {
       display: flex;
@@ -229,26 +198,10 @@
       white-space: nowrap;
     }
 
-    .mey-sub {
-      font-size: 10.5px;
-      font-weight: 600;
-      opacity: 0.92;
-    }
+    .mey-sub { font-size: 10.5px; font-weight: 600; opacity: 0.92; }
 
-    .pspr-box {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-family: monospace;
-      font-size: 11.5px;
-    }
-
-    .pspr-rest {
-      font-size: 10.5px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow-x: auto;
-    }
+    .pspr-box { display: flex; flex-direction: column; gap: 3px; font-family: monospace; font-size: 11.5px; }
+    .pspr-rest { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow-x: auto; }
 
     .jh-box {
       display: flex;
@@ -262,16 +215,9 @@
       font-size: 11.5px;
     }
 
-    .jh-sub {
-      font-size: 10.5px;
-      color: #cbd5e1;
-    }
+    .jh-sub { font-size: 10.5px; color: #cbd5e1; }
 
-    .speed-badges {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .speed-badges { display: flex; flex-direction: column; gap: 4px; }
 
     .speed-pill {
       display: flex;
@@ -287,19 +233,302 @@
       white-space: nowrap;
     }
 
-    .speed-rank-1 {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: #10b981;
-      color: #6ee7b7;
+    .speed-rank-1 { background: rgba(16, 185, 129, 0.18); border-color: #10b981; color: #6ee7b7; }
+    .speed-rank-2 { background: rgba(250, 204, 21, 0.18); border-color: #facc15; color: #fde047; }
+    .speed-rank-3 { background: rgba(56, 189, 248, 0.18); border-color: #38bdf8; color: #7dd3fc; }
+    .speed-rank-4 { background: rgba(168, 85, 247, 0.16); border-color: #a855f7; color: #d8b4fe; }
+    .speed-rank-other { background: rgba(148, 163, 184, 0.12); border-color: #475569; color: #cbd5e1; }
+
+    .run-entry {
+      display: block;
+      width: 100%;
+      white-space: nowrap;
+      overflow-x: auto;
+      padding: 5px 8px;
+      margin-bottom: 4px;
+      border-radius: 6px;
+      background: #0d1526;
+      border: 1px solid #243247;
+      font-family: monospace;
+      font-size: 11.5px;
+      line-height: 1.3;
     }
 
-    .speed-rank-2 {
-      background: rgba(250, 204, 21, 0.18);
-      border-color: #facc15;
-      color: #fde047;
+    .run-entry:last-child { margin-bottom: 0; }
+    .run-entry.latest { border-color: var(--accent); background: #172742; }
+
+    .not-note-box {
+      display: block;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--ai-bg);
+      border: 1px solid var(--ai-border);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      line-height: 1.4;
+      direction: rtl;
+      text-align: right;
     }
 
-    .speed-rank-3 {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: #38bdf8;
-      color: #7dd3fc;
+    .pos-1 { color: var(--gold); font-weight: 700; }
+    .pos-2 { color: var(--silver); font-weight: 700; }
+    .pos-3 { color: var(--bronze); font-weight: 700; }
+
+    .status-msg { margin-top: 8px; font-size: 12px; color: var(--ok); word-break: break-word; }
+    .status-msg.warn { color: var(--warn); }
+    .note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card" id="importerCard">
+      <div class="top-bar">
+        <h1>الجدول الموحد للخيول</h1>
+        <div class="meta" id="horsesCountMeta">0 حصان في الجدول الموحد</div>
+      </div>
+
+      <div class="controls-grid">
+        <input type="file" id="fileUploadInput" class="input" accept=".pdf,.txt,.json,.csv,.tsv,application/pdf,text/*" multiple />
+        <input type="text" id="searchInput" class="input" placeholder="بحث باسم الحصان أو الفارس أو الرقم..." />
+      </div>
+
+      <textarea id="pasteDataArea" class="textarea" placeholder="اختر ملفات PDF (الصفحة الأولى لكل ملف) أو الصق بيانات الخيول..."></textarea>
+
+      <div class="btn-row" style="margin-top: 8px;">
+        <button type="button" id="applyPastedBtn" class="btn primary">إضافة وفرز في الجدول الموحد</button>
+        <button type="button" id="saveTableBtn" class="btn save">حفظ الجدول الموحد</button>
+        <button type="button" id="clearPasteBtn" class="btn">مسح النص</button>
+        <button type="button" id="clearTableBtn" class="btn">تفريغ الجدول</button>
+      </div>
+      <div class="status-msg" id="importStatus">الواجهة جاهزة.</div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap" id="tableWrap">
+        <table id="unifiedTable">
+          <thead>
+            <tr>
+              <th data-key="partant">N°</th>
+              <th data-key="cheval">CHEVAL</th>
+              <th data-key="mey_600_sec">mey max vit / mey 600M</th>
+              <th data-key="arr_part">PS/PR</th>
+              <th data-key="jockey">الفارس</th>
+              <th data-key="jh_summary">J/H / المرات / آخر مركز</th>
+              <th data-key="derniers_600m">مؤشرات السرعة 600m</th>
+              <th>البيانات (سطر واحد لكل سباق)</th>
+              <th data-key="not_comment">NOT</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="runnersBody"></tbody>
+        </table>
+      </div>
+      <div class="note">
+        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const UNIFIED_HORSES_KEY = "galop_unified_horses_v14";
+      const NOISE_KEYWORDS = [
+        "statistiques tracking", "tronçons de 200m", "temps de passage",
+        "durée du tronçon", "vitesse moyenne", "nombre de foulées",
+        "position en course", "complete data set", "powered by mclloyd",
+        "redk du 1er", "temps officiel", "derniers 600m", "parcouru vs", "non partant"
+      ];
+      const MONTHS_FR = {
+        janvier: "01", février: "02", fevrier: "02", mars: "03", avril: "04",
+        mai: "05", juin: "06", juillet: "07", août: "08", aout: "08",
+        septembre: "09", octobre: "10", novembre: "11", décembre: "12", decembre: "12"
+      };
+
+      const countMetaEl = document.getElementById("horsesCountMeta");
+      const bodyEl = document.getElementById("runnersBody");
+      const searchEl = document.getElementById("searchInput");
+      const fileUploadInput = document.getElementById("fileUploadInput");
+      const pasteDataArea = document.getElementById("pasteDataArea");
+      const applyPastedBtn = document.getElementById("applyPastedBtn");
+      const saveTableBtn = document.getElementById("saveTableBtn");
+      const clearPasteBtn = document.getElementById("clearPasteBtn");
+      const clearTableBtn = document.getElementById("clearTableBtn");
+      const importStatusEl = document.getElementById("importStatus");
+
+      let searchQuery = "";
+      let sortKey = null;
+      let sortAsc = true;
+      let clickCounter = 0;
+      let entryCounter = 0;
+
+      function setStatus(msg, isWarn) {
+        if (!importStatusEl) return;
+        importStatusEl.textContent = msg;
+        importStatusEl.className = isWarn ? "status-msg warn" : "status-msg";
+      }
+
+      function isNoiseRow(val) {
+        const s = String(val || "").trim().toLowerCase();
+        if (!s || s === "-") return true;
+        return NOISE_KEYWORDS.some(function (k) { return s.includes(k); });
+      }
+
+      function formatShortHorseName(rawHorseValue) {
+        if (!rawHorseValue || rawHorseValue === "-" || isNoiseRow(rawHorseValue)) return "-";
+        let clean = String(rawHorseValue).replace(/^-+/, "").trim();
+        clean = clean.split("|")[0].trim();
+        clean = clean.replace(/\s*\([^)]*\)\s*/g, " ").trim();
+        clean = clean.replace(/\s+/g, " ").trim();
+        if (!clean || isNoiseRow(clean)) return "-";
+        return clean;
+      }
+
+      function cleanJockeyName(rawJockey) {
+        const s = String(rawJockey || "").trim();
+        if (!s || s === "-" || s.toUpperCase() === "NON PARTANT" || isNoiseRow(s)) return "-";
+        return s.replace(/\s+/g, " ").trim();
+      }
+
+      function extractJockeyFromSegment(segText) {
+        const text = String(segText || "");
+        if (!text || /\bNON PARTANT\b|\bNP\b/i.test(text)) return "-";
+
+        const titledInitialMatch = text.match(/\b((?:Mme|Mlle)\s+)?([A-Z]{1,2})\.\s*([A-Z][A-Z\s'-]{1,24})(?=\s+(?:\d{1,2}|NP|DAI|ARR|TB|\d{2}[.,]\d{2}|\d'\d{2}"\d{2}|00:|$))/);
+        if (titledInitialMatch) {
+          const prefix = titledInitialMatch[1] ? `${titledInitialMatch[1].trim()} ` : "";
+          const candidate = cleanJockeyName(`${prefix}${titledInitialMatch[2]}.${titledInitialMatch[3].trim()}`);
+          if (candidate !== "-") return candidate;
+        }
+
+        const spaceInitialMatch = text.match(/\b((?:Mme|Mlle)\s+)?([A-Z])\s+([A-Z]{2,}[A-Z\s'-]{0,20})(?=\s+(?:\d{1,2}|NP|DAI|ARR|TB|\d{2}[.,]\d{2}|\d'\d{2}"\d{2}|00:|$))/);
+        if (spaceInitialMatch) {
+          const prefix = spaceInitialMatch[1] ? `${spaceInitialMatch[1].trim()} ` : "";
+          const candidate = cleanJockeyName(`${prefix}${spaceInitialMatch[2]}. ${spaceInitialMatch[3].trim()}`);
+          if (candidate !== "-") return candidate;
+        }
+
+        return "-";
+      }
+
+      function parseDateToTimestamp(rawText) {
+        const str = String(rawText || "");
+        const dmy = str.match(/\b(\d{2})[/-](\d{2})[/-](20\d{2})\b/);
+        if (dmy) {
+          const ts = Date.UTC(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+          return Number.isNaN(ts) ? 0 : ts;
+        }
+        const ymd = str.match(/\b(20\d{2})[/-](\d{2})[/-](\d{2})\b/);
+        if (ymd) {
+          const ts = Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
+          return Number.isNaN(ts) ? 0 : ts;
+        }
+        const fr = str.match(/\b(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(20\d{2})\b/i);
+        if (fr) {
+          const m = MONTHS_FR[fr[2].toLowerCase()];
+          if (m) {
+            const ts = Date.UTC(Number(fr[3]), Number(m) - 1, Number(fr[1]));
+            return Number.isNaN(ts) ? 0 : ts;
+          }
+        }
+        return 0;
+      }
+
+      function formatShortDate(rawText) {
+        const numericMatch = String(rawText || "").match(/\b(\d{2}[/-]\d{2}[/-]\d{4}|\d{4}[/-]\d{2}[/-]\d{2})\b/);
+        if (numericMatch) return numericMatch[1];
+
+        const frMatch = String(rawText || "").match(/\b(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(20\d{2})\b/i);
+        if (frMatch) {
+          const day = String(frMatch[1]).padStart(2, "0");
+          const month = MONTHS_FR[frMatch[2].toLowerCase()] || "-";
+          const year = frMatch[3];
+          if (month !== "-") return `${day}/${month}/${year}`;
+        }
+        return "-";
+      }
+
+      function formatDateAndDistance(rawText) {
+        const distMatch = String(rawText || "").match(/\b(\d{3,4})\s*m\b/i);
+        const distPart = distMatch ? `${distMatch[1]}m` : "-";
+        const datePart = formatShortDate(rawText);
+
+        if (datePart === "-" && distPart === "-") return "-";
+        if (datePart !== "-" && distPart !== "-") return `${datePart} ${distPart}`;
+        return datePart !== "-" ? datePart : distPart;
+      }
+
+      function formatArrAndPartants(arrVal, partantsCount) {
+        const arrClean = arrVal && String(arrVal).trim() !== "-" ? String(arrVal).trim() : "-";
+        const partClean = partantsCount && Number(partantsCount) > 0 ? String(partantsCount) : "-";
+
+        if (arrClean === "-" && partClean === "-") return "-";
+        if (arrClean !== "-" && partClean !== "-") return `${arrClean}/${partClean}`;
+        return arrClean !== "-" ? arrClean : partClean;
+      }
+
+      function extractPreFinishPositions(rawText) {
+        const paired = [...String(rawText || "").matchAll(/\b00:\d{2}\.\d{2}\s+(\d{1,2})\b/g)];
+        return paired.map(function (m) { return m[1]; });
+      }
+
+      function parse600mSeconds(val) {
+        const s = String(val || "").trim();
+        if (!s || s === "-") return null;
+        const mmss = s.match(/^(\d{1,2}):(\d{2}(?:[.,]\d+)?)$/);
+        if (mmss) {
+          const sec = Number(mmss[1]) * 60 + parseFloat(mmss[2].replace(",", "."));
+          return Number.isNaN(sec) ? null : sec;
+        }
+        const quoteFmt = s.match(/^(\d{1,2})["'](\d{2})["'](\d{2})$/);
+        if (quoteFmt) {
+          const sec = Number(quoteFmt[1]) + Number(quoteFmt[2]) / 60 + Number(quoteFmt[3]) / 6000;
+          return Number.isNaN(sec) ? null : sec;
+        }
+        const num = parseFloat(s.replace(",", "."));
+        return Number.isNaN(num) ? null : num;
+      }
+
+      function formatSecondsTo600m(sec) {
+        if (sec === null || sec === undefined || Number.isNaN(sec)) return "-";
+        const mins = Math.floor(sec / 60);
+        const rem = (sec - mins * 60).toFixed(2).padStart(5, "0");
+        return `${String(mins).padStart(2, "0")}:${rem}`;
+      }
+
+      function parseVMaxNumber(val) {
+        const s = String(val || "").trim();
+        if (!s || s === "-") return null;
+        const num = parseFloat(s.replace(",", "."));
+        return Number.isNaN(num) || num <= 0 ? null : num;
+      }
+
+      function computeHorseAverages(entries) {
+        const list = Array.isArray(entries) ? entries : [];
+        const vmaxValues = list
+          .map(function (e) { return parseVMaxNumber(e.vitesse_max); })
+          .filter(function (v) { return v !== null; });
+
+        const meyMaxVit = vmaxValues.length > 0
+          ? (vmaxValues.reduce(function (acc, v) { return acc + v; }, 0) / vmaxValues.length).toFixed(2).replace(".", ",")
+          : "-";
+
+        const sec600Entries = list
+          .map(function (e) { return { sec: parse600mSeconds(e.derniers_600m), raw: e.derniers_600m || "-" }; })
+          .filter(function (x) { return x.sec !== null; });
+
+        let mey600Sec = null;
+        let mey600Formatted = "-";
+        let fastest600Formatted = "-";
+
+        if (sec600Entries.length > 0) {
+          const sumSec = sec600Entries.reduce(function (acc, x) { return acc + x.sec; }, 0);
+          mey600Sec = sumSec / sec600Entries.length;
+          mey600Formatted = formatSecondsTo600m(mey600Sec);
+          const fastestItem = [...sec600Entries].sort(function (a, b) { return a.sec - b.sec; })[0];
+          fastest600Formatted = fastestItem ? fastestItem.raw : "-";
+        }
+
+        return {
+          meyMaxVit: meyMaxVit,
+          vmaxCount: vmaxValues.length,
+          mey6
