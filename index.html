@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الجدول الموحد للخيول — فرز مباشر</title>
+  <title>الجدول الموحد للخيول — Date/Dist و Arr/Part</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -34,7 +34,7 @@
     }
 
     .app {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
     }
 
@@ -88,7 +88,7 @@
     }
 
     .textarea {
-      min-height: 78px;
+      min-height: 82px;
       font-family: monospace;
       font-size: 12px;
       resize: vertical;
@@ -272,7 +272,7 @@
   <div class="app">
     <div class="card" id="importerCard">
       <div class="top-bar">
-        <h1>الجدول الموحد للخيول — فرز مباشر</h1>
+        <h1>الجدول الموحد للخيول — Date/Dist و Arr/Part</h1>
         <div class="meta" id="horsesCountMeta">0 حصان في الجدول الموحد</div>
       </div>
 
@@ -281,7 +281,7 @@
         <input type="text" id="searchInput" class="input" placeholder="بحث باسم الحصان أو الجوكي أو الرقم..." />
       </div>
 
-      <textarea id="pasteDataArea" class="textarea" placeholder="اختر أكثر من 8 ملفات PDF دفعة واحدة (يقرأ الصفحة الأولى من كل ملف ويفرز تلقائياً) أو الصق البيانات..."></textarea>
+      <textarea id="pasteDataArea" class="textarea" placeholder="اختر أكثر من 8 ملفات PDF دفعة واحدة (الصفحة الأولى لكل ملف) أو الصق البيانات ثم اضغط إضافة وفرز..."></textarea>
 
       <div class="btn-row" style="margin-top: 8px;">
         <button type="button" id="applyPastedBtn" class="btn primary">إضافة وفرز في الجدول الموحد</button>
@@ -289,7 +289,7 @@
         <button type="button" id="clearPasteBtn" class="btn">مسح النص</button>
         <button type="button" id="clearTableBtn" class="btn">تفريغ الجدول</button>
       </div>
-      <div class="status-msg" id="importStatus">جاهز لاستقبال أكثر من 8 ملفات PDF دفعة واحدة وفرز الخيول تلقائياً.</div>
+      <div class="status-msg" id="importStatus">جاهز لاستقبال الملفات وإضافة وفرز وحفظ الخيول.</div>
     </div>
 
     <div class="card">
@@ -299,7 +299,8 @@
             <tr>
               <th data-key="partant">N°</th>
               <th data-key="cheval">CHEVAL</th>
-              <th data-key="arrivee">ARR</th>
+              <th data-key="date_dist">Date/Dist</th>
+              <th data-key="arr_part">Arr/Part</th>
               <th data-key="sec_200_arr">200-ARR</th>
               <th data-key="derniers_600m">Der600m</th>
               <th data-key="vitesse_max">VMax</th>
@@ -313,7 +314,7 @@
         </table>
       </div>
       <div class="note">
-        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. يتم الفرز تلقائياً حسب <strong>ARR</strong> عند إضافة الملفات.
+        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين.
       </div>
     </div>
   </div>
@@ -323,42 +324,7 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const UNIFIED_HORSES_KEY = "galop_unified_horses_v4";
-
-    function loadUnifiedHorses() {
-      try {
-        const saved = localStorage.getItem(UNIFIED_HORSES_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (e) {}
-      return [];
-    }
-
-    function saveUnifiedHorses() {
-      try {
-        localStorage.setItem(UNIFIED_HORSES_KEY, JSON.stringify(unifiedHorses));
-      } catch (e) {}
-    }
-
-    let unifiedHorses = loadUnifiedHorses();
-    let searchQuery = "";
-    let sortKey = null;
-    let sortAsc = true;
-    const unlockedHorses = new Set();
-
-    const countMetaEl = document.getElementById("horsesCountMeta");
-    const bodyEl = document.getElementById("runnersBody");
-    const searchEl = document.getElementById("searchInput");
-    const fileUploadInput = document.getElementById("fileUploadInput");
-    const pasteDataArea = document.getElementById("pasteDataArea");
-    const applyPastedBtn = document.getElementById("applyPastedBtn");
-    const saveTableBtn = document.getElementById("saveTableBtn");
-    const clearPasteBtn = document.getElementById("clearPasteBtn");
-    const clearTableBtn = document.getElementById("clearTableBtn");
-    const importStatusEl = document.getElementById("importStatus");
-
+    const UNIFIED_HORSES_KEY = "galop_unified_horses_v6";
     const NOISE_KEYWORDS = [
       "statistiques tracking",
       "tronçons de 200m",
@@ -374,6 +340,29 @@
       "derniers 600m",
       "parcouru vs"
     ];
+
+    const MONTHS_FR = {
+      janvier: "01", février: "02", fevrier: "02", mars: "03", avril: "04",
+      mai: "05", juin: "06", juillet: "07", août: "08", aout: "08",
+      septembre: "09", octobre: "10", novembre: "11", décembre: "12", decembre: "12"
+    };
+
+    const countMetaEl = document.getElementById("horsesCountMeta");
+    const bodyEl = document.getElementById("runnersBody");
+    const searchEl = document.getElementById("searchInput");
+    const fileUploadInput = document.getElementById("fileUploadInput");
+    const pasteDataArea = document.getElementById("pasteDataArea");
+    const applyPastedBtn = document.getElementById("applyPastedBtn");
+    const saveTableBtn = document.getElementById("saveTableBtn");
+    const clearPasteBtn = document.getElementById("clearPasteBtn");
+    const clearTableBtn = document.getElementById("clearTableBtn");
+    const importStatusEl = document.getElementById("importStatus");
+
+    let searchQuery = "";
+    let sortKey = null;
+    let sortAsc = true;
+    let actionSeq = 0;
+    const unlockedHorses = new Set();
 
     function setStatus(msg, isWarn = false) {
       importStatusEl.textContent = msg;
@@ -396,6 +385,39 @@
       return clean;
     }
 
+    function formatShortDate(rawText) {
+      const numericMatch = rawText.match(/\b(\d{2}[/-]\d{2}[/-]\d{4}|\d{4}[/-]\d{2}[/-]\d{2})\b/);
+      if (numericMatch) return numericMatch[1];
+
+      const frMatch = rawText.match(/\b(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(20\d{2})\b/i);
+      if (frMatch) {
+        const day = String(frMatch[1]).padStart(2, "0");
+        const month = MONTHS_FR[frMatch[2].toLowerCase()] || "-";
+        const year = frMatch[3];
+        if (month !== "-") return `${day}/${month}/${year}`;
+      }
+      return "-";
+    }
+
+    function formatDateAndDistance(rawText) {
+      const distMatch = rawText.match(/\b(\d{3,4})\s*m\b/i);
+      const distPart = distMatch ? `${distMatch[1]}m` : "-";
+      const datePart = formatShortDate(rawText);
+
+      if (datePart === "-" && distPart === "-") return "-";
+      if (datePart !== "-" && distPart !== "-") return `${datePart} ${distPart}`;
+      return datePart !== "-" ? datePart : distPart;
+    }
+
+    function formatArrAndPartants(arrVal, partantsCount) {
+      const arrClean = arrVal && String(arrVal).trim() !== "-" ? String(arrVal).trim() : "-";
+      const partClean = partantsCount && Number(partantsCount) > 0 ? String(partantsCount) : "-";
+
+      if (arrClean === "-" && partClean === "-") return "-";
+      if (arrClean !== "-" && partClean !== "-") return `${arrClean}/${partClean}`;
+      return arrClean !== "-" ? arrClean : partClean;
+    }
+
     function sortHorsesDefault(list) {
       return [...(list || [])]
         .filter(r => formatShortHorseName(r.cheval) !== "-")
@@ -409,12 +431,35 @@
         });
     }
 
-    function upsertHorseIntoUnifiedTable(runner, raceLabel, silentSave = false) {
+    function loadUnifiedHorses() {
+      try {
+        const saved = localStorage.getItem(UNIFIED_HORSES_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return sortHorsesDefault(parsed);
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    let unifiedHorses = loadUnifiedHorses();
+
+    function saveUnifiedHorses() {
+      unifiedHorses = sortHorsesDefault(unifiedHorses);
+      try {
+        localStorage.setItem(UNIFIED_HORSES_KEY, JSON.stringify(unifiedHorses));
+      } catch (e) {}
+    }
+
+    function upsertHorseIntoUnifiedTable(runner, raceLabel) {
       const shortName = formatShortHorseName(runner.cheval);
       if (!shortName || shortName === "-") return false;
 
       const arrVal = runner.arrivee && runner.arrivee !== "-" ? String(runner.arrivee).trim() : "-";
-      const summaryLine = `${raceLabel} | ARR:${arrVal} | 600m:${runner.derniers_600m || "-"} | VMax:${runner.vitesse_max || "-"} | Tps:${runner.temps_officiel || "-"} | J:${runner.jockey || "-"}`;
+      const dateDistVal = runner.date_dist && runner.date_dist !== "-" ? String(runner.date_dist).trim() : "-";
+      const arrPartVal = runner.arr_part && runner.arr_part !== "-" ? String(runner.arr_part).trim() : arrVal;
+
+      const summaryLine = `${raceLabel} | ${dateDistVal} | ${arrPartVal} | 600m:${runner.derniers_600m || "-"} | VMax:${runner.vitesse_max || "-"} | Tps:${runner.temps_officiel || "-"} | J:${runner.jockey || "-"}`;
 
       const existingIdx = unifiedHorses.findIndex(
         h => formatShortHorseName(h.cheval).toLowerCase() === shortName.toLowerCase()
@@ -430,6 +475,8 @@
         unifiedHorses[existingIdx] = {
           partant: runner.partant || prev.partant || "-",
           cheval: shortName,
+          date_dist: dateDistVal !== "-" ? dateDistVal : (prev.date_dist || "-"),
+          arr_part: arrPartVal !== "-" ? arrPartVal : (prev.arr_part || "-"),
           arrivee: arrVal,
           sec_200_arr: runner.sec_200_arr || "-",
           derniers_600m: runner.derniers_600m || "-",
@@ -442,6 +489,8 @@
         unifiedHorses.push({
           partant: runner.partant || "-",
           cheval: shortName,
+          date_dist: dateDistVal,
+          arr_part: arrPartVal,
           arrivee: arrVal,
           sec_200_arr: runner.sec_200_arr || "-",
           derniers_600m: runner.derniers_600m || "-",
@@ -451,8 +500,6 @@
           history: [summaryLine]
         });
       }
-
-      if (!silentSave) saveUnifiedHorses();
       return true;
     }
 
@@ -501,7 +548,7 @@
       countMetaEl.textContent = `${unifiedHorses.length} حصان في الجدول الموحد`;
 
       if (!unifiedHorses.length) {
-        bodyEl.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:18px;">الجدول الموحد فارغ حالياً. اختر أكثر من 8 ملفات PDF أو أكثر لإضافة وفرز الخيول.</td></tr>`;
+        bodyEl.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:18px;">الجدول الموحد فارغ حالياً.</td></tr>`;
         return;
       }
 
@@ -512,7 +559,9 @@
         return (
           hName.includes(q) ||
           String(r.jockey || "").toLowerCase().includes(q) ||
-          String(r.partant || "").toLowerCase().includes(q)
+          String(r.partant || "").toLowerCase().includes(q) ||
+          String(r.date_dist || "").toLowerCase().includes(q) ||
+          String(r.arr_part || "").toLowerCase().includes(q)
         );
       });
 
@@ -539,7 +588,8 @@
         tr.innerHTML = `
           <td>${r.partant || "-"}</td>
           <td class="horse-name-only">${horseName}</td>
-          <td class="${arrClass}">${r.arrivee || "-"}</td>
+          <td>${r.date_dist || "-"}</td>
+          <td class="${arrClass}">${r.arr_part || r.arrivee || "-"}</td>
           <td>${r.sec_200_arr || "-"}</td>
           <td>${r.derniers_600m || "-"}</td>
           <td>${r.vitesse_max || "-"}</td>
@@ -559,16 +609,10 @@
       const joined = lines.join(" ");
 
       const codeMatch = joined.match(/\b(C\d{1,2})\b/i);
-      const distMatch = joined.match(/\b(\d{3,4})\s*m\b/i);
-      const dateMatch = joined.match(/\b([a-z]+ \d{1,2} [a-z]+ 20\d{2})\b/i);
+      const dateDist = formatDateAndDistance(joined);
+      const raceLabel = [codeMatch ? codeMatch[1].toUpperCase() : "", dateDist !== "-" ? dateDist : ""].filter(Boolean).join(" ") || "PDF";
 
-      const raceLabel = [
-        dateMatch ? dateMatch[1] : "",
-        codeMatch ? codeMatch[1].toUpperCase() : "",
-        distMatch ? `${distMatch[1]}m` : ""
-      ].filter(Boolean).join(" | ") || "PDF";
-
-      const runners = [];
+      const rawRunners = [];
 
       for (const line of lines) {
         if (isNoiseRow(line)) continue;
@@ -594,7 +638,7 @@
         const sec200_arr = secTimes.length >= 2 ? secTimes[secTimes.length - 2] : "-";
         const der600m = secTimes.length >= 1 ? secTimes[secTimes.length - 1] : "-";
 
-        runners.push({
+        rawRunners.push({
           partant,
           cheval,
           jockey,
@@ -606,13 +650,23 @@
         });
       }
 
+      const partantsMatch = joined.match(/\bPartants?\s*[:\-]?\s*(\d{1,2})\b/i);
+      const activeRunnersCount = rawRunners.filter(r => String(r.arrivee).toUpperCase() !== "NP").length;
+      const partantsTotal = partantsMatch ? Number(partantsMatch[1]) : (activeRunnersCount > 0 ? activeRunnersCount : rawRunners.length);
+
+      const runners = rawRunners.map(r => ({
+        ...r,
+        date_dist: dateDist,
+        arr_part: formatArrAndPartants(r.arrivee, partantsTotal)
+      }));
+
       return { raceLabel, runners };
     }
 
     function ingestIntoUnifiedTable(rawText, statusPrefix = "") {
       const trimmed = (rawText || "").trim();
       if (!trimmed) {
-        setStatus("الملف أو النص فارغ ولا يحتوي على بيانات.", true);
+        setStatus("لا يوجد نص في الخانة لإضافته وفرزه.", true);
         return 0;
       }
 
@@ -621,14 +675,22 @@
         const list = Array.isArray(parsed)
           ? parsed
           : (parsed && Array.isArray(parsed.races)
-              ? parsed.races.flatMap(r => (r.runners || []).map(x => ({ ...x, _label: `${r.code || ""} ${r.distance_m ? r.distance_m + "m" : ""}`.trim() })))
+              ? parsed.races.flatMap(r => {
+                  const total = (r.runners || []).length;
+                  const dd = formatDateAndDistance(`${r.date || ""} ${r.distance_m ? r.distance_m + "m" : ""}`);
+                  return (r.runners || []).map(x => ({
+                    ...x,
+                    date_dist: x.date_dist || dd,
+                    arr_part: x.arr_part || formatArrAndPartants(x.arrivee, total),
+                    _label: `${r.code || ""} ${dd !== "-" ? dd : ""}`.trim()
+                  }));
+                })
               : []);
         if (list.length > 0) {
           let count = 0;
           list.forEach(item => {
-            if (upsertHorseIntoUnifiedTable(item, item._label || "JSON", true)) count += 1;
+            if (upsertHorseIntoUnifiedTable(item, item._label || "JSON")) count += 1;
           });
-          unifiedHorses = sortHorsesDefault(unifiedHorses);
           saveUnifiedHorses();
           renderUnifiedTable();
           setStatus(`${statusPrefix}تمت إضافة وفرز ${count} حصان في الجدول الموحد.`);
@@ -640,22 +702,21 @@
       if (runners.length > 0) {
         let count = 0;
         runners.forEach(r => {
-          if (upsertHorseIntoUnifiedTable(r, raceLabel, true)) count += 1;
+          if (upsertHorseIntoUnifiedTable(r, raceLabel)) count += 1;
         });
-        unifiedHorses = sortHorsesDefault(unifiedHorses);
         saveUnifiedHorses();
         renderUnifiedTable();
         setStatus(`${statusPrefix}تمت إضافة وفرز ${count} حصان (${raceLabel}) في الجدول الموحد.`);
         return count;
       }
 
-      setStatus(`${statusPrefix}لم يتم العثور على أسطر خيول صالحة في النص المدخل.`, true);
+      setStatus(`${statusPrefix}لم يتم العثور على أسطر خيول صالحة في النص.`, true);
       return 0;
     }
 
     async function extractFirstPageTextFromPdfFile(file) {
       if (!window.pdfjsLib) {
-        throw new Error("مكتبة PDF.js غير محملة — تأكد من الاتصال بالإنترنت.");
+        throw new Error("مكتبة PDF.js غير محملة.");
       }
       const buffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
@@ -720,10 +781,10 @@
     });
 
     saveTableBtn.addEventListener("click", () => {
-      unifiedHorses = sortHorsesDefault(unifiedHorses);
+      actionSeq += 1;
       saveUnifiedHorses();
       renderUnifiedTable();
-      setStatus(`تم حفظ وفرز الجدول الموحد (${unifiedHorses.length} حصان) بنجاح.`);
+      setStatus(`تم حفظ الجدول الموحد (#${actionSeq}) — الإجمالي: ${unifiedHorses.length} حصان.`);
     });
 
     clearPasteBtn.addEventListener("click", () => {
@@ -775,7 +836,6 @@
       }
 
       pasteDataArea.value = combinedPreviews.join("\n\n");
-      unifiedHorses = sortHorsesDefault(unifiedHorses);
       saveUnifiedHorses();
       renderUnifiedTable();
       setStatus(`اكتملت قراءة وفرز ${processedFiles} من أصل ${files.length} ملف (إجمالي الخيول في الجدول: ${unifiedHorses.length}).`);
