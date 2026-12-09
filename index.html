@@ -86,7 +86,7 @@
     }
 
     .textarea {
-      min-height: 110px;
+      min-height: 115px;
       font-family: monospace;
       font-size: 12px;
       resize: vertical;
@@ -167,7 +167,7 @@
       text-align: left;
     }
 
-    /* الجدول الموحد الثابت وعناوينه */
+    /* الجدول الموحد الثابت وعناوينه العامة والفرعية */
     .unified-table-wrap {
       overflow-x: auto;
       border-radius: 10px;
@@ -175,7 +175,7 @@
       background: #090f1d;
     }
 
-    table.unified-fixed-table {
+    table.unified-main-table {
       width: 100%;
       border-collapse: collapse;
       direction: ltr;
@@ -184,19 +184,62 @@
       font-size: 12px;
     }
 
-    table.unified-fixed-table th,
-    table.unified-fixed-table td {
+    table.unified-main-table > thead > tr > th {
+      background: var(--panel-2);
+      color: var(--accent);
       padding: 8px 9px;
       border-bottom: 1px solid var(--border);
       border-right: 1px solid #1e293b;
       white-space: nowrap;
-    }
-
-    table.unified-fixed-table th {
-      background: var(--panel-2);
-      color: var(--accent);
       cursor: pointer;
       user-select: none;
+    }
+
+    table.unified-main-table > tbody > tr.horse-main-row > td {
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #1e293b;
+      white-space: nowrap;
+      background: #0d1527;
+    }
+
+    table.unified-main-table > tbody > tr.horse-sub-row > td {
+      padding: 8px 10px;
+      background: #090f1c;
+      border-bottom: 2px solid #22314a;
+    }
+
+    .sub-race-box {
+      border: 1px solid #24344d;
+      border-radius: 8px;
+      overflow-x: auto;
+      background: var(--panel-2);
+    }
+
+    table.sub-race-table {
+      width: 100%;
+      border-collapse: collapse;
+      direction: ltr;
+      text-align: left;
+      font-family: monospace;
+      font-size: 11.5px;
+    }
+
+    table.sub-race-table th {
+      background: #142038;
+      color: var(--ok);
+      padding: 6px 8px;
+      border-bottom: 1px solid #283852;
+      border-right: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+
+    table.sub-race-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #1b283d;
+      border-right: 1px solid #1e293b;
+      white-space: nowrap;
+      color: #e2e8f0;
     }
 
     .status-msg { margin-top: 8px; font-size: 12px; color: var(--ok); }
@@ -249,11 +292,11 @@
     <!-- قسم الإضافة والتحديث القابل للزيادة دون مسح -->
     <div class="card">
       <div class="top-bar">
-        <h1>إضافة وتحديث سجلات الجدول الموحد</h1>
+        <h1>إضافة وتحديث سجلات الجدول الموحد (تركيز توقيتات السرعة)</h1>
         <span class="meta" id="archiveCount">0 حصان في الجدول الموحد</span>
       </div>
       <input type="text" id="searchInput" class="input" placeholder="بحث باسم الحصان أو الفارس أو المضمار..." style="margin-bottom:8px;" />
-      <textarea id="archiveArea" class="textarea" placeholder="الصق بيانات الخيول هنا للإضافة أو التحديث في الجدول الموحد (البيانات غير المتوفرة تبقى - بدون تخمين)..."></textarea>
+      <textarea id="archiveArea" class="textarea" placeholder="الصق بيانات الخيول أو توقيتات السرعة هنا (مثال: 1 DALIVANA 200M: 11&quot;42 600M: 34&quot;18 VMAX: 62.4)..."></textarea>
       <div class="btn-row">
         <button type="button" id="addArchiveBtn" class="btn primary">إضافة إلى الجدول الموحد</button>
         <button type="button" id="saveArchiveBtn" class="btn save">حفظ</button>
@@ -262,35 +305,28 @@
       <div class="status-msg" id="statusMsg">جاهز.</div>
     </div>
 
-    <!-- الجدول الموحد الثابت وعناوينه الدائمة مع الأسهم -->
+    <!-- الجدول الموحد الثابت: العنوان الرئيسي العام + سجل السباقات الفرعي تحت كل حصان -->
     <div class="card" id="unifiedFixedTableSection">
       <div class="top-bar">
         <h2>الجدول الموحد الثابت للخيول</h2>
-        <span class="meta" id="unifiedRowsMeta">0 سطر</span>
+        <span class="meta" id="unifiedRowsMeta">0 حصان</span>
       </div>
 
       <div class="unified-table-wrap">
-        <table class="unified-fixed-table" id="unifiedFixedTable">
+        <table class="unified-main-table" id="unifiedMainTable">
           <thead>
             <tr>
               <th data-col="n">N ▲▼</th>
               <th data-col="cheval">CHEVAL ▲▼</th>
               <th data-col="bap">BAP% ▲▼</th>
-              <th data-col="s600_last_moy">600M-DERNIER COURSE/ MEY.600M ▲▼</th>
+              <th data-col="s600_der_cours_dist">600M-DER COURS-DIST ▲▼</th>
+              <th data-col="mey_600m">MEY.600M ▲▼</th>
               <th data-col="mey_vits">MEY.VITS ▲▼</th>
-              <th data-col="mey_3_pos">MEY 3 POS IN RUN  DR 3 POT ▲▼</th>
-              <th data-col="arr_par">ARR/PAR ▲▼</th>
-              <th data-col="m200">200M ▲▼</th>
-              <th data-col="m600">600M ▲▼</th>
-              <th data-col="dat">DAT ▲▼</th>
-              <th data-col="dist">DIST ▲▼</th>
-              <th data-col="jokey">JOKEY ▲▼</th>
-              <th data-col="mey_gain">MEY.GAIN. ▲▼</th>
-              <th data-col="jh">J/H. ▲▼</th>
-              <th data-col="hipp">HIPP ▲▼</th>
+              <th data-col="mey_gan">MEY.GAN ▲▼</th>
+              <th data-col="jh_count">عدد المراتJ/H ▲▼</th>
             </tr>
           </thead>
-          <tbody id="unifiedFixedBody"></tbody>
+          <tbody id="unifiedMainBody"></tbody>
         </table>
       </div>
     </div>
@@ -300,24 +336,4 @@
     (function () {
       const HORSES_KEY = "galop_unified_horses_v23";
       const COMPARE_BOX_KEY = "galop_compare_pdf_races_v1";
-      const COMPARE_SORT_KEY = "galop_compare_sort_asc_v1";
-      const ALL_KEYS = [
-        "galop_unified_horses_v23", "galop_unified_horses_v22", "galop_unified_horses_v21",
-        "galop_unified_horses_v20", "galop_unified_horses_v19", "galop_unified_horses_v18",
-        "galop_unified_horses_v17", "galop_unified_horses_v16", "galop_unified_horses_v15",
-        "galop_unified_horses_v14", "galop_unified_horses_v13", "galop_unified_horses_v12",
-        "galop_unified_horses_v11", "galop_unified_horses_v10", "galop_unified_horses_v9",
-        "galop_unified_horses_v8", "galop_unified_horses_v7", "galop_unified_horses_v6",
-        "galop_unified_horses_v5", "galop_unified_horses_v4", "galop_unified_horses_v3",
-        "galop_unified_horses_v2", "galop_unified_horses_v1"
-      ];
-
-      const BLOCKED_NAMES = new Set([
-        "MME", "MLLE", "MR", "ECURIE", "SCEA", "FAMILLE", "HARAS",
-        "EARL", "SAS", "SARL", "GIE", "PARTANTS", "ARRIVEE", "ARRIVÉE",
-        "CHEVAL", "JOCKEY", "NON PARTANT", "DISQUALIFIE", "CORDE", "POIDS",
-        "POULICHES", "POULAINS", "CHEVAUX", "PRIX", "COURSE"
-      ]);
-
-      const statusEl = document.getElementById("statusMsg");
-      const
+      const COMPARE_SORT_KEY
