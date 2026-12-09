@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الجدول الموحد للخيول — سجل مرتب و NOT</title>
+  <title>الجدول الموحد للخيول — سطر واحد لكل سباق</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -36,7 +36,7 @@
     }
 
     .app {
-      max-width: 1360px;
+      max-width: 1380px;
       margin: 0 auto;
     }
 
@@ -159,7 +159,13 @@
       white-space: nowrap;
     }
 
-    td.runs-cell, td.not-cell {
+    td.runs-cell {
+      white-space: normal;
+      min-width: 340px;
+      max-width: 520px;
+    }
+
+    td.not-cell {
       white-space: normal;
       min-width: 240px;
       max-width: 360px;
@@ -185,14 +191,17 @@
 
     .run-entry {
       display: block;
-      padding: 4px 7px;
+      width: 100%;
+      white-space: nowrap;
+      overflow-x: auto;
+      padding: 5px 8px;
       margin-bottom: 4px;
       border-radius: 6px;
       background: #0d1526;
       border: 1px solid #243247;
       font-family: monospace;
       font-size: 11.5px;
-      line-height: 1.35;
+      line-height: 1.3;
     }
 
     .run-entry:last-child { margin-bottom: 0; }
@@ -238,7 +247,7 @@
   <div class="app">
     <div class="card" id="importerCard">
       <div class="top-bar">
-        <h1>الجدول الموحد للخيول — سجل مرتب و NOT</h1>
+        <h1>الجدول الموحد للخيول — سطر واحد لكل سباق</h1>
         <div class="meta" id="horsesCountMeta">0 حصان في الجدول الموحد</div>
       </div>
 
@@ -255,7 +264,7 @@
         <button type="button" id="clearPasteBtn" class="btn">مسح النص</button>
         <button type="button" id="clearTableBtn" class="btn">تفريغ الجدول</button>
       </div>
-      <div class="status-msg" id="importStatus">جاهز لاستقبال الملفات وتنظيم سجل كل حصان من الأحدث إلى الأقدم بدون تكرار.</div>
+      <div class="status-msg" id="importStatus">جاهز لاستقبال الملفات وعرض كل سباق في سطر واحد واضح.</div>
     </div>
 
     <div class="card">
@@ -272,7 +281,7 @@
               <th data-key="vitesse_max">VMax</th>
               <th data-key="temps_officiel">TpsOf</th>
               <th data-key="jockey">Jockey</th>
-              <th>البيانات (الأحدث ← الأقدم)</th>
+              <th>البيانات (سطر واحد لكل سباق)</th>
               <th data-key="not_comment">NOT</th>
               <th>حذف</th>
             </tr>
@@ -281,7 +290,7 @@
         </table>
       </div>
       <div class="note">
-        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. اسم واحد لكل حصان، والبيانات مرتبة من الأحدث إلى الأقدم، و<strong>NOT</strong> يعلّق على تتبع الوصول ومراكز ما قبل النهاية / آخر 600م الصريحة فقط.
+        القيم غير المتوفرة مسجلة بـ <strong>"-"</strong> دون أي تقريب أو تخمين. كل سباق في سطر واحد واضح ومرتب من الأحدث إلى الأقدم.
       </div>
     </div>
   </div>
@@ -292,7 +301,7 @@
         pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
       }
 
-      const UNIFIED_HORSES_KEY = "galop_unified_horses_v8";
+      const UNIFIED_HORSES_KEY = "galop_unified_horses_v9";
       const NOISE_KEYWORDS = [
         "statistiques tracking",
         "tronçons de 200m",
@@ -410,48 +419,40 @@
       }
 
       function extractPreFinishPositions(rawText) {
-        // استخراج أرقام المراكز الصريحة المقترنة بمقاطع التتبع فقط (بدون أي تخمين)
         const paired = [...String(rawText || "").matchAll(/\b00:\d{2}\.\d{2}\s+(\d{1,2})\b/g)];
         return paired.map(function (m) { return m[1]; });
       }
 
+      // صياغة تعليق AI "مجتهد آخر": يقرأ الأرقام المسجلة فقط دون أي تخمين
       function buildNotComment(latestEntry, entriesList) {
         const current = latestEntry || {};
-        const arrRaw = String(current.arrivee || "-").trim().toUpperCase();
         const arrPart = String(current.arr_part || current.arrivee || "-").trim();
         const sec200 = String(current.sec_200_arr || "-").trim();
         const der600 = String(current.derniers_600m || "-").trim();
+        const vmax = String(current.vitesse_max || "-").trim();
         const prePos = Array.isArray(current.pre_positions) ? current.pre_positions : [];
 
-        const notes = [];
-
-        if (/^\d+$/.test(arrRaw)) {
-          notes.push(`وصول: ${arrPart}`);
-        } else if (arrRaw && arrRaw !== "-") {
-          notes.push(`وصول: ${arrPart}`);
-        }
+        const segments = [];
+        segments.push(`المركز: ${arrPart}`);
 
         if (prePos.length > 0) {
-          notes.push(`مراكز التتبع قبل النهاية: ${prePos.join(" → ")}`);
+          segments.push(`تتبع المراكز قبل النهاية: ${prePos.join(" → ")}`);
         } else {
-          notes.push("مراكز التتبع قبل النهاية: -");
+          segments.push("تتبع المراكز قبل النهاية: -");
         }
 
-        if (der600 !== "-") {
-          notes.push(`آخر 600م: ${der600}`);
-        } else {
-          notes.push("آخر 600م: -");
-        }
+        segments.push(`آخر 600م: ${der600}`);
+        segments.push(`200-ARR: ${sec200}`);
 
-        if (sec200 !== "-") {
-          notes.push(`200-ARR: ${sec200}`);
+        if (vmax !== "-") {
+          segments.push(`VMax: ${vmax}`);
         }
 
         if (Array.isArray(entriesList) && entriesList.length > 1) {
-          notes.push(`عدد المشاركات المجمعة: ${entriesList.length}`);
+          segments.push(`سجل السباقات: ${entriesList.length}`);
         }
 
-        return notes.join(" | ");
+        return segments.join(" | ");
       }
 
       function sortEntriesNewestFirst(entries) {
@@ -584,12 +585,13 @@
       function renderEntriesColumn(horseObj) {
         const entries = sortEntriesNewestFirst(horseObj.entries || []);
         if (!entries.length) {
-          return `<span class="run-entry latest">-</span>`;
+          return `<div class="run-entry latest">-</div>`;
         }
 
+        // سطر واحد لكل سباق بدون التفاف أو نزول لسطر ثانٍ
         return entries.map(function (en, idx) {
-          const line = `${en.date_dist || "-"} | Arr:${en.arr_part || "-"} | 200-ARR:${en.sec_200_arr || "-"} | 600m:${en.derniers_600m || "-"} | VMax:${en.vitesse_max || "-"} | Tps:${en.temps_officiel || "-"} | J:${en.jockey || "-"}`;
-          return `<div class="run-entry${idx === 0 ? " latest" : ""}">${line}</div>`;
+          const oneLine = `${en.date_dist || "-"} | Arr:${en.arr_part || "-"} | 200-ARR:${en.sec_200_arr || "-"} | 600m:${en.derniers_600m || "-"} | VMax:${en.vitesse_max || "-"} | Tps:${en.temps_officiel || "-"} | J:${en.jockey || "-"}`;
+          return `<div class="run-entry${idx === 0 ? " latest" : ""}">${oneLine}</div>`;
         }).join("");
       }
 
