@@ -331,7 +331,7 @@
 
   <script>
     (function () {
-      const UNIFIED_HORSES_KEY = "galop_unified_horses_v14";
+      const UNIFIED_HORSES_KEY = "galop_unified_horses_v15";
       const NOISE_KEYWORDS = [
         "statistiques tracking", "tronçons de 200m", "temps de passage",
         "durée du tronçon", "vitesse moyenne", "nombre de foulées",
@@ -360,6 +360,7 @@
       let sortAsc = true;
       let clickCounter = 0;
       let entryCounter = 0;
+      let unifiedHorses = [];
 
       function setStatus(msg, isWarn) {
         if (!importStatusEl) return;
@@ -531,4 +532,286 @@
         return {
           meyMaxVit: meyMaxVit,
           vmaxCount: vmaxValues.length,
-          mey6
+          mey600Sec: mey600Sec,
+          mey600Formatted: mey600Formatted,
+          fastest600Formatted: fastest600Formatted,
+          sec600Count: sec600Entries.length
+        };
+      }
+
+      function sortEntriesNewestFirst(entries) {
+        return [...(entries || [])].sort(function (a, b) {
+          const tsA = Number(a.date_ts || 0);
+          const tsB = Number(b.date_ts || 0);
+          if (tsA !== tsB) return tsB - tsA;
+          return Number(b.seq || 0) - Number(a.seq || 0);
+        });
+      }
+
+      function computeJhStats(horseName, latestEntry, entriesList) {
+        const ordered = sortEntriesNewestFirst(entriesList || []);
+        const currentJockey = cleanJockeyName(latestEntry && latestEntry.jockey);
+
+        if (!currentJockey || currentJockey === "-") {
+          return { hasPair: false, pairLabel: "-", count: 0, lastArr: "-", summaryText: "-" };
+        }
+
+        const matchingRuns = ordered.filter(function (en) {
+          return cleanJockeyName(en.jockey).toLowerCase() === currentJockey.toLowerCase();
+        });
+
+        const count = matchingRuns.length;
+        const lastMatch = matchingRuns[0] || latestEntry;
+        const lastArr = (lastMatch && (lastMatch.arr_part || lastMatch.arrivee)) ? String(lastMatch.arr_part || lastMatch.arrivee).trim() : "-";
+        const shortHorse = formatShortHorseName(horseName);
+
+        return {
+          hasPair: count > 0,
+          pairLabel: `${currentJockey} / ${shortHorse}`,
+          count: count,
+          lastArr: lastArr,
+          summaryText: `${currentJockey} / ${shortHorse} | ×${count} | آخر:${lastArr}`
+        };
+      }
+
+      function renderPsPrCell(horseObj) {
+        const entries = sortEntriesNewestFirst(horseObj.entries || []);
+        if (!entries.length) return `<div class="pspr-box"><div>-</div></div>`;
+        const latest = entries[0];
+        const latestPsPr = latest.arr_part || latest.arrivee || "-";
+        const remainingPsPr = entries.slice(1).map(function (e) { return e.arr_part || e.arrivee || "-"; });
+        const restHtml = remainingPsPr.length > 0
+          ? `<div class="pspr-rest">الباقية: ${remainingPsPr.join(" • ")}</div>`
+          : `<div class="pspr-rest">الباقية: -</div>`;
+        return `<div class="pspr-box"><div>${latestPsPr}</div>${restHtml}</div>`;
+      }
+
+      function renderJhCell(horseObj, jhStats) {
+        if (!jhStats || !jhStats.hasPair) {
+          return `<div class="jh-box"><div>-</div><div class="jh-sub">المرات: - | آخر مركز: -</div></div>`;
+        }
+        return `<div class="jh-box"><div>${jhStats.pairLabel}</div><div class="jh-sub">المرات: ${jhStats.count} | آخر مركز: ${jhStats.lastArr}</div></div>`;
+      }
+
+      function renderSpeed600mCell(horseObj) {
+        const entries = sortEntriesNewestFirst(horseObj.entries || []);
+        if (!entries.length) return `<div class="speed-pill speed-rank-other"><span>-</span><span>-</span></div>`;
+
+        const validTimes = entries
+          .map(function (e) { return { sec: parse600mSeconds(e.derniers_600m), raw: e.derniers_600m || "-" }; })
+          .filter(function (x) { return x.sec !== null; })
+          .sort(function (a, b) { return a.sec - b.sec; });
+
+        const uniqueSortedSecs = [];
+        validTimes.forEach(function (item) {
+          if (!uniqueSortedSecs.some(function (u) { return Math.abs(u - item.sec) < 0.0001; })) {
+            uniqueSortedSecs.push(item.sec);
+          }
+        });
+
+        const pills = entries.map(function (en) {
+          const raw600 = en.derniers_600m && en.derniers_600m !== "-" ? String(en.derniers_600m).trim() : "-";
+          const sec = parse600mSeconds(raw600);
+          let rankClass = "speed-rank-other";
+          let rankTag = "";
+          if (sec !== null) {
+            const idx = uniqueSortedSecs.findIndex(function (u) { return Math.abs(u - sec) < 0.0001; });
+            if (idx === 0) { rankClass = "speed-rank-1"; rankTag = "أسرع"; }
+            else if (idx === 1) { rankClass = "speed-rank-2"; rankTag = "2"; }
+            else if (idx === 2) { rankClass = "speed-rank-3"; rankTag = "3"; }
+            else if (idx === 3) { rankClass = "speed-rank-4"; rankTag = "4"; }
+            else { rankTag = String(idx + 1); }
+          }
+          const dateLabel = en.date_dist && en.date_dist !== "-" ? en.date_dist : "-";
+          return `<div class="speed-pill ${rankClass}"><span>${raw600}${rankTag ? ` (${rankTag})` : ""}</span><span>${dateLabel}</span></div>`;
+        });
+
+        return `<div class="speed-badges">${pills.join("")}</div>`;
+      }
+
+      function buildNotComment(latestEntry, entriesList, stats, jhStats) {
+        const current = latestEntry || {};
+        const arrPart = String(current.arr_part || current.arrivee || "-").trim();
+        const der600 = String(current.derniers_600m || "-").trim();
+        const prePos = Array.isArray(current.pre_positions) ? current.pre_positions : [];
+        const st = stats || computeHorseAverages(entriesList);
+
+        const segments = [`الوصول: ${arrPart}`];
+        segments.push(prePos.length > 0 ? `مراكز قبل النهاية: ${prePos.join(" → ")}` : "مراكز قبل النهاية: -");
+        segments.push(`أسرع 600m: ${st.fastest600Formatted}`);
+        segments.push(`آخر 600m: ${der600}`);
+        segments.push(jhStats && jhStats.hasPair ? `J/H: ×${jhStats.count} (${jhStats.lastArr})` : "J/H: -");
+        return segments.join(" | ");
+      }
+
+      function sortHorsesDefault(list) {
+        return [...(list || [])]
+          .filter(function (r) { return formatShortHorseName(r.cheval) !== "-"; })
+          .sort(function (a, b) {
+            const aArr = String(a.arrivee || "-").trim().toUpperCase();
+            const bArr = String(b.arrivee || "-").trim().toUpperCase();
+            const aNum = /^\d+$/.test(aArr) && Number(aArr) > 0 ? Number(aArr) : 9999;
+            const bNum = /^\d+$/.test(bArr) && Number(bArr) > 0 ? Number(bArr) : 9999;
+            if (aNum !== bNum) return aNum - bNum;
+            return Number(a.partant || 999) - Number(b.partant || 999);
+          });
+      }
+
+      function loadUnifiedHorses() {
+        try {
+          const saved = localStorage.getItem(UNIFIED_HORSES_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) return sortHorsesDefault(parsed);
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function saveUnifiedHorses() {
+        unifiedHorses = sortHorsesDefault(unifiedHorses);
+        try {
+          localStorage.setItem(UNIFIED_HORSES_KEY, JSON.stringify(unifiedHorses));
+        } catch (e) {}
+      }
+
+      function upsertHorseIntoUnifiedTable(runner) {
+        const shortName = formatShortHorseName(runner.cheval);
+        if (!shortName || shortName === "-") return false;
+
+        entryCounter += 1;
+        const arrVal = runner.arrivee && runner.arrivee !== "-" ? String(runner.arrivee).trim() : "-";
+        const dateDistVal = runner.date_dist && runner.date_dist !== "-" ? String(runner.date_dist).trim() : "-";
+        const arrPartVal = runner.arr_part && runner.arr_part !== "-" ? String(runner.arr_part).trim() : arrVal;
+        const dateTs = Number(runner.date_ts) || parseDateToTimestamp(dateDistVal);
+        const prePositions = Array.isArray(runner.pre_positions) ? runner.pre_positions : [];
+        const jockeyClean = cleanJockeyName(runner.jockey);
+
+        const newEntry = {
+          seq: entryCounter,
+          date_ts: dateTs,
+          partant: runner.partant || "-",
+          date_dist: dateDistVal,
+          arr_part: arrPartVal,
+          arrivee: arrVal,
+          derniers_600m: runner.derniers_600m || "-",
+          vitesse_max: runner.vitesse_max || "-",
+          jockey: jockeyClean,
+          pre_positions: prePositions
+        };
+
+        const existingIdx = unifiedHorses.findIndex(function (h) {
+          return formatShortHorseName(h.cheval).toLowerCase() === shortName.toLowerCase();
+        });
+
+        let entries = existingIdx !== -1 && Array.isArray(unifiedHorses[existingIdx].entries)
+          ? [...unifiedHorses[existingIdx].entries]
+          : [];
+
+        const dupIdx = entries.findIndex(function (e) {
+          return e.date_dist === newEntry.date_dist &&
+            e.arr_part === newEntry.arr_part &&
+            e.derniers_600m === newEntry.derniers_600m &&
+            e.vitesse_max === newEntry.vitesse_max &&
+            e.jockey === newEntry.jockey;
+        });
+
+        if (dupIdx !== -1) entries[dupIdx] = Object.assign({}, entries[dupIdx], newEntry);
+        else entries.push(newEntry);
+
+        entries = sortEntriesNewestFirst(entries);
+        const latest = entries[0] || newEntry;
+        const stats = computeHorseAverages(entries);
+        const jhStats = computeJhStats(shortName, latest, entries);
+
+        const horseRecord = {
+          partant: latest.partant || "-",
+          cheval: shortName,
+          date_dist: latest.date_dist || "-",
+          arr_part: latest.arr_part || "-",
+          arrivee: latest.arrivee || "-",
+          derniers_600m: latest.derniers_600m || "-",
+          vitesse_max: latest.vitesse_max || "-",
+          mey_max_vit: stats.meyMaxVit,
+          mey_600m: stats.mey600Formatted,
+          mey_600_sec: stats.mey600Sec,
+          fastest_600m: stats.fastest600Formatted,
+          jockey: latest.jockey || "-",
+          jh_summary: jhStats.summaryText,
+          entries: entries,
+          not_comment: buildNotComment(latest, entries, stats, jhStats)
+        };
+
+        if (existingIdx !== -1) unifiedHorses[existingIdx] = horseRecord;
+        else unifiedHorses.push(horseRecord);
+        return true;
+      }
+
+      function removeHorseFromUnified(horseName) {
+        unifiedHorses = unifiedHorses.filter(function (h) {
+          return formatShortHorseName(h.cheval).toLowerCase() !== String(horseName || "").toLowerCase();
+        });
+        saveUnifiedHorses();
+        renderUnifiedTable();
+        setStatus(`تمت إزالة ${horseName} من الجدول الموحد.`);
+      }
+
+      function renderEntriesColumn(horseObj) {
+        const entries = sortEntriesNewestFirst(horseObj.entries || []);
+        if (!entries.length) return `<div class="run-entry latest">-</div>`;
+        return entries.map(function (en, idx) {
+          const oneLine = `${en.date_dist || "-"} | PS/PR:${en.arr_part || "-"} | 600m:${en.derniers_600m || "-"} | J:${en.jockey || "-"}`;
+          return `<div class="run-entry${idx === 0 ? " latest" : ""}">${oneLine}</div>`;
+        }).join("");
+      }
+
+      function parseComparable(val) {
+        if (val === null || val === undefined || val === "-") return null;
+        if (typeof val === "number") return Number.isNaN(val) ? null : val;
+        const num = parseFloat(String(val).replace(",", ".").replace(/[^0-9.-]/g, ""));
+        return Number.isNaN(num) ? String(val).toLowerCase() : num;
+      }
+
+      function renderUnifiedTable() {
+        if (!countMetaEl || !bodyEl) return;
+        unifiedHorses = sortHorsesDefault(unifiedHorses);
+        countMetaEl.textContent = `${unifiedHorses.length} حصان في الجدول الموحد`;
+
+        if (!unifiedHorses.length) {
+          bodyEl.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:18px;">الجدول الموحد فارغ حالياً.</td></tr>`;
+          return;
+        }
+
+        const enriched = unifiedHorses.map(function (r) {
+          const orderedEntries = sortEntriesNewestFirst(r.entries || []);
+          const stats = computeHorseAverages(orderedEntries);
+          const shortHorse = formatShortHorseName(r.cheval);
+          const jhStats = computeJhStats(shortHorse, orderedEntries[0] || r, orderedEntries);
+          return Object.assign({}, r, {
+            entries: orderedEntries,
+            _stats: stats,
+            _jhStats: jhStats,
+            mey_600_sec: stats.mey600Sec,
+            jh_summary: jhStats.summaryText
+          });
+        });
+
+        const sortedMeySecs = [];
+        enriched
+          .map(function (x) { return x._stats.mey600Sec; })
+          .filter(function (s) { return s !== null; })
+          .sort(function (a, b) { return a - b; })
+          .forEach(function (s) {
+            if (!sortedMeySecs.some(function (u) { return Math.abs(u - s) < 0.0001; })) {
+              sortedMeySecs.push(s);
+            }
+          });
+
+        const q = searchQuery.trim().toLowerCase();
+        let list = enriched.filter(function (r) {
+          if (!q) return true;
+          const hName = formatShortHorseName(r.cheval).toLowerCase();
+          return (
+            hName.includes(q) ||
+            String(r.jockey || "").toLowerCase().includes(q) ||
+            String(r.partant
