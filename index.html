@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الجدول الموحد للخيول — mey max vit / mey 600M</title>
+  <title>الجدول الموحد للخيول — PS/PR و Jockey و J/H</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -36,7 +36,7 @@
     }
 
     .app {
-      max-width: 1380px;
+      max-width: 1420px;
       margin: 0 auto;
     }
 
@@ -166,12 +166,24 @@
 
     td.mey-cell {
       white-space: normal;
-      min-width: 195px;
+      min-width: 185px;
+    }
+
+    td.pspr-cell {
+      white-space: normal;
+      min-width: 180px;
+      max-width: 280px;
     }
 
     td.speed-cell {
       white-space: normal;
       min-width: 210px;
+    }
+
+    td.jh-cell {
+      white-space: normal;
+      min-width: 210px;
+      max-width: 320px;
     }
 
     td.runs-cell {
@@ -221,6 +233,38 @@
       font-size: 10.5px;
       font-weight: 600;
       opacity: 0.92;
+    }
+
+    .pspr-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-family: monospace;
+      font-size: 11.5px;
+    }
+
+    .pspr-rest {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+
+    .jh-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: #0d1526;
+      border: 1px solid #243247;
+      font-family: monospace;
+      font-size: 11.5px;
+    }
+
+    .jh-sub {
+      font-size: 10.5px;
+      color: #cbd5e1;
     }
 
     .speed-badges {
@@ -331,13 +375,13 @@
   <div class="app">
     <div class="card" id="importerCard">
       <div class="top-bar">
-        <h1>الجدول الموحد للخيول — mey max vit / mey 600M</h1>
+        <h1>الجدول الموحد للخيول — PS/PR و Jockey و J/H</h1>
         <div class="meta" id="horsesCountMeta">0 حصان في الجدول الموحد</div>
       </div>
 
       <div class="controls-grid">
         <input type="file" id="fileUploadInput" class="input" accept=".pdf,.txt,.json,.csv,.tsv,application/pdf,text/*" multiple />
-        <input type="text" id="searchInput" class="input" placeholder="بحث باسم الحصان أو الجوكي أو الرقم..." />
+        <input type="text" id="searchInput" class="input" placeholder="بحث باسم الحصان أو الفارس أو الرقم..." />
       </div>
 
       <textarea id="pasteDataArea" class="textarea" placeholder="اختر ملفات PDF (أكثر من 8 ملفات دفعة واحدة — الصفحة الأولى لكل ملف) أو الصق بيانات الخيول..."></textarea>
@@ -348,7 +392,7 @@
         <button type="button" id="clearPasteBtn" class="btn">مسح النص</button>
         <button type="button" id="clearTableBtn" class="btn">تفريغ الجدول</button>
       </div>
-      <div class="status-msg" id="importStatus">جاهز لحساب متوسط السرعة القصوى ومتوسط توقيت 600M وتحديثهما تلقائياً بدون أي تخمين.</div>
+      <div class="status-msg" id="importStatus">جاهز لتحديث PS/PR والسباقات الباقية واسم الفارس و J/H تلقائياً بدون أي تخمين.</div>
     </div>
 
     <div class="card">
@@ -359,7 +403,9 @@
               <th data-key="partant">N°</th>
               <th data-key="cheval">CHEVAL</th>
               <th data-key="mey_600_sec">mey max vit / mey 600M</th>
-              <th data-key="arr_part">Arr/Part</th>
+              <th data-key="arr_part">PS/PR</th>
+              <th data-key="jockey">الفارس</th>
+              <th data-key="jh_summary">J/H / المرات / آخر مركز</th>
               <th data-key="derniers_600m">مؤشرات السرعة 600m</th>
               <th>البيانات (سطر واحد لكل سباق)</th>
               <th data-key="not_comment">NOT</th>
@@ -370,7 +416,7 @@
         </table>
       </div>
       <div class="note">
-        <strong>mey max vit / mey 600M</strong> = مجموع القيم الفعلية المسجلة ÷ عدد السباقات المتوفرة لكل حصان، ويتغير تلقائياً مع كل تحديث دون أي تخمين. الألوان: <strong>أخضر</strong> (الأسرع) ← <strong>أصفر</strong> ← <strong>أزرق</strong>.
+        <strong>PS/PR</strong> يعرض مركز/عدد المشاركين والسباقات الباقية. <strong>J/H</strong> يظهر <strong>"-"</strong> إذا لم يتوفر فارس مقابل للحصان، وإلا يظهر <strong>J/H / عدد المرات / مركز آخر سباق</strong> مع تحديث دائم بدون تخمين.
       </div>
     </div>
   </div>
@@ -381,7 +427,7 @@
         pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
       }
 
-      const UNIFIED_HORSES_KEY = "galop_unified_horses_v11";
+      const UNIFIED_HORSES_KEY = "galop_unified_horses_v12";
       const NOISE_KEYWORDS = [
         "statistiques tracking",
         "tronçons de 200m",
@@ -440,6 +486,12 @@
         clean = clean.replace(/\s+/g, " ").trim();
         if (!clean || isNoiseRow(clean)) return "-";
         return clean;
+      }
+
+      function cleanJockeyName(rawJockey) {
+        const s = String(rawJockey || "").trim();
+        if (!s || s === "-" || s.toUpperCase() === "NON PARTANT" || isNoiseRow(s)) return "-";
+        return s.replace(/\s+/g, " ").trim();
       }
 
       function parseDateToTimestamp(rawText) {
@@ -503,7 +555,6 @@
         return paired.map(function (m) { return m[1]; });
       }
 
-      // تحويل توقيت 600m (مثل 00:34.20) إلى ثوانٍ حقيقية دون أي تخمين
       function parse600mSeconds(val) {
         const s = String(val || "").trim();
         if (!s || s === "-") return null;
@@ -535,7 +586,6 @@
         return Number.isNaN(num) || num <= 0 ? null : num;
       }
 
-      // حساب متوسط السرعة القصوى ومتوسط توقيت 600M وأسرع توقيت من السباقات الفعلية فقط
       function computeHorseAverages(entries) {
         const list = Array.isArray(entries) ? entries : [];
 
@@ -546,9 +596,7 @@
         const meyMaxVit = vmaxValues.length > 0
           ? (vmaxValues.reduce(function (acc, v) { return acc + v; }, 0) / vmaxValues.length).toFixed(2).replace(".", ",")
           : "-";
-        const meyMaxVitNum = vmaxValues.length > 0
-          ? vmaxValues.reduce(function (acc, v) { return acc + v; }, 0) / vmaxValues.length
-          : null;
+        const vmaxCount = vmaxValues.length;
 
         const sec600Entries = list
           .map(function (e) { return { sec: parse600mSeconds(e.derniers_600m), raw: e.derniers_600m || "-" }; })
@@ -569,13 +617,82 @@
 
         return {
           meyMaxVit: meyMaxVit,
-          meyMaxVitNum: meyMaxVitNum,
-          vmaxCount: vmaxValues.length,
+          vmaxCount: vmaxCount,
           mey600Sec: mey600Sec,
           mey600Formatted: mey600Formatted,
           fastest600Formatted: fastest600Formatted,
           sec600Count: sec600Entries.length
         };
+      }
+
+      // حساب J/H / عدد المرات / مركز آخر سباق مع تحديث دائم بدون تخمين
+      function computeJhStats(horseName, latestEntry, entriesList) {
+        const ordered = sortEntriesNewestFirst(entriesList || []);
+        const currentJockey = cleanJockeyName(latestEntry && latestEntry.jockey);
+
+        if (!currentJockey || currentJockey === "-") {
+          return {
+            hasPair: false,
+            pairLabel: "-",
+            count: 0,
+            lastArr: "-",
+            summaryText: "-"
+          };
+        }
+
+        const matchingRuns = ordered.filter(function (en) {
+          return cleanJockeyName(en.jockey).toLowerCase() === currentJockey.toLowerCase();
+        });
+
+        const count = matchingRuns.length;
+        const lastMatch = matchingRuns[0] || latestEntry;
+        const lastArr = (lastMatch && (lastMatch.arr_part || lastMatch.arrivee)) ? String(lastMatch.arr_part || lastMatch.arrivee).trim() : "-";
+        const shortHorse = formatShortHorseName(horseName);
+
+        return {
+          hasPair: count > 0,
+          pairLabel: `${currentJockey} / ${shortHorse}`,
+          count: count,
+          lastArr: lastArr,
+          summaryText: `${currentJockey} / ${shortHorse} | ×${count} | آخر:${lastArr}`
+        };
+      }
+
+      function renderPsPrCell(horseObj) {
+        const entries = sortEntriesNewestFirst(horseObj.entries || []);
+        if (!entries.length) {
+          return `<div class="pspr-box"><div>-</div></div>`;
+        }
+
+        const latest = entries[0];
+        const latestPsPr = latest.arr_part || latest.arrivee || "-";
+        const remainingPsPr = entries.slice(1).map(function (e) {
+          return e.arr_part || e.arrivee || "-";
+        });
+
+        const restHtml = remainingPsPr.length > 0
+          ? `<div class="pspr-rest">الباقية: ${remainingPsPr.join(" • ")}</div>`
+          : `<div class="pspr-rest">الباقية: -</div>`;
+
+        return `
+          <div class="pspr-box">
+            <div>${latestPsPr}</div>
+            ${restHtml}
+          </div>
+        `;
+      }
+
+      function renderJhCell(horseObj, jhStats) {
+        if (!jhStats || !jhStats.hasPair) {
+          return `<div class="jh-box"><div>-</div><div class="jh-sub">المرات: - | آخر مركز: -</div></div>`;
+        }
+
+        return `
+          <div class="jh-box">
+            <div>${jhStats.pairLabel}</div>
+            <div class="jh-sub">المرات: ${jhStats.count} | آخر مركز: ${jhStats.lastArr}</div>
+          </div>
+        `;
       }
 
       function renderSpeed600mCell(horseObj) {
@@ -633,7 +750,7 @@
         return `<div class="speed-badges">${pills.join("")}</div>`;
       }
 
-      function buildNotComment(latestEntry, entriesList, stats) {
+      function buildNotComment(latestEntry, entriesList, stats, jhStats) {
         const current = latestEntry || {};
         const arrPart = String(current.arr_part || current.arrivee || "-").trim();
         const der600 = String(current.derniers_600m || "-").trim();
@@ -652,8 +769,10 @@
         segments.push(`أسرع 600m: ${st.fastest600Formatted}`);
         segments.push(`آخر 600m: ${der600}`);
 
-        if (Array.isArray(entriesList) && entriesList.length > 1) {
-          segments.push(`السباقات: ${entriesList.length}`);
+        if (jhStats && jhStats.hasPair) {
+          segments.push(`J/H: ×${jhStats.count} (${jhStats.lastArr})`);
+        } else {
+          segments.push("J/H: -");
         }
 
         return segments.join(" | ");
@@ -712,6 +831,7 @@
         const arrPartVal = runner.arr_part && runner.arr_part !== "-" ? String(runner.arr_part).trim() : arrVal;
         const dateTs = Number(runner.date_ts) || parseDateToTimestamp(dateDistVal);
         const prePositions = Array.isArray(runner.pre_positions) ? runner.pre_positions : [];
+        const jockeyClean = cleanJockeyName(runner.jockey);
 
         const newEntry = {
           seq: entryCounter,
@@ -722,7 +842,7 @@
           arrivee: arrVal,
           derniers_600m: runner.derniers_600m || "-",
           vitesse_max: runner.vitesse_max || "-",
-          jockey: runner.jockey || "-",
+          jockey: jockeyClean,
           pre_positions: prePositions
         };
 
@@ -739,7 +859,8 @@
           return e.date_dist === newEntry.date_dist &&
             e.arr_part === newEntry.arr_part &&
             e.derniers_600m === newEntry.derniers_600m &&
-            e.vitesse_max === newEntry.vitesse_max;
+            e.vitesse_max === newEntry.vitesse_max &&
+            e.jockey === newEntry.jockey;
         });
 
         if (dupIdx !== -1) {
@@ -751,6 +872,7 @@
         entries = sortEntriesNewestFirst(entries);
         const latest = entries[0] || newEntry;
         const stats = computeHorseAverages(entries);
+        const jhStats = computeJhStats(shortName, latest, entries);
 
         const horseRecord = {
           partant: latest.partant || "-",
@@ -765,8 +887,9 @@
           mey_600_sec: stats.mey600Sec,
           fastest_600m: stats.fastest600Formatted,
           jockey: latest.jockey || "-",
+          jh_summary: jhStats.summaryText,
           entries: entries,
-          not_comment: buildNotComment(latest, entries, stats)
+          not_comment: buildNotComment(latest, entries, stats, jhStats)
         };
 
         if (existingIdx !== -1) {
@@ -794,7 +917,7 @@
         }
 
         return entries.map(function (en, idx) {
-          const oneLine = `${en.date_dist || "-"} | Arr:${en.arr_part || "-"} | 600m:${en.derniers_600m || "-"} | VMax:${en.vitesse_max || "-"} | J:${en.jockey || "-"}`;
+          const oneLine = `${en.date_dist || "-"} | PS/PR:${en.arr_part || "-"} | 600m:${en.derniers_600m || "-"} | J:${en.jockey || "-"}`;
           return `<div class="run-entry${idx === 0 ? " latest" : ""}">${oneLine}</div>`;
         }).join("");
       }
@@ -811,18 +934,22 @@
         countMetaEl.textContent = `${unifiedHorses.length} حصان في الجدول الموحد`;
 
         if (!unifiedHorses.length) {
-          bodyEl.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:18px;">الجدول الموحد فارغ حالياً.</td></tr>`;
+          bodyEl.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:18px;">الجدول الموحد فارغ حالياً.</td></tr>`;
           return;
         }
 
-        // إعادة حساب المتوسطات ديناميكياً عند كل تحديث وتحديد ترتيب الألوان بين الخيول
         const enriched = unifiedHorses.map(function (r) {
           const orderedEntries = sortEntriesNewestFirst(r.entries || []);
           const stats = computeHorseAverages(orderedEntries);
+          const shortHorse = formatShortHorseName(r.cheval);
+          const jhStats = computeJhStats(shortHorse, orderedEntries[0] || r, orderedEntries);
+
           return Object.assign({}, r, {
             entries: orderedEntries,
             _stats: stats,
-            mey_600_sec: stats.mey600Sec
+            _jhStats: jhStats,
+            mey_600_sec: stats.mey600Sec,
+            jh_summary: jhStats.summaryText
           });
         });
 
@@ -849,6 +976,7 @@
             String(r._stats.meyMaxVit || "").toLowerCase().includes(q) ||
             String(r._stats.mey600Formatted || "").toLowerCase().includes(q) ||
             String(r.arr_part || "").toLowerCase().includes(q) ||
+            String(r.jh_summary || "").toLowerCase().includes(q) ||
             String(r.not_comment || "").toLowerCase().includes(q) ||
             entriesStr.includes(q)
           );
@@ -874,7 +1002,8 @@
           const horseName = formatShortHorseName(r.cheval);
           const arrClass = r.arrivee === "1" ? "pos-1" : r.arrivee === "2" ? "pos-2" : r.arrivee === "3" ? "pos-3" : "";
           const st = r._stats;
-          const notText = buildNotComment(r.entries[0] || r, r.entries, st);
+          const jh = r._jhStats;
+          const notText = buildNotComment(r.entries[0] || r, r.entries, st, jh);
 
           let meyColorClass = "speed-rank-other";
           let meyRankBadge = "";
@@ -903,7 +1032,9 @@
                 <div class="mey-sub">أسرع 600m: ${st.fastest600Formatted} (${countTag})</div>
               </div>
             </td>
-            <td class="${arrClass}">${r.arr_part || r.arrivee || "-"}</td>
+            <td class="pspr-cell ${arrClass}">${renderPsPrCell(r)}</td>
+            <td>${r.jockey || "-"}</td>
+            <td class="jh-cell">${renderJhCell(r, jh)}</td>
             <td class="speed-cell">${renderSpeed600mCell(r)}</td>
             <td class="runs-cell">${renderEntriesColumn(r)}</td>
             <td class="not-cell"><span class="not-note-box">${notText}</span></td>
@@ -943,7 +1074,7 @@
           const arrivee = isNP ? "NP" : (arrMatch ? arrMatch[1] : "-");
 
           const jockeyMatch = rest.match(/\b((?:Mme|Mlle)?\s*[A-Z]{1,2}\.\s*[A-Z][A-Z\s'-]{2,22})/);
-          const jockey = isNP ? "NON PARTANT" : (jockeyMatch ? jockeyMatch[1].trim() : "-");
+          const jockey = isNP ? "-" : cleanJockeyName(jockeyMatch ? jockeyMatch[1] : "-");
 
           const vmax = (rest.match(/\b\d{2}[.,]\d{2}\b/) || [])[0] || "-";
           const secTimes = rest.match(/\b00:\d{2}\.\d{2}\b/g) || [];
