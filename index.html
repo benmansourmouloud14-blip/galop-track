@@ -254,12 +254,24 @@
         });
       }
 
+      // تنظيف اسم الحصان ورفض السلاسل الرقمية أو الكسور التالفة
       function cleanHorseNameOnly(rawName) {
         let s = String(rawName || "").replace(/[Þþ]/g, " ").trim();
         s = s.replace(/\s+\d{1,2}\s+\d{1,3}[.,]\d{2}.*$/, "").trim();
         s = s.replace(/\s+\d{2}:\d{2}[.,]\d{2}.*$/, "").trim();
         s = s.replace(/\s+\d+'\d{2}"\d{2}.*$/, "").trim();
-        return s || "-";
+        // إزالة رقم منفرد ملتصق بنهاية الاسم (مثل AEDION 2 أو SOCIANDO 5)
+        s = s.replace(/\s+\d{1,2}$/, "").trim();
+        s = s.replace(/\s+/g, " ").trim();
+
+        // رفض إذا كان فارغاً أو أرقاماً/فواصل/نقاطاً فقط أو أقل من حرفين أبجديين
+        if (!s || s === "-") return "-";
+        if (/^[\d\s.,:'"+\-/%]+$/.test(s)) return "-";
+        const lettersOnly = s.replace(/[^A-Za-zÀ-ÿ]/g, "");
+        if (lettersOnly.length < 2) return "-";
+        if (BLOCKED_NAMES.has(s.toUpperCase())) return "-";
+
+        return s;
       }
 
       function formatVerifiedMetric(val, count) {
@@ -294,6 +306,8 @@
       function normalizeHorseRecord(raw) {
         const obj = raw && typeof raw === "object" ? raw : {};
         const cheval = cleanHorseNameOnly(obj.cheval || obj.name || "-");
+        if (!cheval || cheval === "-") return null;
+
         const bap = String(obj.bap ?? "-").trim() || "-";
         const s600Der = String(obj.s600_der_cours_dist ?? obj.s600_last_moy ?? "-").trim() || "-";
         const mey600 = String(obj.mey_600m ?? obj.s600 ?? "-").trim() || "-";
@@ -315,8 +329,11 @@
           ganCount
         );
 
+        const rawN = String(obj.n ?? obj.partant ?? obj.num ?? "-").trim();
+        const cleanN = /^\d{1,2}$/.test(rawN) ? rawN : "-";
+
         return {
-          n: String(obj.n ?? obj.partant ?? obj.num ?? "-").trim() || "-",
+          n: cleanN,
           cheval: cheval,
           bap: bap,
           bap_count: bapCount,
@@ -345,7 +362,7 @@
             if (!Array.isArray(arr)) continue;
             arr.forEach(function (item) {
               const rec = normalizeHorseRecord(item);
-              if (!rec.cheval || rec.cheval === "-") return;
+              if (!rec) return;
               const key = rec.cheval.toLowerCase();
               if (!map.has(key)) {
                 map.set(key, rec);
@@ -409,7 +426,7 @@
           const hasGain = Boolean(rawObj.gain && rawObj.gain !== "-");
           const verifiedCount = (has600 || hasVmax || hasBap || hasGain) ? 1 : 0;
 
-          unifiedHorses.push(normalizeHorseRecord({
+          const created = normalizeHorseRecord({
             n: rawObj.n || "-",
             cheval: cheval,
             bap: hasBap ? rawObj.bap : "-",
@@ -425,12 +442,13 @@
             mey_gan: hasGain ? rawObj.gain : "-",
             mey_gan_count: hasGain ? 1 : 0,
             total_races_count: verifiedCount
-          }));
+          });
+          if (created) unifiedHorses.push(created);
           return;
         }
 
         const cur = Object.assign({}, unifiedHorses[idx]);
-        if (rawObj.n && rawObj.n !== "-") cur.n = rawObj.n;
+        if (rawObj.n && /^\d{1,2}$/.test(String(rawObj.n).trim())) cur.n = String(rawObj.n).trim();
 
         let anyVerifiedUpdate = false;
 
@@ -499,7 +517,7 @@
             }
           }
 
-          if (!name || name.length < 2 || BLOCKED_NAMES.has(name.toUpperCase())) continue;
+          if (!name || name === "-" || name.length < 2) continue;
 
           const metrics = extractVerifiedMetricsFromLine(line);
           result.push({
@@ -515,7 +533,6 @@
         return result;
       }
 
-      // قراءة جميع صفحات PDF لضمان عدم ضياع أي سباق أو حصان
       async function readPdfText(file) {
         if (!window.pdfjsLib) throw new Error("مكتبة قراءة PDF غير متاحة حالياً.");
         if (pdfjsLib.GlobalWorkerOptions) {
@@ -621,7 +638,7 @@
 
           saveUnifiedHorses();
           renderUnifiedTable();
-          setStatus(`تمت إضافة وتحديث ${totalParsed} سجل حصان من ${files.length} ملف PDF في الجدول الموحد.`);
+          setStatus(`تمت إضافة وتحديث ${totalParsed} سجل حصان مدقق من ${files.length} ملف PDF.`);
         });
       }
 
