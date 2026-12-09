@@ -118,6 +118,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      touch-action: manipulation;
     }
 
     .btn.primary {
@@ -331,7 +332,7 @@
 
   <script>
     (function () {
-      const UNIFIED_HORSES_KEY = "galop_unified_horses_v15";
+      const UNIFIED_HORSES_KEY = "galop_unified_horses_v16";
       const NOISE_KEYWORDS = [
         "statistiques tracking", "tronçons de 200m", "temps de passage",
         "durée du tronçon", "vitesse moyenne", "nombre de foulées",
@@ -814,4 +815,349 @@
           return (
             hName.includes(q) ||
             String(r.jockey || "").toLowerCase().includes(q) ||
-            String(r.partant
+            String(r.partant || "").toLowerCase().includes(q) ||
+            String(r._stats.meyMaxVit || "").toLowerCase().includes(q) ||
+            String(r._stats.mey600Formatted || "").toLowerCase().includes(q) ||
+            String(r.arr_part || "").toLowerCase().includes(q) ||
+            String(r.jh_summary || "").toLowerCase().includes(q) ||
+            String(r.not_comment || "").toLowerCase().includes(q)
+          );
+        });
+
+        if (sortKey) {
+          list = [...list].sort(function (a, b) {
+            const av = sortKey === "cheval" ? parseComparable(formatShortHorseName(a.cheval)) : parseComparable(a[sortKey]);
+            const bv = sortKey === "cheval" ? parseComparable(formatShortHorseName(b.cheval)) : parseComparable(b[sortKey]);
+            if (av === null && bv === null) return 0;
+            if (av === null) return 1;
+            if (bv === null) return -1;
+            if (typeof av === "number" && typeof bv === "number") return sortAsc ? av - bv : bv - av;
+            return sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+          });
+        }
+
+        bodyEl.innerHTML = "";
+        list.forEach(function (r) {
+          const tr = document.createElement("tr");
+          const horseName = formatShortHorseName(r.cheval);
+          const arrClass = r.arrivee === "1" ? "pos-1" : r.arrivee === "2" ? "pos-2" : r.arrivee === "3" ? "pos-3" : "";
+          const st = r._stats;
+          const jh = r._jhStats;
+          const notText = buildNotComment(r.entries[0] || r, r.entries, st, jh);
+
+          let meyColorClass = "speed-rank-other";
+          let meyRankBadge = "";
+          if (st.mey600Sec !== null) {
+            const rankIdx = sortedMeySecs.findIndex(function (u) { return Math.abs(u - st.mey600Sec) < 0.0001; });
+            if (rankIdx === 0) { meyColorClass = "speed-rank-1"; meyRankBadge = " • أسرع"; }
+            else if (rankIdx === 1) meyColorClass = "speed-rank-2";
+            else if (rankIdx === 2) meyColorClass = "speed-rank-3";
+            else if (rankIdx === 3) meyColorClass = "speed-rank-4";
+          }
+
+          const countTag = st.sec600Count > 0 ? `÷${st.sec600Count}` : (st.vmaxCount > 0 ? `÷${st.vmaxCount}` : "-");
+
+          tr.innerHTML = `
+            <td>${r.partant || "-"}</td>
+            <td class="horse-name-only">${horseName}</td>
+            <td class="mey-cell">
+              <div class="mey-box ${meyColorClass}">
+                <div>${st.meyMaxVit} / ${st.mey600Formatted}${meyRankBadge}</div>
+                <div class="mey-sub">أسرع 600m: ${st.fastest600Formatted} (${countTag})</div>
+              </div>
+            </td>
+            <td class="pspr-cell ${arrClass}">${renderPsPrCell(r)}</td>
+            <td>${r.jockey || "-"}</td>
+            <td class="jh-cell">${renderJhCell(r, jh)}</td>
+            <td class="speed-cell">${renderSpeed600mCell(r)}</td>
+            <td class="runs-cell">${renderEntriesColumn(r)}</td>
+            <td class="not-cell"><span class="not-note-box">${notText}</span></td>
+            <td><button type="button" class="btn small" data-remove-horse="${horseName.replace(/"/g, "&quot;")}">حذف</button></td>
+          `;
+          bodyEl.appendChild(tr);
+        });
+      }
+
+      function parseHorsesFromFirstPageText(rawPdfText) {
+        const lines = String(rawPdfText || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        const joined = lines.join(" ");
+        const codeMatch = joined.match(/\b(C\d{1,2})\b/i);
+        const dateDist = formatDateAndDistance(joined);
+        const dateTs = parseDateToTimestamp(joined);
+        const raceLabel = [codeMatch ? codeMatch[1].toUpperCase() : "", dateDist !== "-" ? dateDist : ""].filter(Boolean).join(" ") || "PDF";
+        const rawRunners = [];
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (isNoiseRow(line)) continue;
+
+          const runnerMatch = line.match(/^(\d{1,2})\s+([A-Z][A-Z0-9'’\s-]{2,28}?)(?=\s+(?:\d{1,2}|NP|DAI|ARR|TB|(?:Mme|Mlle)\s+)?[A-Z]{1,2}\.?[\sA-Z]|\s+(?:\d{1,2}|NP|DAI|ARR|TB|\d{2}[.,]\d{2}|\d'\d{2}"\d{2}|00:|$))/i);
+          if (!runnerMatch) continue;
+
+          const partant = runnerMatch[1];
+          const cheval = formatShortHorseName(runnerMatch[2]);
+          if (!cheval || cheval === "-" || cheval.length < 2) continue;
+
+          const rest = line.slice(runnerMatch[0].length).trim();
+          const nextLine = (i + 1 < lines.length && !/^\d{1,2}\s+[A-Z]/.test(lines[i + 1])) ? lines[i + 1] : "";
+          const combinedContext = `${rest} ${nextLine}`.trim();
+
+          const isNP = /\bNON PARTANT\b|\bNP\b/i.test(rest);
+          const arrMatch = rest.match(/\b(\d{1,2}|NP|DAI|ARR|TB)\b/);
+          const arrivee = isNP ? "NP" : (arrMatch ? arrMatch[1] : "-");
+          const jockey = isNP ? "-" : extractJockeyFromSegment(combinedContext);
+          const vmax = (rest.match(/\b\d{2}[.,]\d{2}\b/) || [])[0] || "-";
+          const secTimes = rest.match(/\b00:\d{2}\.\d{2}\b/g) || [];
+          const der600m = secTimes.length >= 1 ? secTimes[secTimes.length - 1] : "-";
+          const prePositions = extractPreFinishPositions(rest);
+
+          rawRunners.push({
+            partant: partant,
+            cheval: cheval,
+            jockey: jockey,
+            arrivee: arrivee,
+            derniers_600m: der600m,
+            vitesse_max: vmax,
+            pre_positions: prePositions
+          });
+        }
+
+        if (!rawRunners.length) {
+          for (let i = 0; i < lines.length; i++) {
+            const simple = lines[i].match(/^(\d{1,2})\s+([A-Z][A-Z0-9'’\s-]{1,28})$/i);
+            if (!simple) continue;
+            const cheval = formatShortHorseName(simple[2]);
+            if (cheval !== "-") {
+              rawRunners.push({
+                partant: simple[1],
+                cheval: cheval,
+                jockey: "-",
+                arrivee: "-",
+                derniers_600m: "-",
+                vitesse_max: "-",
+                pre_positions: []
+              });
+            }
+          }
+        }
+
+        const partantsMatch = joined.match(/\bPartants?\s*[:\-]?\s*(\d{1,2})\b/i);
+        const activeRunnersCount = rawRunners.filter(function (r) { return String(r.arrivee).toUpperCase() !== "NP"; }).length;
+        const partantsTotal = partantsMatch ? Number(partantsMatch[1]) : (activeRunnersCount > 0 ? activeRunnersCount : rawRunners.length);
+
+        const runners = rawRunners.map(function (r) {
+          return Object.assign({}, r, {
+            date_dist: dateDist,
+            date_ts: dateTs,
+            arr_part: formatArrAndPartants(r.arrivee, partantsTotal)
+          });
+        });
+
+        return { raceLabel: raceLabel, runners: runners };
+      }
+
+      function ingestIntoUnifiedTable(rawText, statusPrefix) {
+        const prefix = statusPrefix || "";
+        const trimmed = String(rawText || "").trim();
+        if (!trimmed) {
+          setStatus("لا يوجد نص في الخانة لإضافته وفرزه.", true);
+          return 0;
+        }
+
+        try {
+          const parsed = JSON.parse(trimmed);
+          const list = Array.isArray(parsed)
+            ? parsed
+            : (parsed && Array.isArray(parsed.races)
+                ? parsed.races.flatMap(function (r) {
+                    const total = (r.runners || []).length;
+                    const dd = formatDateAndDistance(`${r.date || ""} ${r.distance_m ? r.distance_m + "m" : ""}`);
+                    const ts = parseDateToTimestamp(`${r.date || ""} ${dd}`);
+                    return (r.runners || []).map(function (x) {
+                      return Object.assign({}, x, {
+                        date_dist: x.date_dist || dd,
+                        date_ts: x.date_ts || ts,
+                        arr_part: x.arr_part || formatArrAndPartants(x.arrivee, total)
+                      });
+                    });
+                  })
+                : []);
+          if (list.length > 0) {
+            let count = 0;
+            list.forEach(function (item) { if (upsertHorseIntoUnifiedTable(item)) count += 1; });
+            saveUnifiedHorses();
+            renderUnifiedTable();
+            setStatus(`${prefix}تمت إضافة وفرز ${count} حصان في الجدول الموحد.`);
+            return count;
+          }
+        } catch (e) {}
+
+        const parsedRace = parseHorsesFromFirstPageText(trimmed);
+        if (parsedRace.runners.length > 0) {
+          let count = 0;
+          parsedRace.runners.forEach(function (r) { if (upsertHorseIntoUnifiedTable(r)) count += 1; });
+          saveUnifiedHorses();
+          renderUnifiedTable();
+          setStatus(`${prefix}تمت إضافة وفرز ${count} حصان (${parsedRace.raceLabel}) في الجدول الموحد.`);
+          return count;
+        }
+
+        setStatus(`${prefix}لم يتم العثور على أسطر خيول صالحة في النص.`, true);
+        return 0;
+      }
+
+      async function extractFirstPageTextFromPdfFile(file) {
+        if (!window.pdfjsLib) {
+          throw new Error("مكتبة PDF.js غير متاحة حالياً.");
+        }
+        if (pdfjsLib.GlobalWorkerOptions) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+        const buffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+        const page = await pdf.getPage(1);
+        const content = await page.getTextContent();
+        const rowsMap = new Map();
+
+        for (let i = 0; i < content.items.length; i++) {
+          const item = content.items[i];
+          const str = String(item.str || "").trim();
+          if (!str) continue;
+          const yKey = Math.round(item.transform[5] / 3) * 3;
+          if (!rowsMap.has(yKey)) rowsMap.set(yKey, []);
+          rowsMap.get(yKey).push({ x: item.transform[4], str: str });
+        }
+
+        const sortedY = [...rowsMap.keys()].sort(function (a, b) { return b - a; });
+        let firstPageText = "";
+        for (let i = 0; i < sortedY.length; i++) {
+          const lineItems = rowsMap.get(sortedY[i]).sort(function (a, b) { return a.x - b.x; });
+          firstPageText += lineItems.map(function (it) { return it.str; }).join(" ") + "\n";
+        }
+        return firstPageText;
+      }
+
+      unifiedHorses = loadUnifiedHorses();
+      renderUnifiedTable();
+
+      if (bodyEl) {
+        bodyEl.addEventListener("click", function (e) {
+          try {
+            const removeBtn = e.target.closest("button[data-remove-horse]");
+            if (removeBtn) removeHorseFromUnified(removeBtn.getAttribute("data-remove-horse"));
+          } catch (err) {
+            setStatus(`تعذر الحذف: ${err.message}`, true);
+          }
+        });
+      }
+
+      document.querySelectorAll("th[data-key]").forEach(function (th) {
+        th.addEventListener("click", function () {
+          try {
+            const key = th.getAttribute("data-key");
+            if (sortKey === key) sortAsc = !sortAsc;
+            else { sortKey = key; sortAsc = true; }
+            renderUnifiedTable();
+          } catch (err) {
+            setStatus(`تعذر الفرز: ${err.message}`, true);
+          }
+        });
+      });
+
+      if (searchEl) {
+        searchEl.addEventListener("input", function (e) {
+          try {
+            searchQuery = e.target.value;
+            renderUnifiedTable();
+          } catch (err) {}
+        });
+      }
+
+      if (applyPastedBtn) {
+        applyPastedBtn.addEventListener("click", function () {
+          try {
+            clickCounter += 1;
+            sortKey = null;
+            sortAsc = true;
+            const txt = pasteDataArea ? pasteDataArea.value : "";
+            setStatus(`جاري التنفيذ (#${clickCounter})...`);
+            const added = ingestIntoUnifiedTable(txt, `[إضافة وفرز #${clickCounter}] `);
+            if (added === 0 && !txt.trim()) {
+              setStatus(`تم الضغط على إضافة وفرز (#${clickCounter}) — لا يوجد نص أو ملف محمّل.`, true);
+            }
+          } catch (err) {
+            setStatus(`خطأ أثناء الإضافة والفرز: ${err.message}`, true);
+          }
+        });
+      }
+
+      if (saveTableBtn) {
+        saveTableBtn.addEventListener("click", function () {
+          try {
+            clickCounter += 1;
+            saveUnifiedHorses();
+            renderUnifiedTable();
+            setStatus(`تم حفظ الجدول الموحد (#${clickCounter}) — عدد الخيول المحفوظة: ${unifiedHorses.length}.`);
+          } catch (err) {
+            setStatus(`خطأ أثناء الحفظ: ${err.message}`, true);
+          }
+        });
+      }
+
+      if (clearPasteBtn) {
+        clearPasteBtn.addEventListener("click", function () {
+          try {
+            if (pasteDataArea) pasteDataArea.value = "";
+            if (fileUploadInput) fileUploadInput.value = "";
+            setStatus("تم مسح النص.");
+          } catch (err) {}
+        });
+      }
+
+      if (clearTableBtn) {
+        clearTableBtn.addEventListener("click", function () {
+          try {
+            unifiedHorses = [];
+            saveUnifiedHorses();
+            renderUnifiedTable();
+            setStatus("تم تفريغ الجدول الموحد.");
+          } catch (err) {}
+        });
+      }
+
+      if (fileUploadInput) {
+        fileUploadInput.addEventListener("change", async function (e) {
+          const files = Array.from((e.target && e.target.files) || []);
+          if (!files.length) return;
+          sortKey = null;
+          sortAsc = true;
+          let processedFiles = 0;
+          const combinedPreviews = [];
+
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            setStatus(`جاري قراءة وفرز الملف (${i + 1} من ${files.length}): ${file.name}...`);
+            try {
+              const text = (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf")
+                ? await extractFirstPageTextFromPdfFile(file)
+                : await file.text();
+              if (text.trim()) {
+                combinedPreviews.push(`--- [${file.name}] ---\n${text.trim()}`);
+                ingestIntoUnifiedTable(text, `[${i + 1}/${files.length} ${file.name}] `);
+                processedFiles += 1;
+              }
+            } catch (err) {
+              setStatus(`خطأ في الملف (${file.name}): ${err.message}`, true);
+            }
+          }
+
+          if (pasteDataArea) pasteDataArea.value = combinedPreviews.join("\n\n");
+          saveUnifiedHorses();
+          renderUnifiedTable();
+          setStatus(`اكتملت قراءة وفرز ${processedFiles} من أصل ${files.length} ملف (إجمالي الخيول الفريدة في الجدول: ${unifiedHorses.length}).`);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
