@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الجدول الموحد للخيول — سلاسل السباقات ومقارنة الخيل</title>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <title>الجدول الموحد للخيول — سباقات اليوم ومقارنة الخيل</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -36,10 +36,7 @@
       line-height: 1.45;
     }
 
-    .app {
-      max-width: 1480px;
-      margin: 0 auto;
-    }
+    .app { max-width: 1480px; margin: 0 auto; }
 
     .card {
       background: var(--panel);
@@ -86,7 +83,7 @@
     }
 
     .textarea {
-      min-height: 105px;
+      min-height: 110px;
       font-family: monospace;
       font-size: 12px;
       resize: vertical;
@@ -152,20 +149,12 @@
       white-space: nowrap;
     }
 
-    .race-jump-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
     .today-race-block {
       background: var(--panel-2);
       border: 1px solid #2b3d57;
       border-radius: 10px;
       padding: 10px;
-      margin-bottom: 12px;
-      scroll-margin-top: 14px;
+      margin-bottom: 10px;
     }
 
     .today-race-block:last-child { margin-bottom: 0; }
@@ -181,18 +170,9 @@
       border-bottom: 1px solid #1e293b;
     }
 
-    .per-race-compare-box {
-      background: #0b1324;
-      border: 1px solid #2c4161;
-      border-radius: 9px;
-      padding: 9px 10px;
-      margin-bottom: 10px;
-      scroll-margin-top: 14px;
-    }
-
     .compare-list {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
       gap: 8px;
       margin-top: 8px;
     }
@@ -247,7 +227,6 @@
       overflow-x: auto;
       border-radius: 10px;
       border: 1px solid var(--border);
-      -webkit-overflow-scrolling: touch;
     }
 
     table {
@@ -403,7 +382,7 @@
         <input type="text" id="searchInput" class="input" placeholder="بحث باسم الحصان أو الفارس أو الرقم..." />
       </div>
 
-      <textarea id="pasteDataArea" class="textarea" placeholder="اختر ملفات PDF لتكوين سلاسل السباقات وتحديث الأرشيف، أو الصق نص سباق هنا..."></textarea>
+      <textarea id="pasteDataArea" class="textarea" placeholder="اختر ملفات PDF أو الصق بيانات سباقات الأرشيف لتحديث سجلات الخيول..."></textarea>
 
       <div class="btn-row" style="margin-top: 8px;">
         <button type="button" id="applyPastedBtn" class="btn primary">إضافة إلى أرشيف الخيول</button>
@@ -416,24 +395,41 @@
 
     <div class="card" id="todayRacesSection">
       <div class="top-bar">
-        <h2>سلاسل السباقات (الأحدث أولاً) <span class="arrow-pair">▲▼</span></h2>
-        <span class="meta" id="todayRacesCountMeta">0 سباق في السلسلة</span>
+        <h2>سباقات اليوم <span class="arrow-pair">▲▼</span></h2>
+        <span class="meta" id="todayRacesCountMeta">0 سباق محفوظ</span>
       </div>
 
-      <div id="raceJumpNav" class="race-jump-nav"></div>
+      <div class="card" id="comparisonBox" style="background: var(--panel-2); margin-bottom: 10px;">
+        <div class="top-bar">
+          <h2>مقارنة الخيل <span class="arrow-pair">▲▼</span></h2>
+          <span class="meta" id="compareCountMeta">0 حصان للمقارنة</span>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: 8px;">
+          <button type="button" class="btn small rank-btn active" data-rank-metric="mey600">متوسط 600m <span class="arrow-pair">▲▼</span></button>
+          <button type="button" class="btn small rank-btn" data-rank-metric="vmax">متوسط السرعة القصوى <span class="arrow-pair">▲▼</span></button>
+          <button type="button" class="btn small rank-btn" data-rank-metric="dist600">متوسط 600m للمسافة الحالية -/+100 <span class="arrow-pair">▲▼</span></button>
+          <button type="button" class="btn small rank-btn" data-rank-metric="last600">600m للسباق الأخير <span class="arrow-pair">▲▼</span></button>
+          <button type="button" id="clearCompareBtn" class="btn small danger">مسح المقارنة</button>
+        </div>
+
+        <div id="comparisonList" class="compare-list">
+          <div class="meta">اضغط على اسم أي حصان أو زر "مقارنة" للانتقال تلقائياً هنا مع بياناته وتصنيف الأزرار الأربعة.</div>
+        </div>
+      </div>
 
       <div class="controls-grid">
-        <input type="text" id="todayRaceTitleInput" class="input" placeholder="عنوان السباق (اختياري، يُستخرج تلقائياً من PDF أو النص)..." />
+        <input type="text" id="todayRaceTitleInput" class="input" placeholder="عنوان السباق (اختياري، يُستخرج تلقائياً إن وُجد)..." />
         <input type="text" id="todayRaceDistInput" class="input" placeholder="مسافة السباق بالمتر (اختياري، مثال: 1600)..." />
       </div>
-      <textarea id="newRaceArea" class="textarea" placeholder="الصق نص السباق كاملاً هنا أو اختر ملفات PDF أعلاه... يتم استخراج (الرقم، اسم الحصان، الفارس، الاحتمالات إن وُجدت) وملء الباقي من الأرشيف دون تخمين."></textarea>
+      <textarea id="newRaceArea" class="textarea" placeholder="الصق نص السباق كاملاً هنا... يستخرج (الرقم، اسم الحصان، الفارس، الاحتمالات إن وُجدت) ويميز بيانات الأرشيف بدقة."></textarea>
       <div class="btn-row" style="margin-top: 8px; margin-bottom: 10px;">
         <button type="button" id="saveTodayRaceBtn" class="btn save">حفظ السباق</button>
         <button type="button" id="clearNewRaceBtn" class="btn">مسح الخانة</button>
       </div>
 
       <div id="todayRacesContainer">
-        <div class="meta">لا توجد سباقات في السلسلة بعد.</div>
+        <div class="meta">لا توجد سباقات اليوم محفوظة بعد.</div>
       </div>
     </div>
 
@@ -459,7 +455,7 @@
         </table>
       </div>
       <div class="note">
-        الأسماء تُعرض كما وردت دون تصحيح إملائي تلقائي، والقيم غير المتوفرة تُسجَّل بـ <strong>"-"</strong> دون أي تخمين.
+        القيم غير المتوفرة في النص أو في الأرشيف تُسجَّل بـ <strong>"-"</strong> بدقة ومن دون أي تخمين.
       </div>
     </div>
   </div>
@@ -477,6 +473,8 @@
         "galop_unified_horses_v6", "galop_unified_horses_v5", "galop_unified_horses_v4",
         "galop_unified_horses_v3", "galop_unified_horses_v2", "galop_unified_horses_v1"
       ];
+      const COMPARE_HORSES_KEY = "galop_compare_horses_v4";
+      const ALL_COMPARE_KEYS = ["galop_compare_horses_v4", "galop_compare_horses_v3", "galop_compare_horses_v2", "galop_compare_horses_v1"];
       const TODAY_RACES_KEY = "galop_today_races_v5";
       const ALL_TODAY_KEYS = ["galop_today_races_v5", "galop_today_races_v4", "galop_today_races_v3", "galop_today_races_v2", "galop_today_races_v1"];
 
@@ -496,9 +494,9 @@
       ];
 
       const MONTHS_FR = {
-        janvier: "01", février: "02", fevrier: "02", mars: "03", avril: "04",
-        mai: "05", juin: "06", juillet: "07", août: "08", aout: "08",
-        septembre: "09", octobre: "10", novembre: "11", décembre: "12", decembre: "12"
+        janvier: "01", "février": "02", fevrier: "02", mars: "03", avril: "04",
+        mai: "05", juin: "06", juillet: "07", "août": "08", aout: "08",
+        septembre: "09", octobre: "10", novembre: "11", "décembre": "12", decembre: "12"
       };
 
       const countMetaEl = document.getElementById("horsesCountMeta");
@@ -512,233 +510,4 @@
       const clearTableBtn = document.getElementById("clearTableBtn");
       const todayRaceTitleInput = document.getElementById("todayRaceTitleInput");
       const todayRaceDistInput = document.getElementById("todayRaceDistInput");
-      const newRaceArea = document.getElementById("newRaceArea");
-      const saveTodayRaceBtn = document.getElementById("saveTodayRaceBtn");
-      const clearNewRaceBtn = document.getElementById("clearNewRaceBtn");
-      const raceJumpNavEl = document.getElementById("raceJumpNav");
-      const todayRacesContainerEl = document.getElementById("todayRacesContainer");
-      const todayRacesCountMetaEl = document.getElementById("todayRacesCountMeta");
-      const importStatusEl = document.getElementById("importStatus");
-
-      let searchQuery = "";
-      let sortKey = null;
-      let sortAsc = true;
-      let clickCounter = 0;
-      let entryCounter = 0;
-      let unifiedHorses = [];
-      let horseLookupMap = new Map();
-      let todayRacesList = [];
-
-      function setStatus(msg, isWarn) {
-        if (!importStatusEl) return;
-        importStatusEl.textContent = msg;
-        importStatusEl.className = isWarn ? "status-msg warn" : "status-msg";
-      }
-
-      function isNoiseRow(val) {
-        const s = String(val || "").trim().toLowerCase();
-        if (!s || s === "-") return true;
-        return NOISE_KEYWORDS.some(function (k) { return s.includes(k); });
-      }
-
-      // الحفاظ على النص كما هو دون تصحيح إملائي تلقائي
-      function formatShortHorseName(rawHorseValue) {
-        if (!rawHorseValue || rawHorseValue === "-" || isNoiseRow(rawHorseValue)) return "-";
-        let clean = String(rawHorseValue).replace(/^-+/, "").trim();
-        clean = clean.split("|")[0].trim();
-        clean = clean.replace(/\b(?:h|f|m|hongre|femelle|male|mâle|jument|pouliche|poulain)\b(?:\.[a-z]+)*\.?\s*\d{1,2}\s*(?:a\.?|ans?)?$/i, "").trim();
-        clean = clean.replace(/\s*\([^)]*\)\s*/g, " ").trim();
-        clean = clean.replace(/\s+/g, " ").trim();
-        if (!clean || isNoiseRow(clean)) return "-";
-        const upper = clean.toUpperCase();
-        if (NON_HORSE_TOKENS.has(upper)) return "-";
-        if (/^(MME|MLLE|MR|ECURIE|SCEA|FAMILLE|HARAS|PRIX|COURSE|REUNION|RÉUNION|CORDE|POIDS|CASAQUE\s+DE)\b/i.test(clean)) return "-";
-        if (/^\d+\s*kg$/i.test(clean)) return "-";
-        return clean;
-      }
-
-      function cleanJockeyName(rawJockey) {
-        const s = String(rawJockey || "").trim();
-        if (!s || s === "-" || s.toUpperCase() === "NON PARTANT" || isNoiseRow(s)) return "-";
-        return s.replace(/\s+/g, " ").trim();
-      }
-
-      function extractJockeyFromSegment(segText) {
-        const text = String(segText || "");
-        if (!text || /\bNON PARTANT\b|\bNP\b/i.test(text)) return "-";
-
-        const jColon = text.match(/\bJ\s*[:\-]\s*([A-ZÀ-ÿ][A-ZÀ-ÿ.'\s-]{2,32})(?=\s+(?:E\s*[:\-]|Corde|\d{1,3}\s*kg|$))/i);
-        if (jColon) {
-          const c = cleanJockeyName(jColon[1].trim());
-          if (c !== "-") return c;
-        }
-
-        const m1 = text.match(/\b((?:Mme|Mlle)\s+)?([A-Z]{1,2})\.\s*([A-Z][A-Z\s'-]{1,24})(?=\s+(?:\d{1,2}|NP|DAI|ARR|TB|\d{1,3}[.,]\d{1,2}|\d'\d{2}"\d{2}|00:|\d+\/\d+|$))/);
-        if (m1) {
-          const prefix = m1[1] ? `${m1[1].trim()} ` : "";
-          const c = cleanJockeyName(`${prefix}${m1[2]}.${m1[3].trim()}`);
-          if (c !== "-") return c;
-        }
-
-        const m2 = text.match(/\b((?:Mme|Mlle)\s+)?([A-Z])\s+([A-Z]{2,}[A-Z\s'-]{0,20})(?=\s+(?:\d{1,2}|NP|DAI|ARR|TB|\d{1,3}[.,]\d{1,2}|\d'\d{2}"\d{2}|00:|\d+\/\d+|$))/);
-        if (m2) {
-          const prefix = m2[1] ? `${m2[1].trim()} ` : "";
-          const c = cleanJockeyName(`${prefix}${m2[2]}. ${m2[3].trim()}`);
-          if (c !== "-") return c;
-        }
-
-        const m3 = text.match(/\bJ(?:ockey)?\s*[:\-]\s*([A-Z][A-Za-z.'\s-]{2,26})(?=\s*\||$)/i);
-        if (m3) {
-          const c = cleanJockeyName(m3[1]);
-          if (c !== "-") return c;
-        }
-
-        return "-";
-      }
-
-      function extractOddsFromSegment(segText) {
-        const text = String(segText || "");
-        if (!text) return "-";
-
-        const labeled = text.match(/\b(?:Cote|Cotes|Odds|Ref)\s*[:\-]?\s*(\d{1,3}(?:[.,]\d{1,2})?|\d{1,2}\/\d{1,2})\b/i);
-        if (labeled) return labeled[1].replace(".", ",");
-
-        const frac = text.match(/\b(\d{1,2}\/\d{1,2})\b/);
-        if (frac) return frac[1];
-
-        // تجاهل الأوزان المتبوعة بـ kg والسرعات القصوى العالية (مثل 55,5 kg أو 62,40)
-        const withoutWeight = text.replace(/\b\d{1,3}[.,]\d{1,2}\s*kg\b/gi, "");
-        const decMatches = [...withoutWeight.matchAll(/(?<!00:\d{2}\.)\b(\d{1,2}[.,]\d{1,2})\b/g)];
-        for (let i = decMatches.length - 1; i >= 0; i--) {
-          const raw = decMatches[i][1];
-          const val = parseFloat(raw.replace(",", "."));
-          if (!Number.isNaN(val) && val >= 1.1 && val <= 99.9) {
-            return raw.replace(".", ",");
-          }
-        }
-        return "-";
-      }
-
-      function parseDateToTimestamp(rawText) {
-        const str = String(rawText || "");
-        const dmy = str.match(/\b(\d{2})[/-](\d{2})[/-](20\d{2})\b/);
-        if (dmy) {
-          const ts = Date.UTC(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
-          return Number.isNaN(ts) ? 0 : ts;
-        }
-        const ymd = str.match(/\b(20\d{2})[/-](\d{2})[/-](\d{2})\b/);
-        if (ymd) {
-          const ts = Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
-          return Number.isNaN(ts) ? 0 : ts;
-        }
-        const fr = str.match(/\b(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(20\d{2})\b/i);
-        if (fr) {
-          const m = MONTHS_FR[fr[2].toLowerCase()];
-          if (m) {
-            const ts = Date.UTC(Number(fr[3]), Number(m) - 1, Number(fr[1]));
-            return Number.isNaN(ts) ? 0 : ts;
-          }
-        }
-        return 0;
-      }
-
-      function formatShortDate(rawText) {
-        const numericMatch = String(rawText || "").match(/\b(\d{2}[/-]\d{2}[/-]\d{4}|\d{4}[/-]\d{2}[/-]\d{2})\b/);
-        if (numericMatch) return numericMatch[1];
-
-        const frMatch = String(rawText || "").match(/\b(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(20\d{2})\b/i);
-        if (frMatch) {
-          const day = String(frMatch[1]).padStart(2, "0");
-          const month = MONTHS_FR[frMatch[2].toLowerCase()] || "-";
-          const year = frMatch[3];
-          if (month !== "-") return `${day}/${month}/${year}`;
-        }
-        return "-";
-      }
-
-      function extractDistanceMeters(rawText) {
-        const m = String(rawText || "").match(/\b(\d{3,4})\s*m\b/i);
-        if (!m) return null;
-        const num = Number(m[1]);
-        return Number.isNaN(num) || num <= 0 ? null : num;
-      }
-
-      function formatDateAndDistance(rawText) {
-        const distNum = extractDistanceMeters(rawText);
-        const distPart = distNum ? `${distNum}m` : "-";
-        const datePart = formatShortDate(rawText);
-
-        if (datePart === "-" && distPart === "-") return "-";
-        if (datePart !== "-" && distPart !== "-") return `${datePart} ${distPart}`;
-        return datePart !== "-" ? datePart : distPart;
-      }
-
-      function formatArrAndPartants(arrVal, partantsCount) {
-        const arrClean = arrVal && String(arrVal).trim() !== "-" ? String(arrVal).trim() : "-";
-        const partClean = partantsCount && Number(partantsCount) > 0 ? String(partantsCount) : "-";
-
-        if (arrClean === "-" && partClean === "-") return "-";
-        if (arrClean !== "-" && partClean !== "-") return `${arrClean}/${partClean}`;
-        return arrClean !== "-" ? arrClean : partClean;
-      }
-
-      function extractPreFinishPositions(rawText) {
-        const paired = [...String(rawText || "").matchAll(/\b00:\d{2}\.\d{2}\s+(\d{1,2})\b/g)];
-        return paired.map(function (m) { return m[1]; });
-      }
-
-      function parse600mSeconds(val) {
-        const s = String(val || "").trim();
-        if (!s || s === "-") return null;
-        const mmss = s.match(/^(\d{1,2}):(\d{2}(?:[.,]\d+)?)$/);
-        if (mmss) {
-          const sec = Number(mmss[1]) * 60 + parseFloat(mmss[2].replace(",", "."));
-          return Number.isNaN(sec) ? null : sec;
-        }
-        const quoteFmt = s.match(/^(\d{1,2})["'](\d{2})["'](\d{2})$/);
-        if (quoteFmt) {
-          const sec = Number(quoteFmt[1]) + Number(quoteFmt[2]) / 60 + Number(quoteFmt[3]) / 6000;
-          return Number.isNaN(sec) ? null : sec;
-        }
-        const num = parseFloat(s.replace(",", "."));
-        return Number.isNaN(num) ? null : num;
-      }
-
-      function formatSecondsTo600m(sec) {
-        if (sec === null || sec === undefined || Number.isNaN(sec)) return "-";
-        const mins = Math.floor(sec / 60);
-        const rem = (sec - mins * 60).toFixed(2).padStart(5, "0");
-        return `${String(mins).padStart(2, "0")}:${rem}`;
-      }
-
-      function parseVMaxNumber(val) {
-        const s = String(val || "").trim();
-        if (!s || s === "-") return null;
-        const num = parseFloat(s.replace(",", "."));
-        return Number.isNaN(num) || num <= 0 ? null : num;
-      }
-
-      function deduplicateEntries(entries) {
-        const seen = new Set();
-        const result = [];
-        (entries || []).forEach(function (e) {
-          const key = [
-            String(e.date_dist || "-").trim().toLowerCase(),
-            String(e.arr_part || e.arrivee || "-").trim().toLowerCase(),
-            String(e.derniers_600m || "-").trim().toLowerCase(),
-            String(e.vitesse_max || "-").trim().toLowerCase(),
-            String(e.jockey || "-").trim().toLowerCase()
-          ].join("|");
-          if (!seen.has(key)) {
-            seen.add(key);
-            result.push(e);
-          }
-        });
-        return result;
-      }
-
-      function sortEntriesNewestFirst(entries) {
-        const unique = deduplicateEntries(entries || []);
-        return unique.sort(function (a, b) {
-          const tsA = Number(a.date_ts || 0);
-          
+      const newRaceArea = document.getElementById("
