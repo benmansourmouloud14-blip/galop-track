@@ -204,7 +204,7 @@
     }
 
     table.unified-main-table > tbody > tr.horse-sub-row > td {
-      padding: 8px 10px;
+      padding: 7px 9px;
       background: #090f1c;
       border-bottom: 2px solid #22314a;
     }
@@ -390,6 +390,14 @@
         statusEl.className = warn ? "status-msg warn" : "status-msg";
       }
 
+      function hasAnyRealData(obj) {
+        if (!obj) return false;
+        return Object.keys(obj).some(function (k) {
+          const val = String(obj[k] || "").trim();
+          return val !== "" && val !== "-";
+        });
+      }
+
       function normalizeRaceEntry(entry) {
         const e = entry && typeof entry === "object" ? entry : {};
         return {
@@ -409,8 +417,8 @@
         const obj = raw && typeof raw === "object" ? raw : {};
         const cheval = String(obj.cheval || obj.name || "-").trim() || "-";
         const racesArr = Array.isArray(obj.races)
-          ? obj.races.map(normalizeRaceEntry)
-          : (Array.isArray(obj.entries) ? obj.entries.map(normalizeRaceEntry) : []);
+          ? obj.races.map(normalizeRaceEntry).filter(hasAnyRealData)
+          : (Array.isArray(obj.entries) ? obj.entries.map(normalizeRaceEntry).filter(hasAnyRealData) : []);
 
         const firstRace = racesArr[0] || {};
         return {
@@ -474,6 +482,7 @@
         } catch (e) {}
       }
 
+      // توزيع التوقيتات المقطعة تحت خاناتها بدقة دون تخمين
       function extractSpeedTimingsFromLine(line) {
         const text = String(line || "");
         const out = { t200m: "-", t600m: "-", mey_vits: "-", mey_600m: "-" };
@@ -485,6 +494,13 @@
         if (m600) {
           out.t600m = m600[1].trim();
           out.mey_600m = m600[1].trim();
+        }
+
+        // التقاط توقيتات مثل 00:37.39 أو 2'09"60 عند ورودها صراحة في النص
+        const secMatches = text.match(/\b00[:.]\d{2}[.,]\d{2}\b|\b\d'\d{2}"\d{2}\b/g) || [];
+        if (secMatches.length > 0 && out.t600m === "-") {
+          out.t600m = secMatches[0].trim();
+          out.mey_600m = secMatches[0].trim();
         }
 
         const mMoy600 = text.match(/\b(?:MOY[\s._-]*600M|MEY[\s._-]*600M)\s*[:=\-]?\s*([0-9.,:"'s\s-]+?)(?=\s+[A-Z]{2,}|$)/i);
@@ -500,7 +516,7 @@
         const rec = normalizeHorseRecord(partialHorse);
         if (!rec.cheval || rec.cheval === "-") return;
         const key = rec.cheval.toLowerCase();
-        const cleanEntry = raceEntry ? normalizeRaceEntry(raceEntry) : null;
+        const cleanEntry = raceEntry && hasAnyRealData(raceEntry) ? normalizeRaceEntry(raceEntry) : null;
 
         const idx = unifiedHorses.findIndex(function (x) { return x.cheval.toLowerCase() === key; });
         if (idx !== -1) {
@@ -513,7 +529,7 @@
             }
           });
           updated.races = [...(cur.races || [])];
-          if (cleanEntry && Object.values(cleanEntry).some(function (v) { return v !== "-"; })) {
+          if (cleanEntry) {
             updated.races.push(cleanEntry);
             updated.jh_count = String(updated.races.length);
             if (updated.s600_der_cours_dist === "-" && cleanEntry.t600m !== "-") {
@@ -524,7 +540,7 @@
         } else {
           const newRec = Object.assign({}, rec);
           newRec.races = [];
-          if (cleanEntry && Object.values(cleanEntry).some(function (v) { return v !== "-"; })) {
+          if (cleanEntry) {
             newRec.races.push(cleanEntry);
             newRec.jh_count = "1";
             if (newRec.s600_der_cours_dist === "-" && cleanEntry.t600m !== "-") {
@@ -713,6 +729,7 @@
         }).join("");
       }
 
+      // رسم الجدول الموحد بدون سطور فرعية فارغة غير ضرورية
       function renderUnifiedTable() {
         if (!unifiedBodyEl || !countEl || !unifiedRowsMeta) return;
         const q = filterText.trim().toLowerCase();
@@ -742,7 +759,25 @@
         }
 
         unifiedBodyEl.innerHTML = filtered.map(function (h) {
-          const raceRowsHtml = (h.races && h.races.length ? h.races : [normalizeRaceEntry({})]).map(function (re) {
+          const validRaces = (h.races || []).filter(hasAnyRealData);
+          const mainRowHtml = `
+            <tr class="horse-main-row">
+              <td>${h.n}</td>
+              <td><strong>${h.cheval}</strong></td>
+              <td>${h.bap}</td>
+              <td>${h.s600_der_cours_dist}</td>
+              <td>${h.mey_600m}</td>
+              <td>${h.mey_vits}</td>
+              <td>${h.mey_gan}</td>
+              <td>${h.jh_count}</td>
+            </tr>
+          `;
+
+          if (!validRaces.length) {
+            return mainRowHtml;
+          }
+
+          const raceRowsHtml = validRaces.map(function (re) {
             return `
               <tr>
                 <td>${re.pos_in_run_dr_3_pot}</td>
@@ -758,17 +793,7 @@
             `;
           }).join("");
 
-          return `
-            <tr class="horse-main-row">
-              <td>${h.n}</td>
-              <td><strong>${h.cheval}</strong></td>
-              <td>${h.bap}</td>
-              <td>${h.s600_der_cours_dist}</td>
-              <td>${h.mey_600m}</td>
-              <td>${h.mey_vits}</td>
-              <td>${h.mey_gan}</td>
-              <td>${h.jh_count}</td>
-            </tr>
+          return mainRowHtml + `
             <tr class="horse-sub-row">
               <td colspan="8">
                 <div class="sub-race-box">
@@ -862,7 +887,7 @@
         });
         saveUnifiedHorses();
         renderUnifiedTable();
-        setStatus(`تمت إضافة/تحديث ${parsed.length} حصان وتوقيتات السرعة بدون تخمين.`);
+        setStatus(`تمت إضافة/تحديث ${parsed.length} حصان وتوزيع البيانات تحت خاناتها بدون تخمين.`);
       });
 
       onTap(document.getElementById("addCompareToUnifiedBtn"), function () {
