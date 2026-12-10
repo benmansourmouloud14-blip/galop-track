@@ -110,6 +110,17 @@
     .btn.ok { background: #10b981; color: #041b12; border-color: #10b981; }
     .btn.danger { background: rgba(248, 113, 113, 0.15); color: #fca5a5; border-color: #ef4444; }
 
+    .toggle-btn {
+      background: var(--panel-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .table-wrap {
       overflow-x: auto;
       border-radius: 10px;
@@ -175,14 +186,17 @@
       <div class="msg" id="msgBox">جاهز للاستخراج والفرز.</div>
     </div>
 
-    <!-- [مثبّت] جدول البيانات المستخرجة والمفروزة -->
+    <!-- [مثبّت + زر إظهار/إخفاء جدول الخيول الموحد] جدول البيانات المستخرجة والمفروزة -->
     <div class="box">
       <div class="head">
         <h2>جدول البيانات المستخرجة والمفروزة</h2>
-        <span class="meta" id="viewMeta">0 عنصر</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="meta" id="viewMeta">0 عنصر</span>
+          <button type="button" id="toggleUnifiedTableBtn" class="toggle-btn" aria-expanded="true">▲ إخفاء</button>
+        </div>
       </div>
 
-      <div class="table-wrap">
+      <div class="table-wrap" id="unifiedTableWrap">
         <table class="horses-table" id="horsesTable">
           <thead>
             <tr>
@@ -262,10 +276,14 @@
       const viewMetaEl = document.getElementById("viewMeta");
       const msgBoxEl = document.getElementById("msgBox");
 
+      const toggleUnifiedTableBtn = document.getElementById("toggleUnifiedTableBtn");
+      const unifiedTableWrap = document.getElementById("unifiedTableWrap");
+
       let items = [];
       let sortMode = "name";
       let sortAsc = true;
       let query = "";
+      let isUnifiedTableVisible = true;
 
       function setMsg(txt) {
         msgBoxEl.textContent = txt;
@@ -285,6 +303,15 @@
         } catch (e) {
           return [];
         }
+      }
+
+      function normalizeHorseKey(rawName) {
+        return String(rawName || "")
+          .replace(/[Þþ]/g, " ")
+          .replace(/\b[b]\b$/i, " ")
+          .replace(/[^A-Za-zÀ-ÿ0-9]/g, "")
+          .toLowerCase()
+          .trim();
       }
 
       function cleanName(raw) {
@@ -352,7 +379,11 @@
 
       function addExtractedList(newList) {
         newList.forEach(function (entry) {
-          const idx = items.findIndex(function (x) { return x.name.toLowerCase() === entry.name.toLowerCase(); });
+          const entryKey = normalizeHorseKey(entry.name);
+          const idx = items.findIndex(function (x) {
+            return x.name.toLowerCase() === entry.name.toLowerCase() ||
+              (entryKey && normalizeHorseKey(x.name) === entryKey);
+          });
           if (idx === -1) {
             items.push({
               num: entry.num,
@@ -426,6 +457,42 @@
         };
       }
 
+      /* [تحويل دقيق للتوقيت بالثواني للفرز الزمني الصحيح بدون خطأ نصي] */
+      function parseTimingSeconds(val) {
+        const s = String(val || "").trim();
+        if (!s || s === "-") return null;
+        const m = s.match(/^(?:(\d{1,2}):)?(\d{1,2})[.,](\d{1,2})$/);
+        if (!m) return null;
+        const mins = m[1] ? parseInt(m[1], 10) : 0;
+        const secs = parseInt(m[2], 10);
+        const hundredths = parseInt(m[3].padEnd(2, "0"), 10);
+        return mins * 60 + secs + hundredths / 100;
+      }
+
+      function compareCellValues(col, valA, valB, dir) {
+        const aStr = String(valA ?? "-").trim();
+        const bStr = String(valB ?? "-").trim();
+        const aEmpty = !aStr || aStr === "-";
+        const bEmpty = !bStr || bStr === "-";
+        if (aEmpty && bEmpty) return 0;
+        if (aEmpty) return 1;
+        if (bEmpty) return -1;
+
+        if (col === "s600_der" || col === "mey_600m") {
+          const tA = parseTimingSeconds(aStr);
+          const tB = parseTimingSeconds(bStr);
+          if (tA !== null && tB !== null) return (tA - tB) * dir;
+        }
+
+        const nA = parseFloat(aStr.replace(",", ".").replace("%", ""));
+        const nB = parseFloat(bStr.replace(",", ".").replace("%", ""));
+        if (!Number.isNaN(nA) && !Number.isNaN(nB) && Number.isFinite(nA) && Number.isFinite(nB)) {
+          return (nA - nB) * dir;
+        }
+
+        return aStr.localeCompare(bStr) * dir;
+      }
+
       function getSortedFiltered() {
         const q = query.trim().toLowerCase();
         const filtered = items.filter(function (x) {
@@ -447,7 +514,7 @@
           }
           const ca = getRowCells(a)[sortMode] || "-";
           const cb = getRowCells(b)[sortMode] || "-";
-          return String(ca).localeCompare(String(cb)) * dir;
+          return compareCellValues(sortMode, ca, cb, dir);
         });
       }
 
@@ -476,6 +543,15 @@
             </tr>
           `;
         }).join("");
+      }
+
+      if (toggleUnifiedTableBtn && unifiedTableWrap) {
+        toggleUnifiedTableBtn.addEventListener("click", function () {
+          isUnifiedTableVisible = !isUnifiedTableVisible;
+          unifiedTableWrap.style.display = isUnifiedTableVisible ? "" : "none";
+          toggleUnifiedTableBtn.setAttribute("aria-expanded", String(isUnifiedTableVisible));
+          toggleUnifiedTableBtn.textContent = isUnifiedTableVisible ? "▲ إخفاء" : "▼ إظهار";
+        });
       }
 
       document.querySelectorAll("#horsesTable > thead > tr > th[data-col]").forEach(function (th) {
@@ -595,10 +671,23 @@
         } catch (e) {}
       }
 
+      function findMatchedHorse(parsedEntry) {
+        const pKey = normalizeHorseKey(parsedEntry.name);
+        return items.find(function (it) {
+          if (it.name.toLowerCase() === parsedEntry.name.toLowerCase()) return true;
+          const iKey = normalizeHorseKey(it.name);
+          if (pKey && iKey && pKey === iKey) return true;
+          if (parsedEntry.num !== "-" && String(it.num) === String(parsedEntry.num) && pKey && iKey && (iKey.includes(pKey) || pKey.includes(iKey))) {
+            return true;
+          }
+          return false;
+        });
+      }
+
       function buildBatchRowsFromText(rawText) {
         const parsed = parseText(rawText);
         return parsed.map(function (p) {
-          const matched = items.find(function (it) { return it.name.toLowerCase() === p.name.toLowerCase(); });
+          const matched = findMatchedHorse(p);
           if (matched) {
             return getRowCells({
               num: p.num !== "-" ? p.num : matched.num,
@@ -625,7 +714,7 @@
             const nb = parseInt(b.num, 10);
             if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return (na - nb) * dir;
           }
-          return String(a[cmpSortCol] || "-").localeCompare(String(b[cmpSortCol] || "-")) * dir;
+          return compareCellValues(cmpSortCol, a[cmpSortCol] || "-", b[cmpSortCol] || "-", dir);
         });
 
         if (!sorted.length) {
@@ -723,7 +812,6 @@
         });
       }
 
-      // مراقبة المشاركة/النسخ وحفظ البيانات تلقائياً قبل المغادرة
       window.addEventListener("beforeunload", function (e) {
         saveItems();
         saveBatch();
