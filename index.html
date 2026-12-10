@@ -28,7 +28,7 @@
       font-size: 14px;
     }
 
-    .wrap { max-width: 1480px; margin: 0 auto; }
+    .wrap { max-width: 1560px; margin: 0 auto; }
 
     .box {
       background: var(--panel);
@@ -53,7 +53,7 @@
 
     .top-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 10px;
       margin-bottom: 10px;
     }
@@ -89,7 +89,7 @@
 
     .batch-names-box {
       width: 100%;
-      min-height: 82px;
+      min-height: 76px;
       background: #090f1d;
       color: var(--text);
       border: 1px solid var(--border);
@@ -282,16 +282,24 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- 1. جدول مستطيل المقارنة الرئيسي + المسافة الحديثة + لصق أسماء الخيول دفعة واحدة -->
+    <!-- 1. جدول مستطيل المقارنة الرئيسي + تاريخ اليوم + المسافة الحديثة + لصق أسماء الخيول -->
     <div class="box">
       <div class="head">
-        <h1>جدول المقارنة الرئيسي (متوسط قوة الخيول)</h1>
-        <span class="meta" id="cmpMeta">0 حصان | مسافة المرجع: -</span>
+        <h1>جدول المقارنة الرئيسي</h1>
+        <span class="meta" id="cmpMeta">0 حصان | تاريخ اليوم: - | مسافة: -</span>
       </div>
 
       <div class="top-grid">
         <div class="panel-card">
-          <label class="card-label" for="targetDistInput">خانة لصق المسافة الحديثة (±100m):</label>
+          <label class="card-label" for="todayDateInput">تاريخ اليوم (مثال: 10/12/2026 أو YYYY-MM-DD):</label>
+          <input id="todayDateInput" class="dist-input" type="text" placeholder="10/12/2026" />
+          <div class="btns">
+            <button type="button" id="setTodayNowBtn" class="btn">تاريخ اليوم التلقائي</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <label class="card-label" for="targetDistInput">المسافة الحديثة (±100m):</label>
           <input id="targetDistInput" class="dist-input" type="text" placeholder="مثال: 2000m" />
           <div class="btns">
             <button type="button" id="applyDistBtn" class="btn primary">تطبيق المسافة</button>
@@ -300,8 +308,8 @@
         </div>
 
         <div class="panel-card">
-          <label class="card-label" for="batchNamesInput">مربع نص أسماء الخيول دفعة واحدة للمقارنة:</label>
-          <textarea id="batchNamesInput" class="batch-names-box" placeholder="الصق أسماء الخيول (كل اسم في سطر أو مفصول بـ | أو ,) لتصفية المقارنة..."></textarea>
+          <label class="card-label" for="batchNamesInput">أسماء الخيول دفعة واحدة للمقارنة:</label>
+          <textarea id="batchNamesInput" class="batch-names-box" placeholder="الصق أسماء الخيول (كل اسم في سطر أو مفصول بـ | أو ,)..."></textarea>
           <div class="btns">
             <button type="button" id="applyBatchNamesBtn" class="btn ok">مقارنة هذه الخيول</button>
             <button type="button" id="resetBatchNamesBtn" class="btn warn">عرض كل الخيول</button>
@@ -313,15 +321,16 @@
         <table class="data-table" id="compareTable">
           <thead>
             <tr>
+              <th data-csort="mey_x5">MEY X-5/ عدد <span class="sep">|</span> ▲▼</th>
+              <th data-csort="der_x5_stars">DER X-5 ★ <span class="sep">|</span> ▲▼</th>
+              <th data-csort="last600_j_days">600 DER/JCK/أيام <span class="sep">|</span> ▲▼</th>
+              <th data-csort="mye_600m_np">MYE 600M -/+/ عدد <span class="sep">|</span> ▲▼</th>
               <th data-csort="name">الاسم <span class="sep">|</span> ▲▼</th>
-              <th data-csort="bap">BAP%/عدد <span class="sep">|</span> ▲▼</th>
-              <th data-csort="mey600_100">600 MEY+/-100 /عدد السباقات <span class="sep">|</span> ▲▼</th>
-              <th data-csort="der_jockey">600 DER CRS/JOKEY <span class="sep">|</span> ▲▼</th>
-              <th data-csort="mey_t5_arr">MEY -X T5 ARR /عدد السباقات <span class="sep">|</span> ▲▼</th>
-              <th data-csort="mey_600m">MEY 600M/عدد <span class="sep">|</span> ▲▼</th>
-              <th data-csort="mey_vits">MEY VITES/عدد <span class="sep">|</span> ▲▼</th>
-              <th data-csort="mey_gan">MEY GAIN/عدد <span class="sep">|</span> ▲▼</th>
-              <th data-csort="jh_rate">J/H%/عدد <span class="sep">|</span> ▲▼</th>
+              <th data-csort="mey600_100">600 MEY+/-100/ عدد <span class="sep">|</span> ▲▼</th>
+              <th data-csort="mey_vit">MYE VIT/ عدد <span class="sep">|</span> ▲▼</th>
+              <th data-csort="mey_gan">MYE GAN/ عدد <span class="sep">|</span> ▲▼</th>
+              <th data-csort="jh_rate">J/H%/ عدد <span class="sep">|</span> ▲▼</th>
+              <th data-csort="bap">BAP% <span class="sep">|</span> ▲▼</th>
             </tr>
           </thead>
           <tbody id="compareBody"></tbody>
@@ -391,8 +400,10 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_compare_and_log_v2";
+      const STORAGE_KEY = "galop_horse_compare_and_log_v4";
 
+      const todayDateInput = document.getElementById("todayDateInput");
+      const setTodayNowBtn = document.getElementById("setTodayNowBtn");
       const targetDistInput = document.getElementById("targetDistInput");
       const applyDistBtn = document.getElementById("applyDistBtn");
       const toggleAllLogsBtn = document.getElementById("toggleAllLogsBtn");
@@ -419,11 +430,20 @@
       let rows = [];
       let openLogIds = {};
       let targetDistMeters = null;
+      let todayDateStr = "";
       let batchFilterKeys = [];
       let sortKey = "name";
       let sortAsc = true;
-      let cmpSortKey = "name";
+      let cmpSortKey = "mey_x5";
       let cmpSortAsc = true;
+
+      function getCurrentFormattedDate() {
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const yyyy = d.getFullYear();
+        return dd + "/" + mm + "/" + yyyy;
+      }
 
       function formatTimeStamp() {
         const now = new Date();
@@ -436,8 +456,9 @@
 
       function updateMeta() {
         const distLabel = targetDistMeters !== null ? (targetDistMeters + "m (±100m)") : "-";
-        const filterLabel = batchFilterKeys.length ? (" | مفلتر بـ " + batchFilterKeys.length + " اسم") : "";
-        if (cmpMeta) cmpMeta.textContent = rows.length + " حصان | المسافة الحديثة: " + distLabel + filterLabel;
+        const todayLabel = todayDateStr ? todayDateStr : "-";
+        const filterLabel = batchFilterKeys.length ? (" | مفلتر: " + batchFilterKeys.length) : "";
+        if (cmpMeta) cmpMeta.textContent = rows.length + " حصان | تاريخ اليوم: " + todayLabel + " | مسافة: " + distLabel + filterLabel;
         if (saveStateMeta) saveStateMeta.textContent = rows.length + " حصان | محفوظ تلقائياً (" + formatTimeStamp() + ")";
       }
 
@@ -445,6 +466,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             text: pipeTextInput ? pipeTextInput.value : "",
+            todayDateStr: todayDateStr,
             targetDist: targetDistInput ? targetDistInput.value : "",
             batchNamesText: batchNamesInput ? batchNamesInput.value : "",
             batchFilterKeys: batchFilterKeys,
@@ -488,20 +510,46 @@
         return s.split(/\s+\/\s+/).map(function (item) { return item.trim(); }).filter(Boolean);
       }
 
-      function parseDateScore(dateStr) {
+      function parseDateParts(dateStr) {
         const s = String(dateStr ?? "").trim();
         if (!s || s === "-") return null;
-        const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-        if (!m) return null;
-        const day = parseInt(m[1], 10);
-        const month = parseInt(m[2], 10);
-        let year = parseInt(m[3], 10);
-        if (year < 100) year += 2000;
-        if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-        return year * 10000 + month * 100 + day;
+
+        let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+        if (m) {
+          const day = parseInt(m[1], 10);
+          const month = parseInt(m[2], 10);
+          let year = parseInt(m[3], 10);
+          if (year < 100) year += 2000;
+          if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+          return { year: year, month: month, day: day, utcMs: Date.UTC(year, month - 1, day) };
+        }
+
+        m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+        if (m) {
+          const year = parseInt(m[1], 10);
+          const month = parseInt(m[2], 10);
+          const day = parseInt(m[3], 10);
+          if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+          return { year: year, month: month, day: day, utcMs: Date.UTC(year, month - 1, day) };
+        }
+
+        return null;
       }
 
-      // ترتيب سباقات الحصان من الأحدث إلى الأقدم حسب عمود Date
+      function parseDateScore(dateStr) {
+        const p = parseDateParts(dateStr);
+        if (!p) return null;
+        return p.year * 10000 + p.month * 100 + p.day;
+      }
+
+      function calcDaysBetween(lastRaceDateStr, refTodayStr) {
+        const pRace = parseDateParts(lastRaceDateStr);
+        const pToday = parseDateParts(refTodayStr);
+        if (!pRace || !pToday) return null;
+        const diffDays = Math.round((pToday.utcMs - pRace.utcMs) / 86400000);
+        return Number.isFinite(diffDays) ? diffDays : null;
+      }
+
       function sortHorseRacesByLatestDate(horseRow) {
         const arraysByCol = {};
         RACE_COLS.forEach(function (col) {
@@ -598,7 +646,31 @@
         return avg + "/" + nums.length;
       }
 
-      // بناء صف المقارنة بدقة دون تخمين
+      function formatStarsBadge(avgDiff, count) {
+        if (!count) return { raw: "-", html: "-" };
+        const roundedInt = Math.round(avgDiff);
+        const signStr = avgDiff > 0 ? ("+" + avgDiff) : String(avgDiff);
+        const starsCount = Math.min(Math.max(Math.abs(roundedInt), 1), 10);
+        const plusStars = "+".repeat(starsCount);
+
+        if (avgDiff < 0) {
+          return {
+            raw: signStr + "/" + plusStars + " (" + count + ")",
+            html: `<span class="plus-green">${escapeHtml(signStr)}/${plusStars}</span> <span class="meta">/${count}</span>`
+          };
+        }
+        if (avgDiff > 0) {
+          return {
+            raw: signStr + "/" + plusStars + " (" + count + ")",
+            html: `<span class="plus-red">${escapeHtml(signStr)}/${plusStars}</span> <span class="meta">/${count}</span>`
+          };
+        }
+        return {
+          raw: "0/" + count,
+          html: `0/${count}`
+        };
+      }
+
       function buildComparisonRow(r) {
         const t5Parts = splitAccumulated(r.t5);
         const arrParts = splitAccumulated(r.arr);
@@ -627,54 +699,68 @@
           }
         }
 
+        // 1. MEY X-5/ عدد
+        const avgDiff = diffs.length
+          ? Math.round((diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length) * 100) / 100
+          : null;
+        const meyX5 = avgDiff !== null ? ((avgDiff > 0 ? ("+" + avgDiff) : String(avgDiff)) + "/" + diffs.length) : "-";
+
+        // 2. آخر سباق X-5 مع النجوم (+)
+        const lastT5 = parsePosNum(getLatestToken(r.t5));
+        const lastArr = parsePosNum(getLatestToken(r.arr));
+        let derX5Raw = "-";
+        let derX5Html = "-";
+        if (lastT5 !== null && lastArr !== null) {
+          const lastDiff = lastArr - lastT5;
+          const info = formatStarsBadge(lastDiff, 1);
+          derX5Raw = info.raw;
+          derX5Html = info.html;
+        }
+
+        // توقيت 600m آخر سباق مع الفارس + عدد الأيام بين آخر سباق وتاريخ اليوم
+        const latestS600 = getLatestToken(r.s600);
+        const shortJ = shortenJockey(r.jockey);
+        const latestDate = getLatestToken(r.date);
+        const daysDiff = calcDaysBetween(latestDate, todayDateStr);
+        const daysLabel = daysDiff !== null ? (daysDiff + "j") : "-";
+
+        const segs600 = [];
+        if (latestS600 !== "-") segs600.push(latestS600);
+        if (shortJ !== "-") segs600.push(shortJ);
+        if (daysLabel !== "-") segs600.push(daysLabel);
+        const last600JDays = segs600.length ? segs600.join(" | ") : "-";
+
+        // MYE 600M -/+/ عدد
+        const s600Nums = s600Parts.map(parseNum).filter(function (v) { return v !== null; });
+        let mye600NpRaw = "-";
+        let mye600NpHtml = "-";
+        if (s600Nums.length) {
+          const avg600 = Math.round((s600Nums.reduce(function (a, b) { return a + b; }, 0) / s600Nums.length) * 100) / 100;
+          const signTag = avgDiff !== null && avgDiff < 0 ? "-" : (avgDiff !== null && avgDiff > 0 ? "+" : "");
+          mye600NpRaw = avg600 + (signTag ? (" " + signTag) : "") + "/" + s600Nums.length;
+          const signCls = signTag === "-" ? "plus-green" : (signTag === "+" ? "plus-red" : "");
+          mye600NpHtml = `${avg600}${signTag ? ` <span class="${signCls}">${signTag}</span>` : ""} <span class="meta">/${s600Nums.length}</span>`;
+        }
+
         const mey600_100 = s600InRange.length
           ? ((Math.round((s600InRange.reduce(function (a, b) { return a + b; }, 0) / s600InRange.length) * 100) / 100) + "/" + s600InRange.length)
           : "-";
 
-        const latestS600 = getLatestToken(r.s600);
-        const latestDis = getLatestToken(r.dis);
-        const shortJ = shortenJockey(r.jockey);
-        const derParts = [];
-        if (latestS600 !== "-") derParts.push(latestS600);
-        const crsJ = (latestDis === "-" && shortJ === "-")
-          ? "-"
-          : ((latestDis !== "-" ? latestDis.replace(/m$/i, "") : "-") + "/" + shortJ);
-        if (crsJ !== "-") derParts.push(crsJ);
-        const derJockey = derParts.length ? derParts.join(" | ") : "-";
-
-        let meyT5ArrRaw = "-";
-        let meyT5ArrHtml = "-";
-        if (diffs.length) {
-          const avgDiff = Math.round((diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length) * 100) / 100;
-          const roundedInt = Math.round(avgDiff);
-          const signStr = avgDiff > 0 ? ("+" + avgDiff) : String(avgDiff);
-          const starsCount = Math.min(Math.max(Math.abs(roundedInt), 1), 10);
-          const plusStars = "+".repeat(starsCount);
-
-          if (avgDiff < 0) {
-            meyT5ArrRaw = signStr + "/" + plusStars + " (" + diffs.length + ")";
-            meyT5ArrHtml = `<span class="plus-green">${escapeHtml(signStr)}/<span title="رموز خضراء">${plusStars}</span></span> <span class="meta">/${diffs.length}</span>`;
-          } else if (avgDiff > 0) {
-            meyT5ArrRaw = signStr + "/" + plusStars + " (" + diffs.length + ")";
-            meyT5ArrHtml = `<span class="plus-red">${escapeHtml(signStr)}/<span title="رموز حمراء">${plusStars}</span></span> <span class="meta">/${diffs.length}</span>`;
-          } else {
-            meyT5ArrRaw = "0/" + diffs.length;
-            meyT5ArrHtml = `0/${diffs.length}`;
-          }
-        }
-
         return {
           id: r.id,
+          mey_x5: meyX5,
+          der_x5_stars: derX5Raw,
+          der_x5_stars_html: derX5Html,
+          last600_j_days: last600JDays,
+          latest_s600_num: parseNum(latestS600),
+          mye_600m_np: mye600NpRaw,
+          mye_600m_np_html: mye600NpHtml,
           name: cleanVal(r.name),
-          bap: "-",
           mey600_100: mey600_100,
-          der_jockey: derJockey,
-          mey_t5_arr: meyT5ArrRaw,
-          mey_t5_arr_html: meyT5ArrHtml,
-          mey_600m: avgAndCount(s600Parts),
-          mey_vits: "-",
+          mey_vit: "-",
           mey_gan: "-",
-          jh_rate: "-"
+          jh_rate: "-",
+          bap: "-"
         };
       }
 
@@ -827,43 +913,63 @@
         const sortedCmp = sortGeneric(cmpRows, cmpSortKey, cmpSortAsc);
 
         if (!sortedCmp.length) {
-          compareBody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات مقارنة مطابقة حالياً.</td></tr>';
+          compareBody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات مقارنة مطابقة حالياً.</td></tr>';
           return;
         }
+
+        const fastLast600Map = getFast600Map(sortedCmp, function (item) {
+          return item.latest_s600_num;
+        });
+
+        const fastNpMap = getFast600Map(sortedCmp, function (item) {
+          return parseNum(getLatestToken(item.mye_600m_np));
+        });
 
         const fast100Map = getFast600Map(sortedCmp, function (item) {
           return parseNum(getLatestToken(item.mey600_100));
         });
 
-        const fastMeyMap = getFast600Map(sortedCmp, function (item) {
-          return parseNum(getLatestToken(item.mey_600m));
-        });
+        const cCols = [
+          "mey_x5",
+          "der_x5_stars",
+          "last600_j_days",
+          "mye_600m_np",
+          "name",
+          "mey600_100",
+          "mey_vit",
+          "mey_gan",
+          "jh_rate",
+          "bap"
+        ];
 
-        const cCols = ["name", "bap", "mey600_100", "der_jockey", "mey_t5_arr", "mey_600m", "mey_vits", "mey_gan", "jh_rate"];
         compareBody.innerHTML = sortedCmp.map(function (cr) {
           const isOpen = !!openLogIds[cr.id];
-          const cells = cCols.map(function (k, idx) {
+          const cells = cCols.map(function (k) {
             const v = escapeHtml(cr[k]);
-            if (idx === 0) {
-              return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}">${isOpen ? "▾ " : "▸ "}${v}</button> <span class="sep">|</span></td>`;
+            if (k === "der_x5_stars") {
+              return `<td>${cr.der_x5_stars_html} <span class="sep">|</span></td>`;
             }
-            if (k === "mey_t5_arr") {
-              return `<td>${cr.mey_t5_arr_html} <span class="sep">|</span></td>`;
+            if (k === "last600_j_days") {
+              const cls600 = fastLast600Map.get(cr.id);
+              return `<td>${cls600 ? `<span class="${cls600}">${v}</span>` : v} <span class="sep">|</span></td>`;
+            }
+            if (k === "mye_600m_np") {
+              const clsNp = fastNpMap.get(cr.id);
+              return `<td>${clsNp ? `<span class="${clsNp}">${cr.mye_600m_np_html}</span>` : cr.mye_600m_np_html} <span class="sep">|</span></td>`;
+            }
+            if (k === "name") {
+              return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}">${isOpen ? "▾ " : "▸ "}${v}</button> <span class="sep">|</span></td>`;
             }
             if (k === "mey600_100") {
               const cls100 = fast100Map.get(cr.id);
               return `<td>${cls100 ? `<span class="${cls100}">${v}</span>` : v} <span class="sep">|</span></td>`;
-            }
-            if (k === "mey_600m") {
-              const clsMey = fastMeyMap.get(cr.id);
-              return `<td>${clsMey ? `<span class="${clsMey}">${v}</span>` : v} <span class="sep">|</span></td>`;
             }
             return `<td>${v} <span class="sep">|</span></td>`;
           }).join("");
 
           const orig = rows.find(function (x) { return x.id === cr.id; });
           const logDetail = isOpen && orig
-            ? `<tr class="log-row"><td colspan="9">سجل <strong>${escapeHtml(orig.name)}</strong> (الأحدث أولاً): T4 [${escapeHtml(orig.t4)}] | T5 [${escapeHtml(orig.t5)}] | ARR [${escapeHtml(orig.arr)}] | 600m [${escapeHtml(orig.s600)}] | Dis [${escapeHtml(orig.dis)}] | Date [${escapeHtml(orig.date)}] | J [${escapeHtml(orig.j)}] | Jockey [${escapeHtml(orig.jockey)}] | Pos/Part [${escapeHtml(orig.posPart)}]</td></tr>`
+            ? `<tr class="log-row"><td colspan="10">سجل <strong>${escapeHtml(orig.name)}</strong> (الأحدث أولاً): T4 [${escapeHtml(orig.t4)}] | T5 [${escapeHtml(orig.t5)}] | ARR [${escapeHtml(orig.arr)}] | 600m [${escapeHtml(orig.s600)}] | Dis [${escapeHtml(orig.dis)}] | Date [${escapeHtml(orig.date)}] | J [${escapeHtml(orig.j)}] | Jockey [${escapeHtml(orig.jockey)}] | Pos/Part [${escapeHtml(orig.posPart)}]</td></tr>`
             : "";
 
           return `<tr>${cells}</tr>${logDetail}`;
@@ -966,9 +1072,20 @@
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
+          if (!raw) {
+            todayDateStr = getCurrentFormattedDate();
+            if (todayDateInput) todayDateInput.value = todayDateStr;
+            return;
+          }
           const obj = JSON.parse(raw);
           if (obj && typeof obj.text === "string" && pipeTextInput) pipeTextInput.value = obj.text;
+          if (obj && typeof obj.todayDateStr === "string") {
+            todayDateStr = obj.todayDateStr;
+            if (todayDateInput) todayDateInput.value = todayDateStr;
+          } else {
+            todayDateStr = getCurrentFormattedDate();
+            if (todayDateInput) todayDateInput.value = todayDateStr;
+          }
           if (obj && typeof obj.targetDist === "string" && targetDistInput) {
             targetDistInput.value = obj.targetDist;
             targetDistMeters = parseMeters(obj.targetDist);
@@ -1015,6 +1132,23 @@
           (clearAfter ? " وتم مسح النص للسباق المقبل." : "")
         );
         renderAll();
+      }
+
+      if (todayDateInput) {
+        todayDateInput.addEventListener("input", function () {
+          todayDateStr = todayDateInput.value.trim();
+          saveState("تم تحديث تاريخ اليوم وحساب فارق الأيام تلقائياً.");
+          renderCompareTable();
+        });
+      }
+
+      if (setTodayNowBtn) {
+        setTodayNowBtn.addEventListener("click", function () {
+          todayDateStr = getCurrentFormattedDate();
+          if (todayDateInput) todayDateInput.value = todayDateStr;
+          saveState("تم تعيين تاريخ اليوم: " + todayDateStr);
+          renderCompareTable();
+        });
       }
 
       if (applyDistBtn) {
