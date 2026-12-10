@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>جدول لصق النصوص المرتبة والخيول مع الحفظ التلقائي</title>
+  <title>جدول مسار الخيول والألوان وتوقيت 600m مع الحفظ التلقائي</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -14,6 +14,7 @@
       --border: #283548;
       --accent: #38bdf8;
       --ok: #34d399;
+      --warn: #fbbf24;
       --danger: #f87171;
     }
 
@@ -28,7 +29,7 @@
       font-size: 14px;
     }
 
-    .wrap { max-width: 1360px; margin: 0 auto; }
+    .wrap { max-width: 1400px; margin: 0 auto; }
 
     .box {
       background: var(--panel);
@@ -149,6 +150,63 @@
       box-shadow: 0 0 0 1px var(--accent);
     }
 
+    .move-badge {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* صعود: أحمر فاتح ثم يتدرج للأحمر الداكن مع الفارق الأكبر */
+    .rise-light {
+      color: #fecaca;
+      background: rgba(248, 113, 113, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+    }
+    .rise-dark {
+      color: #fca5a5;
+      background: rgba(185, 28, 28, 0.35);
+      border: 1px solid rgba(239, 68, 68, 0.7);
+    }
+
+    /* هبوط: أصفر للفارق المتوسط، أخضر للفارق الأكبر/المرتبة الجيدة */
+    .drop-mid {
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .drop-good {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+    }
+
+    .same-tag {
+      color: var(--muted);
+      font-size: 11px;
+      margin-left: 4px;
+    }
+
+    /* أسرع توقيت 600m: أخضر ثم أزرق */
+    .s600-fast1 {
+      color: #34d399;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+    .s600-fast2 {
+      color: #38bdf8;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
     .sep { color: var(--accent); font-weight: 700; margin: 0 3px; }
     .msg { margin-top: 8px; font-size: 12px; color: var(--ok); }
   </style>
@@ -178,7 +236,7 @@
     <!-- جدول العرض المرتب -->
     <div class="box">
       <div class="head">
-        <h2>الجدول المرتب للأعمدة العشرة (انقر على أي خلية لتعديلها وحفظها تلقائياً)</h2>
+        <h2>الجدول المرتب (مسار T4 ← T5 ← ARR + أسرع 600m أخضر ثم أزرق)</h2>
         <div class="btns" style="margin-top:0;">
           <button type="button" class="copy-cell-btn" data-col="name">نسخ الاسم</button>
           <button type="button" class="copy-cell-btn" data-col="t4">نسخ T4</button>
@@ -217,7 +275,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_pipe_direct_table_autosave_v2";
+      const STORAGE_KEY = "galop_pipe_direct_table_autosave_v3";
 
       const pipeTextInput = document.getElementById("pipeTextInput");
       const parsePipeBtn = document.getElementById("parsePipeBtn");
@@ -268,6 +326,22 @@
       function cleanVal(v) {
         const s = String(v ?? "").trim();
         return s ? s : "-";
+      }
+
+      function parsePosNum(v) {
+        const s = String(v ?? "").trim();
+        if (!s || s === "-") return null;
+        const m = s.match(/^(\d{1,2})/);
+        if (!m) return null;
+        const n = parseInt(m[1], 10);
+        return Number.isFinite(n) && n > 0 ? n : null;
+      }
+
+      function parse600Sec(v) {
+        const s = String(v ?? "").trim();
+        if (!s || s === "-") return null;
+        const n = parseFloat(s.replace(",", "."));
+        return !Number.isNaN(n) && Number.isFinite(n) && n > 0 ? n : null;
       }
 
       function isHeaderLine(parts) {
@@ -326,6 +400,58 @@
           .replace(/>/g, "&gt;");
       }
 
+      // حساب حركة الصعود/الهبوط والفارق بين محطة سابقة ولاحقة
+      function renderStepBadge(prevVal, currVal, isFinalArr) {
+        const p = parsePosNum(prevVal);
+        const c = parsePosNum(currVal);
+        if (p === null || c === null) return "";
+
+        if (c < p) {
+          // صعود: تحسن الترتيب (مثلاً 7 -> 5 يعني صعد +2)
+          const gain = p - c;
+          const cls = gain >= 3 ? "rise-dark" : "rise-light";
+          return `<span class="move-badge ${cls}">▲+${gain}</span>`;
+        }
+
+        if (c > p) {
+          // هبوط: تراجع الترتيب (مثلاً 2 -> 5 يعني هبط -3)
+          const loss = c - p;
+          const cls = (isFinalArr && c <= 3) || loss >= 4 ? "drop-good" : "drop-mid";
+          return `<span class="move-badge ${cls}">▼-${loss}</span>`;
+        }
+
+        return `<span class="same-tag">=</span>`;
+      }
+
+      // تحديد أسرع توقيتين في عمود 600m (الأخضر ثم الأزرق)
+      function getFast600Map(sortedList) {
+        const entries = sortedList
+          .map(function (r) { return { id: r.id, sec: parse600Sec(r.s600) }; })
+          .filter(function (x) { return x.sec !== null; })
+          .sort(function (a, b) { return a.sec - b.sec; });
+
+        const map = new Map();
+        const uniqueSecs = [];
+        for (let i = 0; i < entries.length; i++) {
+          const secVal = entries[i].sec;
+          if (!uniqueSecs.includes(secVal)) uniqueSecs.push(secVal);
+          if (uniqueSecs.length > 2) break;
+        }
+
+        const firstSec = uniqueSecs.length > 0 ? uniqueSecs[0] : null;
+        const secondSec = uniqueSecs.length > 1 ? uniqueSecs[1] : null;
+
+        entries.forEach(function (item) {
+          if (firstSec !== null && item.sec === firstSec) {
+            map.set(item.id, "s600-fast1");
+          } else if (secondSec !== null && item.sec === secondSec) {
+            map.set(item.id, "s600-fast2");
+          }
+        });
+
+        return map;
+      }
+
       function render() {
         const sorted = getSortedRows();
         updateSaveMeta();
@@ -336,18 +462,42 @@
           return;
         }
 
+        const fast600Map = getFast600Map(sorted);
+
         pipeResultBody.innerHTML = sorted.map(function (r, idx) {
           const rowId = r.id || ("idx_" + idx);
           r.id = rowId;
+
           const cellsHtml = COLS.map(function (col) {
             const val = cleanVal(r[col]);
-            const inner = col === "name" ? `<strong>${escapeHtml(val)}</strong>` : escapeHtml(val);
-            return `<td><span class="editable-val" contenteditable="true" data-row-id="${rowId}" data-col="${col}">${inner}</span> <span class="sep">|</span></td>`;
+            let inner = escapeHtml(val);
+
+            if (col === "name") {
+              inner = `<strong>${inner}</strong>`;
+            } else if (col === "t5") {
+              inner = `${inner}${renderStepBadge(r.t4, r.t5, false)}`;
+            } else if (col === "arr") {
+              const refPrev = r.t5 !== "-" ? r.t5 : r.t4;
+              inner = `${inner}${renderStepBadge(refPrev, r.arr, true)}`;
+            } else if (col === "s600") {
+              const fastCls = fast600Map.get(rowId);
+              if (fastCls) {
+                inner = `<span class="${fastCls}">${inner}</span>`;
+              }
+            }
+
+            return `<td><span class="editable-val" contenteditable="true" data-row-id="${rowId}" data-col="${col}" data-raw="${escapeHtml(val)}">${inner}</span> <span class="sep">|</span></td>`;
           }).join("");
+
           return `<tr>${cellsHtml}</tr>`;
         }).join("");
 
         pipeResultBody.querySelectorAll(".editable-val").forEach(function (el) {
+          el.addEventListener("focus", function () {
+            const rawAttr = el.getAttribute("data-raw");
+            if (rawAttr !== null) el.textContent = rawAttr;
+          });
+
           el.addEventListener("blur", function () {
             const targetRowId = el.getAttribute("data-row-id");
             const targetCol = el.getAttribute("data-col");
@@ -355,8 +505,8 @@
             const rec = rows.find(function (item) { return item.id === targetRowId; });
             if (rec && targetCol) {
               rec[targetCol] = nextVal;
-              el.textContent = nextVal;
               saveState("تم حفظ التعديل في (" + rec.name + " -> " + targetCol + ") تلقائياً.");
+              render();
             }
           });
 
