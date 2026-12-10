@@ -147,6 +147,7 @@
 
     .sep { color: var(--accent); font-weight: 700; margin: 0 3px; }
     .sub { color: var(--ok); }
+    .races-tag { color: var(--warn); font-weight: 700; font-size: 11px; }
     .msg { margin-top: 8px; font-size: 12px; color: var(--ok); }
     .msg.warn { color: var(--warn); }
 
@@ -188,7 +189,7 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- [مثبّت] قسم الاستخراج والفرز و Choose Files والأزرار -->
+    <!-- [محمي ومثبّت] قسم الاستخراج والفرز و Choose Files والأزرار -->
     <div class="box">
       <div class="head">
         <h1>مستخرج وفرز بيانات الخيول</h1>
@@ -210,7 +211,7 @@
       <div class="msg" id="msgBox">جاهز للاستخراج والفرز.</div>
     </div>
 
-    <!-- [مثبّت] جدول البيانات المستخرجة والمفروزة -->
+    <!-- [محمي ومحدّث] جدول البيانات المستخرجة والمفروزة مع عدد السباقات في العناوين والخلايا -->
     <div class="box">
       <div class="head">
         <h2>جدول البيانات المستخرجة والمفروزة</h2>
@@ -224,14 +225,14 @@
         <table class="horses-table" id="horsesTable">
           <thead>
             <tr>
-              <th data-col="num">N <span class="sep">|</span> ▲▼</th>
-              <th data-col="name">CHEVAL <span class="sep">|</span> ▲▼</th>
-              <th data-col="bap">BAP% <span class="sep">|</span> ▲▼</th>
-              <th data-col="s600_der">600M-DER COURS-DIST <span class="sep">|</span> ▲▼</th>
-              <th data-col="mey_600m">MEY.600M <span class="sep">|</span> ▲▼</th>
-              <th data-col="mey_vits">MEY.VITS <span class="sep">|</span> ▲▼</th>
-              <th data-col="mey_gan">MEY.GAN <span class="sep">|</span> ▲▼</th>
-              <th data-col="count">عدد المراتJ/H <span class="sep">|</span> ▲▼</th>
+              <th data-col="num">N <span class="races-tag" id="hdrRacesNum">(- سباقات)</span> <span class="sep">|</span> ▲▼</th>
+              <th data-col="name">CHEVAL <span class="races-tag" id="hdrRacesName">(- سباقات)</span> <span class="sep">|</span> ▲▼</th>
+              <th data-col="bap">BAP% <span class="races-tag" id="hdrRacesBap">(- سباقات)</span> <span class="sep">|</span> ▲▼</th>
+              <th data-col="s600_der">600M-DER COURS-DIST <span class="races-tag" id="hdrRacesDer">(- سباقات)</span> <span class="sep">|</span> ▲▼</th>
+              <th data-col="mey_600m">MEY.600M <span class="races-tag" id="hdrRacesM600">(- سباقات)</span> <span class="sep">|</span> ▲▼</th>
+              <th data-col="mey_vits">MEY.VITS <span class="races-tag" id="hdrRacesVits">(- سباقات)</span> <span class="sep">|</span> ▲▼</th>
+              <th data-col="mey_gan">MEY.GAN <span class="races-tag" id="hdrRacesGan">(- سباقات)</span> <span class="sep">|</span> ▲▼</th>
+              <th data-col="count">عدد المراتJ/H <span class="races-tag" id="hdrRacesCount">(- سباقات)</span> <span class="sep">|</span> ▲▼</th>
             </tr>
           </thead>
           <tbody id="sortedList"></tbody>
@@ -239,37 +240,42 @@
       </div>
     </div>
 
-    <!-- [مثبّت] مستطيل المقارنة ونسخ الخيول دفعة واحدة مع خانات العناوين وأسهم المراقبة -->
+    <!-- [محمي ومثبّت] مستطيل المقارنة ونسخ الخيول دفعة واحدة مع خانات العناوين وأسهم المراقبة -->
     <div class="compare-box" id="batchCompareBox">
       <div class="head">
         <h2>مستطيل المقارنة ونسخ الخيول دفعة واحدة ▲▼</h2>
-        <span class="meta" id="compareStatusMeta">مراقبة المشاركة قبل المغادرة: نشطة</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="meta" id="compareStatusMeta">مراقبة المشاركة قبل المغادرة: نشطة</span>
+          <button type="button" id="toggleCompareArrowBtn" class="toggle-arrow-btn" aria-expanded="true">▲ إخفاء</button>
+        </div>
       </div>
 
-      <textarea id="batchHorsesArea" class="textarea" placeholder="الصق قائمة الخيول دفعة واحدة للمقارنة أو النسخ (مثال:&#10;1 DALIVANA&#10;2 QASH QASH&#10;3 APPEL D'URGENCE)"></textarea>
+      <div id="compareCollapsibleBody">
+        <textarea id="batchHorsesArea" class="textarea" placeholder="الصق قائمة الخيول دفعة واحدة للمقارنة أو النسخ (مثال:&#10;1 DALIVANA&#10;2 QASH QASH&#10;3 APPEL D'URGENCE)"></textarea>
 
-      <div class="btns">
-        <button type="button" id="loadFromExtractedBtn" class="btn primary">جلب الخيول المفروزة دفعة واحدة ▲▼</button>
-        <button type="button" id="copyBatchBtn" class="btn ok">نسخ الخيول دفعة واحدة</button>
-        <button type="button" id="clearBatchBtn" class="btn danger">مسح دفعة المقارنة</button>
-      </div>
+        <div class="btns">
+          <button type="button" id="loadFromExtractedBtn" class="btn primary">جلب الخيول المفروزة دفعة واحدة ▲▼</button>
+          <button type="button" id="copyBatchBtn" class="btn ok">نسخ الخيول دفعة واحدة</button>
+          <button type="button" id="clearBatchBtn" class="btn danger">مسح دفعة المقارنة</button>
+        </div>
 
-      <div class="table-wrap" style="margin-top:10px;">
-        <table class="horses-table" id="compareBatchTable">
-          <thead>
-            <tr>
-              <th data-cmp-col="num">N <span class="sep">|</span> ▲▼</th>
-              <th data-cmp-col="name">CHEVAL <span class="sep">|</span> ▲▼</th>
-              <th data-cmp-col="bap">BAP% <span class="sep">|</span> ▲▼</th>
-              <th data-cmp-col="s600_der">600M-DER COURS-DIST <span class="sep">|</span> ▲▼</th>
-              <th data-cmp-col="mey_600m">MEY.600M <span class="sep">|</span> ▲▼</th>
-              <th data-cmp-col="mey_vits">MEY.VITS <span class="sep">|</span> ▲▼</th>
-              <th data-cmp-col="mey_gan">MEY.GAN <span class="sep">|</span> ▲▼</th>
-              <th data-cmp-col="count">عدد المراتJ/H <span class="sep">|</span> ▲▼</th>
-            </tr>
-          </thead>
-          <tbody id="compareBatchBody"></tbody>
-        </table>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table class="horses-table" id="compareBatchTable">
+            <thead>
+              <tr>
+                <th data-cmp-col="num">N <span class="sep">|</span> ▲▼</th>
+                <th data-cmp-col="name">CHEVAL <span class="sep">|</span> ▲▼</th>
+                <th data-cmp-col="bap">BAP% <span class="sep">|</span> ▲▼</th>
+                <th data-cmp-col="s600_der">600M-DER COURS-DIST <span class="sep">|</span> ▲▼</th>
+                <th data-cmp-col="mey_600m">MEY.600M <span class="sep">|</span> ▲▼</th>
+                <th data-cmp-col="mey_vits">MEY.VITS <span class="sep">|</span> ▲▼</th>
+                <th data-cmp-col="mey_gan">MEY.GAN <span class="sep">|</span> ▲▼</th>
+                <th data-cmp-col="count">عدد المراتJ/H <span class="sep">|</span> ▲▼</th>
+              </tr>
+            </thead>
+            <tbody id="compareBatchBody"></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="msg" id="compareMsgBox">مراقبة المشاركة قبل المغادرة مفعّلة: يتم حفظ البيانات ومراقبة النسخ/المشاركة تلقائياً قبل إغلاق الصفحة.</div>
@@ -286,4 +292,629 @@
         "CHEVAL", "JOCKEY", "CORDE", "POIDS", "PRIX", "COURSE"
       ]);
 
-      const pdfInput = document.getElementById
+      const pdfInput = document.getElementById("pdfInput");
+      const filterInput = document.getElementById("filterInput");
+      const rawInput = document.getElementById("rawInput");
+      const extractBtn = document.getElementById("extractBtn");
+      const sortNameBtn = document.getElementById("sortNameBtn");
+      const sortNumBtn = document.getElementById("sortNumBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const sortedListEl = document.getElementById("sortedList");
+      const countMetaEl = document.getElementById("countMeta");
+      const viewMetaEl = document.getElementById("viewMeta");
+      const msgBoxEl = document.getElementById("msgBox");
+
+      const batchHorsesArea = document.getElementById("batchHorsesArea");
+      const loadFromExtractedBtn = document.getElementById("loadFromExtractedBtn");
+      const copyBatchBtn = document.getElementById("copyBatchBtn");
+      const clearBatchBtn = document.getElementById("clearBatchBtn");
+      const compareBatchBody = document.getElementById("compareBatchBody");
+      const compareMsgBox = document.getElementById("compareMsgBox");
+      const compareStatusMeta = document.getElementById("compareStatusMeta");
+
+      const toggleTableArrowBtn = document.getElementById("toggleTableArrowBtn");
+      const extractedTableWrap = document.getElementById("extractedTableWrap");
+      const toggleCompareArrowBtn = document.getElementById("toggleCompareArrowBtn");
+      const compareCollapsibleBody = document.getElementById("compareCollapsibleBody");
+
+      let items = [];
+      let batchRows = [];
+      let sortMode = "name";
+      let sortAsc = true;
+      let cmpSortCol = "name";
+      let cmpSortAsc = true;
+      let query = "";
+      let isTableVisible = true;
+      let isCompareVisible = true;
+      let hasCopiedOrShared = false;
+
+      /* [كود الحسابات المدققة: الجمع، الضرب، القسمة، ومتوسط X] */
+      function verifiedSum(nums) {
+        const clean = (Array.isArray(nums) ? nums : []).filter(function (n) { return typeof n === "number" && Number.isFinite(n); });
+        if (!clean.length) return null;
+        let total = 0;
+        for (let i = 0; i < clean.length; i++) total += clean[i];
+        return total;
+      }
+
+      function verifiedMultiply(a, b) {
+        if (typeof a !== "number" || typeof b !== "number" || !Number.isFinite(a) || !Number.isFinite(b)) return null;
+        return a * b;
+      }
+
+      function verifiedDivide(numerator, denominator) {
+        if (typeof numerator !== "number" || typeof denominator !== "number" || !Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator === 0) {
+          return null;
+        }
+        return numerator / denominator;
+      }
+
+      function verifiedMeanX(valuesX) {
+        const clean = (Array.isArray(valuesX) ? valuesX : []).filter(function (x) { return typeof x === "number" && Number.isFinite(x); });
+        if (!clean.length) return null;
+        const sumX = verifiedSum(clean);
+        return verifiedDivide(sumX, clean.length);
+      }
+
+      function setMsg(txt) {
+        if (msgBoxEl) msgBoxEl.textContent = txt;
+      }
+
+      function setCompareMsg(txt, isWarn) {
+        if (!compareMsgBox) return;
+        compareMsgBox.textContent = txt;
+        compareMsgBox.className = isWarn ? "msg warn" : "msg";
+      }
+
+      function saveItems() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (e) {}
+      }
+
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveBatch() {
+        try {
+          localStorage.setItem(COMPARE_BATCH_KEY, JSON.stringify({
+            text: batchHorsesArea ? batchHorsesArea.value : "",
+            rows: batchRows
+          }));
+        } catch (e) {}
+      }
+
+      function loadBatch() {
+        try {
+          const raw = localStorage.getItem(COMPARE_BATCH_KEY);
+          if (!raw) return;
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj.text === "string" && batchHorsesArea) {
+            batchHorsesArea.value = obj.text;
+          }
+          if (obj && Array.isArray(obj.rows)) {
+            batchRows = obj.rows;
+          }
+        } catch (e) {}
+      }
+
+      function cleanName(raw) {
+        let s = String(raw || "").replace(/[Þþ]/g, " ").trim();
+        s = s.replace(/\s+\d{1,2}\s+\d{1,3}[.,]\d{2}.*$/, "").trim();
+        s = s.replace(/\s+\d{2}:\d{2}[.,]\d{2}.*$/, "").trim();
+        s = s.replace(/\s+\d+'\d{2}"\d{2}.*$/, "").trim();
+        s = s.replace(/\s+\d{1,2}$/, "").trim();
+        s = s.replace(/\s+/g, " ").trim();
+
+        if (!s || /^[\d\s.,:'"+\-/%]+$/.test(s)) return "";
+        const tokens = s.split(/\s+/);
+        if (tokens.every(function (t) { return /^[\d.,+\-%]+$/.test(t); })) return "";
+        if (s.replace(/[^A-Za-zÀ-ÿ]/g, "").length < 2) return "";
+        if (BLOCKED.has(s.toUpperCase())) return "";
+        return s;
+      }
+
+      function extractExplicitData(line) {
+        const times = Array.from(line.matchAll(/\b\d{2}:\d{2}[.,]\d{2}\b/g)).map(function (m) { return m[0]; });
+        const bap = (line.match(/\bBAP\s*[:=\-]?\s*(\d{1,3}(?:[.,]\d{1,2})?\s*%)/i) || [])[1] || "";
+        const vmax = (line.match(/\b(?:VMAX|V\.?MAX|VIT(?:ESSE)?)\s*[:=\-]?\s*(\d{2}[.,]\d{1,2})/i) || [])[1] || "";
+        const gain = (line.match(/\b(?:GAIN|GAN)\s*[:=\-]?\s*([+-]?\d{1,3}(?:[.,]\d{1,2})?)/i) || [])[1] || "";
+
+        const parts = [];
+        if (bap) parts.push("BAP: " + bap);
+        if (times.length) parts.push("TIMES: " + times.join(" / "));
+        if (vmax) parts.push("VMAX: " + vmax);
+        if (gain) parts.push("GAIN: " + gain);
+        return parts.join(" | ");
+      }
+
+      function parseText(text) {
+        const lines = String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        const extracted = [];
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const m = line.match(/^(\d{1,2})[\s.\)-]+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{1,30}?)(?=\s+(?:BAP|VMAX|GAIN|GAN|\d{2}:\d{2}|\d{1,3}[.,]\d{2}|Þ|þ|$)|[Þþ])/i);
+          let num = "-";
+          let name = "";
+
+          if (m) {
+            num = m[1].trim();
+            name = cleanName(m[2]);
+          } else {
+            const solo = line.match(/^(\d{1,2})[\s.\)-]+(.+)$/);
+            if (solo) {
+              num = solo[1].trim();
+              name = cleanName(solo[2]);
+            }
+          }
+
+          if (!name) continue;
+
+          extracted.push({
+            num: num,
+            name: name,
+            info: extractExplicitData(line)
+          });
+        }
+
+        return extracted;
+      }
+
+      function addExtractedList(newList) {
+        newList.forEach(function (entry) {
+          const idx = items.findIndex(function (x) { return x.name.toLowerCase() === entry.name.toLowerCase(); });
+          if (idx === -1) {
+            items.push({
+              num: entry.num,
+              name: entry.name,
+              info: entry.info,
+              count: entry.info ? 1 : 0
+            });
+          } else {
+            const cur = items[idx];
+            if (entry.num !== "-") cur.num = entry.num;
+            if (entry.info) {
+              cur.info = entry.info;
+              cur.count = (cur.count || 0) + 1;
+            }
+          }
+        });
+        saveItems();
+        render();
+      }
+
+      async function readPdf(file) {
+        if (!window.pdfjsLib) throw new Error("مكتبة PDF غير متاحة.");
+        if (pdfjsLib.GlobalWorkerOptions) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+        const buf = await file.arrayBuffer();
+        const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+        let out = "";
+
+        for (let p = 1; p <= doc.numPages; p++) {
+          const page = await doc.getPage(p);
+          const content = await page.getTextContent();
+          const rows = new Map();
+          content.items.forEach(function (it) {
+            const str = String(it.str || "").trim();
+            if (!str) return;
+            const y = Math.round(it.transform[5] / 3) * 3;
+            if (!rows.has(y)) rows.set(y, []);
+            rows.get(y).push({ x: it.transform[4], str: str });
+          });
+          Array.from(rows.keys()).sort(function (a, b) { return b - a; }).forEach(function (y) {
+            out += rows.get(y).sort(function (a, b) { return a.x - b.x; }).map(function (o) { return o.str; }).join(" ") + "\n";
+          });
+        }
+        return out;
+      }
+
+      function getRowCells(x) {
+        const info = String(x.info || "");
+        const bapMatch = info.match(/\bBAP:\s*([^|]+)/i);
+        const timesMatch = info.match(/\bTIMES:\s*([^|]+)/i);
+        const vmaxMatch = info.match(/\bVMAX:\s*([^|]+)/i);
+        const gainMatch = info.match(/\bGAIN:\s*([^|]+)/i);
+
+        const bap = bapMatch ? bapMatch[1].trim() : "-";
+        const s600Der = timesMatch ? timesMatch[1].split("/").pop().trim() : "-";
+        const mey600 = timesMatch ? timesMatch[1].split("/")[0].trim() : "-";
+        const meyVits = vmaxMatch ? vmaxMatch[1].trim() : "-";
+        const meyGan = gainMatch ? gainMatch[1].trim() : "-";
+        const racesNum = Number(x.count) || 0;
+        const countLabel = racesNum > 0 ? `${racesNum} سباقات` : "-";
+
+        return {
+          num: x.num || "-",
+          name: x.name || "-",
+          bap: bap,
+          s600_der: s600Der,
+          mey_600m: mey600,
+          mey_vits: meyVits,
+          mey_gan: meyGan,
+          count: countLabel,
+          racesNum: racesNum
+        };
+      }
+
+      function getSortedFiltered() {
+        const q = query.trim().toLowerCase();
+        const filtered = items.filter(function (x) {
+          if (!q) return true;
+          return x.name.toLowerCase().includes(q) || String(x.num).includes(q) || String(x.info).toLowerCase().includes(q);
+        });
+
+        const dir = sortAsc ? 1 : -1;
+
+        return filtered.sort(function (a, b) {
+          if (sortMode === "num") {
+            const na = parseInt(a.num, 10);
+            const nb = parseInt(b.num, 10);
+            if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return (na - nb) * dir;
+            return a.name.localeCompare(b.name) * dir;
+          }
+          if (sortMode === "name") {
+            return a.name.localeCompare(b.name) * dir;
+          }
+          const ca = getRowCells(a)[sortMode] || "-";
+          const cb = getRowCells(b)[sortMode] || "-";
+          return String(ca).localeCompare(String(cb)) * dir;
+        });
+      }
+
+      function parseTimeToSeconds(val) {
+        const s = String(val || "").trim();
+        if (!s || s === "-") return null;
+        const m = s.match(/^(?:(\d{1,2}):)?(\d{1,2})[.,](\d{1,2})$/);
+        if (!m) return null;
+        const mins = m[1] ? parseInt(m[1], 10) : 0;
+        const secs = parseInt(m[2], 10);
+        const hundredths = parseInt(m[3].padEnd(2, "0"), 10);
+        return mins * 60 + secs + hundredths / 100;
+      }
+
+      function computeTopFastestMap(cellsList, fieldName) {
+        const valid = [];
+        cellsList.forEach(function (c, idx) {
+          const sec = parseTimeToSeconds(c[fieldName]);
+          if (sec !== null && sec > 0) {
+            valid.push({ idx: idx, sec: sec });
+          }
+        });
+        valid.sort(function (a, b) { return a.sec - b.sec; });
+        const rankMap = new Map();
+        for (let i = 0; i < Math.min(3, valid.length); i++) {
+          rankMap.set(valid[i].idx, i + 1);
+        }
+        return rankMap;
+      }
+
+      function formatCellWithRaces(val, racesNum, extraClass) {
+        const cleanVal = String(val ?? "-").trim() || "-";
+        if (cleanVal === "-") return `- <span class="sep">|</span>`;
+        const styledVal = extraClass ? `<span class="${extraClass}">${cleanVal}</span>` : cleanVal;
+        const racesBadge = racesNum > 0 ? ` <span class="races-tag">(${cleanVal} / ${racesNum})</span>` : "";
+        return `${styledVal}${racesBadge} <span class="sep">|</span>`;
+      }
+
+      function styleTimeCell(val, rank, racesNum) {
+        if (!val || val === "-") return `- <span class="sep">|</span>`;
+        const cls = rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "";
+        return formatCellWithRaces(val, racesNum, cls);
+      }
+
+      function updateHeadersRaceCounts(rowCellsList) {
+        const raceCounts = rowCellsList.map(function (c) { return c.racesNum; });
+        const totalRacesSum = verifiedSum(raceCounts) || 0;
+        const meanRacesX = verifiedMeanX(raceCounts);
+        const labelText = totalRacesSum > 0
+          ? `(${totalRacesSum} سباق${meanRacesX !== null ? " | X̄=" + meanRacesX.toFixed(1) : ""})`
+          : "(- سباقات)";
+
+        const headerIds = [
+          "hdrRacesNum", "hdrRacesName", "hdrRacesBap", "hdrRacesDer",
+          "hdrRacesM600", "hdrRacesVits", "hdrRacesGan", "hdrRacesCount"
+        ];
+        headerIds.forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = labelText;
+        });
+      }
+
+      function render() {
+        const list = getSortedFiltered();
+        const rowCellsList = list.map(getRowCells);
+        updateHeadersRaceCounts(rowCellsList);
+
+        if (countMetaEl) countMetaEl.textContent = items.length + " حصان";
+        if (viewMetaEl) viewMetaEl.textContent = list.length + " عنصر";
+        if (!sortedListEl) return;
+
+        if (!list.length) {
+          sortedListEl.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات مستخرجة بعد.</td></tr>';
+          protectAllButtons();
+          return;
+        }
+
+        const rankDer = computeTopFastestMap(rowCellsList, "s600_der");
+        const rankMey600 = computeTopFastestMap(rowCellsList, "mey_600m");
+
+        sortedListEl.innerHTML = rowCellsList.map(function (c, idx) {
+          const r = c.racesNum;
+          return `
+            <tr>
+              <td>${formatCellWithRaces(c.num, r, "")}</td>
+              <td>${formatCellWithRaces("<strong>" + c.name + "</strong>", r, "")}</td>
+              <td>${formatCellWithRaces(c.bap, r, "")}</td>
+              <td>${styleTimeCell(c.s600_der, rankDer.get(idx), r)}</td>
+              <td>${styleTimeCell(c.mey_600m, rankMey600.get(idx), r)}</td>
+              <td>${formatCellWithRaces(c.mey_vits, r, "")}</td>
+              <td>${formatCellWithRaces(c.mey_gan, r, "")}</td>
+              <td><span class="sub">${c.count}</span> <span class="sep">|</span></td>
+            </tr>
+          `;
+        }).join("");
+        protectAllButtons();
+      }
+
+      function buildBatchRowsFromText(rawText) {
+        const parsed = parseText(rawText);
+        return parsed.map(function (p) {
+          const matched = items.find(function (it) { return it.name.toLowerCase() === p.name.toLowerCase(); });
+          if (matched) {
+            return getRowCells({
+              num: p.num !== "-" ? p.num : matched.num,
+              name: p.name,
+              info: p.info || matched.info,
+              count: matched.count
+            });
+          }
+          return getRowCells({
+            num: p.num,
+            name: p.name,
+            info: p.info,
+            count: p.info ? 1 : 0
+          });
+        });
+      }
+
+      function renderBatchTable() {
+        if (!compareBatchBody) return;
+        const dir = cmpSortAsc ? 1 : -1;
+        const sorted = [...batchRows].sort(function (a, b) {
+          if (cmpSortCol === "num") {
+            const na = parseInt(a.num, 10);
+            const nb = parseInt(b.num, 10);
+            if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return (na - nb) * dir;
+          }
+          return String(a[cmpSortCol] || "-").localeCompare(String(b[cmpSortCol] || "-")) * dir;
+        });
+
+        if (!sorted.length) {
+          compareBatchBody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:12px;">لا توجد خيول في دفعة المقارنة بعد.</td></tr>';
+          protectAllButtons();
+          return;
+        }
+
+        compareBatchBody.innerHTML = sorted.map(function (c) {
+          return `
+            <tr>
+              <td>${c.num} <span class="sep">|</span></td>
+              <td><strong>${c.name}</strong> <span class="sep">|</span></td>
+              <td>${c.bap} <span class="sep">|</span></td>
+              <td>${c.s600_der} <span class="sep">|</span></td>
+              <td>${c.mey_600m} <span class="sep">|</span></td>
+              <td>${c.mey_vits} <span class="sep">|</span></td>
+              <td>${c.mey_gan} <span class="sep">|</span></td>
+              <td><span class="sub">${c.count}</span> <span class="sep">|</span></td>
+            </tr>
+          `;
+        }).join("");
+        protectAllButtons();
+      }
+
+      /* [حماية شاملة لجميع الأزرار بصفة عامة] */
+      const GENERAL_BUTTON_HANDLERS = {
+        extractBtn: function () {
+          const found = parseText(rawInput ? rawInput.value : "");
+          addExtractedList(found);
+          setMsg("تم استخراج وفرز " + found.length + " سطر.");
+        },
+        sortNameBtn: function () {
+          sortMode = "name";
+          sortAsc = true;
+          render();
+          setMsg("تم الفرز أبجدياً.");
+        },
+        sortNumBtn: function () {
+          sortMode = "num";
+          sortAsc = true;
+          render();
+          setMsg("تم الفرز حسب الرقم.");
+        },
+        copyBtn: function () {
+          const textOut = getSortedFiltered().map(function (x) {
+            const c = getRowCells(x);
+            return [c.num, c.name, c.bap, c.s600_der, c.mey_600m, c.mey_vits, c.mey_gan, c.count].join(" | ");
+          }).join("\n");
+          if (!textOut) return setMsg("لا يوجد نص للنسخ.");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(textOut).then(function () {
+              hasCopiedOrShared = true;
+              setMsg("تم نسخ البيانات المفروزة.");
+            });
+          }
+        },
+        clearBtn: function () {
+          items = [];
+          saveItems();
+          render();
+          setMsg("تم مسح البيانات.");
+        },
+        toggleTableArrowBtn: function () {
+          isTableVisible = !isTableVisible;
+          if (extractedTableWrap) extractedTableWrap.style.display = isTableVisible ? "" : "none";
+          if (toggleTableArrowBtn) {
+            toggleTableArrowBtn.setAttribute("aria-expanded", String(isTableVisible));
+            toggleTableArrowBtn.textContent = isTableVisible ? "▲ إخفاء" : "▼ إظهار";
+          }
+        },
+        toggleCompareArrowBtn: function () {
+          isCompareVisible = !isCompareVisible;
+          if (compareCollapsibleBody) compareCollapsibleBody.style.display = isCompareVisible ? "" : "none";
+          if (toggleCompareArrowBtn) {
+            toggleCompareArrowBtn.setAttribute("aria-expanded", String(isCompareVisible));
+            toggleCompareArrowBtn.textContent = isCompareVisible ? "▲ إخفاء" : "▼ إظهار";
+          }
+        },
+        loadFromExtractedBtn: function () {
+          const currentSorted = getSortedFiltered();
+          if (batchHorsesArea && batchHorsesArea.value.trim()) {
+            batchRows = buildBatchRowsFromText(batchHorsesArea.value);
+          } else {
+            batchRows = currentSorted.map(getRowCells);
+            if (batchHorsesArea) {
+              batchHorsesArea.value = batchRows.map(function (r) {
+                return (r.num !== "-" ? r.num + " " : "") + r.name;
+              }).join("\n");
+            }
+          }
+          hasCopiedOrShared = false;
+          saveBatch();
+          renderBatchTable();
+          setCompareMsg("تم تجهيز " + batchRows.length + " حصان دفعة واحدة للمقارنة والنسخ.");
+        },
+        copyBatchBtn: function () {
+          if (!batchRows.length && batchHorsesArea && batchHorsesArea.value.trim()) {
+            batchRows = buildBatchRowsFromText(batchHorsesArea.value);
+            renderBatchTable();
+          }
+          const lines = batchRows.map(function (c) {
+            return [c.num, c.name, c.bap, c.s600_der, c.mey_600m, c.mey_vits, c.mey_gan, c.count].join(" | ");
+          }).join("\n");
+          if (!lines) return setCompareMsg("لا توجد خيول لنسخها دفعة واحدة.", true);
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lines).then(function () {
+              hasCopiedOrShared = true;
+              saveBatch();
+              setCompareMsg("تم نسخ " + batchRows.length + " حصان دفعة واحدة.");
+            });
+          } else {
+            hasCopiedOrShared = true;
+            setCompareMsg("تم تجهيز الدفعة للنسخ.");
+          }
+        },
+        clearBatchBtn: function () {
+          batchRows = [];
+          if (batchHorsesArea) batchHorsesArea.value = "";
+          hasCopiedOrShared = true;
+          saveBatch();
+          renderBatchTable();
+          setCompareMsg("تم مسح دفعة المقارنة.");
+        }
+      };
+
+      function protectAllButtons() {
+        document.querySelectorAll("button").forEach(function (btn) {
+          btn.disabled = false;
+          btn.removeAttribute("disabled");
+          btn.style.pointerEvents = "auto";
+          const fn = GENERAL_BUTTON_HANDLERS[btn.id];
+          if (typeof fn === "function") {
+            btn.onclick = function (ev) {
+              if (ev && ev.stopPropagation) ev.stopPropagation();
+              fn();
+            };
+          }
+        });
+        if (extractedTableWrap) extractedTableWrap.style.display = isTableVisible ? "" : "none";
+        if (compareCollapsibleBody) compareCollapsibleBody.style.display = isCompareVisible ? "" : "none";
+      }
+
+      document.querySelectorAll("#horsesTable > thead > tr > th[data-col]").forEach(function (th) {
+        th.addEventListener("click", function () {
+          const col = th.getAttribute("data-col");
+          if (sortMode === col) sortAsc = !sortAsc;
+          else { sortMode = col; sortAsc = true; }
+          render();
+          setMsg("تم الفرز والمقارنة حسب العمود: " + col);
+        });
+      });
+
+      document.querySelectorAll("#compareBatchTable > thead > tr > th[data-cmp-col]").forEach(function (th) {
+        th.addEventListener("click", function () {
+          const col = th.getAttribute("data-cmp-col");
+          if (cmpSortCol === col) cmpSortAsc = !cmpSortAsc;
+          else { cmpSortCol = col; cmpSortAsc = true; }
+          renderBatchTable();
+          setCompareMsg("مراقبة الفرز والمقارنة ▲▼ حسب: " + col);
+        });
+      });
+
+      if (filterInput) {
+        filterInput.addEventListener("input", function (e) {
+          query = e.target.value || "";
+          render();
+        });
+      }
+
+      if (pdfInput) {
+        pdfInput.addEventListener("change", async function (e) {
+          const files = Array.from((e.target && e.target.files) || []);
+          if (!files.length) return;
+          let total = 0;
+          for (let i = 0; i < files.length; i++) {
+            setMsg("قراءة " + files[i].name + " (" + (i + 1) + "/" + files.length + ")...");
+            try {
+              const txt = await readPdf(files[i]);
+              const found = parseText(txt);
+              addExtractedList(found);
+              total += found.length;
+            } catch (err) {
+              setMsg("خطأ في " + files[i].name + ": " + err.message);
+            }
+          }
+          setMsg("تم استخراج وفرز " + total + " سطر من " + files.length + " ملف.");
+        });
+      }
+
+      if (batchHorsesArea) {
+        batchHorsesArea.addEventListener("input", function () {
+          hasCopiedOrShared = false;
+          batchRows = buildBatchRowsFromText(batchHorsesArea.value);
+          saveBatch();
+          renderBatchTable();
+        });
+      }
+
+      window.addEventListener("beforeunload", function (e) {
+        saveItems();
+        saveBatch();
+        if (batchRows.length > 0 && !hasCopiedOrShared) {
+          if (compareStatusMeta) compareStatusMeta.textContent = "مراقبة المشاركة قبل المغادرة: تنبيه دفعة غير منسوخة";
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+
+      items = loadItems();
+      loadBatch();
+      protectAllButtons();
+      render();
+      renderBatchTable();
+      setInterval(protectAllButtons, 1500);
+    })();
+  </script>
+</body>
+</html>
