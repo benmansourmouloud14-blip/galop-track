@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>جدول مسار الخيول مع رقم الفارق وتوقيت 600m</title>
+  <title>تراكم سباقات الخيول بدون تكرار مع الفارق وتوقيت 600m</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -28,7 +28,7 @@
       font-size: 14px;
     }
 
-    .wrap { max-width: 1400px; margin: 0 auto; }
+    .wrap { max-width: 1420px; margin: 0 auto; }
 
     .box {
       background: var(--panel);
@@ -58,7 +58,7 @@
 
     .textarea {
       width: 100%;
-      min-height: 150px;
+      min-height: 140px;
       background: #090f1d;
       color: var(--text);
       border: 1px solid var(--border);
@@ -88,6 +88,7 @@
 
     .btn.primary { background: var(--accent); color: #041824; border-color: var(--accent); }
     .btn.ok { background: #10b981; color: #041b12; border-color: #10b981; }
+    .btn.warn { background: #1e293b; color: #fde68a; border-color: #eab308; }
     .btn.danger { background: rgba(248, 113, 113, 0.15); color: #fca5a5; border-color: #ef4444; }
 
     .copy-cell-btn {
@@ -158,14 +159,14 @@
       font-weight: 700;
     }
 
-    /* +رقم الفارق = أحمر (مثال: +5) */
+    /* +رقم الفارق = أحمر */
     .diff-plus {
       color: #fca5a5;
       background: rgba(239, 68, 68, 0.28);
       border: 1px solid rgba(248, 113, 113, 0.75);
     }
 
-    /* -رقم الفارق = أخضر (مثال: -5) */
+    /* -رقم الفارق = أخضر */
     .diff-minus {
       color: #6ee7b7;
       background: rgba(16, 185, 129, 0.25);
@@ -204,26 +205,28 @@
   <div class="wrap">
     <div class="box">
       <div class="head">
-        <h1>خانة لصق النص المرتب مباشرة في الجدول</h1>
-        <span class="meta" id="saveStateMeta">0 صف | محفوظ تلقائياً</span>
+        <h1>لصق وتراكم سباقات الخيول بدون تكرار الاسم</h1>
+        <span class="meta" id="saveStateMeta">0 حصان | محفوظ تلقائياً</span>
       </div>
 
       <textarea id="pipeTextInput" class="textarea" placeholder="الاسم | T4 | T5 | ARR | 600m | Dis | Date | J | Jockey | Pos/Part&#10;VANTA | 1 | 1 | 1 | 38.13 | 2000m | 25/09/26 | STC | L. PLOMMEE | 1/6"></textarea>
 
       <div class="btns">
-        <button type="button" id="parsePipeBtn" class="btn primary">تحليل وعرض في الجدول</button>
-        <button type="button" id="sortByNameBtn" class="btn ok">فرز حسب الاسم</button>
+        <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
+        <button type="button" id="appendKeepTextBtn" class="btn ok">إضافة للجدول مع الإبقاء على النص</button>
+        <button type="button" id="clearTextOnlyBtn" class="btn warn">مسح خانة النص فقط</button>
+        <button type="button" id="sortByNameBtn" class="btn">فرز حسب الاسم</button>
         <button type="button" id="sortBy600Btn" class="btn">فرز حسب 600m</button>
         <button type="button" id="copyFullTableBtn" class="btn ok">نسخ الجدول كاملاً</button>
-        <button type="button" id="clearPipeBtn" class="btn danger">مسح الخانة والجدول</button>
+        <button type="button" id="clearTableBtn" class="btn danger">مسح الجدول بالكامل</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: عرض رقم الفارق (+5 أحمر / -5 أخضر) مع حفظ تلقائي.</div>
+      <div class="msg" id="statusBar">جاهز: يراكم السباقات لكل حصان دون تكرار اسمه مع حفظ تلقائي (+ أحمر / - أخضر).</div>
     </div>
 
     <div class="box">
       <div class="head">
-        <h2>الجدول المرتب (+ رقم الفارق أحمر | - رقم الفارق أخضر | أسرع 600m أخضر/أزرق)</h2>
+        <h2>الجدول التراكمي للخيول (بدون تكرار الاسم | + أحمر | - أخضر | أسرع 600m أخضر/أزرق)</h2>
         <div class="btns" style="margin-top:0;">
           <button type="button" class="copy-cell-btn" data-col="name">نسخ الاسم</button>
           <button type="button" class="copy-cell-btn" data-col="t4">نسخ T4</button>
@@ -262,19 +265,22 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_pipe_direct_table_autosave_v11";
+      const STORAGE_KEY = "galop_horse_cumulative_races_v1";
 
       const pipeTextInput = document.getElementById("pipeTextInput");
-      const parsePipeBtn = document.getElementById("parsePipeBtn");
+      const appendAndClearTextBtn = document.getElementById("appendAndClearTextBtn");
+      const appendKeepTextBtn = document.getElementById("appendKeepTextBtn");
+      const clearTextOnlyBtn = document.getElementById("clearTextOnlyBtn");
       const sortByNameBtn = document.getElementById("sortByNameBtn");
       const sortBy600Btn = document.getElementById("sortBy600Btn");
       const copyFullTableBtn = document.getElementById("copyFullTableBtn");
-      const clearPipeBtn = document.getElementById("clearPipeBtn");
+      const clearTableBtn = document.getElementById("clearTableBtn");
       const pipeResultBody = document.getElementById("pipeResultBody");
       const saveStateMeta = document.getElementById("saveStateMeta");
       const statusBar = document.getElementById("statusBar");
 
       const COLS = ["name", "t4", "t5", "arr", "s600", "dis", "date", "j", "jockey", "posPart"];
+      const RACE_COLS = ["t4", "t5", "arr", "s600", "dis", "date", "j", "jockey", "posPart"];
 
       let rows = [];
       let sortKey = "name";
@@ -291,7 +297,7 @@
 
       function updateSaveMeta() {
         if (saveStateMeta) {
-          saveStateMeta.textContent = rows.length + " صف | محفوظ تلقائياً (" + formatTimeStamp() + ")";
+          saveStateMeta.textContent = rows.length + " حصان | محفوظ تلقائياً (" + formatTimeStamp() + ")";
         }
       }
 
@@ -315,19 +321,60 @@
         return s ? s : "-";
       }
 
+      function normalizeHorseKey(name) {
+        return String(name ?? "")
+          .trim()
+          .replace(/\s+/g, " ")
+          .toLowerCase();
+      }
+
+      function splitAccumulated(val) {
+        const s = cleanVal(val);
+        if (s === "-") return [];
+        return s.split(/\s+\/\s+/).map(function (item) { return item.trim(); }).filter(Boolean);
+      }
+
+      function getLatestToken(val) {
+        const parts = splitAccumulated(val);
+        if (!parts.length) return "-";
+        return parts[parts.length - 1];
+      }
+
+      function getPreviousToken(val) {
+        const parts = splitAccumulated(val);
+        if (parts.length < 2) return "-";
+        return parts[parts.length - 2];
+      }
+
+      function accumulateColumnValue(existingVal, incomingVal) {
+        const inc = cleanVal(incomingVal);
+        if (inc === "-") return cleanVal(existingVal);
+
+        const prevParts = splitAccumulated(existingVal);
+        if (!prevParts.length) return inc;
+
+        const lastPrev = prevParts[prevParts.length - 1];
+        if (lastPrev === inc && prevParts.length === 1) {
+          return cleanVal(existingVal);
+        }
+
+        prevParts.push(inc);
+        return prevParts.join(" / ");
+      }
+
       function parsePosNum(v) {
-        const s = String(v ?? "").trim();
-        if (!s || s === "-") return null;
-        const m = s.match(/^(\d{1,2})/);
+        const latest = getLatestToken(v);
+        if (!latest || latest === "-") return null;
+        const m = latest.match(/^(\d{1,2})/);
         if (!m) return null;
         const n = parseInt(m[1], 10);
         return Number.isFinite(n) && n > 0 ? n : null;
       }
 
       function parse600Sec(v) {
-        const s = String(v ?? "").trim();
-        if (!s || s === "-") return null;
-        const n = parseFloat(s.replace(",", "."));
+        const latest = getLatestToken(v);
+        if (!latest || latest === "-") return null;
+        const n = parseFloat(latest.replace(",", "."));
         return !Number.isNaN(n) && Number.isFinite(n) && n > 0 ? n : null;
       }
 
@@ -349,13 +396,42 @@
           const parts = lines[i].split("|").map(function (p) { return p.trim(); });
           if (isHeaderLine(parts)) continue;
 
-          const row = { id: "row_" + i + "_" + Math.random().toString(36).slice(2, 7) };
+          const row = {};
           for (let c = 0; c < COLS.length; c++) {
             row[COLS[c]] = cleanVal(parts[c]);
           }
-          parsed.push(row);
+          if (row.name !== "-") parsed.push(row);
         }
         return parsed;
+      }
+
+      function mergeIncomingRaces(incomingList) {
+        let addedCount = 0;
+        let updatedCount = 0;
+
+        incomingList.forEach(function (incRow) {
+          const key = normalizeHorseKey(incRow.name);
+          const existing = rows.find(function (r) { return normalizeHorseKey(r.name) === key; });
+
+          if (!existing) {
+            const fresh = {
+              id: "horse_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+              name: cleanVal(incRow.name)
+            };
+            RACE_COLS.forEach(function (col) {
+              fresh[col] = cleanVal(incRow[col]);
+            });
+            rows.push(fresh);
+            addedCount++;
+          } else {
+            RACE_COLS.forEach(function (col) {
+              existing[col] = accumulateColumnValue(existing[col], incRow[col]);
+            });
+            updatedCount++;
+          }
+        });
+
+        return { addedCount: addedCount, updatedCount: updatedCount };
       }
 
       function compareRows(a, b) {
@@ -368,8 +444,16 @@
         if (aEmpty) return 1;
         if (bEmpty) return -1;
 
-        const numA = parseFloat(va.replace(",", "."));
-        const numB = parseFloat(vb.replace(",", "."));
+        if (sortKey === "s600") {
+          const sa = parse600Sec(va);
+          const sb = parse600Sec(vb);
+          if (sa !== null && sb !== null && sa !== sb) return (sa - sb) * dir;
+        }
+
+        const headA = getLatestToken(va).replace(",", ".");
+        const headB = getLatestToken(vb).replace(",", ".");
+        const numA = parseFloat(headA);
+        const numB = parseFloat(headB);
         if (!Number.isNaN(numA) && !Number.isNaN(numB) && Number.isFinite(numA) && Number.isFinite(numB)) {
           return (numA - numB) * dir;
         }
@@ -387,8 +471,6 @@
           .replace(/>/g, "&gt;");
       }
 
-      // إضافة رقم الفارق:
-      // diff = curr - prev
       // +رقم الفارق = أحمر | -رقم الفارق = أخضر
       function renderDiffBadge(prevVal, currVal) {
         const p = parsePosNum(prevVal);
@@ -439,7 +521,7 @@
         if (!pipeResultBody) return;
 
         if (!sorted.length) {
-          pipeResultBody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:14px;">لا توجد صفوف معروضة بعد. الصق الأسطر المفصولة بـ | ثم اضغط تحليل وعرض في الجدول.</td></tr>';
+          pipeResultBody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:14px;">لا توجد صفوف معروضة بعد. الصق الأسطر المفصولة بـ | ثم اضغط إضافة للجدول.</td></tr>';
           return;
         }
 
@@ -532,17 +614,39 @@
         }
       }
 
-      if (pipeTextInput) {
-        pipeTextInput.addEventListener("input", function () {
-          saveState("تم حفظ نص الإدخال تلقائياً.");
+      function handleAppend(clearAfter) {
+        const parsed = parsePipeLines(pipeTextInput ? pipeTextInput.value : "");
+        if (!parsed.length) {
+          setStatus("لا توجد أسطر صالحة مفصولة بـ | للإضافة.");
+          return;
+        }
+        const stats = mergeIncomingRaces(parsed);
+        if (clearAfter && pipeTextInput) {
+          pipeTextInput.value = "";
+        }
+        saveState(
+          "تم التراكم بدون تكرار: أضيف " + stats.addedCount + " حصان جديد، وتم تحديث " + stats.updatedCount + " حصان في مكانه." +
+          (clearAfter ? " وتم مسح خانة النص للسباق المقبل." : "")
+        );
+        render();
+      }
+
+      if (appendAndClearTextBtn) {
+        appendAndClearTextBtn.addEventListener("click", function () {
+          handleAppend(true);
         });
       }
 
-      if (parsePipeBtn) {
-        parsePipeBtn.addEventListener("click", function () {
-          rows = parsePipeLines(pipeTextInput ? pipeTextInput.value : "");
-          saveState("تم تحليل وعرض وحفظ " + rows.length + " صف تلقائياً.");
-          render();
+      if (appendKeepTextBtn) {
+        appendKeepTextBtn.addEventListener("click", function () {
+          handleAppend(false);
+        });
+      }
+
+      if (clearTextOnlyBtn) {
+        clearTextOnlyBtn.addEventListener("click", function () {
+          if (pipeTextInput) pipeTextInput.value = "";
+          saveState("تم مسح خانة النص فقط مع الإبقاء على الجدول التراكمي.");
         });
       }
 
@@ -593,11 +697,10 @@
         });
       }
 
-      if (clearPipeBtn) {
-        clearPipeBtn.addEventListener("click", function () {
-          if (pipeTextInput) pipeTextInput.value = "";
+      if (clearTableBtn) {
+        clearTableBtn.addEventListener("click", function () {
           rows = [];
-          saveState("تم مسح الخانة والجدول وحفظ التغيير تلقائياً.");
+          saveState("تم مسح الجدول التراكمي بالكامل وحفظ التغيير تلقائياً.");
           render();
         });
       }
