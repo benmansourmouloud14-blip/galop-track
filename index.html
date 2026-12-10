@@ -521,7 +521,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_compare_and_log_v15";
+      const STORAGE_KEY = "galop_horse_compare_and_log_v16";
 
       const jsDiag = document.getElementById("jsDiag");
       const todayDateInput = document.getElementById("todayDateInput");
@@ -820,30 +820,6 @@
         const parts = splitAccumulated(val);
         if (!parts.length) return "-";
         return parts[0];
-      }
-
-      function isSameRaceSignature(existingRow, incRow) {
-        const exDates = splitAccumulated(existingRow.date);
-        const exDis = splitAccumulated(existingRow.dis);
-        const ex600 = splitAccumulated(existingRow.s600);
-        const exPos = splitAccumulated(existingRow.posPart);
-
-        const incD = cleanVal(incRow.date);
-        const incM = cleanVal(incRow.dis);
-        const incS = cleanVal(incRow.s600);
-        const incP = cleanVal(incRow.posPart);
-
-        const len = Math.max(exDates.length, exDis.length, ex600.length, exPos.length);
-        for (let i = 0; i < len; i++) {
-          const sameDate = (exDates[i] || "-") === incD;
-          const sameDis = (exDis[i] || "-") === incM;
-          const same600 = (ex600[i] || "-") === incS;
-          const samePos = (exPos[i] || "-") === incP;
-          if (sameDate && sameDis && same600 && samePos) {
-            return true;
-          }
-        }
-        return false;
       }
 
       function accumulateColumnValue(existingVal, incomingVal) {
@@ -1199,7 +1175,6 @@
       function mergeIncomingRaces(incomingList) {
         let addedCount = 0;
         let updatedCount = 0;
-        let skippedDuplicates = 0;
 
         incomingList.forEach(function (incRow) {
           const key = normalizeHorseKey(incRow.name);
@@ -1217,10 +1192,6 @@
             rows.push(fresh);
             addedCount++;
           } else {
-            if (isSameRaceSignature(existing, incRow)) {
-              skippedDuplicates++;
-              return;
-            }
             RACE_COLS.forEach(function (col) {
               existing[col] = accumulateColumnValue(existing[col], incRow[col]);
             });
@@ -1229,7 +1200,7 @@
           }
         });
 
-        return { addedCount: addedCount, updatedCount: updatedCount, skippedDuplicates: skippedDuplicates };
+        return { addedCount: addedCount, updatedCount: updatedCount };
       }
 
       function sortGeneric(list, key, asc) {
@@ -1600,12 +1571,11 @@
 
       function handleAppend(clearAfter) {
         const parsed = parsePipeLines(pipeTextInput ? pipeTextInput.value : "");
-        if (!parsed.length) return setStatus("تم الضغط: لم يتم العثور على أسطر سباقات صالحة (تم تجاهل الأسطر التوضيحية إن وُجدت).");
+        if (!parsed.length) return setStatus("تم الضغط: لم يتم العثور على أسطر سباقات صالحة.");
         const stats = mergeIncomingRaces(parsed);
         if (clearAfter && pipeTextInput) pipeTextInput.value = "";
         saveState(
           "تم الحفظ الدائم في السجل: أضيف " + stats.addedCount + " حصان، وتحدّث " + stats.updatedCount + " حصان" +
-          (stats.skippedDuplicates ? (" (وتم تجاهل " + stats.skippedDuplicates + " سباق مكرر)") : "") +
           (clearAfter ? " وتم مسح النص." : "")
         );
         renderAll();
