@@ -378,8 +378,8 @@
         <div class="panel-card">
           <label class="card-label" for="groundTypeInput">نوع التربة:</label>
           <input id="groundTypeInput" class="dist-input" type="text" placeholder="مثال: PSF / Gazon / Souple" />
-          <label class="card-label" for="batchNamesInput" style="margin-top:8px;">أسماء الخيول دفعة واحدة للمقارنة:</label>
-          <textarea id="batchNamesInput" class="batch-names-box" placeholder="الصق أسماء الخيول (كل اسم في سطر أو مفصول بـ | أو ,)..."></textarea>
+          <label class="card-label" for="batchNamesInput" style="margin-top:8px;">نص الخيول مصحوبة بأرقامها دفعة واحدة:</label>
+          <textarea id="batchNamesInput" class="batch-names-box" placeholder="1 ADHARA&#10;2 AIRLIE BEACH&#10;3 AMETIS CHOPE"></textarea>
           <div class="btns">
             <button type="button" id="applyBatchNamesBtn" class="btn ok">مقارنة هذه الخيول</button>
             <button type="button" id="resetBatchNamesBtn" class="btn warn">عرض كل الخيول</button>
@@ -392,7 +392,7 @@
           <thead>
             <tr>
               <th data-csort="name">الاسم <span class="sep">|</span> ▲▼</th>
-              <th data-csort="date_desc_short">تاريخ/أحدث <span class="sep">|</span> ▲▼</th>
+              <th data-csort="date_desc_short">تاريخ/CX <span class="sep">|</span> ▲▼</th>
               <th data-csort="mey_x5">MEY X-5/عدد <span class="sep">|</span> ▲▼</th>
               <th data-csort="der_x5_stars">DER X-5 ★ <span class="sep">|</span> ▲▼</th>
               <th data-csort="mey600_day_100">MYE 600 +/-100/عدد <span class="sep">|</span> ▲▼</th>
@@ -427,7 +427,7 @@
         <button type="button" id="clearTableBtn" class="btn danger">مسح جميع البيانات</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: جميع الأزرار مفعّلة ويتم الحفظ بعد كل تحديث أو تعديل.</div>
+      <div class="msg" id="statusBar">جاهز: تم تفعيل /CX في الخانة الثانية والنجوم ★ في الخانة الثالثة ودعم نص الخيول بأرقامها.</div>
     </div>
 
     <div class="box">
@@ -472,7 +472,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_compare_and_log_v8";
+      const STORAGE_KEY = "galop_horse_compare_and_log_v9";
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -579,7 +579,7 @@
       function normalizeHorseKey(name) {
         return String(name ?? "")
           .trim()
-          .replace(/^\d{1,2}[\s.\)-]+/, "")
+          .replace(/^\s*\d{1,2}\s*(?:[\.\)\-–—:]|\s+(?=[A-Za-zÀ-ÿ\u0600-\u06FF]))\s*/, "")
           .replace(/\s+/g, " ")
           .toLowerCase();
       }
@@ -630,6 +630,16 @@
         const mm = String(p.month).padStart(2, "0");
         const yy = String(p.year).slice(-2);
         return dd + "/" + mm + "/" + yy;
+      }
+
+      function extractRaceCode(row) {
+        const sources = [row.j, row.posPart, row.date];
+        for (let i = 0; i < sources.length; i++) {
+          const latest = getLatestToken(sources[i]);
+          const m = String(latest || "").match(/\b(C\d{1,2})\b/i);
+          if (m && m[1]) return m[1].toUpperCase();
+        }
+        return null;
       }
 
       function parseDateScore(dateStr) {
@@ -858,18 +868,18 @@
         const roundedInt = Math.round(avgDiff);
         const signStr = avgDiff > 0 ? ("+" + avgDiff) : String(avgDiff);
         const starsCount = Math.min(Math.max(Math.abs(roundedInt), 1), 10);
-        const plusStars = "+".repeat(starsCount);
+        const stars = "★".repeat(starsCount);
 
         if (avgDiff < 0) {
           return {
-            raw: signStr + "/" + plusStars + " (" + count + ")",
-            html: `<span class="plus-green">${escapeHtml(signStr)}/${plusStars}</span> <span class="meta">/${count}</span>`
+            raw: signStr + "/" + stars + "/" + count,
+            html: `<span class="plus-green">${escapeHtml(signStr)}/${stars}</span> <span class="meta">/${count}</span>`
           };
         }
         if (avgDiff > 0) {
           return {
-            raw: signStr + "/" + plusStars + " (" + count + ")",
-            html: `<span class="plus-red">${escapeHtml(signStr)}/${plusStars}</span> <span class="meta">/${count}</span>`
+            raw: signStr + "/" + stars + "/" + count,
+            html: `<span class="plus-red">${escapeHtml(signStr)}/${stars}</span> <span class="meta">/${count}</span>`
           };
         }
         return {
@@ -883,7 +893,6 @@
         const arrParts = splitAccumulated(r.arr);
         const s600Parts = splitAccumulated(r.s600);
         const disParts = splitAccumulated(r.dis);
-        const dateParts = splitAccumulated(r.date);
 
         const maxLen = Math.max(t5Parts.length, arrParts.length, s600Parts.length, disParts.length);
         const diffs = [];
@@ -907,16 +916,11 @@
           }
         }
 
-        const shortDatesDesc = dateParts
-          .map(function (d) { return { raw: d, short: formatShortDate(d), score: parseDateScore(d) }; })
-          .sort(function (a, b) {
-            if (a.score !== null && b.score !== null) return b.score - a.score;
-            if (a.score !== null) return -1;
-            if (b.score !== null) return 1;
-            return 0;
-          })
-          .map(function (x) { return x.short; });
-        const dateDescShort = shortDatesDesc.length ? shortDatesDesc.join("/") : "-";
+        const latestShortDate = formatShortDate(getLatestToken(r.date));
+        const raceCode = extractRaceCode(r);
+        const dateDescShort = latestShortDate === "-"
+          ? "-"
+          : (raceCode ? (latestShortDate + "/" + raceCode) : latestShortDate);
 
         const avgDiff = diffs.length
           ? Math.round((diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length) * 100) / 100
