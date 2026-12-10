@@ -310,7 +310,6 @@
         return s;
       }
 
-      // استخراج البيانات بناءً على الكلمات المفتاحية الفرنسية
       function extractExplicitData(text) {
         const timeMatch = text.match(/(?:Temps de parcours|Temps officiel)\s*(\d{2}:\d{2}\.\d{2})/i);
         const timeStr = timeMatch ? timeMatch[1] : "";
@@ -318,7 +317,6 @@
         const vmaxMatch = text.match(/Vitesse maximale\s*(\d{2},\d{2})/i);
         const vmaxStr = vmaxMatch ? vmaxMatch[1] : "";
 
-        // استخراج أول توقيت كقيمة لـ MEY.600M وآخر توقيت لـ 600M-DER
         const times = Array.from(text.matchAll(/\b\d{2}:\d{2}\.\d{2}\b/g)).map(m => m[0]);
         const mey600 = times.length > 0 ? times[0] : "";
         const s600der = times.length > 1 ? times[times.length - 1] : "";
@@ -328,14 +326,11 @@
         if (timeStr || mey600 || s600der) {
              parts.push("TIMES: " + (mey600 || "-") + " / " + (s600der || "-") + " / " + (timeStr || "-")); 
         }
-        
-        // قيم وهمية للأعمدة غير الموجودة في الملف حتى لا تظهر فارغة
         parts.push("BAP: -");
         parts.push("GAIN: -");
         return parts.join(" | ");
       }
 
-      // تحليل النص وتنظيف الكلمات الملتصقة (مثل ChevalCheval)
       function parseText(text) {
         let cleanText = String(text || "")
             .replace(/([a-zA-Z])\1+/g, '$1') 
@@ -366,7 +361,6 @@
              }
           }
 
-          // محاولة استخراج بيانات من الجدول الشامل (الصفحة الأولى)
           if (!chevalMatch) {
               const page1Match = line.match(/^(\d{1,2})\s+\(?(\d+)?\)?\s+([A-Z\s]+)\s+([A-Z\.\s]+)\s+(\d+)/i);
               if (page1Match) {
@@ -416,7 +410,6 @@
         render();
       }
 
-      // دالة قراءة ملف الـ PDF
       async function readPdf(file) {
         if (!window.pdfjsLib) throw new Error("مكتبة PDF غير متاحة.");
         if (pdfjsLib.GlobalWorkerOptions) {
@@ -430,7 +423,6 @@
           const page = await doc.getPage(p);
           const content = await page.getTextContent();
           const rows = new Map();
-          
           content.items.forEach(function (it) {
             const str = String(it.str || "").trim();
             if (!str) return;
@@ -438,7 +430,6 @@
             if (!rows.has(y)) rows.set(y, []);
             rows.get(y).push({ x: it.transform[4], str: str });
           });
-          
           Array.from(rows.keys()).sort(function (a, b) { return b - a; }).forEach(function (y) {
             out += rows.get(y).sort(function (a, b) { return a.x - b.x; }).map(function (o) { return o.str; }).join(" ") + "\n";
           });
@@ -566,7 +557,6 @@
         }).join("");
       }
 
-      // أحداث الواجهة
       if (toggleUnifiedTableBtn && unifiedTableWrap) {
         toggleUnifiedTableBtn.addEventListener("click", function () {
           isUnifiedTableVisible = !isUnifiedTableVisible;
@@ -622,7 +612,6 @@
         query = e.target.value || ""; render();
       });
 
-      // تفعيل زر Choose File وقراءة PDF
       pdfInput.addEventListener("change", async function (e) {
         const files = Array.from((e.target && e.target.files) || []);
         if (!files.length) return;
@@ -641,7 +630,6 @@
         setMsg("تم استخراج وفرز " + total + " سطر من " + files.length + " ملف.");
       });
 
-      // --- قسم المقارنة والنسخ دفعة واحدة ---
       const batchHorsesArea = document.getElementById("batchHorsesArea");
       const loadFromExtractedBtn = document.getElementById("loadFromExtractedBtn");
       const copyBatchBtn = document.getElementById("copyBatchBtn");
@@ -763,4 +751,22 @@
 
       if (loadFromExtractedBtn) {
         loadFromExtractedBtn.addEventListener("click", function () {
-          const currentSorted =
+          const currentSorted = getSortedFiltered();
+          if (batchHorsesArea && batchHorsesArea.value.trim()) {
+            batchRows = buildBatchRowsFromText(batchHorsesArea.value);
+          } else {
+            batchRows = currentSorted.map(getRowCells);
+            if (batchHorsesArea) {
+              batchHorsesArea.value = batchRows.map(function (r) {
+                return (r.num !== "-" ? r.num + " " : "") + r.name;
+              }).join("\n");
+            }
+          }
+          hasCopiedOrShared = false;
+          saveBatch();
+          renderBatchTable();
+          setCompareMsg("تم تجهيز " + batchRows.length + " حصان دفعة واحدة للمقارنة والنسخ.");
+        });
+      }
+
+      if (copyBatchBtn) {
