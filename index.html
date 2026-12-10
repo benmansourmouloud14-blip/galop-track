@@ -164,7 +164,6 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- [مثبّت] قسم الاستخراج والفرز و Choose Files والأزرار -->
     <div class="box">
       <div class="head">
         <h1>مستخرج وفرز بيانات الخيول</h1>
@@ -186,7 +185,6 @@
       <div class="msg" id="msgBox">جاهز للاستخراج والفرز.</div>
     </div>
 
-    <!-- [مثبّت] جدول البيانات المستخرجة والمفروزة -->
     <div class="box">
       <div class="head">
         <h2>جدول البيانات المستخرجة والمفروزة</h2>
@@ -215,7 +213,6 @@
       </div>
     </div>
 
-    <!-- [تحديث دقيق لجدول المقارنة فقط] مستطيل المقارنة ونسخ الخيول دفعة واحدة -->
     <div class="compare-box" id="batchCompareBox">
       <div class="head">
         <h2>مستطيل المقارنة ونسخ الخيول دفعة واحدة ▲▼</h2>
@@ -254,7 +251,6 @@
 
   <script>
     (function () {
-      /* [مثبّت] كود البيانات المستخرجة والمفروزة والأزرار و Choose Files */
       const STORAGE_KEY = "galop_extracted_sorted_v1";
       const COMPARE_BATCH_KEY = "galop_compare_batch_v1";
       const BLOCKED = new Set([
@@ -289,6 +285,15 @@
         msgBoxEl.textContent = txt;
       }
 
+      function ensureUnifiedTableVisible() {
+        isUnifiedTableVisible = true;
+        if (unifiedTableWrap) unifiedTableWrap.style.display = "";
+        if (toggleUnifiedTableBtn) {
+          toggleUnifiedTableBtn.setAttribute("aria-expanded", "true");
+          toggleUnifiedTableBtn.textContent = "▲ إخفاء";
+        }
+      }
+
       function saveItems() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -306,16 +311,16 @@
       }
 
       function cleanName(raw) {
-        let s = String(raw || "").replace(/[Þþ]/g, " ").trim();
+        let s = String(raw || "").replace(/[Þþ€]/g, " ").trim();
         s = s.replace(/\s+\d{1,2}\s+\d{1,3}[.,]\d{2}.*$/, "").trim();
         s = s.replace(/\s+\d{2}:\d{2}[.,]\d{2}.*$/, "").trim();
         s = s.replace(/\s+\d+'\d{2}"\d{2}.*$/, "").trim();
         s = s.replace(/\s+\d{1,2}$/, "").trim();
         s = s.replace(/\s+/g, " ").trim();
 
-        if (!s || /^[\d\s.,:'"+\-/%]+$/.test(s)) return "";
+        if (!s || /^[\d\s.,:'"+\-/%€]+$/.test(s)) return "";
         const tokens = s.split(/\s+/);
-        if (tokens.every(function (t) { return /^[\d.,+\-%]+$/.test(t); })) return "";
+        if (tokens.every(function (t) { return /^[\d.,+\-%€]+$/.test(t); })) return "";
         if (s.replace(/[^A-Za-zÀ-ÿ]/g, "").length < 2) return "";
         if (BLOCKED.has(s.toUpperCase())) return "";
         return s;
@@ -341,6 +346,8 @@
 
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
+          if (/^\d+(?:[.,]\d+)?\s*€?$/i.test(line)) continue;
+
           const m = line.match(/^(\d{1,2})[\s.\)-]+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{1,30}?)(?=\s+(?:BAP|VMAX|GAIN|GAN|\d{2}:\d{2}|\d{1,3}[.,]\d{2}|Þ|þ|$)|[Þþ])/i);
           let num = "-";
           let name = "";
@@ -353,6 +360,8 @@
             if (solo) {
               num = solo[1].trim();
               name = cleanName(solo[2]);
+            } else {
+              name = cleanName(line);
             }
           }
 
@@ -388,6 +397,7 @@
           }
         });
         saveItems();
+        ensureUnifiedTableVisible();
         render();
         refreshBatchFromItemsIfNeeded();
       }
@@ -546,6 +556,7 @@
           const col = th.getAttribute("data-col");
           if (sortMode === col) sortAsc = !sortAsc;
           else { sortMode = col; sortAsc = true; }
+          ensureUnifiedTableVisible();
           render();
           setMsg("تم الفرز والمقارنة حسب العمود: " + col);
         });
@@ -560,6 +571,7 @@
       sortNameBtn.addEventListener("click", function () {
         sortMode = "name";
         sortAsc = true;
+        ensureUnifiedTableVisible();
         render();
         setMsg("تم الفرز أبجدياً.");
       });
@@ -567,6 +579,7 @@
       sortNumBtn.addEventListener("click", function () {
         sortMode = "num";
         sortAsc = true;
+        ensureUnifiedTableVisible();
         render();
         setMsg("تم الفرز حسب الرقم.");
       });
@@ -615,9 +628,6 @@
         setMsg("تم استخراج وفرز " + total + " سطر من " + files.length + " ملف.");
       });
 
-      /* =====================================================================
-         [تحديث دقيق لجدول المقارنة فقط: تنظيف الاسم للمطابقة + استخراج دقيق]
-         ===================================================================== */
       const batchHorsesArea = document.getElementById("batchHorsesArea");
       const loadFromExtractedBtn = document.getElementById("loadFromExtractedBtn");
       const copyBatchBtn = document.getElementById("copyBatchBtn");
@@ -660,24 +670,22 @@
         } catch (e) {}
       }
 
-      /* توحيد اسم الحصان بإزالة Þ/þ والأحرف الزائدة في آخر الاسم (مثل b, A, P, O, E, M, H, F) */
       function normalizeForCompareMatch(rawName) {
         let s = String(rawName || "")
           .normalize("NFD")
           .replace(/[\u0300-\u036f]/g, "")
-          .replace(/[Þþ]/g, " ")
+          .replace(/[Þþ€]/g, " ")
           .replace(/\s+/g, " ")
           .trim();
 
-        // إزالة حرف أو رمزين ملحقين في نهاية اسم الحصان (مثل: APPEL D'URGENCE b أو GOLDIPRINCESS A)
         s = s.replace(/\s+[A-Za-z]{1,2}$/, "").trim();
         return s.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
       }
 
-      /* استخراج بيانات إضافية مباشرة من سطر المقارنة إن وُجدت */
       function parseCompareLine(line) {
-        const rawLine = String(line || "").replace(/[Þþ]/g, " ").trim();
+        const rawLine = String(line || "").replace(/[Þþ€]/g, " ").trim();
         if (!rawLine) return null;
+        if (/^\d+(?:[.,]\d+)?\s*€?$/i.test(rawLine)) return null;
 
         let num = "-";
         let rest = rawLine;
@@ -687,8 +695,7 @@
           rest = numMatch[2].trim();
         }
 
-        // استخراج الاسم قبل أي بيانات رقمية أو توقيتات أو BAP
-        const namePartMatch = rest.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{1,35}?)(?=\s+(?:BAP|VMAX|GAIN|GAN|\d{2}:\d{2}|\d{1,3}[.,]\d{2}%?)|$)/i);
+        const namePartMatch = rest.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{0,35}?)(?=\s+(?:BAP|VMAX|GAIN|GAN|\d{2}:\d{2}|\d{1,3}[.,]\d{2}%?)|$)/i);
         const rawHorseName = namePartMatch ? namePartMatch[1].trim() : rest;
         const displayHorseName = cleanName(rawHorseName);
         if (!displayHorseName) return null;
@@ -702,7 +709,7 @@
         };
       }
 
-      function findExactHorseInItems(entry) {
+      function findMatchedHorseInItems(entry, nextEntry) {
         if (!items.length || !entry) return null;
         const targetKey = entry.normKey;
         const targetLower = entry.name.toLowerCase();
@@ -713,7 +720,7 @@
         });
         if (found) return found;
 
-        // 2. مطابقة بعد إزالة الرموز والأحرف الزائدة في نهاية الاسم (b / A / Þ)
+        // 2. مطابقة بعد توحيد الأحرف وإزالة الزوائد
         if (targetKey) {
           found = items.find(function (it) {
             return normalizeForCompareMatch(it.name) === targetKey;
@@ -721,18 +728,45 @@
           if (found) return found;
         }
 
+        // 3. مطابقة مع دمج السطر التالي إذا كان مقطوعاً (مثل EASY متبوعة بـ LOVI)
+        if (targetKey && nextEntry && nextEntry.normKey) {
+          const combinedKey = targetKey + nextEntry.normKey;
+          found = items.find(function (it) {
+            const iKey = normalizeForCompareMatch(it.name);
+            return iKey === combinedKey || iKey.startsWith(combinedKey);
+          });
+          if (found) return found;
+        }
+
+        // 4. مطابقة آمنة للاسم المقطوع من 3 أحرف فأكثر
+        if (targetKey && targetKey.length >= 3) {
+          const candidates = items.filter(function (it) {
+            const iKey = normalizeForCompareMatch(it.name);
+            if (!iKey) return false;
+            return iKey.startsWith(targetKey) || (targetKey.length >= 4 && iKey.includes(targetKey));
+          });
+          if (candidates.length === 1) return candidates[0];
+          if (candidates.length > 1) {
+            const byNum = candidates.find(function (it) {
+              return entry.num !== "-" && it.num && String(it.num) === String(entry.num);
+            });
+            return byNum || candidates[0];
+          }
+        }
+
         return null;
       }
 
       function buildBatchRowsFromText(rawText) {
         const lines = String(rawText || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        const parsedList = lines.map(parseCompareLine).filter(Boolean);
         const rows = [];
 
-        for (let i = 0; i < lines.length; i++) {
-          const parsed = parseCompareLine(lines[i]);
-          if (!parsed) continue;
+        for (let i = 0; i < parsedList.length; i++) {
+          const parsed = parsedList[i];
+          const nextParsed = parsedList[i + 1] || null;
+          const matched = findMatchedHorseInItems(parsed, nextParsed);
 
-          const matched = findExactHorseInItems(parsed);
           if (matched) {
             rows.push(getRowCells({
               num: parsed.num !== "-" ? parsed.num : matched.num,
@@ -805,6 +839,9 @@
 
       if (loadFromExtractedBtn) {
         loadFromExtractedBtn.addEventListener("click", function () {
+          ensureUnifiedTableVisible();
+          render();
+
           const currentSorted = getSortedFiltered();
           if (batchHorsesArea && batchHorsesArea.value.trim()) {
             batchRows = buildBatchRowsFromText(batchHorsesArea.value);
@@ -817,12 +854,12 @@
             }
           }
           const matchedCount = batchRows.filter(function (r) {
-            return r.s600_der !== "-" || r.mey_600m !== "-" || r.bap !== "-";
+            return r.s600_der !== "-" || r.mey_600m !== "-" || r.bap !== "-" || r.mey_vits !== "-" || r.mey_gan !== "-";
           }).length;
           hasCopiedOrShared = false;
           saveBatch();
           renderBatchTable();
-          setCompareMsg("تم استخراج ومطابقة " + batchRows.length + " حصان (منها " + matchedCount + " ببيانات مؤكدة).");
+          setCompareMsg("تم إظهار الجدول الموحد ومطابقة " + batchRows.length + " سطر (منها " + matchedCount + " ببيانات مؤكدة).");
         });
       }
 
