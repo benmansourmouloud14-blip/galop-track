@@ -164,7 +164,6 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- قسم الاستخراج والفرز -->
     <div class="box">
       <div class="head">
         <h1>مستخرج وفرز بيانات الخيول</h1>
@@ -186,7 +185,6 @@
       <div class="msg" id="msgBox">جاهز للاستخراج والفرز.</div>
     </div>
 
-    <!-- جدول البيانات المستخرجة والمفروزة -->
     <div class="box">
       <div class="head">
         <h2>جدول البيانات المستخرجة والمفروزة</h2>
@@ -215,7 +213,6 @@
       </div>
     </div>
 
-    <!-- مستطيل المقارنة ونسخ الخيول -->
     <div class="compare-box" id="batchCompareBox">
       <div class="head">
         <h2>مستطيل المقارنة ونسخ الخيول دفعة واحدة ▲▼</h2>
@@ -755,18 +752,4 @@
           if (batchHorsesArea && batchHorsesArea.value.trim()) {
             batchRows = buildBatchRowsFromText(batchHorsesArea.value);
           } else {
-            batchRows = currentSorted.map(getRowCells);
-            if (batchHorsesArea) {
-              batchHorsesArea.value = batchRows.map(function (r) {
-                return (r.num !== "-" ? r.num + " " : "") + r.name;
-              }).join("\n");
-            }
-          }
-          hasCopiedOrShared = false;
-          saveBatch();
-          renderBatchTable();
-          setCompareMsg("تم تجهيز " + batchRows.length + " حصان دفعة واحدة للمقارنة والنسخ.");
-        });
-      }
-
-      if (copyBatchBtn) {
+            batchRows
