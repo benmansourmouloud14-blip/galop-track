@@ -281,9 +281,15 @@
       let query = "";
       let isUnifiedTableVisible = true;
 
-      /* =====================================================================
-         [المحرك 1: محرك الاستخراج والفرز والحساب الحاسم بدون تخمين]
-         ===================================================================== */
+      function isNonHorseLine(line) {
+        const s = String(line || "").trim();
+        if (!s) return true;
+        if (/^\d+(?:[.,]\d+)?\s*€?$/i.test(s)) return true;
+        if (/^C\d+\s*[-–]/i.test(s) || /\bPRIX\s+DE\b/i.test(s) || /\b\d{3,4}\s*m\b/i.test(s)) return true;
+        if (/^Vitesse\s+moyenne\b/i.test(s) || /^Complete\s+data\s+set\b/i.test(s)) return true;
+        return false;
+      }
+
       const StrictExtractSortEngine = {
         sum: function (arr) {
           const valid = (Array.isArray(arr) ? arr : []).filter(function (n) {
@@ -325,6 +331,7 @@
         },
         cleanName: function (raw) {
           let s = String(raw || "").replace(/[Þþ€]/g, " ").trim();
+          s = s.replace(/^Cheval\s+/i, "").trim();
           s = s.replace(/\s+\d{1,2}\s+\d{1,3}[.,]\d{2}.*$/, "").trim();
           s = s.replace(/\s+\d{2}:\d{2}[.,]\d{2}.*$/, "").trim();
           s = s.replace(/\s+\d+'\d{2}"\d{2}.*$/, "").trim();
@@ -332,6 +339,7 @@
           s = s.replace(/\s+/g, " ").trim();
 
           if (!s || /^[\d\s.,:'"+\-/%€]+$/.test(s)) return "";
+          if (isNonHorseLine(s)) return "";
           const tokens = s.split(/\s+/);
           if (tokens.every(function (t) { return /^[\d.,+\-%€]+$/.test(t); })) return "";
           if (s.replace(/[^A-Za-zÀ-ÿ]/g, "").length < 2) return "";
@@ -340,6 +348,10 @@
         },
         extractExplicitData: function (line) {
           const text = String(line || "");
+          if (/^Vitesse\s+moyenne\b/i.test(text.trim())) {
+            const vMatch = text.match(/Vitesse\s+moyenne\s+([0-9.,\s]+)/i);
+            return vMatch ? "VMAX: " + vMatch[1].trim().split(/\s+/)[0] : "";
+          }
           const t200Match = text.match(/\b200\s*m\s*[:=\-]?\s*(\d{1,2}[:']\d{2}[.,]\d{2}|\d{1,2}[.,]\d{2}s?)/i);
           const t600Match = text.match(/\b600\s*m\s*[:=\-]?\s*(\d{1,2}[:']\d{2}[.,]\d{2}|\d{1,2}[.,]\d{2}s?)/i);
           const times = Array.from(text.matchAll(/\b\d{2}:\d{2}[.,]\d{2}\b/g)).map(function (m) { return m[0].replace(",", "."); });
@@ -362,7 +374,7 @@
 
           for (let i = 0; i < lines.length; i++) {
             const line = lines[i];
-            if (/^\d+(?:[.,]\d+)?\s*€?$/i.test(line)) continue;
+            if (isNonHorseLine(line)) continue;
 
             const m = line.match(/^(\d{1,2})[\s.\)-]+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{1,35}?)(?=\s+(?:BAP|VMAX|VTS|GAIN|GAN|200\s*m|600\s*m|\d{2}:\d{2}|\d{1,3}[.,]\d{2}|Þ|þ|$)|[Þþ])/i);
             let num = "-";
@@ -387,7 +399,7 @@
             if (!info && i + 1 < lines.length) {
               const nextLine = lines[i + 1];
               const nextHasHorse = /^(\d{1,2})[\s.\)-]+[A-Za-zÀ-ÿ]{2,}/i.test(nextLine);
-              if (!nextHasHorse && /(\d{2}:\d{2}[.,]\d{2}|BAP|VMAX|GAIN|GAN)/i.test(nextLine)) {
+              if (!nextHasHorse && !isNonHorseLine(nextLine) && /(\d{2}:\d{2}[.,]\d{2}|BAP|VMAX|GAIN|GAN)/i.test(nextLine)) {
                 info = this.extractExplicitData(nextLine);
               }
             }
@@ -496,7 +508,8 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           const arr = raw ? JSON.parse(raw) : [];
-          return Array.isArray(arr) ? arr : [];
+          if (!Array.isArray(arr)) return [];
+          return arr.filter(function (x) { return x && !isNonHorseLine(x.name); });
         } catch (e) {
           return [];
         }
@@ -692,9 +705,6 @@
         setMsg("تم استخراج وفرز " + total + " سطر من " + files.length + " ملف.");
       });
 
-      /* =====================================================================
-         [المحرك 2: محرك جلب ومزامنة وفرز دفعة المقارنة]
-         ===================================================================== */
       const batchHorsesArea = document.getElementById("batchHorsesArea");
       const loadFromExtractedBtn = document.getElementById("loadFromExtractedBtn");
       const copyBatchBtn = document.getElementById("copyBatchBtn");
@@ -750,7 +760,7 @@
         },
         parseLine: function (line) {
           const rawLine = String(line || "").replace(/[Þþ€]/g, " ").trim();
-          if (!rawLine || /^\d+(?:[.,]\d+)?\s*€?$/i.test(rawLine)) return null;
+          if (!rawLine || isNonHorseLine(rawLine)) return null;
 
           let num = "-";
           let rest = rawLine;
