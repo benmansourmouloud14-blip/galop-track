@@ -1,0 +1,28 @@
+
+function findMatchedHorse(parsedEntry) {
+  const pKey = normalizeHorseKey(parsedEntry.name);
+  const pNum = String(parsedEntry.num || "").trim();
+
+  // المطابقة الدقيقة بالاسم أولاً
+  let matched = items.find(function (it) {
+    const iKey = normalizeHorseKey(it.name);
+    return pKey && iKey && pKey === iKey;
+  });
+
+  if (matched) return matched;
+
+  // المطابقة بالرقم مع التحقق من تشابه الاسم
+  matched = items.find(function (it) {
+    const iKey = normalizeHorseKey(it.name);
+    const sameNum =
+      pNum !== "-" &&
+      String(it.num).trim() === pNum;
+
+    return sameNum &&
+      pKey &&
+      iKey &&
+      (iKey.includes(pKey) || pKey.includes(iKey));
+  });
+
+  return matched || null;
+}
