@@ -1,0 +1,24 @@
+
+function buildBatchRowsFromText(rawText) {
+  const parsed = parseText(rawText);
+
+  return parsed.map(function (p) {
+    const matched = findMatchedHorse(p);
+
+    if (matched) {
+      return getRowCells({
+        num: p.num !== "-" ? p.num : matched.num,
+        name: matched.name,
+        info: matched.info || p.info,
+        count: matched.count || 0
+      });
+    }
+
+    return getRowCells({
+      num: p.num,
+      name: p.name,
+      info: p.info,
+      count: p.info ? 1 : 0
+    });
+  });
+}
