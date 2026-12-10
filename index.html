@@ -1,13 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الجدول الموحد الإجمالي للخيول</title>
+  <title>استخراج وفرز بيانات الخيول</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    /* [مثبّت] تنسيق الجدول والواجهة */
     :root {
       --bg: #0b1120;
       --panel: #131c31;
@@ -17,7 +15,6 @@
       --border: #283548;
       --accent: #38bdf8;
       --ok: #34d399;
-      --warn: #fbbf24;
       --danger: #f87171;
     }
 
@@ -30,20 +27,19 @@
       color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       font-size: 14px;
-      line-height: 1.45;
     }
 
-    .app { max-width: 1680px; margin: 0 auto; }
+    .wrap { max-width: 980px; margin: 0 auto; }
 
-    .card {
+    .box {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 12px;
       margin-bottom: 12px;
     }
 
-    .top-bar {
+    .head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -52,14 +48,13 @@
       margin-bottom: 10px;
     }
 
-    h1 { margin: 0; font-size: 17px; color: var(--accent); }
-    h2 { margin: 0; font-size: 15px; color: var(--accent); }
-    .meta { color: var(--muted); font-size: 12px; }
+    h1 { margin: 0; font-size: 16px; color: var(--accent); }
+    .meta { font-size: 12px; color: var(--muted); }
 
     .input, .textarea, .btn {
       border-radius: 8px;
       font-size: 13px;
-      padding: 8px 11px;
+      padding: 8px 10px;
     }
 
     .input, .textarea {
@@ -70,28 +65,26 @@
       outline: none;
     }
 
-    .file-white {
+    .file-box {
       background: #ffffff;
       color: #0f172a;
-      border: 1px solid #cbd5e1;
       font-weight: 600;
       margin-bottom: 8px;
     }
 
     .textarea {
-      min-height: 115px;
+      min-height: 110px;
       font-family: monospace;
       font-size: 12px;
-      resize: vertical;
       direction: ltr;
       text-align: left;
+      resize: vertical;
     }
 
-    .btn-row {
+    .btns {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
-      align-items: center;
       margin-top: 8px;
     }
 
@@ -101,634 +94,321 @@
       color: var(--text);
       font-weight: 600;
       cursor: pointer;
-      touch-action: manipulation;
     }
 
-    .btn.primary { background: var(--accent); color: #051926; border-color: var(--accent); }
-    .btn.save { background: #10b981; color: #041b12; border-color: #10b981; }
-    .btn.danger { background: rgba(248, 113, 113, 0.14); color: #fca5a5; border-color: #ef4444; }
+    .btn.primary { background: var(--accent); color: #041824; border-color: var(--accent); }
+    .btn.ok { background: #10b981; color: #041b12; border-color: #10b981; }
+    .btn.danger { background: rgba(248, 113, 113, 0.15); color: #fca5a5; border-color: #ef4444; }
 
-    .unified-table-wrap {
-      overflow-x: auto;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #090f1d;
-    }
-
-    table.unified-main-table {
-      width: 100%;
-      border-collapse: collapse;
-      direction: ltr;
-      text-align: left;
+    .sorted-list {
       font-family: monospace;
       font-size: 12px;
+      direction: ltr;
+      text-align: left;
     }
 
-    table.unified-main-table > thead > tr > th {
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      border-radius: 8px;
       background: var(--panel-2);
-      color: var(--accent);
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
-      border-right: 1px solid #334155;
-      white-space: nowrap;
-      cursor: pointer;
-      user-select: none;
+      border: 1px solid #26354d;
     }
 
-    table.unified-main-table > tbody > tr > td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
-      border-right: 1px solid #334155;
-      white-space: nowrap;
-      background: #0d1527;
-      color: var(--text);
-    }
-
-    .pipe-sep {
-      color: var(--accent);
-      font-weight: 700;
-      margin: 0 3px;
-    }
-
-    .races-badge {
-      color: var(--ok);
-      font-weight: 600;
-    }
-
-    .status-msg { margin-top: 8px; font-size: 12px; color: var(--ok); }
-    .status-msg.warn { color: var(--warn); }
+    .sep { color: var(--accent); font-weight: 700; margin: 0 4px; }
+    .sub { color: var(--ok); }
+    .msg { margin-top: 8px; font-size: 12px; color: var(--ok); }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- [مثبّت] لوحة الإدخال ورفع الملفات والأزرار -->
-    <div class="card">
-      <div class="top-bar">
-        <h1>الجدول الموحد الأساسي للإجماليات (Choose Files + تدقيق وموثوقية)</h1>
-        <span class="meta" id="archiveCount">0 حصان في الجدول الموحد</span>
+  <div class="wrap">
+    <div class="box">
+      <div class="head">
+        <h1>مستخرج وفرز بيانات الخيول</h1>
+        <span class="meta" id="countMeta">0 حصان</span>
       </div>
 
-      <input type="file" id="unifiedPdfInput" class="input file-white" accept=".pdf,application/pdf" multiple />
+      <input type="file" id="pdfInput" class="input file-box" accept=".pdf,application/pdf" multiple />
+      <input type="text" id="filterInput" class="input" placeholder="بحث أو تصفية باسم الحصان أو الرقم..." style="margin-bottom:8px;" />
+      <textarea id="rawInput" class="textarea" placeholder="الصق نص السباق أو بيانات الخيول هنا ثم اضغط استخراج وفرز..."></textarea>
 
-      <input type="text" id="searchInput" class="input" placeholder="بحث باسم الحصان أو الرقم..." style="margin-bottom:8px;" />
-      <textarea id="archiveArea" class="textarea" placeholder="الصق بيانات الحصان المؤكدة فقط (مثال: 1 VANTA BAP: 50% 600M: 34.20 VMAX: 62.40 GAIN: +1.2)..."></textarea>
-      <div class="btn-row">
-        <button type="button" id="addArchiveBtn" class="btn primary">إضافة / تحديث الإجمالي المدقق</button>
-        <button type="button" id="saveArchiveBtn" class="btn save">حفظ</button>
-        <button type="button" id="clearArchiveBtn" class="btn danger">تفريغ</button>
+      <div class="btns">
+        <button type="button" id="extractBtn" class="btn primary">استخراج وفرز</button>
+        <button type="button" id="sortNameBtn" class="btn ok">فرز أبجدي (A-Z)</button>
+        <button type="button" id="sortNumBtn" class="btn">فرز حسب الرقم</button>
+        <button type="button" id="copyBtn" class="btn">نسخ المفرز</button>
+        <button type="button" id="clearBtn" class="btn danger">مسح الكل</button>
       </div>
-      <div class="status-msg" id="statusMsg">جاهز (تدقيق صارم: لا تخمين ولا أرقام غير مؤكدة).</div>
+
+      <div class="msg" id="msgBox">جاهز للاستخراج والفرز.</div>
     </div>
 
-    <!-- [مثبّت] هيكل الجدول الموحد الثابت -->
-    <div class="card" id="unifiedFixedTableSection">
-      <div class="top-bar">
-        <h2>الجدول الموحد الثابت للإجماليات</h2>
-        <span class="meta" id="unifiedRowsMeta">0 حصان</span>
+    <div class="box">
+      <div class="head">
+        <h2>البيانات المستخرجة والمفروزة</h2>
+        <span class="meta" id="viewMeta">0 عنصر</span>
       </div>
-
-      <div class="unified-table-wrap">
-        <table class="unified-main-table" id="unifiedMainTable">
-          <thead>
-            <tr>
-              <th data-col="n">N <span class="pipe-sep">|</span> ▲▼</th>
-              <th data-col="cheval">CHEVAL <span class="pipe-sep">|</span> ▲▼</th>
-              <th data-col="bap">BAP% <span class="pipe-sep">|</span> ▲▼</th>
-              <th data-col="s600_der_cours_dist">600M-DER COURS-DIST <span class="pipe-sep">|</span> ▲▼</th>
-              <th data-col="mey_600m">MEY.600M <span class="pipe-sep">|</span> ▲▼</th>
-              <th data-col="mey_vits">MEY.VITS <span class="pipe-sep">|</span> ▲▼</th>
-              <th data-col="mey_gan">MEY.GAN <span class="pipe-sep">|</span> ▲▼</th>
-              <th data-col="jh_count">عدد المراتJ/H <span class="pipe-sep">|</span> ▲▼</th>
-            </tr>
-          </thead>
-          <tbody id="unifiedMainBody"></tbody>
-        </table>
-      </div>
+      <div id="sortedList" class="sorted-list"></div>
     </div>
   </div>
 
   <script>
     (function () {
-      /* [مثبّت] مفاتيح التخزين والثوابت */
-      const HORSES_KEY = "galop_unified_horses_v23";
-      const ALL_KEYS = [
-        "galop_unified_horses_v23", "galop_unified_horses_v22", "galop_unified_horses_v21",
-        "galop_unified_horses_v20", "galop_unified_horses_v19", "galop_unified_horses_v18",
-        "galop_unified_horses_v17", "galop_unified_horses_v16", "galop_unified_horses_v15",
-        "galop_unified_horses_v14", "galop_unified_horses_v13", "galop_unified_horses_v12",
-        "galop_unified_horses_v11", "galop_unified_horses_v10", "galop_unified_horses_v9",
-        "galop_unified_horses_v8", "galop_unified_horses_v7", "galop_unified_horses_v6",
-        "galop_unified_horses_v5", "galop_unified_horses_v4", "galop_unified_horses_v3",
-        "galop_unified_horses_v2", "galop_unified_horses_v1"
-      ];
-
-      const BLOCKED_NAMES = new Set([
+      const STORAGE_KEY = "galop_extracted_sorted_v1";
+      const BLOCKED = new Set([
         "MME", "MLLE", "MR", "ECURIE", "SCEA", "FAMILLE", "HARAS",
         "EARL", "SAS", "SARL", "GIE", "PARTANTS", "ARRIVEE", "ARRIVÉE",
-        "CHEVAL", "JOCKEY", "NON PARTANT", "DISQUALIFIE", "CORDE", "POIDS",
-        "POULICHES", "POULAINS", "CHEVAUX", "PRIX", "COURSE", "TIMES", "SECTIONALS"
+        "CHEVAL", "JOCKEY", "CORDE", "POIDS", "PRIX", "COURSE"
       ]);
 
-      const statusEl = document.getElementById("statusMsg");
-      const countEl = document.getElementById("archiveCount");
-      const unifiedRowsMeta = document.getElementById("unifiedRowsMeta");
-      const unifiedBodyEl = document.getElementById("unifiedMainBody");
-      const searchEl = document.getElementById("searchInput");
-      const archiveArea = document.getElementById("archiveArea");
-      const unifiedPdfInput = document.getElementById("unifiedPdfInput");
+      const pdfInput = document.getElementById("pdfInput");
+      const filterInput = document.getElementById("filterInput");
+      const rawInput = document.getElementById("rawInput");
+      const extractBtn = document.getElementById("extractBtn");
+      const sortNameBtn = document.getElementById("sortNameBtn");
+      const sortNumBtn = document.getElementById("sortNumBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const sortedListEl = document.getElementById("sortedList");
+      const countMetaEl = document.getElementById("countMeta");
+      const viewMetaEl = document.getElementById("viewMeta");
+      const msgBoxEl = document.getElementById("msgBox");
 
-      let unifiedHorses = [];
-      let filterText = "";
-      let activeSortCol = null;
-      let activeSortAsc = true;
+      let items = [];
+      let sortMode = "name";
+      let query = "";
 
-      /* [مثبّت] أدوات الحالة والربط */
-      function escapeHtml(str) {
-        return String(str ?? "-")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+      function setMsg(txt) {
+        msgBoxEl.textContent = txt;
       }
 
-      function setStatus(msg, warn) {
-        if (!statusEl) return;
-        statusEl.textContent = msg;
-        statusEl.className = warn ? "status-msg warn" : "status-msg";
+      function saveItems() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (e) {}
       }
 
-      function bindClick(id, fn) {
-        const el = typeof id === "string" ? document.getElementById(id) : id;
-        if (!el) return;
-        el.addEventListener("click", function (ev) {
-          try {
-            fn(ev);
-          } catch (err) {
-            setStatus("خطأ: " + (err && err.message ? err.message : ""), true);
-          }
-        });
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
       }
 
-      /* [معدّل] كود تنظيف الاسم وتصفية الأرقام والكسور التالفة بدقة */
-      function cleanHorseNameOnly(rawName) {
-        let s = String(rawName || "").replace(/[Þþ]/g, " ").trim();
+      function cleanName(raw) {
+        let s = String(raw || "").replace(/[Þþ]/g, " ").trim();
         s = s.replace(/\s+\d{1,2}\s+\d{1,3}[.,]\d{2}.*$/, "").trim();
         s = s.replace(/\s+\d{2}:\d{2}[.,]\d{2}.*$/, "").trim();
         s = s.replace(/\s+\d+'\d{2}"\d{2}.*$/, "").trim();
         s = s.replace(/\s+\d{1,2}$/, "").trim();
         s = s.replace(/\s+/g, " ").trim();
 
-        if (!s || s === "-") return "-";
-        if (/^[\d\s.,:'"+\-/%]+$/.test(s)) return "-";
-        // رفض أي سلسلة تبدو كأرقام مفصولة بمسافات أو فواصل عشرية مثل "9 9 9" أو "61,1"
+        if (!s || /^[\d\s.,:'"+\-/%]+$/.test(s)) return "";
         const tokens = s.split(/\s+/);
-        const numericTokens = tokens.filter(function (t) { return /^[\d.,+\-%]+$/.test(t); });
-        if (numericTokens.length > 0 && numericTokens.length === tokens.length) return "-";
-
-        const lettersOnly = s.replace(/[^A-Za-zÀ-ÿ]/g, "");
-        if (lettersOnly.length < 2) return "-";
-        if (BLOCKED_NAMES.has(s.toUpperCase())) return "-";
-
+        if (tokens.every(function (t) { return /^[\d.,+\-%]+$/.test(t); })) return "";
+        if (s.replace(/[^A-Za-zÀ-ÿ]/g, "").length < 2) return "";
+        if (BLOCKED.has(s.toUpperCase())) return "";
         return s;
       }
 
-      function formatVerifiedMetric(val, count) {
-        const cleanVal = String(val ?? "-").trim() || "-";
-        const n = Number(count) || 0;
-        if (cleanVal === "-") return `- <span class="pipe-sep">|</span>`;
-        if (n > 0) {
-          return `${escapeHtml(cleanVal)} <span class="races-badge">/ ${n} سباقات</span> <span class="pipe-sep">|</span>`;
-        }
-        return `${escapeHtml(cleanVal)} <span class="pipe-sep">|</span>`;
+      function extractExplicitData(line) {
+        const times = Array.from(line.matchAll(/\b\d{2}:\d{2}[.,]\d{2}\b/g)).map(function (m) { return m[0]; });
+        const bap = (line.match(/\bBAP\s*[:=\-]?\s*(\d{1,3}(?:[.,]\d{1,2})?\s*%)/i) || [])[1] || "";
+        const vmax = (line.match(/\b(?:VMAX|V\.?MAX|VIT(?:ESSE)?)\s*[:=\-]?\s*(\d{2}[.,]\d{1,2})/i) || [])[1] || "";
+        const gain = (line.match(/\b(?:GAIN|GAN)\s*[:=\-]?\s*([+-]?\d{1,3}(?:[.,]\d{1,2})?)/i) || [])[1] || "";
+
+        const parts = [];
+        if (bap) parts.push("BAP: " + bap);
+        if (times.length) parts.push("TIMES: " + times.join(" / "));
+        if (vmax) parts.push("VMAX: " + vmax);
+        if (gain) parts.push("GAIN: " + gain);
+        return parts.join(" | ");
       }
 
-      function parseSecondsValue(str) {
-        const s = String(str || "").trim();
-        if (!s || s === "-") return null;
-        const mMin = s.match(/^(?:(\d{1,2})[:'])?(\d{1,2})[".,](\d{1,2})s?$/);
-        if (mMin) {
-          const mins = mMin[1] ? parseInt(mMin[1], 10) : 0;
-          const secs = parseInt(mMin[2], 10);
-          const hundredths = parseInt(mMin[3].padEnd(2, "0"), 10);
-          return mins * 60 + secs + hundredths / 100;
-        }
-        const num = parseFloat(s.replace(",", "."));
-        return Number.isFinite(num) ? num : null;
-      }
-
-      function formatSecondsValue(sec) {
-        if (!Number.isFinite(sec) || sec <= 0) return "-";
-        return sec.toFixed(2) + "s";
-      }
-
-      function normalizeHorseRecord(raw) {
-        const obj = raw && typeof raw === "object" ? raw : {};
-        const cheval = cleanHorseNameOnly(obj.cheval || obj.name || "-");
-        if (!cheval || cheval === "-") return null;
-
-        const bap = String(obj.bap ?? "-").trim() || "-";
-        const s600Der = String(obj.s600_der_cours_dist ?? obj.s600_last_moy ?? "-").trim() || "-";
-        const mey600 = String(obj.mey_600m ?? obj.s600 ?? "-").trim() || "-";
-        const meyVits = String(obj.mey_vits ?? obj.mey_max_vit ?? obj.vmax ?? "-").trim() || "-";
-        const meyGan = String(obj.mey_gan ?? obj.mey_gain ?? "-").trim() || "-";
-
-        const bapCount = bap !== "-" ? (Number(obj.bap_count) || 0) : 0;
-        const derCount = s600Der !== "-" ? (Number(obj.s600_der_count) || 0) : 0;
-        const m600Count = mey600 !== "-" ? (Number(obj.mey_600m_count) || 0) : 0;
-        const vitsCount = meyVits !== "-" ? (Number(obj.mey_vits_count) || 0) : 0;
-        const ganCount = meyGan !== "-" ? (Number(obj.mey_gan_count) || 0) : 0;
-
-        const maxVerifiedCount = Math.max(
-          Number(obj.total_races_count) || 0,
-          bapCount,
-          derCount,
-          m600Count,
-          vitsCount,
-          ganCount
-        );
-
-        const rawN = String(obj.n ?? obj.partant ?? obj.num ?? "-").trim();
-        const cleanN = /^\d{1,2}$/.test(rawN) ? rawN : "-";
-
-        return {
-          n: cleanN,
-          cheval: cheval,
-          bap: bap,
-          bap_count: bapCount,
-          s600_der_cours_dist: s600Der,
-          s600_der_count: derCount,
-          mey_600m: mey600,
-          mey_600m_sum: Number(obj.mey_600m_sum) || 0,
-          mey_600m_count: m600Count,
-          mey_vits: meyVits,
-          mey_vits_sum: Number(obj.mey_vits_sum) || 0,
-          mey_vits_count: vitsCount,
-          mey_gan: meyGan,
-          mey_gan_count: ganCount,
-          total_races_count: maxVerifiedCount,
-          jh_count: maxVerifiedCount > 0 ? `${maxVerifiedCount} سباقات` : "-"
-        };
-      }
-
-      function loadInitialUnifiedHorses() {
-        const map = new Map();
-        for (let i = 0; i < ALL_KEYS.length; i++) {
-          try {
-            const raw = localStorage.getItem(ALL_KEYS[i]);
-            if (!raw) continue;
-            const arr = JSON.parse(raw);
-            if (!Array.isArray(arr)) continue;
-            arr.forEach(function (item) {
-              const rec = normalizeHorseRecord(item);
-              if (!rec) return;
-              const key = rec.cheval.toLowerCase();
-              if (!map.has(key)) {
-                map.set(key, rec);
-              } else {
-                const prev = map.get(key);
-                const merged = Object.assign({}, prev);
-                Object.keys(rec).forEach(function (k) {
-                  if ((merged[k] === "-" || merged[k] === 0) && rec[k] !== "-" && rec[k] !== 0) {
-                    merged[k] = rec[k];
-                  }
-                });
-                map.set(key, merged);
-              }
-            });
-          } catch (e) {}
-        }
-        return Array.from(map.values());
-      }
-
-      function saveUnifiedHorses() {
-        try {
-          localStorage.setItem(HORSES_KEY, JSON.stringify(unifiedHorses));
-        } catch (e) {}
-      }
-
-      /* [معدّل] كود استخراج البيانات الصريحة دون تخمين */
-      function extractVerifiedMetricsFromLine(line) {
-        const text = String(line || "");
-        const out = { bap: "-", t600m: "-", vmax: "-", gain: "-", dist: "-" };
-
-        const mBap = text.match(/\bBAP\s*[:=\-]?\s*(\d{1,3}(?:[.,]\d{1,2})?\s*%)/i);
-        if (mBap) out.bap = mBap[1].trim();
-
-        const m600 = text.match(/\b(?:600\s*m|t600|MOY[\s._-]*600M|MEY[\s._-]*600M)\s*[:=\-]?\s*(\d{1,2}['".:]\d{2}(?:[.,]\d{1,2})?|\d{1,2}[.,]\d{2}s?)/i);
-        if (m600) out.t600m = m600[1].trim();
-
-        const mVmax = text.match(/\b(?:VMAX|V\.?MAX|MEY[\s._-]*VITS|VIT(?:ESSE)?[\s._-]*MAX)\s*[:=\-]?\s*(\d{2}[.,]\d{1,2})/i);
-        if (mVmax) out.vmax = mVmax[1].replace(",", ".").trim();
-
-        const mGain = text.match(/\b(?:GAIN|GAN|MEY[\s._-]*GAN)\s*[:=\-]?\s*([+-]?\d{1,3}(?:[.,]\d{1,2})?)/i);
-        if (mGain) out.gain = mGain[1].trim();
-
-        const mDist = text.match(/\b(\d{3,4})\s*m\b/i);
-        if (mDist && mDist[1] !== "600" && mDist[1] !== "200") out.dist = mDist[1] + "m";
-
-        if (out.t600m === "-") {
-          const mTime = text.match(/\b(\d{2}:\d{2}[.,]\d{2})\b/);
-          if (mTime) out.t600m = mTime[1].trim();
-        }
-
-        return out;
-      }
-
-      function upsertVerifiedHorse(rawObj) {
-        const cheval = cleanHorseNameOnly(rawObj.cheval);
-        if (!cheval || cheval === "-") return false;
-        const key = cheval.toLowerCase();
-        const idx = unifiedHorses.findIndex(function (x) { return x.cheval.toLowerCase() === key; });
-
-        const new600Sec = parseSecondsValue(rawObj.t600m);
-        const newVmaxNum = rawObj.vmax && rawObj.vmax !== "-" ? parseFloat(String(rawObj.vmax).replace(",", ".")) : null;
-
-        if (idx === -1) {
-          const has600 = new600Sec !== null;
-          const hasVmax = Number.isFinite(newVmaxNum);
-          const hasBap = Boolean(rawObj.bap && rawObj.bap !== "-");
-          const hasGain = Boolean(rawObj.gain && rawObj.gain !== "-");
-          const verifiedCount = (has600 || hasVmax || hasBap || hasGain) ? 1 : 0;
-
-          const created = normalizeHorseRecord({
-            n: rawObj.n || "-",
-            cheval: cheval,
-            bap: hasBap ? rawObj.bap : "-",
-            bap_count: hasBap ? 1 : 0,
-            s600_der_cours_dist: has600 ? (rawObj.dist && rawObj.dist !== "-" ? `${rawObj.t600m} (${rawObj.dist})` : rawObj.t600m) : "-",
-            s600_der_count: has600 ? 1 : 0,
-            mey_600m: has600 ? formatSecondsValue(new600Sec) : "-",
-            mey_600m_sum: has600 ? new600Sec : 0,
-            mey_600m_count: has600 ? 1 : 0,
-            mey_vits: hasVmax ? newVmaxNum.toFixed(2) : "-",
-            mey_vits_sum: hasVmax ? newVmaxNum : 0,
-            mey_vits_count: hasVmax ? 1 : 0,
-            mey_gan: hasGain ? rawObj.gain : "-",
-            mey_gan_count: hasGain ? 1 : 0,
-            total_races_count: verifiedCount
-          });
-          if (created) {
-            unifiedHorses.push(created);
-            return true;
-          }
-          return false;
-        }
-
-        const cur = Object.assign({}, unifiedHorses[idx]);
-        if (rawObj.n && /^\d{1,2}$/.test(String(rawObj.n).trim())) cur.n = String(rawObj.n).trim();
-
-        let anyVerifiedUpdate = false;
-
-        if (rawObj.bap && rawObj.bap !== "-") {
-          cur.bap = rawObj.bap;
-          cur.bap_count = (cur.bap_count || 0) + 1;
-          anyVerifiedUpdate = true;
-        }
-
-        if (new600Sec !== null) {
-          const prevCount = cur.mey_600m_count || 0;
-          const prevSum = cur.mey_600m_sum > 0 ? cur.mey_600m_sum : ((parseSecondsValue(cur.mey_600m) || 0) * prevCount);
-          const nextCount = prevCount + 1;
-          const nextSum = prevSum + new600Sec;
-          cur.mey_600m_sum = nextSum;
-          cur.mey_600m_count = nextCount;
-          cur.mey_600m = formatSecondsValue(nextSum / nextCount);
-          cur.s600_der_cours_dist = rawObj.dist && rawObj.dist !== "-" ? `${rawObj.t600m} (${rawObj.dist})` : rawObj.t600m;
-          cur.s600_der_count = nextCount;
-          anyVerifiedUpdate = true;
-        }
-
-        if (Number.isFinite(newVmaxNum)) {
-          const prevVCount = cur.mey_vits_count || 0;
-          const prevVSum = cur.mey_vits_sum > 0 ? cur.mey_vits_sum : ((parseFloat(String(cur.mey_vits).replace(",", ".")) || 0) * prevVCount);
-          const nextVCount = prevVCount + 1;
-          const nextVSum = prevVSum + newVmaxNum;
-          cur.mey_vits_sum = nextVSum;
-          cur.mey_vits_count = nextVCount;
-          cur.mey_vits = (nextVSum / nextVCount).toFixed(2);
-          anyVerifiedUpdate = true;
-        }
-
-        if (rawObj.gain && rawObj.gain !== "-") {
-          cur.mey_gan = rawObj.gain;
-          cur.mey_gan_count = (cur.mey_gan_count || 0) + 1;
-          anyVerifiedUpdate = true;
-        }
-
-        if (anyVerifiedUpdate) {
-          cur.total_races_count = (cur.total_races_count || 0) + 1;
-          cur.jh_count = `${cur.total_races_count} سباقات`;
-        }
-
-        unifiedHorses[idx] = cur;
-        return true;
-      }
-
-      function parseVerifiedLines(rawText) {
-        const lines = String(rawText || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-        const result = [];
+      function parseText(text) {
+        const lines = String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        const extracted = [];
 
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
-          const m = line.match(/^(\d{1,2})[\s.\)-]+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{1,28}?)(?=\s+(?:BAP|600|VMAX|MEY|GAIN|GAN|\d{2}:\d{2}|\d{1,3}[.,]\d{2}|Þ|þ|$)|[Þþ])/i);
+          const m = line.match(/^(\d{1,2})[\s.\)-]+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{1,30}?)(?=\s+(?:BAP|VMAX|GAIN|GAN|\d{2}:\d{2}|\d{1,3}[.,]\d{2}|Þ|þ|$)|[Þþ])/i);
           let num = "-";
           let name = "";
 
           if (m) {
             num = m[1].trim();
-            name = cleanHorseNameOnly(m[2]);
+            name = cleanName(m[2]);
           } else {
             const solo = line.match(/^(\d{1,2})[\s.\)-]+(.+)$/);
             if (solo) {
               num = solo[1].trim();
-              name = cleanHorseNameOnly(solo[2]);
+              name = cleanName(solo[2]);
             }
           }
 
-          if (!name || name === "-" || name.length < 2) continue;
+          if (!name) continue;
 
-          const metrics = extractVerifiedMetricsFromLine(line);
-          result.push({
-            n: num,
-            cheval: name,
-            bap: metrics.bap,
-            t600m: metrics.t600m,
-            vmax: metrics.vmax,
-            gain: metrics.gain,
-            dist: metrics.dist
+          extracted.push({
+            num: num,
+            name: name,
+            info: extractExplicitData(line)
           });
         }
-        return result;
+
+        return extracted;
       }
 
-      /* [مثبّت] قراءة ملفات PDF */
-      async function readPdfText(file) {
-        if (!window.pdfjsLib) throw new Error("مكتبة قراءة PDF غير متاحة حالياً.");
+      function addExtractedList(newList) {
+        newList.forEach(function (entry) {
+          const idx = items.findIndex(function (x) { return x.name.toLowerCase() === entry.name.toLowerCase(); });
+          if (idx === -1) {
+            items.push({
+              num: entry.num,
+              name: entry.name,
+              info: entry.info,
+              count: entry.info ? 1 : 0
+            });
+          } else {
+            const cur = items[idx];
+            if (entry.num !== "-") cur.num = entry.num;
+            if (entry.info) {
+              cur.info = entry.info;
+              cur.count = (cur.count || 0) + 1;
+            }
+          }
+        });
+        saveItems();
+        render();
+      }
+
+      async function readPdf(file) {
+        if (!window.pdfjsLib) throw new Error("مكتبة PDF غير متاحة.");
         if (pdfjsLib.GlobalWorkerOptions) {
           pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
         }
         const buf = await file.arrayBuffer();
         const doc = await pdfjsLib.getDocument({ data: buf }).promise;
-        let fullText = "";
+        let out = "";
 
         for (let p = 1; p <= doc.numPages; p++) {
           const page = await doc.getPage(p);
           const content = await page.getTextContent();
           const rows = new Map();
-
-          for (let i = 0; i < content.items.length; i++) {
-            const it = content.items[i];
+          content.items.forEach(function (it) {
             const str = String(it.str || "").trim();
-            if (!str) continue;
+            if (!str) return;
             const y = Math.round(it.transform[5] / 3) * 3;
             if (!rows.has(y)) rows.set(y, []);
             rows.get(y).push({ x: it.transform[4], str: str });
-          }
-
-          const sortedY = Array.from(rows.keys()).sort(function (a, b) { return b - a; });
-          for (let i = 0; i < sortedY.length; i++) {
-            const lineItems = rows.get(sortedY[i]).sort(function (a, b) { return a.x - b.x; });
-            fullText += lineItems.map(function (x) { return x.str; }).join(" ") + "\n";
-          }
-        }
-        return fullText;
-      }
-
-      /* [معدّل] كود رسم الجدول المحصّن لضمان ظهور الصفوف دون تعطل */
-      function renderUnifiedTable() {
-        if (!unifiedBodyEl || !countEl || !unifiedRowsMeta) return;
-        const safeList = (Array.isArray(unifiedHorses) ? unifiedHorses : [])
-          .map(normalizeHorseRecord)
-          .filter(Boolean);
-
-        const q = filterText.trim().toLowerCase();
-
-        let filtered = safeList.filter(function (h) {
-          if (!q) return true;
-          return h.cheval.toLowerCase().includes(q) || h.n.toLowerCase().includes(q);
-        });
-
-        if (activeSortCol) {
-          filtered = [...filtered].sort(function (a, b) {
-            const av = String(a[activeSortCol] || "-");
-            const bv = String(b[activeSortCol] || "-");
-            return activeSortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+          });
+          Array.from(rows.keys()).sort(function (a, b) { return b - a; }).forEach(function (y) {
+            out += rows.get(y).sort(function (a, b) { return a.x - b.x; }).map(function (o) { return o.str; }).join(" ") + "\n";
           });
         }
+        return out;
+      }
 
-        countEl.textContent = `${safeList.length} حصان في الجدول الموحد`;
-        unifiedRowsMeta.textContent = `${filtered.length} حصان`;
+      function getSortedFiltered() {
+        const q = query.trim().toLowerCase();
+        const filtered = items.filter(function (x) {
+          if (!q) return true;
+          return x.name.toLowerCase().includes(q) || String(x.num).includes(q) || String(x.info).toLowerCase().includes(q);
+        });
 
-        if (!filtered.length) {
-          unifiedBodyEl.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:16px;">لا توجد بيانات معروضة في الجدول الموحد حالياً.</td></tr>`;
+        return filtered.sort(function (a, b) {
+          if (sortMode === "num") {
+            const na = parseInt(a.num, 10);
+            const nb = parseInt(b.num, 10);
+            if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
+          }
+          return a.name.localeCompare(b.name);
+        });
+      }
+
+      function render() {
+        const list = getSortedFiltered();
+        countMetaEl.textContent = items.length + " حصان";
+        viewMetaEl.textContent = list.length + " عنصر";
+
+        if (!list.length) {
+          sortedListEl.innerHTML = '<div class="meta">لا توجد بيانات مستخرجة بعد.</div>';
           return;
         }
 
-        const fragment = document.createDocumentFragment();
-        for (let i = 0; i < filtered.length; i++) {
-          const h = filtered[i];
-          const tr = document.createElement("tr");
-          const totalLabel = h.total_races_count > 0 ? `${h.total_races_count} سباقات` : "-";
+        sortedListEl.innerHTML = list.map(function (x) {
+          const countTxt = x.count > 0 ? ' <span class="sub">(' + x.count + ' سباقات)</span>' : "";
+          const infoTxt = x.info ? ' <span class="sep">|</span> <span class="sub">' + x.info + "</span>" : "";
+          return '<div class="row-item"><span><strong>' + x.num + '</strong> <span class="sep">|</span> <strong>' + x.name + "</strong>" + countTxt + infoTxt + "</span></div>";
+        }).join("");
+      }
 
-          tr.innerHTML =
-            `<td>${escapeHtml(h.n)} <span class="pipe-sep">|</span></td>` +
-            `<td><strong>${escapeHtml(h.cheval)}</strong> <span class="pipe-sep">|</span></td>` +
-            `<td>${formatVerifiedMetric(h.bap, h.bap_count)}</td>` +
-            `<td>${formatVerifiedMetric(h.s600_der_cours_dist, h.s600_der_count)}</td>` +
-            `<td>${formatVerifiedMetric(h.mey_600m, h.mey_600m_count)}</td>` +
-            `<td>${formatVerifiedMetric(h.mey_vits, h.mey_vits_count)}</td>` +
-            `<td>${formatVerifiedMetric(h.mey_gan, h.mey_gan_count)}</td>` +
-            `<td><span class="races-badge">${escapeHtml(totalLabel)}</span> <span class="pipe-sep">|</span></td>`;
+      extractBtn.addEventListener("click", function () {
+        const found = parseText(rawInput.value);
+        addExtractedList(found);
+        setMsg("تم استخراج وفرز " + found.length + " سطر.");
+      });
 
-          fragment.appendChild(tr);
+      sortNameBtn.addEventListener("click", function () {
+        sortMode = "name";
+        render();
+        setMsg("تم الفرز أبجدياً.");
+      });
+
+      sortNumBtn.addEventListener("click", function () {
+        sortMode = "num";
+        render();
+        setMsg("تم الفرز حسب الرقم.");
+      });
+
+      copyBtn.addEventListener("click", function () {
+        const textOut = getSortedFiltered().map(function (x) {
+          return x.num + " | " + x.name + (x.count > 0 ? " (" + x.count + " سباقات)" : "") + (x.info ? " | " + x.info : "");
+        }).join("\n");
+        if (!textOut) return setMsg("لا يوجد نص للنسخ.");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textOut).then(function () { setMsg("تم نسخ البيانات المفروزة."); });
         }
-
-        unifiedBodyEl.innerHTML = "";
-        unifiedBodyEl.appendChild(fragment);
-      }
-
-      /* [مثبّت] التهيئة وربط الأزرار والبحث والفرز */
-      unifiedHorses = loadInitialUnifiedHorses();
-      saveUnifiedHorses();
-      renderUnifiedTable();
-
-      window.addEventListener("beforeunload", function () {
-        saveUnifiedHorses();
       });
 
-      if (unifiedPdfInput) {
-        unifiedPdfInput.addEventListener("change", async function (e) {
-          const files = Array.from((e.target && e.target.files) || []);
-          if (!files.length) return;
-          let totalParsed = 0;
-          let withMetrics = 0;
+      clearBtn.addEventListener("click", function () {
+        items = [];
+        saveItems();
+        render();
+        setMsg("تم مسح البيانات.");
+      });
 
-          for (let i = 0; i < files.length; i++) {
-            const f = files[i];
-            setStatus(`جاري قراءة وتدقيق ${f.name} (${i + 1}/${files.length})...`);
-            try {
-              const text = await readPdfText(f);
-              const parsed = parseVerifiedLines(text);
-              parsed.forEach(function (item) {
-                if (upsertVerifiedHorse(item)) totalParsed++;
-                if (item.bap !== "-" || item.t600m !== "-" || item.vmax !== "-" || item.gain !== "-") {
-                  withMetrics++;
-                }
-              });
-            } catch (err) {
-              setStatus(`تعذر قراءة ${f.name}: ${err.message}`, true);
-            }
+      filterInput.addEventListener("input", function (e) {
+        query = e.target.value || "";
+        render();
+      });
+
+      pdfInput.addEventListener("change", async function (e) {
+        const files = Array.from((e.target && e.target.files) || []);
+        if (!files.length) return;
+        let total = 0;
+        for (let i = 0; i < files.length; i++) {
+          setMsg("قراءة " + files[i].name + " (" + (i + 1) + "/" + files.length + ")...");
+          try {
+            const txt = await readPdf(files[i]);
+            const found = parseText(txt);
+            addExtractedList(found);
+            total += found.length;
+          } catch (err) {
+            setMsg("خطأ في " + files[i].name + ": " + err.message);
           }
-
-          saveUnifiedHorses();
-          renderUnifiedTable();
-          setStatus(`تمت معالجة ${totalParsed} حصان من ${files.length} ملف PDF (قيم مؤكدة مُلتقطة: ${withMetrics}؛ الباقي بقي "-" لعدم وجود رقم صريح).`);
-        });
-      }
-
-      document.querySelectorAll("#unifiedMainTable > thead > tr > th[data-col]").forEach(function (th) {
-        bindClick(th, function () {
-          const col = th.getAttribute("data-col");
-          if (activeSortCol === col) activeSortAsc = !activeSortAsc;
-          else { activeSortCol = col; activeSortAsc = true; }
-          renderUnifiedTable();
-        });
+        }
+        setMsg("تم استخراج وفرز " + total + " سطر من " + files.length + " ملف.");
       });
 
-      bindClick("addArchiveBtn", function () {
-        const parsed = parseVerifiedLines(archiveArea ? archiveArea.value : "");
-        if (!parsed.length) return setStatus("لم يتم العثور على أسطر خيول صالحة.", true);
-        let added = 0;
-        let withMetrics = 0;
-        parsed.forEach(function (item) {
-          if (upsertVerifiedHorse(item)) added++;
-          if (item.bap !== "-" || item.t600m !== "-" || item.vmax !== "-" || item.gain !== "-") {
-            withMetrics++;
-          }
-        });
-        saveUnifiedHorses();
-        renderUnifiedTable();
-        setStatus(`تم تحديث ${added} حصان (قيم مؤكدة مُلتقطة: ${withMetrics}؛ القيم غير الموجودة صراحة تبقى "-").`);
-      });
-
-      bindClick("saveArchiveBtn", function () {
-        saveUnifiedHorses();
-        setStatus("تم الحفظ.");
-      });
-
-      bindClick("clearArchiveBtn", function () {
-        unifiedHorses = [];
-        saveUnifiedHorses();
-        renderUnifiedTable();
-        setStatus("تم تفريغ الجدول الموحد.");
-      });
-
-      if (searchEl) {
-        searchEl.addEventListener("input", function (e) {
-          filterText = e.target.value || "";
-          renderUnifiedTable();
-        });
-      }
+      items = loadItems();
+      render();
     })();
   </script>
 </body>
