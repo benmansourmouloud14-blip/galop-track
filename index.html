@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>جدول مسار الخيول والألوان وتوقيت 600m مع الحفظ التلقائي</title>
+  <title>جدول مسار الخيول مع رقم الفارق وتوقيت 600m</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -14,7 +14,6 @@
       --border: #283548;
       --accent: #38bdf8;
       --ok: #34d399;
-      --warn: #fbbf24;
       --danger: #f87171;
     }
 
@@ -150,45 +149,33 @@
       box-shadow: 0 0 0 1px var(--accent);
     }
 
-    .move-badge {
+    .diff-badge {
       display: inline-block;
-      margin-left: 5px;
-      padding: 1px 5px;
+      margin-left: 6px;
+      padding: 1px 6px;
       border-radius: 4px;
       font-size: 11px;
       font-weight: 700;
     }
 
-    /* VERT: 6 -> 1 */
-    .vert-badge {
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.28);
-      border: 1px solid rgba(52, 211, 153, 0.75);
-    }
-
-    /* ROUGE FORT: 1 -> 6 */
-    .rouge-fort {
+    /* +رقم الفارق = أحمر (مثال: +5) */
+    .diff-plus {
       color: #fca5a5;
-      background: rgba(153, 27, 27, 0.55);
-      border: 1px solid rgba(220, 38, 38, 0.88);
+      background: rgba(239, 68, 68, 0.28);
+      border: 1px solid rgba(248, 113, 113, 0.75);
     }
 
-    .rouge-clair {
-      color: #fecaca;
-      background: rgba(248, 113, 113, 0.22);
-      border: 1px solid rgba(248, 113, 113, 0.5);
+    /* -رقم الفارق = أخضر (مثال: -5) */
+    .diff-minus {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(52, 211, 153, 0.7);
     }
 
-    .jaune-badge {
-      color: #fde68a;
-      background: rgba(251, 191, 36, 0.20);
-      border: 1px solid rgba(251, 191, 36, 0.5);
-    }
-
-    .same-tag {
+    .diff-zero {
       color: var(--muted);
       font-size: 11px;
-      margin-left: 4px;
+      margin-left: 5px;
     }
 
     /* أسرع توقيت 600m: أخضر ثم أزرق */
@@ -231,12 +218,12 @@
         <button type="button" id="clearPipeBtn" class="btn danger">مسح الخانة والجدول</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: القاعدة T5->ARR (6 -> 1 VERT | 1 -> 6 rouge fort) مفعلة مع حفظ تلقائي.</div>
+      <div class="msg" id="statusBar">جاهز: عرض رقم الفارق (+5 أحمر / -5 أخضر) مع حفظ تلقائي.</div>
     </div>
 
     <div class="box">
       <div class="head">
-        <h2>الجدول المرتب (T5 -> ARR: 6->1 VERT | 1->6 rouge fort)</h2>
+        <h2>الجدول المرتب (+ رقم الفارق أحمر | - رقم الفارق أخضر | أسرع 600m أخضر/أزرق)</h2>
         <div class="btns" style="margin-top:0;">
           <button type="button" class="copy-cell-btn" data-col="name">نسخ الاسم</button>
           <button type="button" class="copy-cell-btn" data-col="t4">نسخ T4</button>
@@ -275,7 +262,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_pipe_direct_table_autosave_v7";
+      const STORAGE_KEY = "galop_pipe_direct_table_autosave_v11";
 
       const pipeTextInput = document.getElementById("pipeTextInput");
       const parsePipeBtn = document.getElementById("parsePipeBtn");
@@ -400,39 +387,22 @@
           .replace(/>/g, "&gt;");
       }
 
-      // القاعدة الدقيقة لـ T5 -> ARR:
-      // 6 -> 1 : VERT
-      // 1 -> 6 : rouge fort
-      function renderStepBadge(prevVal, currVal, isFinalArr) {
+      // إضافة رقم الفارق:
+      // diff = curr - prev
+      // +رقم الفارق = أحمر | -رقم الفارق = أخضر
+      function renderDiffBadge(prevVal, currVal) {
         const p = parsePosNum(prevVal);
         const c = parsePosNum(currVal);
         if (p === null || c === null) return "";
 
-        if (isFinalArr && p === 6 && c === 1) {
-          return `<span class="move-badge vert-badge">▲+${p - c}</span>`;
+        const diff = c - p;
+        if (diff > 0) {
+          return `<span class="diff-badge diff-plus">+${diff}</span>`;
         }
-
-        if (isFinalArr && p === 1 && c === 6) {
-          return `<span class="move-badge rouge-fort">▼-${c - p}</span>`;
+        if (diff < 0) {
+          return `<span class="diff-badge diff-minus">${diff}</span>`;
         }
-
-        if (c < p) {
-          const rise = p - c;
-          if (isFinalArr && c === 1 && rise >= 4) {
-            return `<span class="move-badge vert-badge">▲+${rise}</span>`;
-          }
-          return `<span class="move-badge rouge-clair">▲+${rise}</span>`;
-        }
-
-        if (c > p) {
-          const drop = c - p;
-          if (isFinalArr && p === 1 && drop >= 4) {
-            return `<span class="move-badge rouge-fort">▼-${drop}</span>`;
-          }
-          return `<span class="move-badge jaune-badge">▼-${drop}</span>`;
-        }
-
-        return `<span class="same-tag">=</span>`;
+        return `<span class="diff-zero">=</span>`;
       }
 
       function getFast600Map(sortedList) {
@@ -486,9 +456,9 @@
             if (col === "name") {
               inner = `<strong>${inner}</strong>`;
             } else if (col === "t5") {
-              inner = `${inner}${renderStepBadge(r.t4, r.t5, false)}`;
+              inner = `${inner}${renderDiffBadge(r.t4, r.t5)}`;
             } else if (col === "arr") {
-              inner = `${inner}${renderStepBadge(r.t5, r.arr, true)}`;
+              inner = `${inner}${renderDiffBadge(r.t5, r.arr)}`;
             } else if (col === "s600") {
               const fastCls = fast600Map.get(rowId);
               if (fastCls) {
