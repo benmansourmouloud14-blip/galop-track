@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -6,6 +7,7 @@
   <title>الجدول الموحد الإجمالي للخيول</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
+    /* [مثبّت] تنسيق الجدول والواجهة */
     :root {
       --bg: #0b1120;
       --panel: #131c31;
@@ -139,6 +141,7 @@
       border-right: 1px solid #334155;
       white-space: nowrap;
       background: #0d1527;
+      color: var(--text);
     }
 
     .pipe-sep {
@@ -158,6 +161,7 @@
 </head>
 <body>
   <div class="app">
+    <!-- [مثبّت] لوحة الإدخال ورفع الملفات والأزرار -->
     <div class="card">
       <div class="top-bar">
         <h1>الجدول الموحد الأساسي للإجماليات (Choose Files + تدقيق وموثوقية)</h1>
@@ -176,6 +180,7 @@
       <div class="status-msg" id="statusMsg">جاهز (تدقيق صارم: لا تخمين ولا أرقام غير مؤكدة).</div>
     </div>
 
+    <!-- [مثبّت] هيكل الجدول الموحد الثابت -->
     <div class="card" id="unifiedFixedTableSection">
       <div class="top-bar">
         <h2>الجدول الموحد الثابت للإجماليات</h2>
@@ -204,6 +209,7 @@
 
   <script>
     (function () {
+      /* [مثبّت] مفاتيح التخزين والثوابت */
       const HORSES_KEY = "galop_unified_horses_v23";
       const ALL_KEYS = [
         "galop_unified_horses_v23", "galop_unified_horses_v22", "galop_unified_horses_v21",
@@ -236,6 +242,15 @@
       let activeSortCol = null;
       let activeSortAsc = true;
 
+      /* [مثبّت] أدوات الحالة والربط */
+      function escapeHtml(str) {
+        return String(str ?? "-")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
       function setStatus(msg, warn) {
         if (!statusEl) return;
         statusEl.textContent = msg;
@@ -254,19 +269,22 @@
         });
       }
 
-      // تنظيف اسم الحصان ورفض السلاسل الرقمية أو الكسور التالفة
+      /* [معدّل] كود تنظيف الاسم وتصفية الأرقام والكسور التالفة بدقة */
       function cleanHorseNameOnly(rawName) {
         let s = String(rawName || "").replace(/[Þþ]/g, " ").trim();
         s = s.replace(/\s+\d{1,2}\s+\d{1,3}[.,]\d{2}.*$/, "").trim();
         s = s.replace(/\s+\d{2}:\d{2}[.,]\d{2}.*$/, "").trim();
         s = s.replace(/\s+\d+'\d{2}"\d{2}.*$/, "").trim();
-        // إزالة رقم منفرد ملتصق بنهاية الاسم (مثل AEDION 2 أو SOCIANDO 5)
         s = s.replace(/\s+\d{1,2}$/, "").trim();
         s = s.replace(/\s+/g, " ").trim();
 
-        // رفض إذا كان فارغاً أو أرقاماً/فواصل/نقاطاً فقط أو أقل من حرفين أبجديين
         if (!s || s === "-") return "-";
         if (/^[\d\s.,:'"+\-/%]+$/.test(s)) return "-";
+        // رفض أي سلسلة تبدو كأرقام مفصولة بمسافات أو فواصل عشرية مثل "9 9 9" أو "61,1"
+        const tokens = s.split(/\s+/);
+        const numericTokens = tokens.filter(function (t) { return /^[\d.,+\-%]+$/.test(t); });
+        if (numericTokens.length > 0 && numericTokens.length === tokens.length) return "-";
+
         const lettersOnly = s.replace(/[^A-Za-zÀ-ÿ]/g, "");
         if (lettersOnly.length < 2) return "-";
         if (BLOCKED_NAMES.has(s.toUpperCase())) return "-";
@@ -279,9 +297,9 @@
         const n = Number(count) || 0;
         if (cleanVal === "-") return `- <span class="pipe-sep">|</span>`;
         if (n > 0) {
-          return `${cleanVal} <span class="races-badge">/ ${n} سباقات</span> <span class="pipe-sep">|</span>`;
+          return `${escapeHtml(cleanVal)} <span class="races-badge">/ ${n} سباقات</span> <span class="pipe-sep">|</span>`;
         }
-        return `${cleanVal} <span class="pipe-sep">|</span>`;
+        return `${escapeHtml(cleanVal)} <span class="pipe-sep">|</span>`;
       }
 
       function parseSecondsValue(str) {
@@ -388,6 +406,7 @@
         } catch (e) {}
       }
 
+      /* [معدّل] كود استخراج البيانات الصريحة دون تخمين */
       function extractVerifiedMetricsFromLine(line) {
         const text = String(line || "");
         const out = { bap: "-", t600m: "-", vmax: "-", gain: "-", dist: "-" };
@@ -401,18 +420,23 @@
         const mVmax = text.match(/\b(?:VMAX|V\.?MAX|MEY[\s._-]*VITS|VIT(?:ESSE)?[\s._-]*MAX)\s*[:=\-]?\s*(\d{2}[.,]\d{1,2})/i);
         if (mVmax) out.vmax = mVmax[1].replace(",", ".").trim();
 
-        const mGain = text.match(/\b(?:GAIN|GAN|MEY[\s._-]*GAN)\s*[:=\-]?\s*([0-9.,+\-]+)/i);
+        const mGain = text.match(/\b(?:GAIN|GAN|MEY[\s._-]*GAN)\s*[:=\-]?\s*([+-]?\d{1,3}(?:[.,]\d{1,2})?)/i);
         if (mGain) out.gain = mGain[1].trim();
 
         const mDist = text.match(/\b(\d{3,4})\s*m\b/i);
         if (mDist && mDist[1] !== "600" && mDist[1] !== "200") out.dist = mDist[1] + "m";
+
+        if (out.t600m === "-") {
+          const mTime = text.match(/\b(\d{2}:\d{2}[.,]\d{2})\b/);
+          if (mTime) out.t600m = mTime[1].trim();
+        }
 
         return out;
       }
 
       function upsertVerifiedHorse(rawObj) {
         const cheval = cleanHorseNameOnly(rawObj.cheval);
-        if (!cheval || cheval === "-") return;
+        if (!cheval || cheval === "-") return false;
         const key = cheval.toLowerCase();
         const idx = unifiedHorses.findIndex(function (x) { return x.cheval.toLowerCase() === key; });
 
@@ -443,8 +467,11 @@
             mey_gan_count: hasGain ? 1 : 0,
             total_races_count: verifiedCount
           });
-          if (created) unifiedHorses.push(created);
-          return;
+          if (created) {
+            unifiedHorses.push(created);
+            return true;
+          }
+          return false;
         }
 
         const cur = Object.assign({}, unifiedHorses[idx]);
@@ -494,6 +521,7 @@
         }
 
         unifiedHorses[idx] = cur;
+        return true;
       }
 
       function parseVerifiedLines(rawText) {
@@ -502,7 +530,7 @@
 
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
-          const m = line.match(/^(\d{1,2})[\s.\)-]+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{1,28}?)(?=\s+(?:BAP|600|VMAX|MEY|GAIN|GAN|\d{1,3}[.,]\d{2}|Þ|þ|$)|[Þþ])/i);
+          const m = line.match(/^(\d{1,2})[\s.\)-]+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{1,28}?)(?=\s+(?:BAP|600|VMAX|MEY|GAIN|GAN|\d{2}:\d{2}|\d{1,3}[.,]\d{2}|Þ|þ|$)|[Þþ])/i);
           let num = "-";
           let name = "";
 
@@ -533,6 +561,7 @@
         return result;
       }
 
+      /* [مثبّت] قراءة ملفات PDF */
       async function readPdfText(file) {
         if (!window.pdfjsLib) throw new Error("مكتبة قراءة PDF غير متاحة حالياً.");
         if (pdfjsLib.GlobalWorkerOptions) {
@@ -565,11 +594,16 @@
         return fullText;
       }
 
+      /* [معدّل] كود رسم الجدول المحصّن لضمان ظهور الصفوف دون تعطل */
       function renderUnifiedTable() {
         if (!unifiedBodyEl || !countEl || !unifiedRowsMeta) return;
+        const safeList = (Array.isArray(unifiedHorses) ? unifiedHorses : [])
+          .map(normalizeHorseRecord)
+          .filter(Boolean);
+
         const q = filterText.trim().toLowerCase();
 
-        let filtered = unifiedHorses.filter(function (h) {
+        let filtered = safeList.filter(function (h) {
           if (!q) return true;
           return h.cheval.toLowerCase().includes(q) || h.n.toLowerCase().includes(q);
         });
@@ -582,7 +616,7 @@
           });
         }
 
-        countEl.textContent = `${unifiedHorses.length} حصان في الجدول الموحد`;
+        countEl.textContent = `${safeList.length} حصان في الجدول الموحد`;
         unifiedRowsMeta.textContent = `${filtered.length} حصان`;
 
         if (!filtered.length) {
@@ -590,23 +624,30 @@
           return;
         }
 
-        unifiedBodyEl.innerHTML = filtered.map(function (h) {
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < filtered.length; i++) {
+          const h = filtered[i];
+          const tr = document.createElement("tr");
           const totalLabel = h.total_races_count > 0 ? `${h.total_races_count} سباقات` : "-";
-          return `
-            <tr>
-              <td>${h.n} <span class="pipe-sep">|</span></td>
-              <td><strong>${h.cheval}</strong> <span class="pipe-sep">|</span></td>
-              <td>${formatVerifiedMetric(h.bap, h.bap_count)}</td>
-              <td>${formatVerifiedMetric(h.s600_der_cours_dist, h.s600_der_count)}</td>
-              <td>${formatVerifiedMetric(h.mey_600m, h.mey_600m_count)}</td>
-              <td>${formatVerifiedMetric(h.mey_vits, h.mey_vits_count)}</td>
-              <td>${formatVerifiedMetric(h.mey_gan, h.mey_gan_count)}</td>
-              <td><span class="races-badge">${totalLabel}</span> <span class="pipe-sep">|</span></td>
-            </tr>
-          `;
-        }).join("");
+
+          tr.innerHTML =
+            `<td>${escapeHtml(h.n)} <span class="pipe-sep">|</span></td>` +
+            `<td><strong>${escapeHtml(h.cheval)}</strong> <span class="pipe-sep">|</span></td>` +
+            `<td>${formatVerifiedMetric(h.bap, h.bap_count)}</td>` +
+            `<td>${formatVerifiedMetric(h.s600_der_cours_dist, h.s600_der_count)}</td>` +
+            `<td>${formatVerifiedMetric(h.mey_600m, h.mey_600m_count)}</td>` +
+            `<td>${formatVerifiedMetric(h.mey_vits, h.mey_vits_count)}</td>` +
+            `<td>${formatVerifiedMetric(h.mey_gan, h.mey_gan_count)}</td>` +
+            `<td><span class="races-badge">${escapeHtml(totalLabel)}</span> <span class="pipe-sep">|</span></td>`;
+
+          fragment.appendChild(tr);
+        }
+
+        unifiedBodyEl.innerHTML = "";
+        unifiedBodyEl.appendChild(fragment);
       }
 
+      /* [مثبّت] التهيئة وربط الأزرار والبحث والفرز */
       unifiedHorses = loadInitialUnifiedHorses();
       saveUnifiedHorses();
       renderUnifiedTable();
@@ -620,6 +661,7 @@
           const files = Array.from((e.target && e.target.files) || []);
           if (!files.length) return;
           let totalParsed = 0;
+          let withMetrics = 0;
 
           for (let i = 0; i < files.length; i++) {
             const f = files[i];
@@ -628,8 +670,10 @@
               const text = await readPdfText(f);
               const parsed = parseVerifiedLines(text);
               parsed.forEach(function (item) {
-                upsertVerifiedHorse(item);
-                totalParsed++;
+                if (upsertVerifiedHorse(item)) totalParsed++;
+                if (item.bap !== "-" || item.t600m !== "-" || item.vmax !== "-" || item.gain !== "-") {
+                  withMetrics++;
+                }
               });
             } catch (err) {
               setStatus(`تعذر قراءة ${f.name}: ${err.message}`, true);
@@ -638,7 +682,7 @@
 
           saveUnifiedHorses();
           renderUnifiedTable();
-          setStatus(`تمت إضافة وتحديث ${totalParsed} سجل حصان مدقق من ${files.length} ملف PDF.`);
+          setStatus(`تمت معالجة ${totalParsed} حصان من ${files.length} ملف PDF (قيم مؤكدة مُلتقطة: ${withMetrics}؛ الباقي بقي "-" لعدم وجود رقم صريح).`);
         });
       }
 
@@ -654,12 +698,17 @@
       bindClick("addArchiveBtn", function () {
         const parsed = parseVerifiedLines(archiveArea ? archiveArea.value : "");
         if (!parsed.length) return setStatus("لم يتم العثور على أسطر خيول صالحة.", true);
+        let added = 0;
+        let withMetrics = 0;
         parsed.forEach(function (item) {
-          upsertVerifiedHorse(item);
+          if (upsertVerifiedHorse(item)) added++;
+          if (item.bap !== "-" || item.t600m !== "-" || item.vmax !== "-" || item.gain !== "-") {
+            withMetrics++;
+          }
         });
         saveUnifiedHorses();
         renderUnifiedTable();
-        setStatus(`تم تدقيق وتحديث الإجماليات وعدد السباقات لـ ${parsed.length} حصان دون تخمين.`);
+        setStatus(`تم تحديث ${added} حصان (قيم مؤكدة مُلتقطة: ${withMetrics}؛ القيم غير الموجودة صراحة تبقى "-").`);
       });
 
       bindClick("saveArchiveBtn", function () {
