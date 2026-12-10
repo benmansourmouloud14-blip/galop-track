@@ -89,7 +89,7 @@
 
     .batch-names-box {
       width: 100%;
-      min-height: 76px;
+      min-height: 110px;
       background: #090f1d;
       color: var(--text);
       border: 1px solid var(--border);
@@ -378,8 +378,8 @@
         <div class="panel-card">
           <label class="card-label" for="groundTypeInput">نوع التربة:</label>
           <input id="groundTypeInput" class="dist-input" type="text" placeholder="مثال: PSF / Gazon / Souple" />
-          <label class="card-label" for="batchNamesInput" style="margin-top:8px;">نص الخيول مصحوبة بأرقامها دفعة واحدة:</label>
-          <textarea id="batchNamesInput" class="batch-names-box" placeholder="1 ADHARA&#10;2 AIRLIE BEACH&#10;3 AMETIS CHOPE"></textarea>
+          <label class="card-label" for="batchNamesInput" style="margin-top:8px;">نص الخيول مصحوبة بأرقامها الحديثة دفعة واحدة:</label>
+          <textarea id="batchNamesInput" class="batch-names-box" placeholder="1 DALIVANA þ&#10;2 QASH OQASH Þ&#10;3 APPEL D'URGENCE Þ"></textarea>
           <div class="btns">
             <button type="button" id="applyBatchNamesBtn" class="btn ok">مقارنة هذه الخيول</button>
             <button type="button" id="resetBatchNamesBtn" class="btn warn">عرض كل الخيول</button>
@@ -427,7 +427,7 @@
         <button type="button" id="clearTableBtn" class="btn danger">مسح جميع البيانات</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: تم تفعيل /CX في الخانة الثانية والنجوم ★ في الخانة الثالثة ودعم نص الخيول بأرقامها.</div>
+      <div class="msg" id="statusBar">جاهز: تم تفعيل نقل الخيول بأرقامها الحديثة إلى المقارنة ومطابقة الأسماء بدقة.</div>
     </div>
 
     <div class="box">
@@ -472,7 +472,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_compare_and_log_v9";
+      const STORAGE_KEY = "galop_horse_compare_and_log_v10";
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -511,7 +511,8 @@
       let targetDistMeters = null;
       let todayDateStr = "";
       let groundTypeStr = "";
-      let batchFilterKeys = [];
+      let batchEntries = [];
+      let manualCmpSort = false;
       let sortKey = "name";
       let sortAsc = true;
       let cmpSortKey = "name";
@@ -538,7 +539,7 @@
         const distLabel = targetDistMeters !== null ? (targetDistMeters + "m (±100m)") : "-";
         const todayLabel = todayDateStr ? todayDateStr : "-";
         const groundLabel = groundTypeStr ? groundTypeStr : "-";
-        const filterLabel = batchFilterKeys.length ? (" | مفلتر: " + batchFilterKeys.length) : "";
+        const filterLabel = batchEntries.length ? (" | مفلتر: " + batchEntries.length) : "";
         if (cmpMeta) {
           cmpMeta.textContent = rows.length + " حصان | تاريخ اليوم: " + todayLabel + " | مسافة اليوم: " + distLabel + " | تربة: " + groundLabel + filterLabel;
         }
@@ -556,7 +557,8 @@
             showDistancesPanel: showDistancesPanel,
             groundTypeStr: groundTypeStr,
             batchNamesText: batchNamesInput ? batchNamesInput.value : "",
-            batchFilterKeys: batchFilterKeys,
+            batchEntries: batchEntries,
+            manualCmpSort: manualCmpSort,
             rows: rows,
             openLogIds: openLogIds,
             sortKey: sortKey,
@@ -576,19 +578,51 @@
         return s ? s : "-";
       }
 
+      function stripTrailingFlags(str) {
+        return String(str ?? "")
+          .replace(/(?:\s+(?:þ|Þ|A|a|oe|OE))+$/g, "")
+          .trim();
+      }
+
       function normalizeHorseKey(name) {
-        return String(name ?? "")
+        const noNum = String(name ?? "")
           .trim()
-          .replace(/^\s*\d{1,2}\s*(?:[\.\)\-–—:]|\s+(?=[A-Za-zÀ-ÿ\u0600-\u06FF]))\s*/, "")
+          .replace(/^\s*\d{1,2}\s*(?:[\.\)\-–—:]|\s+(?=[A-Za-zÀ-ÿ\u0600-\u06FF]))\s*/, "");
+        const noFlags = stripTrailingFlags(noNum);
+        return noFlags
           .replace(/\s+/g, " ")
           .toLowerCase();
       }
 
-      function parseBatchNames(rawText) {
-        return String(rawText || "")
+      function parseBatchEntries(rawText) {
+        const lines = String(rawText || "")
           .split(/[\r\n|,;]+/)
-          .map(function (s) { return normalizeHorseKey(s); })
+          .map(function (s) { return s.trim(); })
           .filter(Boolean);
+
+        const parsed = [];
+        lines.forEach(function (line, idx) {
+          const m = line.match(/^\s*(\d{1,2})\s*(?:[\.\)\-–—:]|\s+)\s*(.+)$/);
+          const num = m ? m[1] : null;
+          const rawNamePart = stripTrailingFlags(m ? m[2] : line);
+          const key = normalizeHorseKey(rawNamePart);
+
+          if (!key) return;
+          if (!m && /^(pouliches|poulains|males|hongres|femelles|chevaux|lot|partants)$/i.test(rawNamePart)) {
+            return;
+          }
+
+          const displayWithNum = num ? (num + " " + rawNamePart) : rawNamePart;
+          parsed.push({
+            order: idx,
+            num: num,
+            key: key,
+            rawName: rawNamePart,
+            displayWithNum: displayWithNum
+          });
+        });
+
+        return parsed;
       }
 
       function splitAccumulated(val) {
@@ -888,7 +922,7 @@
         };
       }
 
-      function buildComparisonRow(r) {
+      function buildComparisonRow(r, batchMeta) {
         const t5Parts = splitAccumulated(r.t5);
         const arrParts = splitAccumulated(r.arr);
         const s600Parts = splitAccumulated(r.s600);
@@ -915,6 +949,9 @@
             }
           }
         }
+
+        const cleanHorseName = cleanVal(r.name);
+        const displayHorseName = batchMeta && batchMeta.displayWithNum ? batchMeta.displayWithNum : cleanHorseName;
 
         const latestShortDate = formatShortDate(getLatestToken(r.date));
         const raceCode = extractRaceCode(r);
@@ -971,7 +1008,9 @@
 
         return {
           id: r.id,
-          name: cleanVal(r.name),
+          name: displayHorseName,
+          batchOrder: batchMeta ? batchMeta.order : 999999,
+          batchNum: batchMeta && batchMeta.num ? parseInt(batchMeta.num, 10) : 999999,
           date_desc_short: dateDescShort,
           mey_x5: meyX5,
           der_x5_stars: derX5Raw,
@@ -1127,21 +1166,39 @@
         renderAll();
       }
 
-      function getFilteredRows() {
-        if (!batchFilterKeys.length) return rows;
-        return rows.filter(function (r) {
-          return batchFilterKeys.includes(normalizeHorseKey(r.name));
+      function getFilteredComparisonRows() {
+        if (!batchEntries.length) {
+          const base = rows.map(function (r) { return buildComparisonRow(r, null); });
+          return manualCmpSort ? sortGeneric(base, cmpSortKey, cmpSortAsc) : base;
+        }
+
+        const matched = [];
+        batchEntries.forEach(function (entry) {
+          const found = rows.find(function (r) { return normalizeHorseKey(r.name) === entry.key; });
+          if (found) {
+            matched.push(buildComparisonRow(found, entry));
+          }
+        });
+
+        if (manualCmpSort) {
+          return sortGeneric(matched, cmpSortKey, cmpSortAsc);
+        }
+
+        return matched.sort(function (a, b) {
+          if (a.batchNum !== b.batchNum) return a.batchNum - b.batchNum;
+          return a.batchOrder - b.batchOrder;
         });
       }
 
       function renderCompareTable() {
         if (!compareBody) return;
-        const filtered = getFilteredRows();
-        const cmpRows = filtered.map(buildComparisonRow);
-        const sortedCmp = sortGeneric(cmpRows, cmpSortKey, cmpSortAsc);
+        const sortedCmp = getFilteredComparisonRows();
 
         if (!sortedCmp.length) {
-          compareBody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات مقارنة مطابقة حالياً.</td></tr>';
+          const msg = batchEntries.length
+            ? "لم يتم العثور على مطابقة في السجل للخيول المدخلة. تأكد من إضافة سباقات هذه الخيول أولاً."
+            : "لا توجد بيانات مقارنة حالياً.";
+          compareBody.innerHTML = `<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:14px;">${msg}</td></tr>`;
           return;
         }
 
@@ -1345,8 +1402,11 @@
           if (obj && typeof obj.batchNamesText === "string" && batchNamesInput) {
             batchNamesInput.value = obj.batchNamesText;
           }
-          if (obj && Array.isArray(obj.batchFilterKeys)) {
-            batchFilterKeys = obj.batchFilterKeys;
+          if (obj && Array.isArray(obj.batchEntries)) {
+            batchEntries = obj.batchEntries;
+          }
+          if (obj && typeof obj.manualCmpSort === "boolean") {
+            manualCmpSort = obj.manualCmpSort;
           }
           if (obj && Array.isArray(obj.rows)) {
             rows = obj.rows.map(function (r, idx) {
@@ -1447,15 +1507,20 @@
 
       if (applyBatchNamesBtn) {
         applyBatchNamesBtn.addEventListener("click", function () {
-          batchFilterKeys = parseBatchNames(batchNamesInput ? batchNamesInput.value : "");
-          saveState("تم تطبيق مقارنة القائمة (" + batchFilterKeys.length + " اسم) وحفظها.");
+          batchEntries = parseBatchEntries(batchNamesInput ? batchNamesInput.value : "");
+          manualCmpSort = false;
+          const matchedCount = batchEntries.filter(function (entry) {
+            return rows.some(function (r) { return normalizeHorseKey(r.name) === entry.key; });
+          }).length;
+          saveState("تم نقل " + matchedCount + " من أصل " + batchEntries.length + " حصان بأرقامها الحديثة إلى جدول المقارنة.");
           renderCompareTable();
         });
       }
 
       if (resetBatchNamesBtn) {
         resetBatchNamesBtn.addEventListener("click", function () {
-          batchFilterKeys = [];
+          batchEntries = [];
+          manualCmpSort = false;
           if (batchNamesInput) batchNamesInput.value = "";
           saveState("تم إظهار جميع الخيول وحفظ التغيير.");
           renderCompareTable();
@@ -1501,6 +1566,7 @@
           const k = th.getAttribute("data-csort");
           if (cmpSortKey === k) cmpSortAsc = !cmpSortAsc;
           else { cmpSortKey = k; cmpSortAsc = true; }
+          manualCmpSort = true;
           saveState("تم فرز جدول المقارنة حسب (" + k + ") وحفظه.");
           renderCompareTable();
         });
@@ -1539,7 +1605,8 @@
         clearTableBtn.addEventListener("click", function () {
           rows = [];
           openLogIds = {};
-          batchFilterKeys = [];
+          batchEntries = [];
+          manualCmpSort = false;
           targetDistMeters = null;
           groundTypeStr = "";
           if (pipeTextInput) pipeTextInput.value = "";
