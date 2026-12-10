@@ -159,28 +159,30 @@
       font-weight: 700;
     }
 
-    /* هبوط: أخضر للفارق الأكبر/المرتبة الجيدة، وأصفر للفارق المتوسط */
-    .drop-good {
+    /* VERT: 6 -> 1 */
+    .vert-badge {
       color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.24);
-      border: 1px solid rgba(52, 211, 153, 0.6);
-    }
-    .drop-mid {
-      color: #fde68a;
-      background: rgba(251, 191, 36, 0.20);
-      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: rgba(16, 185, 129, 0.28);
+      border: 1px solid rgba(52, 211, 153, 0.75);
     }
 
-    /* صعود: أحمر فاتح ثم يتدرج للأحمر الداكن مع صعود أكبر / رجوع أقوى */
-    .rise-light {
+    /* ROUGE FORT: 1 -> 6 */
+    .rouge-fort {
+      color: #fca5a5;
+      background: rgba(153, 27, 27, 0.55);
+      border: 1px solid rgba(220, 38, 38, 0.88);
+    }
+
+    .rouge-clair {
       color: #fecaca;
       background: rgba(248, 113, 113, 0.22);
       border: 1px solid rgba(248, 113, 113, 0.5);
     }
-    .rise-dark {
-      color: #fca5a5;
-      background: rgba(153, 27, 27, 0.45);
-      border: 1px solid rgba(220, 38, 38, 0.75);
+
+    .jaune-badge {
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.20);
+      border: 1px solid rgba(251, 191, 36, 0.5);
     }
 
     .same-tag {
@@ -213,7 +215,6 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- خانة اللصق المباشر المرتب -->
     <div class="box">
       <div class="head">
         <h1>خانة لصق النص المرتب مباشرة في الجدول</h1>
@@ -230,13 +231,12 @@
         <button type="button" id="clearPipeBtn" class="btn danger">مسح الخانة والجدول</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: الهبوط (أخضر/أصفر)، الصعود (أحمر فاتح/داكن)، وأسرع 600m (أخضر ثم أزرق) مع حفظ تلقائي.</div>
+      <div class="msg" id="statusBar">جاهز: القاعدة T5->ARR (6 -> 1 VERT | 1 -> 6 rouge fort) مفعلة مع حفظ تلقائي.</div>
     </div>
 
-    <!-- جدول العرض المرتب -->
     <div class="box">
       <div class="head">
-        <h2>الجدول المرتب (الهبوط أخضر/أصفر، الصعود أحمر فاتح/داكن، أسرع 600m أخضر/أزرق)</h2>
+        <h2>الجدول المرتب (T5 -> ARR: 6->1 VERT | 1->6 rouge fort)</h2>
         <div class="btns" style="margin-top:0;">
           <button type="button" class="copy-cell-btn" data-col="name">نسخ الاسم</button>
           <button type="button" class="copy-cell-btn" data-col="t4">نسخ T4</button>
@@ -275,7 +275,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_pipe_direct_table_autosave_v4";
+      const STORAGE_KEY = "galop_pipe_direct_table_autosave_v7";
 
       const pipeTextInput = document.getElementById("pipeTextInput");
       const parsePipeBtn = document.getElementById("parsePipeBtn");
@@ -400,29 +400,41 @@
           .replace(/>/g, "&gt;");
       }
 
-      // هبوط: أخضر للفارق الأكبر/المرتبة الجيدة، أصفر للفارق المتوسط
-      // صعود: أحمر فاتح، وأحمر داكن لصعود أكبر / رجوع أقوى
+      // القاعدة الدقيقة لـ T5 -> ARR:
+      // 6 -> 1 : VERT
+      // 1 -> 6 : rouge fort
       function renderStepBadge(prevVal, currVal, isFinalArr) {
         const p = parsePosNum(prevVal);
         const c = parsePosNum(currVal);
         if (p === null || c === null) return "";
 
-        if (c > p) {
-          const drop = c - p;
-          const cls = (isFinalArr && c <= 3) || drop >= 4 ? "drop-good" : "drop-mid";
-          return `<span class="move-badge ${cls}">▼-${drop}</span>`;
+        if (isFinalArr && p === 6 && c === 1) {
+          return `<span class="move-badge vert-badge">▲+${p - c}</span>`;
+        }
+
+        if (isFinalArr && p === 1 && c === 6) {
+          return `<span class="move-badge rouge-fort">▼-${c - p}</span>`;
         }
 
         if (c < p) {
           const rise = p - c;
-          const cls = rise >= 3 ? "rise-dark" : "rise-light";
-          return `<span class="move-badge ${cls}">▲+${rise}</span>`;
+          if (isFinalArr && c === 1 && rise >= 4) {
+            return `<span class="move-badge vert-badge">▲+${rise}</span>`;
+          }
+          return `<span class="move-badge rouge-clair">▲+${rise}</span>`;
+        }
+
+        if (c > p) {
+          const drop = c - p;
+          if (isFinalArr && p === 1 && drop >= 4) {
+            return `<span class="move-badge rouge-fort">▼-${drop}</span>`;
+          }
+          return `<span class="move-badge jaune-badge">▼-${drop}</span>`;
         }
 
         return `<span class="same-tag">=</span>`;
       }
 
-      // تحديد أسرع توقيتين في عمود 600m (الأخضر ثم الأزرق)
       function getFast600Map(sortedList) {
         const entries = sortedList
           .map(function (r) { return { id: r.id, sec: parse600Sec(r.s600) }; })
@@ -476,8 +488,7 @@
             } else if (col === "t5") {
               inner = `${inner}${renderStepBadge(r.t4, r.t5, false)}`;
             } else if (col === "arr") {
-              const refPrev = r.t5 !== "-" ? r.t5 : r.t4;
-              inner = `${inner}${renderStepBadge(refPrev, r.arr, true)}`;
+              inner = `${inner}${renderStepBadge(r.t5, r.arr, true)}`;
             } else if (col === "s600") {
               const fastCls = fast600Map.get(rowId);
               if (fastCls) {
