@@ -29,7 +29,7 @@
       font-size: 14px;
     }
 
-    .wrap { max-width: 980px; margin: 0 auto; }
+    .wrap { max-width: 1280px; margin: 0 auto; }
 
     .box {
       background: var(--panel);
@@ -49,6 +49,7 @@
     }
 
     h1 { margin: 0; font-size: 16px; color: var(--accent); }
+    h2 { margin: 0; font-size: 15px; color: var(--accent); }
     .meta { font-size: 12px; color: var(--muted); }
 
     .input, .textarea, .btn {
@@ -100,32 +101,49 @@
     .btn.ok { background: #10b981; color: #041b12; border-color: #10b981; }
     .btn.danger { background: rgba(248, 113, 113, 0.15); color: #fca5a5; border-color: #ef4444; }
 
-    .sorted-list {
-      font-family: monospace;
-      font-size: 12px;
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #090f1d;
+    }
+
+    table.horses-table {
+      width: 100%;
+      border-collapse: collapse;
       direction: ltr;
       text-align: left;
+      font-family: monospace;
+      font-size: 12px;
     }
 
-    .row-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      margin-bottom: 6px;
-      border-radius: 8px;
+    table.horses-table > thead > tr > th {
       background: var(--panel-2);
-      border: 1px solid #26354d;
+      color: var(--accent);
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #334155;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
     }
 
-    .sep { color: var(--accent); font-weight: 700; margin: 0 4px; }
+    table.horses-table > tbody > tr > td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #334155;
+      white-space: nowrap;
+      background: #0d1527;
+    }
+
+    .sep { color: var(--accent); font-weight: 700; margin: 0 3px; }
     .sub { color: var(--ok); }
     .msg { margin-top: 8px; font-size: 12px; color: var(--ok); }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <!-- [مثبّت] قسم الاستخراج والفرز -->
     <div class="box">
       <div class="head">
         <h1>مستخرج وفرز بيانات الخيول</h1>
@@ -147,17 +165,36 @@
       <div class="msg" id="msgBox">جاهز للاستخراج والفرز.</div>
     </div>
 
+    <!-- [معدّل] خانات العناوين وأسهم المقارنة والفرز -->
     <div class="box">
       <div class="head">
-        <h2>البيانات المستخرجة والمفروزة</h2>
+        <h2>جدول البيانات المستخرجة والمفروزة</h2>
         <span class="meta" id="viewMeta">0 عنصر</span>
       </div>
-      <div id="sortedList" class="sorted-list"></div>
+
+      <div class="table-wrap">
+        <table class="horses-table" id="horsesTable">
+          <thead>
+            <tr>
+              <th data-col="num">N <span class="sep">|</span> ▲▼</th>
+              <th data-col="name">CHEVAL <span class="sep">|</span> ▲▼</th>
+              <th data-col="bap">BAP% <span class="sep">|</span> ▲▼</th>
+              <th data-col="s600_der">600M-DER COURS-DIST <span class="sep">|</span> ▲▼</th>
+              <th data-col="mey_600m">MEY.600M <span class="sep">|</span> ▲▼</th>
+              <th data-col="mey_vits">MEY.VITS <span class="sep">|</span> ▲▼</th>
+              <th data-col="mey_gan">MEY.GAN <span class="sep">|</span> ▲▼</th>
+              <th data-col="count">عدد المراتJ/H <span class="sep">|</span> ▲▼</th>
+            </tr>
+          </thead>
+          <tbody id="sortedList"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <script>
     (function () {
+      /* [مثبّت] كود البيانات المستخرجة والمفروزة */
       const STORAGE_KEY = "galop_extracted_sorted_v1";
       const BLOCKED = new Set([
         "MME", "MLLE", "MR", "ECURIE", "SCEA", "FAMILLE", "HARAS",
@@ -180,6 +217,7 @@
 
       let items = [];
       let sortMode = "name";
+      let sortAsc = true;
       let query = "";
 
       function setMsg(txt) {
@@ -315,6 +353,33 @@
         return out;
       }
 
+      /* [معدّل] قراءة القيم الصريحة فقط للجدول دون تخمين */
+      function getRowCells(x) {
+        const info = String(x.info || "");
+        const bapMatch = info.match(/\bBAP:\s*([^|]+)/i);
+        const timesMatch = info.match(/\bTIMES:\s*([^|]+)/i);
+        const vmaxMatch = info.match(/\bVMAX:\s*([^|]+)/i);
+        const gainMatch = info.match(/\bGAIN:\s*([^|]+)/i);
+
+        const bap = bapMatch ? bapMatch[1].trim() : "-";
+        const s600Der = timesMatch ? timesMatch[1].split("/").pop().trim() : "-";
+        const mey600 = timesMatch ? timesMatch[1].split("/")[0].trim() : "-";
+        const meyVits = vmaxMatch ? vmaxMatch[1].trim() : "-";
+        const meyGan = gainMatch ? gainMatch[1].trim() : "-";
+        const countLabel = x.count > 0 ? `${x.count} سباقات` : "-";
+
+        return {
+          num: x.num || "-",
+          name: x.name || "-",
+          bap: bap,
+          s600_der: s600Der,
+          mey_600m: mey600,
+          mey_vits: meyVits,
+          mey_gan: meyGan,
+          count: countLabel
+        };
+      }
+
       function getSortedFiltered() {
         const q = query.trim().toLowerCase();
         const filtered = items.filter(function (x) {
@@ -322,13 +387,21 @@
           return x.name.toLowerCase().includes(q) || String(x.num).includes(q) || String(x.info).toLowerCase().includes(q);
         });
 
+        const dir = sortAsc ? 1 : -1;
+
         return filtered.sort(function (a, b) {
           if (sortMode === "num") {
             const na = parseInt(a.num, 10);
             const nb = parseInt(b.num, 10);
-            if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
+            if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return (na - nb) * dir;
+            return a.name.localeCompare(b.name) * dir;
           }
-          return a.name.localeCompare(b.name);
+          if (sortMode === "name") {
+            return a.name.localeCompare(b.name) * dir;
+          }
+          const ca = getRowCells(a)[sortMode] || "-";
+          const cb = getRowCells(b)[sortMode] || "-";
+          return String(ca).localeCompare(String(cb)) * dir;
         });
       }
 
@@ -338,16 +411,36 @@
         viewMetaEl.textContent = list.length + " عنصر";
 
         if (!list.length) {
-          sortedListEl.innerHTML = '<div class="meta">لا توجد بيانات مستخرجة بعد.</div>';
+          sortedListEl.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات مستخرجة بعد.</td></tr>';
           return;
         }
 
         sortedListEl.innerHTML = list.map(function (x) {
-          const countTxt = x.count > 0 ? ' <span class="sub">(' + x.count + ' سباقات)</span>' : "";
-          const infoTxt = x.info ? ' <span class="sep">|</span> <span class="sub">' + x.info + "</span>" : "";
-          return '<div class="row-item"><span><strong>' + x.num + '</strong> <span class="sep">|</span> <strong>' + x.name + "</strong>" + countTxt + infoTxt + "</span></div>";
+          const c = getRowCells(x);
+          return `
+            <tr>
+              <td>${c.num} <span class="sep">|</span></td>
+              <td><strong>${c.name}</strong> <span class="sep">|</span></td>
+              <td>${c.bap} <span class="sep">|</span></td>
+              <td>${c.s600_der} <span class="sep">|</span></td>
+              <td>${c.mey_600m} <span class="sep">|</span></td>
+              <td>${c.mey_vits} <span class="sep">|</span></td>
+              <td>${c.mey_gan} <span class="sep">|</span></td>
+              <td><span class="sub">${c.count}</span> <span class="sep">|</span></td>
+            </tr>
+          `;
         }).join("");
       }
+
+      document.querySelectorAll("#horsesTable > thead > tr > th[data-col]").forEach(function (th) {
+        th.addEventListener("click", function () {
+          const col = th.getAttribute("data-col");
+          if (sortMode === col) sortAsc = !sortAsc;
+          else { sortMode = col; sortAsc = true; }
+          render();
+          setMsg("تم الفرز والمقارنة حسب العمود: " + col);
+        });
+      });
 
       extractBtn.addEventListener("click", function () {
         const found = parseText(rawInput.value);
@@ -357,19 +450,22 @@
 
       sortNameBtn.addEventListener("click", function () {
         sortMode = "name";
+        sortAsc = true;
         render();
         setMsg("تم الفرز أبجدياً.");
       });
 
       sortNumBtn.addEventListener("click", function () {
         sortMode = "num";
+        sortAsc = true;
         render();
         setMsg("تم الفرز حسب الرقم.");
       });
 
       copyBtn.addEventListener("click", function () {
         const textOut = getSortedFiltered().map(function (x) {
-          return x.num + " | " + x.name + (x.count > 0 ? " (" + x.count + " سباقات)" : "") + (x.info ? " | " + x.info : "");
+          const c = getRowCells(x);
+          return [c.num, c.name, c.bap, c.s600_der, c.mey_600m, c.mey_vits, c.mey_gan, c.count].join(" | ");
         }).join("\n");
         if (!textOut) return setMsg("لا يوجد نص للنسخ.");
         if (navigator.clipboard && navigator.clipboard.writeText) {
