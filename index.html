@@ -150,7 +150,6 @@
     .msg { margin-top: 8px; font-size: 12px; color: var(--ok); }
     .msg.warn { color: var(--warn); }
 
-    /* [مضاف فقط] سهم إظهار/إخفاء الجدول وألوان التوقيتات الأسرع */
     .toggle-arrow-btn {
       background: var(--panel-2);
       color: var(--accent);
@@ -170,4 +169,121 @@
       border-radius: 5px;
     }
 
-    .
+    .rank-2 {
+      color: #fbbf24;
+      font-weight: 700;
+      background: rgba(251, 191, 36, 0.14);
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+
+    .rank-3 {
+      color: #38bdf8;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- [مثبّت] قسم الاستخراج والفرز و Choose Files والأزرار -->
+    <div class="box">
+      <div class="head">
+        <h1>مستخرج وفرز بيانات الخيول</h1>
+        <span class="meta" id="countMeta">0 حصان</span>
+      </div>
+
+      <input type="file" id="pdfInput" class="input file-box" accept=".pdf,application/pdf" multiple />
+      <input type="text" id="filterInput" class="input" placeholder="بحث أو تصفية باسم الحصان أو الرقم..." style="margin-bottom:8px;" />
+      <textarea id="rawInput" class="textarea" placeholder="الصق نص السباق أو بيانات الخيول هنا ثم اضغط استخراج وفرز..."></textarea>
+
+      <div class="btns">
+        <button type="button" id="extractBtn" class="btn primary">استخراج وفرز</button>
+        <button type="button" id="sortNameBtn" class="btn ok">فرز أبجدي (A-Z)</button>
+        <button type="button" id="sortNumBtn" class="btn">فرز حسب الرقم</button>
+        <button type="button" id="copyBtn" class="btn">نسخ المفرز</button>
+        <button type="button" id="clearBtn" class="btn danger">مسح الكل</button>
+      </div>
+
+      <div class="msg" id="msgBox">جاهز للاستخراج والفرز.</div>
+    </div>
+
+    <!-- [مثبّت] جدول البيانات المستخرجة والمفروزة -->
+    <div class="box">
+      <div class="head">
+        <h2>جدول البيانات المستخرجة والمفروزة</h2>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="meta" id="viewMeta">0 عنصر</span>
+          <button type="button" id="toggleTableArrowBtn" class="toggle-arrow-btn" aria-expanded="true">▲ إخفاء</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="extractedTableWrap">
+        <table class="horses-table" id="horsesTable">
+          <thead>
+            <tr>
+              <th data-col="num">N <span class="sep">|</span> ▲▼</th>
+              <th data-col="name">CHEVAL <span class="sep">|</span> ▲▼</th>
+              <th data-col="bap">BAP% <span class="sep">|</span> ▲▼</th>
+              <th data-col="s600_der">600M-DER COURS-DIST <span class="sep">|</span> ▲▼</th>
+              <th data-col="mey_600m">MEY.600M <span class="sep">|</span> ▲▼</th>
+              <th data-col="mey_vits">MEY.VITS <span class="sep">|</span> ▲▼</th>
+              <th data-col="mey_gan">MEY.GAN <span class="sep">|</span> ▲▼</th>
+              <th data-col="count">عدد المراتJ/H <span class="sep">|</span> ▲▼</th>
+            </tr>
+          </thead>
+          <tbody id="sortedList"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- [مثبّت] مستطيل المقارنة ونسخ الخيول دفعة واحدة مع خانات العناوين وأسهم المراقبة -->
+    <div class="compare-box" id="batchCompareBox">
+      <div class="head">
+        <h2>مستطيل المقارنة ونسخ الخيول دفعة واحدة ▲▼</h2>
+        <span class="meta" id="compareStatusMeta">مراقبة المشاركة قبل المغادرة: نشطة</span>
+      </div>
+
+      <textarea id="batchHorsesArea" class="textarea" placeholder="الصق قائمة الخيول دفعة واحدة للمقارنة أو النسخ (مثال:&#10;1 DALIVANA&#10;2 QASH QASH&#10;3 APPEL D'URGENCE)"></textarea>
+
+      <div class="btns">
+        <button type="button" id="loadFromExtractedBtn" class="btn primary">جلب الخيول المفروزة دفعة واحدة ▲▼</button>
+        <button type="button" id="copyBatchBtn" class="btn ok">نسخ الخيول دفعة واحدة</button>
+        <button type="button" id="clearBatchBtn" class="btn danger">مسح دفعة المقارنة</button>
+      </div>
+
+      <div class="table-wrap" style="margin-top:10px;">
+        <table class="horses-table" id="compareBatchTable">
+          <thead>
+            <tr>
+              <th data-cmp-col="num">N <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="name">CHEVAL <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="bap">BAP% <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="s600_der">600M-DER COURS-DIST <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="mey_600m">MEY.600M <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="mey_vits">MEY.VITS <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="mey_gan">MEY.GAN <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="count">عدد المراتJ/H <span class="sep">|</span> ▲▼</th>
+            </tr>
+          </thead>
+          <tbody id="compareBatchBody"></tbody>
+        </table>
+      </div>
+
+      <div class="msg" id="compareMsgBox">مراقبة المشاركة قبل المغادرة مفعّلة: يتم حفظ البيانات ومراقبة النسخ/المشاركة تلقائياً قبل إغلاق الصفحة.</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "galop_extracted_sorted_v1";
+      const COMPARE_BATCH_KEY = "galop_compare_batch_v1";
+      const BLOCKED = new Set([
+        "MME", "MLLE", "MR", "ECURIE", "SCEA", "FAMILLE", "HARAS",
+        "EARL", "SAS", "SARL", "GIE", "PARTANTS", "ARRIVEE", "ARRIVÉE",
+        "CHEVAL", "JOCKEY", "CORDE", "POIDS", "PRIX", "COURSE"
+      ]);
+
+      const pdfInput = document.getElementById
