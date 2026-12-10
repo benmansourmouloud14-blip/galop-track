@@ -164,6 +164,7 @@
 </head>
 <body>
   <div class="wrap">
+    <!-- [مثبّت] قسم الاستخراج والفرز و Choose Files والأزرار -->
     <div class="box">
       <div class="head">
         <h1>مستخرج وفرز بيانات الخيول</h1>
@@ -185,6 +186,7 @@
       <div class="msg" id="msgBox">جاهز للاستخراج والفرز.</div>
     </div>
 
+    <!-- [مثبّت + زر إظهار/إخفاء جدول الخيول الموحد] جدول البيانات المستخرجة والمفروزة -->
     <div class="box">
       <div class="head">
         <h2>جدول البيانات المستخرجة والمفروزة</h2>
@@ -213,6 +215,7 @@
       </div>
     </div>
 
+    <!-- [مضاف فقط] مستطيل المقارنة ونسخ الخيول دفعة واحدة مع خانات العناوين وأسهم المراقبة -->
     <div class="compare-box" id="batchCompareBox">
       <div class="head">
         <h2>مستطيل المقارنة ونسخ الخيول دفعة واحدة ▲▼</h2>
@@ -251,6 +254,7 @@
 
   <script>
     (function () {
+      /* [مثبّت] كود البيانات المستخرجة والمفروزة والأزرار و Choose Files */
       const STORAGE_KEY = "galop_extracted_sorted_v1";
       const COMPARE_BATCH_KEY = "galop_compare_batch_v1";
       const BLOCKED = new Set([
@@ -281,221 +285,8 @@
       let query = "";
       let isUnifiedTableVisible = true;
 
-      function isNonHorseLine(line) {
-        const s = String(line || "").trim();
-        if (!s) return true;
-        if (/^\d+(?:[.,]\d+)?\s*€?$/i.test(s)) return true;
-        if (/^C\d+\s*[-–]/i.test(s) || /\bPRIX\s+DE\b/i.test(s) || /\b\d{3,4}\s*m\b/i.test(s)) return true;
-        if (/^Vitesse\s+moyenne\b/i.test(s) || /^Complete\s+data\s+set\b/i.test(s)) return true;
-        return false;
-      }
-
-      const StrictExtractSortEngine = {
-        sum: function (arr) {
-          const valid = (Array.isArray(arr) ? arr : []).filter(function (n) {
-            return typeof n === "number" && Number.isFinite(n);
-          });
-          if (!valid.length) return null;
-          let total = 0;
-          for (let i = 0; i < valid.length; i++) total += valid[i];
-          return Math.round(total * 10000) / 10000;
-        },
-        divide: function (num, den) {
-          if (typeof num !== "number" || typeof den !== "number" || !Number.isFinite(num) || !Number.isFinite(den) || den === 0) {
-            return null;
-          }
-          return Math.round((num / den) * 10000) / 10000;
-        },
-        meanX: function (arr) {
-          const valid = (Array.isArray(arr) ? arr : []).filter(function (n) {
-            return typeof n === "number" && Number.isFinite(n);
-          });
-          if (!valid.length) return null;
-          return this.divide(this.sum(valid), valid.length);
-        },
-        parseTimingSeconds: function (val) {
-          const s = String(val || "").trim();
-          if (!s || s === "-") return null;
-          const m = s.match(/^(?:(\d{1,2}):)?(\d{1,2})[.,](\d{1,2})s?$/i);
-          if (!m) return null;
-          const mins = m[1] ? parseInt(m[1], 10) : 0;
-          const secs = parseInt(m[2], 10);
-          const hundredths = parseInt(m[3].padEnd(2, "0"), 10);
-          return Math.round((mins * 60 + secs + hundredths / 100) * 100) / 100;
-        },
-        formatSeconds: function (sec) {
-          if (typeof sec !== "number" || !Number.isFinite(sec) || sec <= 0) return "-";
-          const mins = Math.floor(sec / 60);
-          const rem = sec - mins * 60;
-          return String(mins).padStart(2, "0") + ":" + rem.toFixed(2).padStart(5, "0");
-        },
-        cleanName: function (raw) {
-          let s = String(raw || "").replace(/[Þþ€]/g, " ").trim();
-          s = s.replace(/^Cheval\s+/i, "").trim();
-          s = s.replace(/\s+\d{1,2}\s+\d{1,3}[.,]\d{2}.*$/, "").trim();
-          s = s.replace(/\s+\d{2}:\d{2}[.,]\d{2}.*$/, "").trim();
-          s = s.replace(/\s+\d+'\d{2}"\d{2}.*$/, "").trim();
-          s = s.replace(/\s+\d{1,2}$/, "").trim();
-          s = s.replace(/\s+/g, " ").trim();
-
-          if (!s || /^[\d\s.,:'"+\-/%€]+$/.test(s)) return "";
-          if (isNonHorseLine(s)) return "";
-          const tokens = s.split(/\s+/);
-          if (tokens.every(function (t) { return /^[\d.,+\-%€]+$/.test(t); })) return "";
-          if (s.replace(/[^A-Za-zÀ-ÿ]/g, "").length < 2) return "";
-          if (BLOCKED.has(s.toUpperCase())) return "";
-          return s;
-        },
-        extractExplicitData: function (line) {
-          const text = String(line || "");
-          if (/^Vitesse\s+moyenne\b/i.test(text.trim())) {
-            const vMatch = text.match(/Vitesse\s+moyenne\s+([0-9.,\s]+)/i);
-            return vMatch ? "VMAX: " + vMatch[1].trim().split(/\s+/)[0] : "";
-          }
-          const t200Match = text.match(/\b200\s*m\s*[:=\-]?\s*(\d{1,2}[:']\d{2}[.,]\d{2}|\d{1,2}[.,]\d{2}s?)/i);
-          const t600Match = text.match(/\b600\s*m\s*[:=\-]?\s*(\d{1,2}[:']\d{2}[.,]\d{2}|\d{1,2}[.,]\d{2}s?)/i);
-          const times = Array.from(text.matchAll(/\b\d{2}:\d{2}[.,]\d{2}\b/g)).map(function (m) { return m[0].replace(",", "."); });
-          const bap = (text.match(/\bBAP\s*[:=\-]?\s*(\d{1,3}(?:[.,]\d{1,2})?\s*%?)/i) || [])[1] || "";
-          const vmax = (text.match(/\b(?:VMAX|V\.?MAX|VIT(?:ESSE)?|VTS)\s*[:=\-]?\s*(\d{2,3}[.,]\d{1,2})/i) || [])[1] || "";
-          const gain = (text.match(/\b(?:GAIN|GAN|ECART)\s*[:=\-]?\s*([+-]?\d{1,3}(?:[.,]\d{1,2})?)/i) || [])[1] || "";
-
-          const parts = [];
-          if (bap) parts.push("BAP: " + (bap.includes("%") ? bap.trim() : bap.trim() + "%"));
-          if (t200Match) parts.push("T200M: " + t200Match[1].trim());
-          if (t600Match) parts.push("T600M: " + t600Match[1].trim());
-          if (times.length) parts.push("TIMES: " + times.join(" / "));
-          if (vmax) parts.push("VMAX: " + vmax);
-          if (gain) parts.push("GAIN: " + gain);
-          return parts.join(" | ");
-        },
-        parseText: function (text) {
-          const lines = String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-          const extracted = [];
-
-          for (let i = 0; i < lines.length; i++) {
-            const line = lines[i];
-            if (isNonHorseLine(line)) continue;
-
-            const m = line.match(/^(\d{1,2})[\s.\)-]+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{1,35}?)(?=\s+(?:BAP|VMAX|VTS|GAIN|GAN|200\s*m|600\s*m|\d{2}:\d{2}|\d{1,3}[.,]\d{2}|Þ|þ|$)|[Þþ])/i);
-            let num = "-";
-            let name = "";
-
-            if (m) {
-              num = m[1].trim();
-              name = this.cleanName(m[2]);
-            } else {
-              const solo = line.match(/^(\d{1,2})[\s.\)-]+(.+)$/);
-              if (solo) {
-                num = solo[1].trim();
-                name = this.cleanName(solo[2]);
-              } else {
-                name = this.cleanName(line);
-              }
-            }
-
-            if (!name) continue;
-
-            let info = this.extractExplicitData(line);
-            if (!info && i + 1 < lines.length) {
-              const nextLine = lines[i + 1];
-              const nextHasHorse = /^(\d{1,2})[\s.\)-]+[A-Za-zÀ-ÿ]{2,}/i.test(nextLine);
-              if (!nextHasHorse && !isNonHorseLine(nextLine) && /(\d{2}:\d{2}[.,]\d{2}|BAP|VMAX|GAIN|GAN)/i.test(nextLine)) {
-                info = this.extractExplicitData(nextLine);
-              }
-            }
-
-            extracted.push({ num: num, name: name, info: info });
-          }
-
-          return extracted;
-        },
-        mergeInfo: function (oldInfo, newInfo) {
-          if (!newInfo) return oldInfo || "";
-          if (!oldInfo) return newInfo;
-          const map = new Map();
-          [oldInfo, newInfo].forEach(function (src) {
-            String(src).split("|").forEach(function (part) {
-              const p = part.trim();
-              const idx = p.indexOf(":");
-              if (idx > 0) {
-                const k = p.slice(0, idx).trim().toUpperCase();
-                const v = p.slice(idx + 1).trim();
-                if (v && v !== "-") map.set(k, v);
-              }
-            });
-          });
-          return Array.from(map.entries()).map(function (kv) { return kv[0] + ": " + kv[1]; }).join(" | ");
-        },
-        getRowCells: function (x) {
-          const info = String(x.info || "");
-          const bapMatch = info.match(/\bBAP:\s*([^|]+)/i);
-          const t600Explicit = info.match(/\bT600M:\s*([^|]+)/i);
-          const timesMatch = info.match(/\bTIMES:\s*([^|]+)/i);
-          const vmaxMatch = info.match(/\bVMAX:\s*([^|]+)/i);
-          const gainMatch = info.match(/\bGAIN:\s*([^|]+)/i);
-
-          const bap = bapMatch ? bapMatch[1].trim() : "-";
-          const rawTimePool = t600Explicit ? t600Explicit[1].trim() : (timesMatch ? timesMatch[1].trim() : "");
-          const timeParts = rawTimePool ? rawTimePool.split("/").map(function (p) { return p.trim(); }).filter(Boolean) : [];
-          const s600Der = timeParts.length ? timeParts[timeParts.length - 1] : "-";
-
-          const secsList = timeParts.map(this.parseTimingSeconds).filter(function (v) { return v !== null; });
-          const meanSec = this.meanX(secsList);
-          const mey600 = secsList.length > 1 && meanSec !== null
-            ? this.formatSeconds(meanSec)
-            : (timeParts[0] || "-");
-
-          const meyVits = vmaxMatch ? vmaxMatch[1].trim() : "-";
-          const meyGan = gainMatch ? gainMatch[1].trim() : "-";
-          const countLabel = x.count > 0 ? `${x.count} سباقات` : "-";
-
-          return {
-            num: x.num || "-",
-            name: x.name || "-",
-            bap: bap,
-            s600_der: s600Der,
-            mey_600m: mey600,
-            mey_vits: meyVits,
-            mey_gan: meyGan,
-            count: countLabel
-          };
-        },
-        compareCellValues: function (col, valA, valB, dir) {
-          const aStr = String(valA ?? "-").trim();
-          const bStr = String(valB ?? "-").trim();
-          const aEmpty = !aStr || aStr === "-";
-          const bEmpty = !bStr || bStr === "-";
-          if (aEmpty && bEmpty) return 0;
-          if (aEmpty) return 1;
-          if (bEmpty) return -1;
-
-          if (col === "s600_der" || col === "mey_600m") {
-            const tA = this.parseTimingSeconds(aStr);
-            const tB = this.parseTimingSeconds(bStr);
-            if (tA !== null && tB !== null) return (tA - tB) * dir;
-          }
-
-          const nA = parseFloat(aStr.replace(",", ".").replace("%", ""));
-          const nB = parseFloat(bStr.replace(",", ".").replace("%", ""));
-          if (!Number.isNaN(nA) && !Number.isNaN(nB) && Number.isFinite(nA) && Number.isFinite(nB)) {
-            return (nA - nB) * dir;
-          }
-
-          return aStr.localeCompare(bStr) * dir;
-        }
-      };
-
       function setMsg(txt) {
         msgBoxEl.textContent = txt;
-      }
-
-      function ensureUnifiedTableVisible() {
-        isUnifiedTableVisible = true;
-        if (unifiedTableWrap) unifiedTableWrap.style.display = "";
-        if (toggleUnifiedTableBtn) {
-          toggleUnifiedTableBtn.setAttribute("aria-expanded", "true");
-          toggleUnifiedTableBtn.textContent = "▲ إخفاء";
-        }
       }
 
       function saveItems() {
@@ -508,16 +299,91 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           const arr = raw ? JSON.parse(raw) : [];
-          if (!Array.isArray(arr)) return [];
-          return arr.filter(function (x) { return x && !isNonHorseLine(x.name); });
+          return Array.isArray(arr) ? arr : [];
         } catch (e) {
           return [];
         }
       }
 
+      function normalizeHorseKey(rawName) {
+        return String(rawName || "")
+          .replace(/[Þþ]/g, " ")
+          .replace(/\b[b]\b$/i, " ")
+          .replace(/[^A-Za-zÀ-ÿ0-9]/g, "")
+          .toLowerCase()
+          .trim();
+      }
+
+      function cleanName(raw) {
+        let s = String(raw || "").replace(/[Þþ]/g, " ").trim();
+        s = s.replace(/\s+\d{1,2}\s+\d{1,3}[.,]\d{2}.*$/, "").trim();
+        s = s.replace(/\s+\d{2}:\d{2}[.,]\d{2}.*$/, "").trim();
+        s = s.replace(/\s+\d+'\d{2}"\d{2}.*$/, "").trim();
+        s = s.replace(/\s+\d{1,2}$/, "").trim();
+        s = s.replace(/\s+/g, " ").trim();
+
+        if (!s || /^[\d\s.,:'"+\-/%]+$/.test(s)) return "";
+        const tokens = s.split(/\s+/);
+        if (tokens.every(function (t) { return /^[\d.,+\-%]+$/.test(t); })) return "";
+        if (s.replace(/[^A-Za-zÀ-ÿ]/g, "").length < 2) return "";
+        if (BLOCKED.has(s.toUpperCase())) return "";
+        return s;
+      }
+
+      function extractExplicitData(line) {
+        const times = Array.from(line.matchAll(/\b\d{2}:\d{2}[.,]\d{2}\b/g)).map(function (m) { return m[0]; });
+        const bap = (line.match(/\bBAP\s*[:=\-]?\s*(\d{1,3}(?:[.,]\d{1,2})?\s*%)/i) || [])[1] || "";
+        const vmax = (line.match(/\b(?:VMAX|V\.?MAX|VIT(?:ESSE)?)\s*[:=\-]?\s*(\d{2}[.,]\d{1,2})/i) || [])[1] || "";
+        const gain = (line.match(/\b(?:GAIN|GAN)\s*[:=\-]?\s*([+-]?\d{1,3}(?:[.,]\d{1,2})?)/i) || [])[1] || "";
+
+        const parts = [];
+        if (bap) parts.push("BAP: " + bap);
+        if (times.length) parts.push("TIMES: " + times.join(" / "));
+        if (vmax) parts.push("VMAX: " + vmax);
+        if (gain) parts.push("GAIN: " + gain);
+        return parts.join(" | ");
+      }
+
+      function parseText(text) {
+        const lines = String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        const extracted = [];
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const m = line.match(/^(\d{1,2})[\s.\)-]+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{1,30}?)(?=\s+(?:BAP|VMAX|GAIN|GAN|\d{2}:\d{2}|\d{1,3}[.,]\d{2}|Þ|þ|$)|[Þþ])/i);
+          let num = "-";
+          let name = "";
+
+          if (m) {
+            num = m[1].trim();
+            name = cleanName(m[2]);
+          } else {
+            const solo = line.match(/^(\d{1,2})[\s.\)-]+(.+)$/);
+            if (solo) {
+              num = solo[1].trim();
+              name = cleanName(solo[2]);
+            }
+          }
+
+          if (!name) continue;
+
+          extracted.push({
+            num: num,
+            name: name,
+            info: extractExplicitData(line)
+          });
+        }
+
+        return extracted;
+      }
+
       function addExtractedList(newList) {
         newList.forEach(function (entry) {
-          const idx = items.findIndex(function (x) { return x.name.toLowerCase() === entry.name.toLowerCase(); });
+          const entryKey = normalizeHorseKey(entry.name);
+          const idx = items.findIndex(function (x) {
+            return x.name.toLowerCase() === entry.name.toLowerCase() ||
+              (entryKey && normalizeHorseKey(x.name) === entryKey);
+          });
           if (idx === -1) {
             items.push({
               num: entry.num,
@@ -529,15 +395,13 @@
             const cur = items[idx];
             if (entry.num !== "-") cur.num = entry.num;
             if (entry.info) {
-              cur.info = StrictExtractSortEngine.mergeInfo(cur.info, entry.info);
+              cur.info = entry.info;
               cur.count = (cur.count || 0) + 1;
             }
           }
         });
         saveItems();
-        ensureUnifiedTableVisible();
         render();
-        BatchFetchSyncEngine.refreshFromItems();
       }
 
       async function readPdf(file) {
@@ -567,6 +431,68 @@
         return out;
       }
 
+      function getRowCells(x) {
+        const info = String(x.info || "");
+        const bapMatch = info.match(/\bBAP:\s*([^|]+)/i);
+        const timesMatch = info.match(/\bTIMES:\s*([^|]+)/i);
+        const vmaxMatch = info.match(/\bVMAX:\s*([^|]+)/i);
+        const gainMatch = info.match(/\bGAIN:\s*([^|]+)/i);
+
+        const bap = bapMatch ? bapMatch[1].trim() : "-";
+        const s600Der = timesMatch ? timesMatch[1].split("/").pop().trim() : "-";
+        const mey600 = timesMatch ? timesMatch[1].split("/")[0].trim() : "-";
+        const meyVits = vmaxMatch ? vmaxMatch[1].trim() : "-";
+        const meyGan = gainMatch ? gainMatch[1].trim() : "-";
+        const countLabel = x.count > 0 ? `${x.count} سباقات` : "-";
+
+        return {
+          num: x.num || "-",
+          name: x.name || "-",
+          bap: bap,
+          s600_der: s600Der,
+          mey_600m: mey600,
+          mey_vits: meyVits,
+          mey_gan: meyGan,
+          count: countLabel
+        };
+      }
+
+      /* [تحويل دقيق للتوقيت بالثواني للفرز الزمني الصحيح بدون خطأ نصي] */
+      function parseTimingSeconds(val) {
+        const s = String(val || "").trim();
+        if (!s || s === "-") return null;
+        const m = s.match(/^(?:(\d{1,2}):)?(\d{1,2})[.,](\d{1,2})$/);
+        if (!m) return null;
+        const mins = m[1] ? parseInt(m[1], 10) : 0;
+        const secs = parseInt(m[2], 10);
+        const hundredths = parseInt(m[3].padEnd(2, "0"), 10);
+        return mins * 60 + secs + hundredths / 100;
+      }
+
+      function compareCellValues(col, valA, valB, dir) {
+        const aStr = String(valA ?? "-").trim();
+        const bStr = String(valB ?? "-").trim();
+        const aEmpty = !aStr || aStr === "-";
+        const bEmpty = !bStr || bStr === "-";
+        if (aEmpty && bEmpty) return 0;
+        if (aEmpty) return 1;
+        if (bEmpty) return -1;
+
+        if (col === "s600_der" || col === "mey_600m") {
+          const tA = parseTimingSeconds(aStr);
+          const tB = parseTimingSeconds(bStr);
+          if (tA !== null && tB !== null) return (tA - tB) * dir;
+        }
+
+        const nA = parseFloat(aStr.replace(",", ".").replace("%", ""));
+        const nB = parseFloat(bStr.replace(",", ".").replace("%", ""));
+        if (!Number.isNaN(nA) && !Number.isNaN(nB) && Number.isFinite(nA) && Number.isFinite(nB)) {
+          return (nA - nB) * dir;
+        }
+
+        return aStr.localeCompare(bStr) * dir;
+      }
+
       function getSortedFiltered() {
         const q = query.trim().toLowerCase();
         const filtered = items.filter(function (x) {
@@ -586,9 +512,9 @@
           if (sortMode === "name") {
             return a.name.localeCompare(b.name) * dir;
           }
-          const ca = StrictExtractSortEngine.getRowCells(a)[sortMode] || "-";
-          const cb = StrictExtractSortEngine.getRowCells(b)[sortMode] || "-";
-          return StrictExtractSortEngine.compareCellValues(sortMode, ca, cb, dir);
+          const ca = getRowCells(a)[sortMode] || "-";
+          const cb = getRowCells(b)[sortMode] || "-";
+          return compareCellValues(sortMode, ca, cb, dir);
         });
       }
 
@@ -603,7 +529,7 @@
         }
 
         sortedListEl.innerHTML = list.map(function (x) {
-          const c = StrictExtractSortEngine.getRowCells(x);
+          const c = getRowCells(x);
           return `
             <tr>
               <td>${c.num} <span class="sep">|</span></td>
@@ -633,22 +559,20 @@
           const col = th.getAttribute("data-col");
           if (sortMode === col) sortAsc = !sortAsc;
           else { sortMode = col; sortAsc = true; }
-          ensureUnifiedTableVisible();
           render();
           setMsg("تم الفرز والمقارنة حسب العمود: " + col);
         });
       });
 
       extractBtn.addEventListener("click", function () {
-        const found = StrictExtractSortEngine.parseText(rawInput.value);
+        const found = parseText(rawInput.value);
         addExtractedList(found);
-        setMsg("تم استخراج وفرز " + found.length + " سطر بدقة وحسابات حاسمة.");
+        setMsg("تم استخراج وفرز " + found.length + " سطر.");
       });
 
       sortNameBtn.addEventListener("click", function () {
         sortMode = "name";
         sortAsc = true;
-        ensureUnifiedTableVisible();
         render();
         setMsg("تم الفرز أبجدياً.");
       });
@@ -656,20 +580,19 @@
       sortNumBtn.addEventListener("click", function () {
         sortMode = "num";
         sortAsc = true;
-        ensureUnifiedTableVisible();
         render();
         setMsg("تم الفرز حسب الرقم.");
       });
 
       copyBtn.addEventListener("click", function () {
         const textOut = getSortedFiltered().map(function (x) {
-          const c = StrictExtractSortEngine.getRowCells(x);
+          const c = getRowCells(x);
           return [c.num, c.name, c.bap, c.s600_der, c.mey_600m, c.mey_vits, c.mey_gan, c.count].join(" | ");
         }).join("\n");
         if (!textOut) return setMsg("لا يوجد نص للنسخ.");
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(textOut).then(function () {
-            BatchFetchSyncEngine.markCopiedOrShared();
+            hasCopiedOrShared = true;
             setMsg("تم نسخ البيانات المفروزة.");
           });
         }
@@ -695,7 +618,7 @@
           setMsg("قراءة " + files[i].name + " (" + (i + 1) + "/" + files.length + ")...");
           try {
             const txt = await readPdf(files[i]);
-            const found = StrictExtractSortEngine.parseText(txt);
+            const found = parseText(txt);
             addExtractedList(found);
             total += found.length;
           } catch (err) {
@@ -705,6 +628,7 @@
         setMsg("تم استخراج وفرز " + total + " سطر من " + files.length + " ملف.");
       });
 
+      /* [مضاف فقط] مستطيل المقارنة ونسخ الخيول دفعة واحدة + سهم المراقبة والمشاركة قبل المغادرة */
       const batchHorsesArea = document.getElementById("batchHorsesArea");
       const loadFromExtractedBtn = document.getElementById("loadFromExtractedBtn");
       const copyBatchBtn = document.getElementById("copyBatchBtn");
@@ -713,272 +637,185 @@
       const compareMsgBox = document.getElementById("compareMsgBox");
       const compareStatusMeta = document.getElementById("compareStatusMeta");
 
-      const BatchFetchSyncEngine = {
-        rows: [],
-        sortCol: "name",
-        sortAsc: true,
-        hasCopiedOrShared: false,
+      let batchRows = [];
+      let cmpSortCol = "name";
+      let cmpSortAsc = true;
+      let hasCopiedOrShared = false;
 
-        setMsg: function (txt, isWarn) {
-          if (!compareMsgBox) return;
-          compareMsgBox.textContent = txt;
-          compareMsgBox.className = isWarn ? "msg warn" : "msg";
-        },
-        markCopiedOrShared: function () {
-          this.hasCopiedOrShared = true;
-        },
-        save: function () {
-          try {
-            localStorage.setItem(COMPARE_BATCH_KEY, JSON.stringify({
-              text: batchHorsesArea ? batchHorsesArea.value : "",
-              rows: this.rows
-            }));
-          } catch (e) {}
-        },
-        load: function () {
-          try {
-            const raw = localStorage.getItem(COMPARE_BATCH_KEY);
-            if (!raw) return;
-            const obj = JSON.parse(raw);
-            if (obj && typeof obj.text === "string" && batchHorsesArea) {
-              batchHorsesArea.value = obj.text;
-            }
-            if (obj && Array.isArray(obj.rows)) {
-              this.rows = obj.rows;
-            }
-          } catch (e) {}
-        },
-        normalizeKey: function (rawName) {
-          let s = String(rawName || "")
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/[Þþ€]/g, " ")
-            .replace(/\s+/g, " ")
-            .trim();
-          s = s.replace(/\s+[A-Za-z]{1,2}$/, "").trim();
-          return s.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-        },
-        parseLine: function (line) {
-          const rawLine = String(line || "").replace(/[Þþ€]/g, " ").trim();
-          if (!rawLine || isNonHorseLine(rawLine)) return null;
+      function setCompareMsg(txt, isWarn) {
+        if (!compareMsgBox) return;
+        compareMsgBox.textContent = txt;
+        compareMsgBox.className = isWarn ? "msg warn" : "msg";
+      }
 
-          let num = "-";
-          let rest = rawLine;
-          const numMatch = rawLine.match(/^(\d{1,2})[\s.\)-]+(.+)$/);
-          if (numMatch) {
-            num = numMatch[1].trim();
-            rest = numMatch[2].trim();
+      function saveBatch() {
+        try {
+          localStorage.setItem(COMPARE_BATCH_KEY, JSON.stringify({
+            text: batchHorsesArea ? batchHorsesArea.value : "",
+            rows: batchRows
+          }));
+        } catch (e) {}
+      }
+
+      function loadBatch() {
+        try {
+          const raw = localStorage.getItem(COMPARE_BATCH_KEY);
+          if (!raw) return;
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj.text === "string" && batchHorsesArea) {
+            batchHorsesArea.value = obj.text;
           }
+          if (obj && Array.isArray(obj.rows)) {
+            batchRows = obj.rows;
+          }
+        } catch (e) {}
+      }
 
-          const namePartMatch = rest.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{0,35}?)(?=\s+(?:BAP|VMAX|VTS|GAIN|GAN|\d{2}:\d{2}|\d{1,3}[.,]\d{2}%?)|$)/i);
-          const rawHorseName = namePartMatch ? namePartMatch[1].trim() : rest;
-          const displayHorseName = StrictExtractSortEngine.cleanName(rawHorseName);
-          if (!displayHorseName) return null;
+      function findMatchedHorse(parsedEntry) {
+        const pKey = normalizeHorseKey(parsedEntry.name);
+        return items.find(function (it) {
+          if (it.name.toLowerCase() === parsedEntry.name.toLowerCase()) return true;
+          const iKey = normalizeHorseKey(it.name);
+          if (pKey && iKey && pKey === iKey) return true;
+          if (parsedEntry.num !== "-" && String(it.num) === String(parsedEntry.num) && pKey && iKey && (iKey.includes(pKey) || pKey.includes(iKey))) {
+            return true;
+          }
+          return false;
+        });
+      }
 
-          return {
-            num: num,
-            name: displayHorseName,
-            normKey: this.normalizeKey(displayHorseName),
-            info: StrictExtractSortEngine.extractExplicitData(rawLine)
-          };
-        },
-        findMatch: function (entry, nextEntry) {
-          if (!items.length || !entry) return null;
-          const targetKey = entry.normKey;
-          const targetLower = entry.name.toLowerCase();
-
-          let found = items.find(function (it) {
-            return it.name.toLowerCase() === targetLower;
+      function buildBatchRowsFromText(rawText) {
+        const parsed = parseText(rawText);
+        return parsed.map(function (p) {
+          const matched = findMatchedHorse(p);
+          if (matched) {
+            return getRowCells({
+              num: p.num !== "-" ? p.num : matched.num,
+              name: p.name,
+              info: p.info || matched.info,
+              count: matched.count
+            });
+          }
+          return getRowCells({
+            num: p.num,
+            name: p.name,
+            info: p.info,
+            count: p.info ? 1 : 0
           });
-          if (found) return found;
+        });
+      }
 
-          if (targetKey) {
-            found = items.find(function (it) {
-              return BatchFetchSyncEngine.normalizeKey(it.name) === targetKey;
-            });
-            if (found) return found;
+      function renderBatchTable() {
+        if (!compareBatchBody) return;
+        const dir = cmpSortAsc ? 1 : -1;
+        const sorted = [...batchRows].sort(function (a, b) {
+          if (cmpSortCol === "num") {
+            const na = parseInt(a.num, 10);
+            const nb = parseInt(b.num, 10);
+            if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return (na - nb) * dir;
           }
+          return compareCellValues(cmpSortCol, a[cmpSortCol] || "-", b[cmpSortCol] || "-", dir);
+        });
 
-          if (targetKey && nextEntry && nextEntry.normKey) {
-            const combinedKey = targetKey + nextEntry.normKey;
-            found = items.find(function (it) {
-              const iKey = BatchFetchSyncEngine.normalizeKey(it.name);
-              return iKey === combinedKey || iKey.startsWith(combinedKey);
-            });
-            if (found) return found;
-          }
-
-          if (targetKey && targetKey.length >= 3) {
-            const candidates = items.filter(function (it) {
-              const iKey = BatchFetchSyncEngine.normalizeKey(it.name);
-              if (!iKey) return false;
-              return iKey.startsWith(targetKey) || (targetKey.length >= 4 && iKey.includes(targetKey));
-            });
-            if (candidates.length === 1) return candidates[0];
-            if (candidates.length > 1) {
-              const byNum = candidates.find(function (it) {
-                return entry.num !== "-" && it.num && String(it.num) === String(entry.num);
-              });
-              return byNum || candidates[0];
-            }
-          }
-
-          return null;
-        },
-        buildFromText: function (rawText) {
-          const lines = String(rawText || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-          const parsedList = lines.map(this.parseLine.bind(this)).filter(Boolean);
-          const built = [];
-
-          for (let i = 0; i < parsedList.length; i++) {
-            const parsed = parsedList[i];
-            const nextParsed = parsedList[i + 1] || null;
-            const matched = this.findMatch(parsed, nextParsed);
-
-            if (matched) {
-              built.push(StrictExtractSortEngine.getRowCells({
-                num: parsed.num !== "-" ? parsed.num : matched.num,
-                name: matched.name,
-                info: StrictExtractSortEngine.mergeInfo(matched.info, parsed.info),
-                count: matched.count
-              }));
-            } else {
-              built.push(StrictExtractSortEngine.getRowCells({
-                num: parsed.num,
-                name: parsed.name,
-                info: parsed.info,
-                count: parsed.info ? 1 : 0
-              }));
-            }
-          }
-          return built;
-        },
-        refreshFromItems: function () {
-          if (batchHorsesArea && batchHorsesArea.value.trim()) {
-            this.rows = this.buildFromText(batchHorsesArea.value);
-            this.save();
-            this.renderTable();
-          }
-        },
-        renderTable: function () {
-          if (!compareBatchBody) return;
-          const dir = this.sortAsc ? 1 : -1;
-          const col = this.sortCol;
-          const sorted = [...this.rows].sort(function (a, b) {
-            if (col === "num") {
-              const na = parseInt(a.num, 10);
-              const nb = parseInt(b.num, 10);
-              if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return (na - nb) * dir;
-            }
-            return StrictExtractSortEngine.compareCellValues(col, a[col] || "-", b[col] || "-", dir);
-          });
-
-          if (!sorted.length) {
-            compareBatchBody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:12px;">لا توجد خيول في دفعة المقارنة بعد.</td></tr>';
-            return;
-          }
-
-          compareBatchBody.innerHTML = sorted.map(function (c) {
-            return `
-              <tr>
-                <td>${c.num} <span class="sep">|</span></td>
-                <td><strong>${c.name}</strong> <span class="sep">|</span></td>
-                <td>${c.bap} <span class="sep">|</span></td>
-                <td>${c.s600_der} <span class="sep">|</span></td>
-                <td>${c.mey_600m} <span class="sep">|</span></td>
-                <td>${c.mey_vits} <span class="sep">|</span></td>
-                <td>${c.mey_gan} <span class="sep">|</span></td>
-                <td><span class="sub">${c.count}</span> <span class="sep">|</span></td>
-              </tr>
-            `;
-          }).join("");
+        if (!sorted.length) {
+          compareBatchBody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:12px;">لا توجد خيول في دفعة المقارنة بعد.</td></tr>';
+          return;
         }
-      };
+
+        compareBatchBody.innerHTML = sorted.map(function (c) {
+          return `
+            <tr>
+              <td>${c.num} <span class="sep">|</span></td>
+              <td><strong>${c.name}</strong> <span class="sep">|</span></td>
+              <td>${c.bap} <span class="sep">|</span></td>
+              <td>${c.s600_der} <span class="sep">|</span></td>
+              <td>${c.mey_600m} <span class="sep">|</span></td>
+              <td>${c.mey_vits} <span class="sep">|</span></td>
+              <td>${c.mey_gan} <span class="sep">|</span></td>
+              <td><span class="sub">${c.count}</span> <span class="sep">|</span></td>
+            </tr>
+          `;
+        }).join("");
+      }
 
       document.querySelectorAll("#compareBatchTable > thead > tr > th[data-cmp-col]").forEach(function (th) {
         th.addEventListener("click", function () {
           const col = th.getAttribute("data-cmp-col");
-          if (BatchFetchSyncEngine.sortCol === col) BatchFetchSyncEngine.sortAsc = !BatchFetchSyncEngine.sortAsc;
-          else { BatchFetchSyncEngine.sortCol = col; BatchFetchSyncEngine.sortAsc = true; }
-          BatchFetchSyncEngine.renderTable();
-          BatchFetchSyncEngine.setMsg("مراقبة الفرز والمقارنة ▲▼ حسب: " + col);
+          if (cmpSortCol === col) cmpSortAsc = !cmpSortAsc;
+          else { cmpSortCol = col; cmpSortAsc = true; }
+          renderBatchTable();
+          setCompareMsg("مراقبة الفرز والمقارنة ▲▼ حسب: " + col);
         });
       });
 
       if (loadFromExtractedBtn) {
         loadFromExtractedBtn.addEventListener("click", function () {
-          ensureUnifiedTableVisible();
-          render();
-
           const currentSorted = getSortedFiltered();
           if (batchHorsesArea && batchHorsesArea.value.trim()) {
-            BatchFetchSyncEngine.rows = BatchFetchSyncEngine.buildFromText(batchHorsesArea.value);
+            batchRows = buildBatchRowsFromText(batchHorsesArea.value);
           } else {
-            BatchFetchSyncEngine.rows = currentSorted.map(StrictExtractSortEngine.getRowCells);
+            batchRows = currentSorted.map(getRowCells);
             if (batchHorsesArea) {
-              batchHorsesArea.value = BatchFetchSyncEngine.rows.map(function (r) {
+              batchHorsesArea.value = batchRows.map(function (r) {
                 return (r.num !== "-" ? r.num + " " : "") + r.name;
               }).join("\n");
             }
           }
-          const matchedCount = BatchFetchSyncEngine.rows.filter(function (r) {
-            return r.s600_der !== "-" || r.mey_600m !== "-" || r.bap !== "-" || r.mey_vits !== "-" || r.mey_gan !== "-";
-          }).length;
-          BatchFetchSyncEngine.hasCopiedOrShared = false;
-          BatchFetchSyncEngine.save();
-          BatchFetchSyncEngine.renderTable();
-          BatchFetchSyncEngine.setMsg("تم جلب ومطابقة " + BatchFetchSyncEngine.rows.length + " سطر (منها " + matchedCount + " ببيانات مؤكدة).");
+          hasCopiedOrShared = false;
+          saveBatch();
+          renderBatchTable();
+          setCompareMsg("تم تجهيز " + batchRows.length + " حصان دفعة واحدة للمقارنة والنسخ.");
         });
       }
 
       if (copyBatchBtn) {
         copyBatchBtn.addEventListener("click", function () {
-          if (!BatchFetchSyncEngine.rows.length && batchHorsesArea && batchHorsesArea.value.trim()) {
-            BatchFetchSyncEngine.rows = BatchFetchSyncEngine.buildFromText(batchHorsesArea.value);
-            BatchFetchSyncEngine.renderTable();
+          if (!batchRows.length && batchHorsesArea && batchHorsesArea.value.trim()) {
+            batchRows = buildBatchRowsFromText(batchHorsesArea.value);
+            renderBatchTable();
           }
-          const lines = BatchFetchSyncEngine.rows.map(function (c) {
+          const lines = batchRows.map(function (c) {
             return [c.num, c.name, c.bap, c.s600_der, c.mey_600m, c.mey_vits, c.mey_gan, c.count].join(" | ");
           }).join("\n");
-          if (!lines) return BatchFetchSyncEngine.setMsg("لا توجد خيول لنسخها دفعة واحدة.", true);
+          if (!lines) return setCompareMsg("لا توجد خيول لنسخها دفعة واحدة.", true);
 
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(lines).then(function () {
-              BatchFetchSyncEngine.hasCopiedOrShared = true;
-              BatchFetchSyncEngine.save();
-              BatchFetchSyncEngine.setMsg("تم نسخ " + BatchFetchSyncEngine.rows.length + " حصان دفعة واحدة.");
+              hasCopiedOrShared = true;
+              saveBatch();
+              setCompareMsg("تم نسخ " + batchRows.length + " حصان دفعة واحدة.");
             });
           } else {
-            BatchFetchSyncEngine.hasCopiedOrShared = true;
-            BatchFetchSyncEngine.setMsg("تم تجهيز الدفعة للنسخ.");
+            hasCopiedOrShared = true;
+            setCompareMsg("تم تجهيز الدفعة للنسخ.");
           }
         });
       }
 
       if (clearBatchBtn) {
         clearBatchBtn.addEventListener("click", function () {
-          BatchFetchSyncEngine.rows = [];
+          batchRows = [];
           if (batchHorsesArea) batchHorsesArea.value = "";
-          BatchFetchSyncEngine.hasCopiedOrShared = true;
-          BatchFetchSyncEngine.save();
-          BatchFetchSyncEngine.renderTable();
-          BatchFetchSyncEngine.setMsg("تم مسح دفعة المقارنة.");
+          hasCopiedOrShared = true;
+          saveBatch();
+          renderBatchTable();
+          setCompareMsg("تم مسح دفعة المقارنة.");
         });
       }
 
       if (batchHorsesArea) {
         batchHorsesArea.addEventListener("input", function () {
-          BatchFetchSyncEngine.hasCopiedOrShared = false;
-          BatchFetchSyncEngine.rows = BatchFetchSyncEngine.buildFromText(batchHorsesArea.value);
-          BatchFetchSyncEngine.save();
-          BatchFetchSyncEngine.renderTable();
+          hasCopiedOrShared = false;
+          batchRows = buildBatchRowsFromText(batchHorsesArea.value);
+          saveBatch();
+          renderBatchTable();
         });
       }
 
       window.addEventListener("beforeunload", function (e) {
         saveItems();
-        BatchFetchSyncEngine.save();
-        if (BatchFetchSyncEngine.rows.length > 0 && !BatchFetchSyncEngine.hasCopiedOrShared) {
+        saveBatch();
+        if (batchRows.length > 0 && !hasCopiedOrShared) {
           if (compareStatusMeta) compareStatusMeta.textContent = "مراقبة المشاركة قبل المغادرة: تنبيه دفعة غير منسوخة";
           e.preventDefault();
           e.returnValue = "";
@@ -986,12 +823,9 @@
       });
 
       items = loadItems();
-      BatchFetchSyncEngine.load();
-      if (batchHorsesArea && batchHorsesArea.value.trim()) {
-        BatchFetchSyncEngine.rows = BatchFetchSyncEngine.buildFromText(batchHorsesArea.value);
-      }
+      loadBatch();
       render();
-      BatchFetchSyncEngine.renderTable();
+      renderBatchTable();
     })();
   </script>
 </body>
