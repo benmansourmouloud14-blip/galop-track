@@ -281,6 +281,33 @@
       let query = "";
       let isUnifiedTableVisible = true;
 
+      /* [دوال حساب دقيقة وحاسمة بدون تخمين: جمع، ضرب، قسمة، ومتوسط X̄] */
+      function calcSum(arr) {
+        const valid = (Array.isArray(arr) ? arr : []).filter(function (n) {
+          return typeof n === "number" && Number.isFinite(n);
+        });
+        if (!valid.length) return null;
+        let sum = 0;
+        for (let i = 0; i < valid.length; i++) sum += valid[i];
+        return Math.round(sum * 10000) / 10000;
+      }
+
+      function calcDivide(num, den) {
+        if (typeof num !== "number" || typeof den !== "number" || !Number.isFinite(num) || !Number.isFinite(den) || den === 0) {
+          return null;
+        }
+        return Math.round((num / den) * 10000) / 10000;
+      }
+
+      function calcMeanX(arr) {
+        const valid = (Array.isArray(arr) ? arr : []).filter(function (n) {
+          return typeof n === "number" && Number.isFinite(n);
+        });
+        if (!valid.length) return null;
+        const s = calcSum(valid);
+        return calcDivide(s, valid.length);
+      }
+
       function setMsg(txt) {
         msgBoxEl.textContent = txt;
       }
@@ -326,14 +353,28 @@
         return s;
       }
 
+      /* [استخراج أقوى وأدق للبيانات الصريحة في السطر بدون تخمين] */
       function extractExplicitData(line) {
-        const times = Array.from(line.matchAll(/\b\d{2}:\d{2}[.,]\d{2}\b/g)).map(function (m) { return m[0]; });
-        const bap = (line.match(/\bBAP\s*[:=\-]?\s*(\d{1,3}(?:[.,]\d{1,2})?\s*%)/i) || [])[1] || "";
-        const vmax = (line.match(/\b(?:VMAX|V\.?MAX|VIT(?:ESSE)?)\s*[:=\-]?\s*(\d{2}[.,]\d{1,2})/i) || [])[1] || "";
-        const gain = (line.match(/\b(?:GAIN|GAN)\s*[:=\-]?\s*([+-]?\d{1,3}(?:[.,]\d{1,2})?)/i) || [])[1] || "";
+        const text = String(line || "");
+
+        // الأوقات بصيغة MM:SS.hh أو MM:SS,hh أو 200m / 600m
+        const t200Match = text.match(/\b200\s*m\s*[:=\-]?\s*(\d{1,2}[:']\d{2}[.,]\d{2}|\d{1,2}[.,]\d{2}s?)/i);
+        const t600Match = text.match(/\b600\s*m\s*[:=\-]?\s*(\d{1,2}[:']\d{2}[.,]\d{2}|\d{1,2}[.,]\d{2}s?)/i);
+        const times = Array.from(text.matchAll(/\b\d{2}:\d{2}[.,]\d{2}\b/g)).map(function (m) { return m[0].replace(",", "."); });
+
+        // نسبة BAP% أو رقم متبوع بـ % بعد كلمة BAP
+        const bap = (text.match(/\bBAP\s*[:=\-]?\s*(\d{1,3}(?:[.,]\d{1,2})?\s*%?)/i) || [])[1] || "";
+
+        // السرعة أو VMAX أو VIT
+        const vmax = (text.match(/\b(?:VMAX|V\.?MAX|VIT(?:ESSE)?|VTS)\s*[:=\-]?\s*(\d{2,3}[.,]\d{1,2})/i) || [])[1] || "";
+
+        // الفارق أو GAIN أو GAN
+        const gain = (text.match(/\b(?:GAIN|GAN|ECART)\s*[:=\-]?\s*([+-]?\d{1,3}(?:[.,]\d{1,2})?)/i) || [])[1] || "";
 
         const parts = [];
-        if (bap) parts.push("BAP: " + bap);
+        if (bap) parts.push("BAP: " + (bap.includes("%") ? bap.trim() : bap.trim() + "%"));
+        if (t200Match) parts.push("T200M: " + t200Match[1].trim());
+        if (t600Match) parts.push("T600M: " + t600Match[1].trim());
         if (times.length) parts.push("TIMES: " + times.join(" / "));
         if (vmax) parts.push("VMAX: " + vmax);
         if (gain) parts.push("GAIN: " + gain);
@@ -348,7 +389,7 @@
           const line = lines[i];
           if (/^\d+(?:[.,]\d+)?\s*€?$/i.test(line)) continue;
 
-          const m = line.match(/^(\d{1,2})[\s.\)-]+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{1,30}?)(?=\s+(?:BAP|VMAX|GAIN|GAN|\d{2}:\d{2}|\d{1,3}[.,]\d{2}|Þ|þ|$)|[Þþ])/i);
+          const m = line.match(/^(\d{1,2})[\s.\)-]+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{1,35}?)(?=\s+(?:BAP|VMAX|VTS|GAIN|GAN|200\s*m|600\s*m|\d{2}:\d{2}|\d{1,3}[.,]\d{2}|Þ|þ|$)|[Þþ])/i);
           let num = "-";
           let name = "";
 
@@ -367,14 +408,42 @@
 
           if (!name) continue;
 
+          let info = extractExplicitData(line);
+          // إذا لم يحتوي نفس السطر على أوقات، نتحقق من السطر التالي إذا كان يحتوي على أوقات فقط دون اسم حصان جديد
+          if (!info && i + 1 < lines.length) {
+            const nextLine = lines[i + 1];
+            const nextHasHorse = /^(\d{1,2})[\s.\)-]+[A-Za-zÀ-ÿ]{2,}/i.test(nextLine);
+            if (!nextHasHorse && /(\d{2}:\d{2}[.,]\d{2}|BAP|VMAX|GAIN|GAN)/i.test(nextLine)) {
+              info = extractExplicitData(nextLine);
+            }
+          }
+
           extracted.push({
             num: num,
             name: name,
-            info: extractExplicitData(line)
+            info: info
           });
         }
 
         return extracted;
+      }
+
+      function mergeInfoStrings(oldInfo, newInfo) {
+        if (!newInfo) return oldInfo || "";
+        if (!oldInfo) return newInfo;
+        const map = new Map();
+        [oldInfo, newInfo].forEach(function (src) {
+          String(src).split("|").forEach(function (part) {
+            const p = part.trim();
+            const idx = p.indexOf(":");
+            if (idx > 0) {
+              const k = p.slice(0, idx).trim().toUpperCase();
+              const v = p.slice(idx + 1).trim();
+              if (v && v !== "-") map.set(k, v);
+            }
+          });
+        });
+        return Array.from(map.entries()).map(function (kv) { return kv[0] + ": " + kv[1]; }).join(" | ");
       }
 
       function addExtractedList(newList) {
@@ -391,7 +460,7 @@
             const cur = items[idx];
             if (entry.num !== "-") cur.num = entry.num;
             if (entry.info) {
-              cur.info = entry.info;
+              cur.info = mergeInfoStrings(cur.info, entry.info);
               cur.count = (cur.count || 0) + 1;
             }
           }
@@ -429,16 +498,46 @@
         return out;
       }
 
+      function parseTimingSeconds(val) {
+        const s = String(val || "").trim();
+        if (!s || s === "-") return null;
+        const m = s.match(/^(?:(\d{1,2}):)?(\d{1,2})[.,](\d{1,2})s?$/i);
+        if (!m) return null;
+        const mins = m[1] ? parseInt(m[1], 10) : 0;
+        const secs = parseInt(m[2], 10);
+        const hundredths = parseInt(m[3].padEnd(2, "0"), 10);
+        return Math.round((mins * 60 + secs + hundredths / 100) * 100) / 100;
+      }
+
+      function formatSecondsStrict(sec) {
+        if (typeof sec !== "number" || !Number.isFinite(sec) || sec <= 0) return "-";
+        const mins = Math.floor(sec / 60);
+        const rem = sec - mins * 60;
+        const remStr = rem.toFixed(2).padStart(5, "0");
+        return String(mins).padStart(2, "0") + ":" + remStr;
+      }
+
       function getRowCells(x) {
         const info = String(x.info || "");
         const bapMatch = info.match(/\bBAP:\s*([^|]+)/i);
+        const t600Explicit = info.match(/\bT600M:\s*([^|]+)/i);
         const timesMatch = info.match(/\bTIMES:\s*([^|]+)/i);
         const vmaxMatch = info.match(/\bVMAX:\s*([^|]+)/i);
         const gainMatch = info.match(/\bGAIN:\s*([^|]+)/i);
 
         const bap = bapMatch ? bapMatch[1].trim() : "-";
-        const s600Der = timesMatch ? timesMatch[1].split("/").pop().trim() : "-";
-        const mey600 = timesMatch ? timesMatch[1].split("/")[0].trim() : "-";
+        const rawTimePool = t600Explicit ? t600Explicit[1].trim() : (timesMatch ? timesMatch[1].trim() : "");
+        const timeParts = rawTimePool ? rawTimePool.split("/").map(function (p) { return p.trim(); }).filter(Boolean) : [];
+
+        const s600Der = timeParts.length ? timeParts[timeParts.length - 1] : "-";
+
+        // حساب متوسط X̄ بدقة للـ 600m إذا وُجدت قيم زمنية متعددة، وإلا عرض القيمة المؤكدة أو "-"
+        const secsList = timeParts.map(parseTimingSeconds).filter(function (v) { return v !== null; });
+        const meanSec = calcMeanX(secsList);
+        const mey600 = secsList.length > 1 && meanSec !== null
+          ? formatSecondsStrict(meanSec)
+          : (timeParts[0] || "-");
+
         const meyVits = vmaxMatch ? vmaxMatch[1].trim() : "-";
         const meyGan = gainMatch ? gainMatch[1].trim() : "-";
         const countLabel = x.count > 0 ? `${x.count} سباقات` : "-";
@@ -453,17 +552,6 @@
           mey_gan: meyGan,
           count: countLabel
         };
-      }
-
-      function parseTimingSeconds(val) {
-        const s = String(val || "").trim();
-        if (!s || s === "-") return null;
-        const m = s.match(/^(?:(\d{1,2}):)?(\d{1,2})[.,](\d{1,2})$/);
-        if (!m) return null;
-        const mins = m[1] ? parseInt(m[1], 10) : 0;
-        const secs = parseInt(m[2], 10);
-        const hundredths = parseInt(m[3].padEnd(2, "0"), 10);
-        return mins * 60 + secs + hundredths / 100;
       }
 
       function compareCellValues(col, valA, valB, dir) {
@@ -565,7 +653,7 @@
       extractBtn.addEventListener("click", function () {
         const found = parseText(rawInput.value);
         addExtractedList(found);
-        setMsg("تم استخراج وفرز " + found.length + " سطر.");
+        setMsg("تم استخراج وفرز " + found.length + " سطر بدقة وحسابات حاسمة.");
       });
 
       sortNameBtn.addEventListener("click", function () {
@@ -695,7 +783,7 @@
           rest = numMatch[2].trim();
         }
 
-        const namePartMatch = rest.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{0,35}?)(?=\s+(?:BAP|VMAX|GAIN|GAN|\d{2}:\d{2}|\d{1,3}[.,]\d{2}%?)|$)/i);
+        const namePartMatch = rest.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9'’\s-]{0,35}?)(?=\s+(?:BAP|VMAX|VTS|GAIN|GAN|\d{2}:\d{2}|\d{1,3}[.,]\d{2}%?)|$)/i);
         const rawHorseName = namePartMatch ? namePartMatch[1].trim() : rest;
         const displayHorseName = cleanName(rawHorseName);
         if (!displayHorseName) return null;
@@ -714,13 +802,11 @@
         const targetKey = entry.normKey;
         const targetLower = entry.name.toLowerCase();
 
-        // 1. مطابقة تامة بالاسم
         let found = items.find(function (it) {
           return it.name.toLowerCase() === targetLower;
         });
         if (found) return found;
 
-        // 2. مطابقة بعد توحيد الأحرف وإزالة الزوائد
         if (targetKey) {
           found = items.find(function (it) {
             return normalizeForCompareMatch(it.name) === targetKey;
@@ -728,7 +814,6 @@
           if (found) return found;
         }
 
-        // 3. مطابقة مع دمج السطر التالي إذا كان مقطوعاً (مثل EASY متبوعة بـ LOVI)
         if (targetKey && nextEntry && nextEntry.normKey) {
           const combinedKey = targetKey + nextEntry.normKey;
           found = items.find(function (it) {
@@ -738,7 +823,6 @@
           if (found) return found;
         }
 
-        // 4. مطابقة آمنة للاسم المقطوع من 3 أحرف فأكثر
         if (targetKey && targetKey.length >= 3) {
           const candidates = items.filter(function (it) {
             const iKey = normalizeForCompareMatch(it.name);
@@ -771,7 +855,7 @@
             rows.push(getRowCells({
               num: parsed.num !== "-" ? parsed.num : matched.num,
               name: matched.name,
-              info: parsed.info || matched.info,
+              info: mergeInfoStrings(matched.info, parsed.info),
               count: matched.count
             }));
           } else {
@@ -859,7 +943,7 @@
           hasCopiedOrShared = false;
           saveBatch();
           renderBatchTable();
-          setCompareMsg("تم إظهار الجدول الموحد ومطابقة " + batchRows.length + " سطر (منها " + matchedCount + " ببيانات مؤكدة).");
+          setCompareMsg("تم استخراج ومطابقة " + batchRows.length + " سطر (منها " + matchedCount + " ببيانات مؤكدة).");
         });
       }
 
