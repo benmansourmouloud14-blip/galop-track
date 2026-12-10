@@ -179,6 +179,7 @@
       color: var(--text);
       font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .btn:active { transform: scale(0.98); }
@@ -196,6 +197,7 @@
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .mini-copy-btn {
@@ -320,8 +322,23 @@
       margin-left: 4px;
     }
 
-    .plus-green { color: #34d399; font-weight: 700; }
-    .plus-red { color: #f87171; font-weight: 700; }
+    .plus-green {
+      color: #34d399;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+
+    .plus-red {
+      color: #f87171;
+      font-weight: 700;
+      background: rgba(248, 113, 113, 0.14);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
 
     .s600-fast1 {
       color: #34d399;
@@ -347,11 +364,10 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- 1. إعدادات السباق ومتوسط 600 للمسافات -->
     <div class="box">
       <div class="head">
         <h1>إعدادات السباق ومقارنة الخيول</h1>
-        <span class="meta" id="cmpMeta">0 حصان في السجل | 0 في مقارنة السباق | محفوظ للأبد</span>
+        <span class="meta" id="cmpMeta">0 في السجل | 0 في مقارنة السباق | محفوظ للأبد</span>
       </div>
 
       <div class="top-grid">
@@ -399,11 +415,10 @@
       </div>
     </div>
 
-    <!-- 2. جدول مقارنة مستقل خاص بالسباق الحالي (قبل المغادرة) -->
     <div class="box">
       <div class="head">
         <h2>جدول مقارنة السباق الحالي (مستقل | الخيول محفوظة تلقائياً في السجل)</h2>
-        <span class="meta" id="raceCmpMeta">0 حصان في مقارنة السباق الحالي</span>
+        <span class="meta" id="raceCmpMeta">0 حصان في جدول مقارنة السباق الحالي</span>
       </div>
 
       <div class="table-wrap">
@@ -429,7 +444,6 @@
       </div>
     </div>
 
-    <!-- 3. إضافة السباقات إلى سجل الخيول الدائم -->
     <div class="box">
       <div class="head">
         <h2>إضافة السباقات إلى سجل الخيول الدائم (مرتبة حسب أحدث تاريخ بدون تكرار الاسم)</h2>
@@ -447,10 +461,9 @@
         <button type="button" id="clearTableBtn" class="btn danger">مسح جميع بيانات السجل</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: الخيول المضافة للسباق الحالي تنتقل وتُحفظ تلقائياً في سجل الخيول الدائم، والمسح يتم باختيارك فقط.</div>
+      <div class="msg" id="statusBar">جاهز: تم تفعيل النجوم والألوان على MEY X-5 وDER X-5 وتقوية أزرار النسخ والحفظ على الهاتف.</div>
     </div>
 
-    <!-- 4. الجدول الموحد التراكمي لكل حصان (كتابة ونسخ مباشر داخل الخلايا) -->
     <div class="box">
       <div class="head">
         <h2>الجدول الموحد الدائم لكل حصان (كتابة ونسخ مباشر داخل الخانات | مرتب حسب أحدث تاريخ)</h2>
@@ -493,7 +506,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_compare_and_log_v12";
+      const STORAGE_KEY = "galop_horse_compare_and_log_v13";
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -994,7 +1007,14 @@
         const avgDiff = diffs.length
           ? Math.round((diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length) * 100) / 100
           : null;
-        const meyX5 = avgDiff !== null ? ((avgDiff > 0 ? ("+" + avgDiff) : String(avgDiff)) + "/" + diffs.length) : "-";
+
+        let meyX5Raw = "-";
+        let meyX5Html = "-";
+        if (avgDiff !== null) {
+          const meyInfo = formatStarsBadge(avgDiff, diffs.length);
+          meyX5Raw = meyInfo.raw;
+          meyX5Html = meyInfo.html;
+        }
 
         const lastT5 = parsePosNum(getLatestToken(r.t5));
         const lastArr = parsePosNum(getLatestToken(r.arr));
@@ -1045,7 +1065,8 @@
           batchOrder: batchMeta ? batchMeta.order : 999999,
           batchNum: matchedNum ? parseInt(matchedNum, 10) : 999999,
           date_desc_short: dateDescShort,
-          mey_x5: meyX5,
+          mey_x5: meyX5Raw,
+          mey_x5_html: meyX5Html,
           der_x5_stars: derX5Raw,
           der_x5_stars_html: derX5Html,
           mey600_day_100: mey600Day100,
@@ -1286,6 +1307,9 @@
             if (k === "name") {
               return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}">${isOpen ? "▾ " : "▸ "}${cr.name_html}</button> <span class="sep">|</span></td>`;
             }
+            if (k === "mey_x5") {
+              return `<td>${cr.mey_x5_html} <span class="sep">|</span></td>`;
+            }
             if (k === "der_x5_stars") {
               return `<td>${cr.der_x5_stars_html} <span class="sep">|</span></td>`;
             }
@@ -1480,11 +1504,35 @@
       }
 
       function copyToClipboard(txt, doneMsg) {
-        if (!txt) return setStatus("لا يوجد محتوى للنسخ.");
+        if (!txt) {
+          setStatus("لا يوجد محتوى للنسخ.");
+          return;
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(function () { setStatus(doneMsg); });
+          navigator.clipboard.writeText(txt).then(function () {
+            setStatus(doneMsg);
+          }).catch(function () {
+            fallbackCopy(txt, doneMsg);
+          });
         } else {
+          fallbackCopy(txt, doneMsg);
+        }
+      }
+
+      function fallbackCopy(txt, doneMsg) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
           setStatus(doneMsg);
+        } catch (err) {
+          setStatus("تعذر النسخ التلقائي على الجهاز.");
         }
       }
 
