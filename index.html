@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>جدول لصق النصوص المرتبة والخيول</title>
+  <title>جدول لصق النصوص المرتبة والخيول مع الحفظ التلقائي</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -136,6 +136,19 @@
       background: #0d1527;
     }
 
+    .editable-val {
+      display: inline-block;
+      min-width: 18px;
+      padding: 1px 3px;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    .editable-val:focus {
+      background: #172554;
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
     .sep { color: var(--accent); font-weight: 700; margin: 0 3px; }
     .msg { margin-top: 8px; font-size: 12px; color: var(--ok); }
   </style>
@@ -146,7 +159,7 @@
     <div class="box">
       <div class="head">
         <h1>خانة لصق النص المرتب مباشرة في الجدول</h1>
-        <span class="meta" id="rowCountMeta">0 صف</span>
+        <span class="meta" id="saveStateMeta">0 صف | محفوظ تلقائياً</span>
       </div>
 
       <textarea id="pipeTextInput" class="textarea" placeholder="الاسم | T4 | T5 | ARR | 600m | Dis | Date | J | Jockey | Pos/Part&#10;VANTA | 1 | 1 | 1 | 38.13 | 2000m | 25/09/26 | STC | L. PLOMMEE | 1/6"></textarea>
@@ -159,13 +172,13 @@
         <button type="button" id="clearPipeBtn" class="btn danger">مسح الخانة والجدول</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: الصق الأسطر المفصولة بـ | ثم اضغط "تحليل وعرض في الجدول".</div>
+      <div class="msg" id="statusBar">جاهز: يتم حفظ كل تعديل أو فرز أو إدخال تلقائياً.</div>
     </div>
 
     <!-- جدول العرض المرتب -->
     <div class="box">
       <div class="head">
-        <h2>الجدول المرتب للأعمدة العشرة</h2>
+        <h2>الجدول المرتب للأعمدة العشرة (انقر على أي خلية لتعديلها وحفظها تلقائياً)</h2>
         <div class="btns" style="margin-top:0;">
           <button type="button" class="copy-cell-btn" data-col="name">نسخ الاسم</button>
           <button type="button" class="copy-cell-btn" data-col="t4">نسخ T4</button>
@@ -204,7 +217,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_pipe_direct_table_v1";
+      const STORAGE_KEY = "galop_pipe_direct_table_autosave_v2";
 
       const pipeTextInput = document.getElementById("pipeTextInput");
       const parsePipeBtn = document.getElementById("parsePipeBtn");
@@ -213,7 +226,7 @@
       const copyFullTableBtn = document.getElementById("copyFullTableBtn");
       const clearPipeBtn = document.getElementById("clearPipeBtn");
       const pipeResultBody = document.getElementById("pipeResultBody");
-      const rowCountMeta = document.getElementById("rowCountMeta");
+      const saveStateMeta = document.getElementById("saveStateMeta");
       const statusBar = document.getElementById("statusBar");
 
       const COLS = ["name", "t4", "t5", "arr", "s600", "dis", "date", "j", "jockey", "posPart"];
@@ -222,8 +235,34 @@
       let sortKey = "name";
       let sortAsc = true;
 
+      function formatTimeStamp() {
+        const now = new Date();
+        return now.toTimeString().slice(0, 8);
+      }
+
       function setStatus(msg) {
         if (statusBar) statusBar.textContent = msg;
+      }
+
+      function updateSaveMeta() {
+        if (saveStateMeta) {
+          saveStateMeta.textContent = rows.length + " صف | محفوظ تلقائياً (" + formatTimeStamp() + ")";
+        }
+      }
+
+      function saveState(reasonMsg) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            text: pipeTextInput ? pipeTextInput.value : "",
+            rows: rows,
+            sortKey: sortKey,
+            sortAsc: sortAsc
+          }));
+          updateSaveMeta();
+          if (reasonMsg) setStatus(reasonMsg);
+        } catch (e) {
+          setStatus("تعذر الحفظ التلقائي في المتصفح.");
+        }
       }
 
       function cleanVal(v) {
@@ -249,7 +288,7 @@
           const parts = lines[i].split("|").map(function (p) { return p.trim(); });
           if (isHeaderLine(parts)) continue;
 
-          const row = {};
+          const row = { id: "row_" + i + "_" + Math.random().toString(36).slice(2, 7) };
           for (let c = 0; c < COLS.length; c++) {
             row[COLS[c]] = cleanVal(parts[c]);
           }
@@ -280,9 +319,16 @@
         return [...rows].sort(compareRows);
       }
 
+      function escapeHtml(str) {
+        return String(str ?? "-")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
       function render() {
         const sorted = getSortedRows();
-        if (rowCountMeta) rowCountMeta.textContent = sorted.length + " صف";
+        updateSaveMeta();
         if (!pipeResultBody) return;
 
         if (!sorted.length) {
@@ -290,31 +336,37 @@
           return;
         }
 
-        pipeResultBody.innerHTML = sorted.map(function (r) {
-          return `
-            <tr>
-              <td><strong>${r.name}</strong> <span class="sep">|</span></td>
-              <td>${r.t4} <span class="sep">|</span></td>
-              <td>${r.t5} <span class="sep">|</span></td>
-              <td>${r.arr} <span class="sep">|</span></td>
-              <td>${r.s600} <span class="sep">|</span></td>
-              <td>${r.dis} <span class="sep">|</span></td>
-              <td>${r.date} <span class="sep">|</span></td>
-              <td>${r.j} <span class="sep">|</span></td>
-              <td>${r.jockey} <span class="sep">|</span></td>
-              <td>${r.posPart} <span class="sep">|</span></td>
-            </tr>
-          `;
+        pipeResultBody.innerHTML = sorted.map(function (r, idx) {
+          const rowId = r.id || ("idx_" + idx);
+          r.id = rowId;
+          const cellsHtml = COLS.map(function (col) {
+            const val = cleanVal(r[col]);
+            const inner = col === "name" ? `<strong>${escapeHtml(val)}</strong>` : escapeHtml(val);
+            return `<td><span class="editable-val" contenteditable="true" data-row-id="${rowId}" data-col="${col}">${inner}</span> <span class="sep">|</span></td>`;
+          }).join("");
+          return `<tr>${cellsHtml}</tr>`;
         }).join("");
-      }
 
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            text: pipeTextInput ? pipeTextInput.value : "",
-            rows: rows
-          }));
-        } catch (e) {}
+        pipeResultBody.querySelectorAll(".editable-val").forEach(function (el) {
+          el.addEventListener("blur", function () {
+            const targetRowId = el.getAttribute("data-row-id");
+            const targetCol = el.getAttribute("data-col");
+            const nextVal = cleanVal(el.textContent);
+            const rec = rows.find(function (item) { return item.id === targetRowId; });
+            if (rec && targetCol) {
+              rec[targetCol] = nextVal;
+              el.textContent = nextVal;
+              saveState("تم حفظ التعديل في (" + rec.name + " -> " + targetCol + ") تلقائياً.");
+            }
+          });
+
+          el.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter") {
+              ev.preventDefault();
+              el.blur();
+            }
+          });
+        });
       }
 
       function loadState() {
@@ -326,7 +378,15 @@
             pipeTextInput.value = obj.text;
           }
           if (obj && Array.isArray(obj.rows)) {
-            rows = obj.rows;
+            rows = obj.rows.map(function (r, idx) {
+              return Object.assign({ id: r.id || ("row_" + idx) }, r);
+            });
+          }
+          if (obj && typeof obj.sortKey === "string" && COLS.includes(obj.sortKey)) {
+            sortKey = obj.sortKey;
+          }
+          if (obj && typeof obj.sortAsc === "boolean") {
+            sortAsc = obj.sortAsc;
           }
         } catch (e) {}
       }
@@ -342,12 +402,17 @@
         }
       }
 
+      if (pipeTextInput) {
+        pipeTextInput.addEventListener("input", function () {
+          saveState("تم حفظ نص الإدخال تلقائياً.");
+        });
+      }
+
       if (parsePipeBtn) {
         parsePipeBtn.addEventListener("click", function () {
           rows = parsePipeLines(pipeTextInput ? pipeTextInput.value : "");
-          saveState();
+          saveState("تم تحليل وعرض وحفظ " + rows.length + " صف تلقائياً.");
           render();
-          setStatus("تم تحليل وعرض " + rows.length + " صف في الجدول.");
         });
       }
 
@@ -355,8 +420,8 @@
         sortByNameBtn.addEventListener("click", function () {
           sortKey = "name";
           sortAsc = true;
+          saveState("تم الفرز حسب الاسم وحفظ الترتيب تلقائياً.");
           render();
-          setStatus("تم الفرز حسب عمود الاسم.");
         });
       }
 
@@ -364,8 +429,8 @@
         sortBy600Btn.addEventListener("click", function () {
           sortKey = "s600";
           sortAsc = true;
+          saveState("تم الفرز حسب 600m وحفظ الترتيب تلقائياً.");
           render();
-          setStatus("تم الفرز حسب عمود 600m.");
         });
       }
 
@@ -374,8 +439,8 @@
           const key = th.getAttribute("data-sort");
           if (sortKey === key) sortAsc = !sortAsc;
           else { sortKey = key; sortAsc = true; }
+          saveState("تم الفرز حسب (" + key + ") وحفظ التعديل تلقائياً.");
           render();
-          setStatus("تم الفرز حسب العمود: " + key);
         });
       });
 
@@ -383,7 +448,7 @@
         btn.addEventListener("click", function () {
           const col = btn.getAttribute("data-col");
           const sorted = getSortedRows();
-          const text = sorted.map(function (r) { return r[col] ?? "-"; }).join("\n");
+          const text = sorted.map(function (r) { return cleanVal(r[col]); }).join("\n");
           copyToClipboard(text, "تم نسخ عمود " + col + " (" + sorted.length + " سطر).");
         });
       });
@@ -392,7 +457,7 @@
         copyFullTableBtn.addEventListener("click", function () {
           const sorted = getSortedRows();
           const text = sorted.map(function (r) {
-            return COLS.map(function (c) { return r[c] ?? "-"; }).join(" | ");
+            return COLS.map(function (c) { return cleanVal(r[c]); }).join(" | ");
           }).join("\n");
           copyToClipboard(text, "تم نسخ الجدول كاملاً (" + sorted.length + " صف).");
         });
@@ -402,9 +467,8 @@
         clearPipeBtn.addEventListener("click", function () {
           if (pipeTextInput) pipeTextInput.value = "";
           rows = [];
-          saveState();
+          saveState("تم مسح الخانة والجدول وحفظ التغيير تلقائياً.");
           render();
-          setStatus("تم مسح الخانة والجدول.");
         });
       }
 
