@@ -191,9 +191,14 @@
       font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
+      transition: filter 0.12s ease, transform 0.12s ease;
     }
 
-    .btn:active { transform: scale(0.98); }
+    .btn.pressed-flash {
+      filter: brightness(1.35);
+      transform: scale(0.96);
+    }
+
     .btn.primary { background: var(--accent); color: #041824; border-color: var(--accent); }
     .btn.ok { background: #10b981; color: #041b12; border-color: #10b981; }
     .btn.warn { background: #1e293b; color: #fde68a; border-color: #eab308; }
@@ -269,6 +274,11 @@
       cursor: pointer;
       padding: 0;
       text-align: left;
+    }
+
+    .horse-toggle-btn:hover {
+      color: var(--accent);
+      text-decoration: underline;
     }
 
     .horse-num-tag {
@@ -511,7 +521,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_compare_and_log_v14";
+      const STORAGE_KEY = "galop_horse_compare_and_log_v15";
 
       const jsDiag = document.getElementById("jsDiag");
       const todayDateInput = document.getElementById("todayDateInput");
@@ -562,10 +572,23 @@
       let raceSortAsc = true;
       let boundButtonsCount = 0;
 
+      function flashButton(el) {
+        if (!el || !el.classList) return;
+        el.classList.remove("pressed-flash");
+        void el.offsetWidth;
+        el.classList.add("pressed-flash");
+        setTimeout(function () {
+          el.classList.remove("pressed-flash");
+        }, 160);
+      }
+
       function bindSafe(el, eventName, handler) {
         if (!el) return;
         try {
           el.addEventListener(eventName, function (ev) {
+            if (eventName === "click" && el.tagName === "BUTTON") {
+              flashButton(el);
+            }
             try {
               handler(ev);
             } catch (err) {
@@ -855,6 +878,16 @@
       function parseNum(tok) {
         const s = String(tok ?? "").trim().replace("%", "").replace(",", ".");
         if (!s || s === "-") return null;
+
+        const minSecMatch = s.match(/^(\d+):(\d+(?:\.\d+)?)$/);
+        if (minSecMatch) {
+          const mins = parseInt(minSecMatch[1], 10);
+          const secs = parseFloat(minSecMatch[2]);
+          if (Number.isFinite(mins) && Number.isFinite(secs)) {
+            return Math.round((mins * 60 + secs) * 100) / 100;
+          }
+        }
+
         const n = parseFloat(s);
         return !Number.isNaN(n) && Number.isFinite(n) ? n : null;
       }
@@ -1108,10 +1141,13 @@
         };
       }
 
-      function isHeaderLine(parts) {
+      function isHeaderOrLegendLine(parts, rawLine) {
         const first = String(parts[0] || "").trim().toLowerCase();
         const second = String(parts[1] || "").trim().toLowerCase();
-        return (first === "الاسم" || first === "cheval" || first === "nom") && second === "t4";
+        if ((first === "الاسم" || first === "cheval" || first === "nom") && second === "t4") return true;
+        if (/المركز عند|آخر 1000م|زمن آخر|توضيح|ملاحظة/.test(rawLine)) return true;
+        if (/^[\u0600-\u06FF\s\(\)\dم|]+$/.test(rawLine) && !/[A-Za-z]{3,}/.test(rawLine)) return true;
+        return false;
       }
 
       function parsePipeLines(text) {
@@ -1124,7 +1160,7 @@
         for (let i = 0; i < lines.length; i++) {
           if (!lines[i].includes("|")) continue;
           const parts = lines[i].split("|").map(function (p) { return p.trim(); });
-          if (isHeaderLine(parts)) continue;
+          if (isHeaderOrLegendLine(parts, lines[i])) continue;
 
           const row = {};
           for (let c = 0; c < COLS.length; c++) {
@@ -1564,7 +1600,7 @@
 
       function handleAppend(clearAfter) {
         const parsed = parsePipeLines(pipeTextInput ? pipeTextInput.value : "");
-        if (!parsed.length) return setStatus("لا توجد أسطر صالحة مفصولة بـ | للإضافة.");
+        if (!parsed.length) return setStatus("تم الضغط: لم يتم العثور على أسطر سباقات صالحة (تم تجاهل الأسطر التوضيحية إن وُجدت).");
         const stats = mergeIncomingRaces(parsed);
         if (clearAfter && pipeTextInput) pipeTextInput.value = "";
         saveState(
