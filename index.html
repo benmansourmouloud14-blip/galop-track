@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مقارنة قوة الخيول وسجل كل حصان</title>
+  <title>الجدول الموحد لمقارنة قوة الخيول وسجل كل حصان</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -187,32 +187,6 @@
     .btn.warn { background: #1e293b; color: #fde68a; border-color: #eab308; }
     .btn.danger { background: rgba(248, 113, 113, 0.15); color: #fca5a5; border-color: #ef4444; }
 
-    .copy-cell-btn {
-      background: #172554;
-      color: #bae6fd;
-      border: 1px solid #2563eb;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .mini-copy-btn {
-      background: #172554;
-      color: #bae6fd;
-      border: 1px solid #2563eb;
-      border-radius: 5px;
-      padding: 1px 5px;
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-left: 4px;
-      vertical-align: middle;
-    }
-
-    .mini-copy-btn:hover { background: #1d4ed8; }
-
     .table-wrap {
       overflow-x: auto;
       border-radius: 10px;
@@ -248,6 +222,21 @@
       background: #0d1527;
     }
 
+    .participant-row > td {
+      background: #10203b !important;
+    }
+
+    .divider-row > td {
+      background: #060a14 !important;
+      border-top: 3px solid var(--accent) !important;
+      border-bottom: 3px solid var(--accent) !important;
+      padding: 6px 12px !important;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 11px;
+      text-align: center;
+    }
+
     .horse-toggle-btn {
       background: transparent;
       border: none;
@@ -276,48 +265,6 @@
       color: #cbd5e1;
       font-size: 11px;
       padding: 8px 12px !important;
-    }
-
-    .editable-val {
-      display: inline-block;
-      min-width: 24px;
-      padding: 2px 4px;
-      border-radius: 4px;
-      outline: none;
-      border: 1px dashed rgba(56, 189, 248, 0.25);
-    }
-
-    .editable-val:focus {
-      background: #172554;
-      border: 1px solid var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
-    }
-
-    .diff-badge {
-      display: inline-block;
-      margin-left: 5px;
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .diff-plus {
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.28);
-      border: 1px solid rgba(248, 113, 113, 0.75);
-    }
-
-    .diff-minus {
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.25);
-      border: 1px solid rgba(52, 211, 153, 0.7);
-    }
-
-    .diff-zero {
-      color: var(--muted);
-      font-size: 11px;
-      margin-left: 4px;
     }
 
     .plus-green { color: #34d399; font-weight: 700; }
@@ -349,7 +296,7 @@
   <div class="wrap">
     <div class="box">
       <div class="head">
-        <h1>جدول المقارنة المستقل (قبل المغادرة)</h1>
+        <h1>إعدادات السباق والخيول المشاركة</h1>
         <span class="meta" id="cmpMeta">0 حصان | تاريخ اليوم: - | مسافة اليوم: - | تربة: -</span>
       </div>
 
@@ -376,7 +323,7 @@
           <label class="card-label">متوسط 600 للمسافات:</label>
           <div class="btns" style="margin-top:0;">
             <button type="button" id="toggleDistPanelBtn" class="btn">إظهار/إخفاء المسافات</button>
-            <button type="button" id="toggleAllLogsBtn" class="btn">إظهار/إخفاء السجلات</button>
+            <button type="button" id="toggleAllLogsBtn" class="btn">إظهار/إخفاء كل السجلات</button>
           </div>
           <div id="distancesAveragesBox" class="dist-avg-list"></div>
         </div>
@@ -388,16 +335,44 @@
           <label class="card-label" for="horseNumInput" style="margin-top:8px;">رقم الحصان (اختياري للأسماء غير المرقّمة):</label>
           <input id="horseNumInput" class="dist-input" type="text" placeholder="مثال: 1 أو اتركه فارغاً لأرقام القائمة" />
 
-          <label class="card-label" for="batchNamesInput" style="margin-top:8px;">مشاركو السباق قبل المغادرة (تحديث تلقائي عند اللصق/الكتابة):</label>
-          <textarea id="batchNamesInput" class="batch-names-box" placeholder="Pouliches&#10;1 DALIVANA þ&#10;2 QASH OQASH Þ&#10;3 APPEL D'URGENCE Þ"></textarea>
+          <label class="card-label" for="batchNamesInput" style="margin-top:8px;">نسخ الخيول المشاركة دفعة واحدة (تُصنَّف في الأوائل مع خط فاصل):</label>
+          <textarea id="batchNamesInput" class="batch-names-box" placeholder="1 DALIVANA þ&#10;2 QASH OQASH Þ&#10;3 APPEL D'URGENCE Þ"></textarea>
           <div class="btns">
-            <button type="button" id="resetBatchNamesBtn" class="btn warn">إلغاء السباق بعد المغادرة</button>
+            <button type="button" id="applyBatchNamesBtn" class="btn ok">تصنيف المشاركين في الأعلى</button>
+            <button type="button" id="resetBatchNamesBtn" class="btn warn">إلغاء تصنيف المشاركين</button>
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="box">
+      <div class="head">
+        <h2>إضافة السباقات إلى الجدول الموحد (مرتبة حسب أحدث تاريخ بدون تكرار الاسم)</h2>
+        <span class="meta" id="saveStateMeta">احفظ الصفحة بعد التحديث</span>
+      </div>
+
+      <textarea id="pipeTextInput" class="textarea" placeholder="الاسم | T4 | T5 | ARR | 600m | Dis | Date | J | Jockey | Pos/Part&#10;VANTA | 1 | 1 | 1 | 38.13 | 2000m | 25/09/26 | STC | L. PLOMMEE | 1/6"></textarea>
+
+      <div class="btns">
+        <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
+        <button type="button" id="appendKeepTextBtn" class="btn ok">إضافة للجدول مع الإبقاء على النص</button>
+        <button type="button" id="clearTextOnlyBtn" class="btn warn">مسح خانة النص فقط</button>
+        <button type="button" id="copyFullTableBtn" class="btn ok">نسخ السجل كاملاً</button>
+        <button type="button" id="savePageNowBtn" class="btn primary">حفظ البيانات الآن</button>
+        <button type="button" id="clearTableBtn" class="btn danger">مسح جميع البيانات</button>
+      </div>
+
+      <div class="msg" id="statusBar">جاهز: جدول واحد موحد بعناوين المقارنة وتصنيف المشاركين في الأعلى مع خط فاصل.</div>
+    </div>
+
+    <div class="box">
+      <div class="head">
+        <h2>الجدول الموحد (اضغط على اسم أي حصان لإظهار أو إخفاء سجله)</h2>
+        <span class="meta" id="unifiedTableInfo">المشاركون في الأعلى + خط فاصل + باقي الخيول</span>
+      </div>
 
       <div class="table-wrap">
-        <table class="data-table" id="compareTable">
+        <table class="data-table" id="unifiedCompareTable">
           <thead>
             <tr>
               <th data-csort="name">الاسم <span class="sep">|</span> ▲▼</th>
@@ -414,66 +389,7 @@
               <th data-csort="bap">BAP% <span class="sep">|</span> ▲▼</th>
             </tr>
           </thead>
-          <tbody id="compareBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="box">
-      <div class="head">
-        <h2>إضافة السباقات إلى سجل الخيول (مرتبة حسب أحدث تاريخ بدون تكرار الاسم)</h2>
-        <span class="meta" id="saveStateMeta">احفظ الصفحة بعد التحديث</span>
-      </div>
-
-      <textarea id="pipeTextInput" class="textarea" placeholder="الاسم | T4 | T5 | ARR | 600m | Dis | Date | J | Jockey | Pos/Part&#10;VANTA | 1 | 1 | 1 | 38.13 | 2000m | 25/09/26 | STC | L. PLOMMEE | 1/6"></textarea>
-
-      <div class="btns">
-        <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
-        <button type="button" id="appendKeepTextBtn" class="btn ok">إضافة للجدول مع الإبقاء على النص</button>
-        <button type="button" id="clearTextOnlyBtn" class="btn warn">مسح خانة النص فقط</button>
-        <button type="button" id="copyFullTableBtn" class="btn ok">نسخ السجل كاملاً</button>
-        <button type="button" id="savePageNowBtn" class="btn primary">حفظ البيانات الآن</button>
-        <button type="button" id="clearTableBtn" class="btn danger">مسح جميع البيانات</button>
-      </div>
-
-      <div class="msg" id="statusBar">جاهز: تحديث تلقائي لجدول المقارنة المستقل عند لصق المشاركين قبل المغادرة.</div>
-    </div>
-
-    <div class="box">
-      <div class="head">
-        <h2>الجدول الموحد لكل حصان (كتابة ونسخ مباشر داخل الخانات | مرتب حسب أحدث تاريخ)</h2>
-        <div class="btns" style="margin-top:0;">
-          <button type="button" class="copy-cell-btn" data-col="name">نسخ الاسم</button>
-          <button type="button" class="copy-cell-btn" data-col="t4">نسخ T4</button>
-          <button type="button" class="copy-cell-btn" data-col="t5">نسخ T5</button>
-          <button type="button" class="copy-cell-btn" data-col="arr">نسخ ARR</button>
-          <button type="button" class="copy-cell-btn" data-col="s600">نسخ 600m</button>
-          <button type="button" class="copy-cell-btn" data-col="dis">نسخ Dis</button>
-          <button type="button" class="copy-cell-btn" data-col="date">نسخ Date</button>
-          <button type="button" class="copy-cell-btn" data-col="j">نسخ J</button>
-          <button type="button" class="copy-cell-btn" data-col="jockey">نسخ Jockey</button>
-          <button type="button" class="copy-cell-btn" data-col="posPart">نسخ Pos/Part</button>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table class="data-table" id="pipeResultTable">
-          <thead>
-            <tr>
-              <th data-sort="name">الاسم <span class="sep">|</span> ▲▼</th>
-              <th data-sort="t4">T4 <span class="sep">|</span> ▲▼</th>
-              <th data-sort="t5">T5 <span class="sep">|</span> ▲▼</th>
-              <th data-sort="arr">ARR <span class="sep">|</span> ▲▼</th>
-              <th data-sort="s600">600m <span class="sep">|</span> ▲▼</th>
-              <th data-sort="dis">Dis <span class="sep">|</span> ▲▼</th>
-              <th data-sort="date">Date <span class="sep">|</span> ▲▼</th>
-              <th data-sort="j">J <span class="sep">|</span> ▲▼</th>
-              <th data-sort="jockey">Jockey <span class="sep">|</span> ▲▼</th>
-              <th data-sort="posPart">Pos/Part <span class="sep">|</span> ▲▼</th>
-              <th>نسخ السطر</th>
-            </tr>
-          </thead>
-          <tbody id="pipeResultBody"></tbody>
+          <tbody id="unifiedTableBody"></tbody>
         </table>
       </div>
     </div>
@@ -481,7 +397,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_compare_and_log_v12";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v1";
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -495,6 +411,7 @@
       const horseNumInput = document.getElementById("horseNumInput");
       const toggleAllLogsBtn = document.getElementById("toggleAllLogsBtn");
       const batchNamesInput = document.getElementById("batchNamesInput");
+      const applyBatchNamesBtn = document.getElementById("applyBatchNamesBtn");
       const resetBatchNamesBtn = document.getElementById("resetBatchNamesBtn");
 
       const pipeTextInput = document.getElementById("pipeTextInput");
@@ -505,10 +422,10 @@
       const savePageNowBtn = document.getElementById("savePageNowBtn");
       const clearTableBtn = document.getElementById("clearTableBtn");
 
-      const compareBody = document.getElementById("compareBody");
-      const pipeResultBody = document.getElementById("pipeResultBody");
+      const unifiedTableBody = document.getElementById("unifiedTableBody");
       const cmpMeta = document.getElementById("cmpMeta");
       const saveStateMeta = document.getElementById("saveStateMeta");
+      const unifiedTableInfo = document.getElementById("unifiedTableInfo");
       const statusBar = document.getElementById("statusBar");
 
       const COLS = ["name", "t4", "t5", "arr", "s600", "dis", "date", "j", "jockey", "posPart"];
@@ -523,8 +440,6 @@
       let horseNumOverride = "";
       let batchEntries = [];
       let manualCmpSort = false;
-      let sortKey = "name";
-      let sortAsc = true;
       let cmpSortKey = "name";
       let cmpSortAsc = true;
 
@@ -549,9 +464,9 @@
         const distLabel = targetDistMeters !== null ? (targetDistMeters + "m (±100m)") : "-";
         const todayLabel = todayDateStr ? todayDateStr : "-";
         const groundLabel = groundTypeStr ? groundTypeStr : "-";
-        const filterLabel = batchEntries.length ? (" | مشاركو السباق: " + batchEntries.length) : " | بانتظار مشاركي السباق";
+        const filterLabel = batchEntries.length ? (" | مشاركون مصنفون: " + batchEntries.length) : "";
         if (cmpMeta) {
-          cmpMeta.textContent = rows.length + " في الموحد | تاريخ اليوم: " + todayLabel + " | مسافة اليوم: " + distLabel + " | تربة: " + groundLabel + filterLabel;
+          cmpMeta.textContent = rows.length + " حصان | تاريخ اليوم: " + todayLabel + " | مسافة اليوم: " + distLabel + " | تربة: " + groundLabel + filterLabel;
         }
         if (saveStateMeta) {
           saveStateMeta.textContent = rows.length + " حصان | محفوظ (" + formatTimeStamp() + ")";
@@ -572,8 +487,6 @@
             manualCmpSort: manualCmpSort,
             rows: rows,
             openLogIds: openLogIds,
-            sortKey: sortKey,
-            sortAsc: sortAsc,
             cmpSortKey: cmpSortKey,
             cmpSortAsc: cmpSortAsc
           }));
@@ -635,24 +548,6 @@
         });
 
         return parsed;
-      }
-
-      function syncBatchComparisonAuto() {
-        horseNumOverride = horseNumInput ? horseNumInput.value.trim() : "";
-        const rawBatch = batchNamesInput ? batchNamesInput.value : "";
-        if (!rawBatch.trim()) {
-          batchEntries = [];
-          manualCmpSort = false;
-          saveState();
-          renderCompareTable();
-          return;
-        }
-        batchEntries = parseBatchEntries(rawBatch, horseNumOverride);
-        const matchedCount = batchEntries.filter(function (entry) {
-          return rows.some(function (r) { return normalizeHorseKey(r.name) === entry.key; });
-        }).length;
-        saveState("مقارنة تلقائية: تطابق " + matchedCount + " من أصل " + batchEntries.length + " مشارك من الجدول الموحد.");
-        renderCompareTable();
       }
 
       function splitAccumulated(val) {
@@ -1042,6 +937,7 @@
 
         return {
           id: r.id,
+          isParticipant: !!batchMeta,
           name: plainDisplayName,
           name_html: htmlDisplayName,
           batchOrder: batchMeta ? batchMeta.order : 999999,
@@ -1155,17 +1051,6 @@
           .replace(/>/g, "&gt;");
       }
 
-      function renderDiffBadge(prevVal, currVal) {
-        const p = parsePosNum(getLatestToken(prevVal));
-        const c = parsePosNum(getLatestToken(currVal));
-        if (p === null || c === null) return "";
-
-        const diff = c - p;
-        if (diff > 0) return `<span class="diff-badge diff-plus">+${diff}</span>`;
-        if (diff < 0) return `<span class="diff-badge diff-minus">${diff}</span>`;
-        return `<span class="diff-zero">=</span>`;
-      }
-
       function getFast600Map(sortedList, extractorFn) {
         const entries = sortedList
           .map(function (r) { return { id: r.id, sec: extractorFn(r) }; })
@@ -1201,54 +1086,45 @@
         renderAll();
       }
 
-      // يعرض فقط خيول الجدول الموحد التي تطابق المشاركين المدخلين قبل المغادرة
-      function getFilteredComparisonRows() {
-        if (!batchEntries.length) {
-          return [];
-        }
-
-        const matched = [];
+      function getUnifiedRowsGrouped() {
+        const participantMap = new Map();
         batchEntries.forEach(function (entry) {
-          const found = rows.find(function (r) { return normalizeHorseKey(r.name) === entry.key; });
-          if (found) {
-            matched.push(buildComparisonRow(found, entry));
+          if (!participantMap.has(entry.key)) {
+            participantMap.set(entry.key, entry);
           }
         });
 
+        const topParticipants = [];
+        const restHorses = [];
+
+        rows.forEach(function (r) {
+          const k = normalizeHorseKey(r.name);
+          const pMeta = participantMap.get(k);
+          if (pMeta) {
+            topParticipants.push(buildComparisonRow(r, pMeta));
+          } else {
+            restHorses.push(buildComparisonRow(r, null));
+          }
+        });
+
+        let sortedTop;
         if (manualCmpSort) {
-          return sortGeneric(matched, cmpSortKey, cmpSortAsc);
+          sortedTop = sortGeneric(topParticipants, cmpSortKey, cmpSortAsc);
+        } else {
+          sortedTop = topParticipants.sort(function (a, b) {
+            if (a.batchNum !== b.batchNum) return a.batchNum - b.batchNum;
+            return a.batchOrder - b.batchOrder;
+          });
         }
 
-        return matched.sort(function (a, b) {
-          if (a.batchNum !== b.batchNum) return a.batchNum - b.batchNum;
-          return a.batchOrder - b.batchOrder;
-        });
+        const sortedRest = manualCmpSort
+          ? sortGeneric(restHorses, cmpSortKey, cmpSortAsc)
+          : sortGeneric(restHorses, "name", true);
+
+        return { top: sortedTop, rest: sortedRest };
       }
 
-      function renderCompareTable() {
-        if (!compareBody) return;
-        const sortedCmp = getFilteredComparisonRows();
-
-        if (!sortedCmp.length) {
-          const msg = batchEntries.length
-            ? "لا توجد خيول مطابقة في الجدول الموحد لقائمة المشاركين الحالية."
-            : "الصق قائمة المشاركين قبل المغادرة ليظهر هنا جدول المقارنة المستقل (فقط الخيول الموجودة في الجدول الموحد).";
-          compareBody.innerHTML = `<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:14px;">${msg}</td></tr>`;
-          return;
-        }
-
-        const fastDay100Map = getFast600Map(sortedCmp, function (item) {
-          return parseNum(getLatestToken(item.mey600_day_100));
-        });
-
-        const fastAll600Map = getFast600Map(sortedCmp, function (item) {
-          return parseNum(getLatestToken(item.mey_600_all));
-        });
-
-        const fastLast600Map = getFast600Map(sortedCmp, function (item) {
-          return item.latest_s600_num;
-        });
-
+      function renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map) {
         const cCols = [
           "name",
           "date_desc_short",
@@ -1264,137 +1140,87 @@
           "bap"
         ];
 
-        compareBody.innerHTML = sortedCmp.map(function (cr) {
-          const isOpen = !!openLogIds[cr.id];
-          const cells = cCols.map(function (k) {
-            const v = escapeHtml(cr[k]);
-            if (k === "name") {
-              return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}">${isOpen ? "▾ " : "▸ "}${cr.name_html}</button> <span class="sep">|</span></td>`;
-            }
-            if (k === "der_x5_stars") {
-              return `<td>${cr.der_x5_stars_html} <span class="sep">|</span></td>`;
-            }
-            if (k === "mey600_day_100") {
-              const clsDay = fastDay100Map.get(cr.id);
-              return `<td>${clsDay ? `<span class="${clsDay}">${v}</span>` : v} <span class="sep">|</span></td>`;
-            }
-            if (k === "mey_600_all") {
-              const clsAll = fastAll600Map.get(cr.id);
-              return `<td>${clsAll ? `<span class="${clsAll}">${v}</span>` : v} <span class="sep">|</span></td>`;
-            }
-            if (k === "last_600_dist_j_days") {
-              const clsLast = fastLast600Map.get(cr.id);
-              return `<td>${clsLast ? `<span class="${clsLast}">${v}</span>` : v} <span class="sep">|</span></td>`;
-            }
-            if (k === "mye_600m_np") {
-              return `<td>${cr.mye_600m_np_html} <span class="sep">|</span></td>`;
-            }
-            return `<td>${v} <span class="sep">|</span></td>`;
-          }).join("");
-
-          const orig = rows.find(function (x) { return x.id === cr.id; });
-          const logDetail = isOpen && orig
-            ? `<tr class="log-row"><td colspan="12">سجل <strong>${escapeHtml(orig.name)}</strong> (الأحدث أولاً): T4 [${escapeHtml(orig.t4)}] | T5 [${escapeHtml(orig.t5)}] | ARR [${escapeHtml(orig.arr)}] | 600m [${escapeHtml(orig.s600)}] | Dis [${escapeHtml(orig.dis)}] | Date [${escapeHtml(orig.date)}] | J [${escapeHtml(orig.j)}] | Jockey [${escapeHtml(orig.jockey)}] | Pos/Part [${escapeHtml(orig.posPart)}]</td></tr>`
-            : "";
-
-          return `<tr>${cells}</tr>${logDetail}`;
+        const isOpen = !!openLogIds[cr.id];
+        const cells = cCols.map(function (k) {
+          const v = escapeHtml(cr[k]);
+          if (k === "name") {
+            return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}">${isOpen ? "▾ " : "▸ "}${cr.name_html}</button> <span class="sep">|</span></td>`;
+          }
+          if (k === "der_x5_stars") {
+            return `<td>${cr.der_x5_stars_html} <span class="sep">|</span></td>`;
+          }
+          if (k === "mey600_day_100") {
+            const clsDay = fastDay100Map.get(cr.id);
+            return `<td>${clsDay ? `<span class="${clsDay}">${v}</span>` : v} <span class="sep">|</span></td>`;
+          }
+          if (k === "mey_600_all") {
+            const clsAll = fastAll600Map.get(cr.id);
+            return `<td>${clsAll ? `<span class="${clsAll}">${v}</span>` : v} <span class="sep">|</span></td>`;
+          }
+          if (k === "last_600_dist_j_days") {
+            const clsLast = fastLast600Map.get(cr.id);
+            return `<td>${clsLast ? `<span class="${clsLast}">${v}</span>` : v} <span class="sep">|</span></td>`;
+          }
+          if (k === "mye_600m_np") {
+            return `<td>${cr.mye_600m_np_html} <span class="sep">|</span></td>`;
+          }
+          return `<td>${v} <span class="sep">|</span></td>`;
         }).join("");
 
-        compareBody.querySelectorAll("button[data-toggle-id]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            toggleHorseLog(btn.getAttribute("data-toggle-id"));
-          });
-        });
+        const orig = rows.find(function (x) { return x.id === cr.id; });
+        const logDetail = isOpen && orig
+          ? `<tr class="log-row"><td colspan="12">سجل <strong>${escapeHtml(orig.name)}</strong> (الأحدث أولاً): T4 [${escapeHtml(orig.t4)}] | T5 [${escapeHtml(orig.t5)}] | ARR [${escapeHtml(orig.arr)}] | 600m [${escapeHtml(orig.s600)}] | Dis [${escapeHtml(orig.dis)}] | Date [${escapeHtml(orig.date)}] | J [${escapeHtml(orig.j)}] | Jockey [${escapeHtml(orig.jockey)}] | Pos/Part [${escapeHtml(orig.posPart)}]</td></tr>`
+          : "";
+
+        const rowClass = cr.isParticipant ? ' class="participant-row"' : "";
+        return `<tr${rowClass}>${cells}</tr>${logDetail}`;
       }
 
-      function renderLogTable() {
-        if (!pipeResultBody) return;
-        const sorted = sortGeneric(rows, sortKey, sortAsc);
-        const visibleRows = sorted.filter(function (r) { return !!openLogIds[r.id]; });
+      function renderUnifiedTable() {
+        if (!unifiedTableBody) return;
+        const grouped = getUnifiedRowsGrouped();
+        const combinedForHighlight = grouped.top.concat(grouped.rest);
 
-        if (!sorted.length) {
-          pipeResultBody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:14px;">لا توجد صفوف في الجدول الموحد بعد.</td></tr>';
+        if (!combinedForHighlight.length) {
+          unifiedTableBody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف السباقات أولاً.</td></tr>';
+          if (unifiedTableInfo) unifiedTableInfo.textContent = "0 حصان";
           return;
         }
 
-        if (!visibleRows.length) {
-          pipeResultBody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:14px;">الجدول الموحد مخفي حالياً. اضغط على اسم الحصان في جدول المقارنة لإظهاره.</td></tr>';
-          return;
-        }
-
-        const fast600Map = getFast600Map(visibleRows, function (r) {
-          return parseNum(getLatestToken(r.s600));
+        const fastDay100Map = getFast600Map(combinedForHighlight, function (item) {
+          return parseNum(getLatestToken(item.mey600_day_100));
         });
 
-        pipeResultBody.innerHTML = visibleRows.map(function (r, idx) {
-          const rowId = r.id || ("idx_" + idx);
-          r.id = rowId;
+        const fastAll600Map = getFast600Map(combinedForHighlight, function (item) {
+          return parseNum(getLatestToken(item.mey_600_all));
+        });
 
-          const cellsHtml = COLS.map(function (col) {
-            const val = cleanVal(r[col]);
-            let inner = escapeHtml(val);
+        const fastLast600Map = getFast600Map(combinedForHighlight, function (item) {
+          return item.latest_s600_num;
+        });
 
-            if (col === "name") {
-              inner = `<strong>${inner}</strong>`;
-            } else if (col === "t5") {
-              inner = `${inner}${renderDiffBadge(r.t4, r.t5)}`;
-            } else if (col === "arr") {
-              inner = `${inner}${renderDiffBadge(r.t5, r.arr)}`;
-            } else if (col === "s600") {
-              const fastCls = fast600Map.get(rowId);
-              if (fastCls) inner = `<span class="${fastCls}">${inner}</span>`;
-            }
-
-            return `<td><span class="editable-val" contenteditable="true" data-row-id="${rowId}" data-col="${col}" data-raw="${escapeHtml(val)}">${inner}</span><button type="button" class="mini-copy-btn" data-copy-val="${escapeHtml(val)}" title="نسخ الخانة">نسخ</button> <span class="sep">|</span></td>`;
-          }).join("");
-
-          const rowText = COLS.map(function (c) { return cleanVal(r[c]); }).join(" | ");
-          const copyRowBtn = `<td><button type="button" class="copy-cell-btn" data-copy-row="${escapeHtml(rowText)}">نسخ السطر</button></td>`;
-
-          return `<tr>${cellsHtml}${copyRowBtn}</tr>`;
+        let html = "";
+        html += grouped.top.map(function (cr) {
+          return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map);
         }).join("");
 
-        pipeResultBody.querySelectorAll("button[data-copy-val]").forEach(function (btn) {
-          btn.addEventListener("click", function (ev) {
-            ev.stopPropagation();
-            const txt = btn.getAttribute("data-copy-val") || "";
-            copyToClipboard(txt, "تم نسخ قيمة الخانة: " + txt);
-          });
-        });
+        if (grouped.top.length && grouped.rest.length) {
+          html += `<tr class="divider-row"><td colspan="12">─── خط فاصل: الخيول المشاركة في الأعلى (${grouped.top.length}) | باقي الخيول في الجدول الموحد (${grouped.rest.length}) ───</td></tr>`;
+        }
 
-        pipeResultBody.querySelectorAll("button[data-copy-row]").forEach(function (btn) {
+        html += grouped.rest.map(function (cr) {
+          return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map);
+        }).join("");
+
+        unifiedTableBody.innerHTML = html;
+
+        if (unifiedTableInfo) {
+          unifiedTableInfo.textContent = "المشاركون في الأعلى: " + grouped.top.length + " | باقي الموحد: " + grouped.rest.length;
+        }
+
+        unifiedTableBody.querySelectorAll("button[data-toggle-id]").forEach(function (btn) {
           btn.addEventListener("click", function () {
-            const txt = btn.getAttribute("data-copy-row") || "";
-            copyToClipboard(txt, "تم نسخ سطر الحصان كاملاً.");
-          });
-        });
-
-        pipeResultBody.querySelectorAll(".editable-val").forEach(function (el) {
-          el.addEventListener("focus", function () {
-            const rawAttr = el.getAttribute("data-raw");
-            if (rawAttr !== null) {
-              el.textContent = rawAttr;
-            }
-          });
-
-          el.addEventListener("blur", function () {
-            const targetRowId = el.getAttribute("data-row-id");
-            const targetCol = el.getAttribute("data-col");
-            const nextVal = cleanVal(el.textContent);
-            const rec = rows.find(function (item) { return item.id === targetRowId; });
-            if (rec && targetCol) {
-              rec[targetCol] = nextVal;
-              sortHorseRacesByLatestDate(rec);
-              saveState("تم حفظ الكتابة في (" + rec.name + " -> " + targetCol + ") وتحديث الصفحة والبيانات.");
-              renderAll();
-            }
-          });
-
-          el.addEventListener("keydown", function (ev) {
-            if (ev.key === "Enter") {
-              ev.preventDefault();
-              el.blur();
-            }
+            toggleHorseLog(btn.getAttribute("data-toggle-id"));
           });
         });
       }
@@ -1402,8 +1228,7 @@
       function renderAll() {
         updateMeta();
         renderDistancePickerAndAverages();
-        renderCompareTable();
-        renderLogTable();
+        renderUnifiedTable();
       }
 
       function loadState() {
@@ -1457,8 +1282,6 @@
           if (obj && obj.openLogIds && typeof obj.openLogIds === "object") {
             openLogIds = obj.openLogIds;
           }
-          if (obj && typeof obj.sortKey === "string" && COLS.includes(obj.sortKey)) sortKey = obj.sortKey;
-          if (obj && typeof obj.sortAsc === "boolean") sortAsc = obj.sortAsc;
           if (obj && typeof obj.cmpSortKey === "string") cmpSortKey = obj.cmpSortKey;
           if (obj && typeof obj.cmpSortAsc === "boolean") cmpSortAsc = obj.cmpSortAsc;
         } catch (e) {}
@@ -1490,7 +1313,7 @@
         todayDateInput.addEventListener("input", function () {
           todayDateStr = todayDateInput.value.trim();
           saveState("تم تحديث تاريخ اليوم وحفظه.");
-          renderCompareTable();
+          renderUnifiedTable();
         });
       }
 
@@ -1499,7 +1322,7 @@
           todayDateStr = getCurrentFormattedDate();
           if (todayDateInput) todayDateInput.value = todayDateStr;
           saveState("تم تحديث تاريخ اليوم إلى " + todayDateStr + " وحفظه.");
-          renderCompareTable();
+          renderUnifiedTable();
         });
       }
 
@@ -1546,13 +1369,25 @@
 
       if (horseNumInput) {
         horseNumInput.addEventListener("input", function () {
-          syncBatchComparisonAuto();
+          horseNumOverride = horseNumInput.value.trim();
+          if (batchEntries.length) {
+            batchEntries = parseBatchEntries(batchNamesInput ? batchNamesInput.value : "", horseNumOverride);
+          }
+          saveState("تم تحديث خانة رقم الحصان وحفظها.");
+          renderUnifiedTable();
         });
       }
 
-      if (batchNamesInput) {
-        batchNamesInput.addEventListener("input", function () {
-          syncBatchComparisonAuto();
+      if (applyBatchNamesBtn) {
+        applyBatchNamesBtn.addEventListener("click", function () {
+          horseNumOverride = horseNumInput ? horseNumInput.value.trim() : "";
+          batchEntries = parseBatchEntries(batchNamesInput ? batchNamesInput.value : "", horseNumOverride);
+          manualCmpSort = false;
+          const matchedCount = batchEntries.filter(function (entry) {
+            return rows.some(function (r) { return normalizeHorseKey(r.name) === entry.key; });
+          }).length;
+          saveState("تم تصنيف " + matchedCount + " حصان مشارك في الأوائل مع خط فاصل.");
+          renderUnifiedTable();
         });
       }
 
@@ -1563,8 +1398,8 @@
           manualCmpSort = false;
           if (batchNamesInput) batchNamesInput.value = "";
           if (horseNumInput) horseNumInput.value = "";
-          saveState("تم إلغاء السباق بعد المغادرة؛ الجدول الموحد محفوظ كما هو.");
-          renderCompareTable();
+          saveState("تم إلغاء تصنيف المشاركين والعودة لترتيب الجدول الموحد.");
+          renderUnifiedTable();
         });
       }
 
@@ -1575,7 +1410,7 @@
           if (!anyOpen) {
             rows.forEach(function (r) { openLogIds[r.id] = true; });
           }
-          saveState(anyOpen ? "تم إخفاء جميع سجلات الخيول." : "تم إظهار جميع سجلات الخيول.");
+          saveState(anyOpen ? "تم إخفاء سجلات كل الخيول." : "تم إظهار سجلات كل الخيول.");
           renderAll();
         });
       }
@@ -1602,43 +1437,23 @@
         });
       }
 
-      document.querySelectorAll("#compareTable > thead > tr > th[data-csort]").forEach(function (th) {
+      document.querySelectorAll("#unifiedCompareTable > thead > tr > th[data-csort]").forEach(function (th) {
         th.addEventListener("click", function () {
           const k = th.getAttribute("data-csort");
           if (cmpSortKey === k) cmpSortAsc = !cmpSortAsc;
           else { cmpSortKey = k; cmpSortAsc = true; }
           manualCmpSort = true;
-          saveState("تم فرز جدول المقارنة حسب (" + k + ") وحفظه.");
-          renderCompareTable();
-        });
-      });
-
-      document.querySelectorAll("#pipeResultTable > thead > tr > th[data-sort]").forEach(function (th) {
-        th.addEventListener("click", function () {
-          const key = th.getAttribute("data-sort");
-          if (sortKey === key) sortAsc = !sortAsc;
-          else { sortKey = key; sortAsc = true; }
-          saveState("تم فرز الجدول الموحد حسب (" + key + ") وحفظه.");
-          renderLogTable();
-        });
-      });
-
-      document.querySelectorAll("button.copy-cell-btn[data-col]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          const col = btn.getAttribute("data-col");
-          const sorted = sortGeneric(rows, sortKey, sortAsc);
-          const text = sorted.map(function (r) { return cleanVal(r[col]); }).join("\n");
-          copyToClipboard(text, "تم نسخ عمود " + col + " (" + sorted.length + " سطر).");
+          saveState("تم فرز الجدول الموحد حسب (" + k + ") وحفظه.");
+          renderUnifiedTable();
         });
       });
 
       if (copyFullTableBtn) {
         copyFullTableBtn.addEventListener("click", function () {
-          const sorted = sortGeneric(rows, sortKey, sortAsc);
-          const text = sorted.map(function (r) {
+          const text = rows.map(function (r) {
             return COLS.map(function (c) { return cleanVal(r[c]); }).join(" | ");
           }).join("\n");
-          copyToClipboard(text, "تم نسخ الجدول الموحد كاملاً (" + sorted.length + " حصان).");
+          copyToClipboard(text, "تم نسخ السجل كاملاً (" + rows.length + " حصان).");
         });
       }
 
