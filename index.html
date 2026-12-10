@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ترتيب ولصق خانات الخيول دفعة واحدة</title>
+  <title>ترتيب ولصق وحساب خانات الخيول دفعة واحدة</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -168,14 +168,14 @@
   <div class="wrap">
     <div class="box">
       <div class="head">
-        <h1>لصق وترتيب خانات الخيول دفعة واحدة</h1>
+        <h1>لصق وترتيب وحساب خانات الخيول دفعة واحدة</h1>
         <span class="meta" id="rowsMeta">0 صف مرتب</span>
       </div>
 
       <div class="slots-grid">
         <div class="slot-card">
           <label class="slot-label" for="colNumInput">خانة أرقام الخيول المستقلة (N)</label>
-          <textarea id="colNumInput" class="textarea" placeholder="1&#10;2&#10;3&#10;(أو اتركه فارغاً لاستخراج الرقم من بداية سطر الحصان فقط)"></textarea>
+          <textarea id="colNumInput" class="textarea" placeholder="1&#10;2&#10;3"></textarea>
         </div>
 
         <div class="slot-card">
@@ -184,45 +184,45 @@
         </div>
 
         <div class="slot-card">
-          <label class="slot-label" for="colBapInput">خانة BAP%</label>
-          <textarea id="colBapInput" class="textarea" placeholder="سطر لكل حصان أو اتركه -"></textarea>
+          <label class="slot-label" for="colBapInput">خانة BAP% (XXXX/عدد السباقات)</label>
+          <textarea id="colBapInput" class="textarea" placeholder="مثال: 52.5 / 54.0 أو 53.0 أو -"></textarea>
         </div>
 
         <div class="slot-card">
-          <label class="slot-label" for="colS600Input">خانة 600M-DER COURS-DIST</label>
-          <textarea id="colS600Input" class="textarea" placeholder="سطر لكل حصان أو اتركه -"></textarea>
+          <label class="slot-label" for="colS600Input">خانة 600M-DER COURS-DIST (XXXX/عدد السباقات)</label>
+          <textarea id="colS600Input" class="textarea" placeholder="مثال: 00:11.16 / 00:11.36 أو -"></textarea>
         </div>
 
         <div class="slot-card">
-          <label class="slot-label" for="colMey600Input">خانة MEY.600M</label>
-          <textarea id="colMey600Input" class="textarea" placeholder="سطر لكل حصان أو اتركه -"></textarea>
+          <label class="slot-label" for="colMey600Input">خانة MEY.600M (XXXX/عدد السباقات)</label>
+          <textarea id="colMey600Input" class="textarea" placeholder="مثال: 00:11.16 / 00:11.36 أو -"></textarea>
         </div>
 
         <div class="slot-card">
-          <label class="slot-label" for="colVitsInput">خانة MEY.VITS</label>
-          <textarea id="colVitsInput" class="textarea" placeholder="سطر لكل حصان أو اتركه -"></textarea>
+          <label class="slot-label" for="colVitsInput">خانة MEY.VITS (XXXX/عدد السباقات)</label>
+          <textarea id="colVitsInput" class="textarea" placeholder="مثال: 52,2 / 52,9 أو -"></textarea>
         </div>
 
         <div class="slot-card">
-          <label class="slot-label" for="colGanInput">خانة MEY.GAN</label>
-          <textarea id="colGanInput" class="textarea" placeholder="سطر لكل حصان أو اتركه -"></textarea>
+          <label class="slot-label" for="colGanInput">خانة MEY.GAN (XXXX/عدد السباقات)</label>
+          <textarea id="colGanInput" class="textarea" placeholder="مثال: 1.5 / 2.0 أو -"></textarea>
         </div>
 
         <div class="slot-card">
           <label class="slot-label" for="colCountInput">خانة عدد المراتJ/H</label>
-          <textarea id="colCountInput" class="textarea" placeholder="سطر لكل حصان أو اتركه -"></textarea>
+          <textarea id="colCountInput" class="textarea" placeholder="سطر لكل حصان أو -"></textarea>
         </div>
       </div>
 
       <div class="btns">
-        <button type="button" id="arrangeBtn" class="btn primary">ترتيب في الجدول دفعة واحدة</button>
+        <button type="button" id="arrangeBtn" class="btn primary">ترتيب وحساب في الجدول</button>
         <button type="button" id="sortByNumBtn" class="btn ok">فرز حسب رقم الحصان (N)</button>
         <button type="button" id="sortByNameBtn" class="btn">فرز أبجدي (CHEVAL)</button>
         <button type="button" id="copyAllTableBtn" class="btn ok">نسخ الجدول كاملاً</button>
         <button type="button" id="clearAllSlotsBtn" class="btn danger">مسح جميع الخانات</button>
       </div>
 
-      <div class="msg" id="statusMsg">جاهز: يتم الإبقاء على رموز الحصان بالكامل دون قصها.</div>
+      <div class="msg" id="statusMsg">جاهز: يعرض القيمة/المتوسط متبوعة بـ /عدد القيم الموجودة فعلاً، ويبقي غير الموجود "-".</div>
     </div>
 
     <div class="box">
@@ -262,7 +262,7 @@
 
   <script>
     (function () {
-      const SAVE_KEY = "galop_independent_slots_v2";
+      const SAVE_KEY = "galop_independent_slots_v4";
 
       const inputs = {
         num: document.getElementById("colNumInput"),
@@ -309,7 +309,6 @@
           .filter(Boolean);
       }
 
-      // الإبقاء الكامل على اسم الحصان ورموزه/لاحقاته دون قص أو حذف
       function parseHorseLine(rawLine) {
         let s = String(rawLine || "").trim();
         if (!s || isTrackingNoiseLine(s)) return null;
@@ -325,6 +324,58 @@
         if (!s || /^[\d\s.,:'"+\-/%€()]+$/.test(s)) return null;
 
         return { inlineNum: inlineNum, name: s };
+      }
+
+      function parseTimeToSec(tok) {
+        const m = String(tok || "").trim().match(/^(?:(\d{1,2}):)?(\d{1,2})[.,](\d{1,2})$/);
+        if (!m) return null;
+        const mins = m[1] ? parseInt(m[1], 10) : 0;
+        const secs = parseInt(m[2], 10);
+        const hundredths = parseInt(m[3].padEnd(2, "0"), 10);
+        return mins * 60 + secs + hundredths / 100;
+      }
+
+      function formatSecToTime(sec) {
+        const mins = Math.floor(sec / 60);
+        const rem = sec - mins * 60;
+        return String(mins).padStart(2, "0") + ":" + rem.toFixed(2).padStart(5, "0");
+      }
+
+      // تنسيق القيمة بصيغة XXXX/عدد_القيم_الموجودة_فعلاً
+      function formatWithRaceCount(raw, opts) {
+        const s = String(raw ?? "").trim();
+        if (!s || s === "-") return "-";
+
+        const tokens = s.split(/[\/|;,\s]+/).map(function (t) { return t.trim(); }).filter(Boolean);
+
+        if (opts && opts.isTime) {
+          const secs = tokens.map(parseTimeToSec).filter(function (v) { return typeof v === "number" && Number.isFinite(v); });
+          if (secs.length > 1) {
+            const sum = secs.reduce(function (a, b) { return a + b; }, 0);
+            return formatSecToTime(sum / secs.length) + "/" + secs.length;
+          }
+          if (secs.length === 1) {
+            return formatSecToTime(secs[0]) + "/1";
+          }
+          return s;
+        }
+
+        const nums = tokens
+          .map(function (t) { return parseFloat(t.replace("%", "").replace(",", ".")); })
+          .filter(function (n) { return !Number.isNaN(n) && Number.isFinite(n); });
+
+        if (nums.length > 1) {
+          const sum = nums.reduce(function (a, b) { return a + b; }, 0);
+          const avg = Math.round((sum / nums.length) * 100) / 100;
+          return avg + "/" + nums.length;
+        }
+
+        if (nums.length === 1) {
+          const singleVal = Math.round(nums[0] * 100) / 100;
+          return singleVal + "/1";
+        }
+
+        return s;
       }
 
       function cleanCellValue(raw) {
@@ -371,11 +422,11 @@
           built.push({
             num: finalNum,
             name: cleanCellValue(horseObj.name),
-            bap: cleanCellValue(otherCols.bap[i]),
-            s600_der: cleanCellValue(otherCols.s600_der[i]),
-            mey_600m: cleanCellValue(otherCols.mey_600m[i]),
-            mey_vits: cleanCellValue(otherCols.mey_vits[i]),
-            mey_gan: cleanCellValue(otherCols.mey_gan[i]),
+            bap: formatWithRaceCount(otherCols.bap[i], {}),
+            s600_der: formatWithRaceCount(otherCols.s600_der[i], { isTime: true }),
+            mey_600m: formatWithRaceCount(otherCols.mey_600m[i], { isTime: true }),
+            mey_vits: formatWithRaceCount(otherCols.mey_vits[i], {}),
+            mey_gan: formatWithRaceCount(otherCols.mey_gan[i], {}),
             count: cleanCellValue(otherCols.count[i])
           });
         }
@@ -402,8 +453,10 @@
             if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return (na - nb) * dir;
           }
 
-          const numA = parseFloat(va.replace(",", ".").replace("%", ""));
-          const numB = parseFloat(vb.replace(",", ".").replace("%", ""));
+          const headA = va.split("/")[0].replace(",", ".").replace("%", "");
+          const headB = vb.split("/")[0].replace(",", ".").replace("%", "");
+          const numA = parseFloat(headA);
+          const numB = parseFloat(headB);
           if (!Number.isNaN(numA) && !Number.isNaN(numB) && Number.isFinite(numA) && Number.isFinite(numB)) {
             return (numA - numB) * dir;
           }
@@ -485,7 +538,7 @@
           tableRows = buildRowsFromSlots();
           saveState();
           renderTable();
-          setStatus("تم ترتيب " + tableRows.length + " صف مع الحفاظ الكامل على رموز الخيول.");
+          setStatus("تم ترتيب وحساب " + tableRows.length + " صف بصيغة القيمة/عدد السباقات.");
         });
       }
 
