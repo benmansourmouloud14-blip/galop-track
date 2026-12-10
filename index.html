@@ -159,28 +159,28 @@
       font-weight: 700;
     }
 
-    /* صعود: أحمر فاتح ثم يتدرج للأحمر الداكن مع الفارق الأكبر */
+    /* هبوط: أخضر للفارق الأكبر/المرتبة الجيدة، وأصفر للفارق المتوسط */
+    .drop-good {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.24);
+      border: 1px solid rgba(52, 211, 153, 0.6);
+    }
+    .drop-mid {
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.20);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+    }
+
+    /* صعود: أحمر فاتح ثم يتدرج للأحمر الداكن مع صعود أكبر / رجوع أقوى */
     .rise-light {
       color: #fecaca;
-      background: rgba(248, 113, 113, 0.18);
-      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(248, 113, 113, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.5);
     }
     .rise-dark {
       color: #fca5a5;
-      background: rgba(185, 28, 28, 0.35);
-      border: 1px solid rgba(239, 68, 68, 0.7);
-    }
-
-    /* هبوط: أصفر للفارق المتوسط، أخضر للفارق الأكبر/المرتبة الجيدة */
-    .drop-mid {
-      color: #fde68a;
-      background: rgba(251, 191, 36, 0.18);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-    }
-    .drop-good {
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.22);
-      border: 1px solid rgba(52, 211, 153, 0.55);
+      background: rgba(153, 27, 27, 0.45);
+      border: 1px solid rgba(220, 38, 38, 0.75);
     }
 
     .same-tag {
@@ -230,13 +230,13 @@
         <button type="button" id="clearPipeBtn" class="btn danger">مسح الخانة والجدول</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: يتم حفظ كل تعديل أو فرز أو إدخال تلقائياً.</div>
+      <div class="msg" id="statusBar">جاهز: الهبوط (أخضر/أصفر)، الصعود (أحمر فاتح/داكن)، وأسرع 600m (أخضر ثم أزرق) مع حفظ تلقائي.</div>
     </div>
 
     <!-- جدول العرض المرتب -->
     <div class="box">
       <div class="head">
-        <h2>الجدول المرتب (مسار T4 ← T5 ← ARR + أسرع 600m أخضر ثم أزرق)</h2>
+        <h2>الجدول المرتب (الهبوط أخضر/أصفر، الصعود أحمر فاتح/داكن، أسرع 600m أخضر/أزرق)</h2>
         <div class="btns" style="margin-top:0;">
           <button type="button" class="copy-cell-btn" data-col="name">نسخ الاسم</button>
           <button type="button" class="copy-cell-btn" data-col="t4">نسخ T4</button>
@@ -275,7 +275,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_pipe_direct_table_autosave_v3";
+      const STORAGE_KEY = "galop_pipe_direct_table_autosave_v4";
 
       const pipeTextInput = document.getElementById("pipeTextInput");
       const parsePipeBtn = document.getElementById("parsePipeBtn");
@@ -400,24 +400,23 @@
           .replace(/>/g, "&gt;");
       }
 
-      // حساب حركة الصعود/الهبوط والفارق بين محطة سابقة ولاحقة
+      // هبوط: أخضر للفارق الأكبر/المرتبة الجيدة، أصفر للفارق المتوسط
+      // صعود: أحمر فاتح، وأحمر داكن لصعود أكبر / رجوع أقوى
       function renderStepBadge(prevVal, currVal, isFinalArr) {
         const p = parsePosNum(prevVal);
         const c = parsePosNum(currVal);
         if (p === null || c === null) return "";
 
-        if (c < p) {
-          // صعود: تحسن الترتيب (مثلاً 7 -> 5 يعني صعد +2)
-          const gain = p - c;
-          const cls = gain >= 3 ? "rise-dark" : "rise-light";
-          return `<span class="move-badge ${cls}">▲+${gain}</span>`;
+        if (c > p) {
+          const drop = c - p;
+          const cls = (isFinalArr && c <= 3) || drop >= 4 ? "drop-good" : "drop-mid";
+          return `<span class="move-badge ${cls}">▼-${drop}</span>`;
         }
 
-        if (c > p) {
-          // هبوط: تراجع الترتيب (مثلاً 2 -> 5 يعني هبط -3)
-          const loss = c - p;
-          const cls = (isFinalArr && c <= 3) || loss >= 4 ? "drop-good" : "drop-mid";
-          return `<span class="move-badge ${cls}">▼-${loss}</span>`;
+        if (c < p) {
+          const rise = p - c;
+          const cls = rise >= 3 ? "rise-dark" : "rise-light";
+          return `<span class="move-badge ${cls}">▲+${rise}</span>`;
         }
 
         return `<span class="same-tag">=</span>`;
