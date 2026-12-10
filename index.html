@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>استخراج وفرز بيانات الخيول</title>
+  <title>استخراج وفرز ومقارنة بيانات الخيول</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
@@ -15,6 +15,7 @@
       --border: #283548;
       --accent: #38bdf8;
       --ok: #34d399;
+      --warn: #fbbf24;
       --danger: #f87171;
     }
 
@@ -34,6 +35,14 @@
     .box {
       background: var(--panel);
       border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .compare-box {
+      background: #10192d;
+      border: 2px solid var(--accent);
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 12px;
@@ -139,11 +148,12 @@
     .sep { color: var(--accent); font-weight: 700; margin: 0 3px; }
     .sub { color: var(--ok); }
     .msg { margin-top: 8px; font-size: 12px; color: var(--ok); }
+    .msg.warn { color: var(--warn); }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- [مثبّت] قسم الاستخراج والفرز -->
+    <!-- [مثبّت] قسم الاستخراج والفرز و Choose Files والأزرار -->
     <div class="box">
       <div class="head">
         <h1>مستخرج وفرز بيانات الخيول</h1>
@@ -165,7 +175,7 @@
       <div class="msg" id="msgBox">جاهز للاستخراج والفرز.</div>
     </div>
 
-    <!-- [معدّل] خانات العناوين وأسهم المقارنة والفرز -->
+    <!-- [مثبّت] جدول البيانات المستخرجة والمفروزة -->
     <div class="box">
       <div class="head">
         <h2>جدول البيانات المستخرجة والمفروزة</h2>
@@ -190,12 +200,49 @@
         </table>
       </div>
     </div>
+
+    <!-- [مضاف فقط] مستطيل المقارنة ونسخ الخيول دفعة واحدة مع خانات العناوين وأسهم المراقبة -->
+    <div class="compare-box" id="batchCompareBox">
+      <div class="head">
+        <h2>مستطيل المقارنة ونسخ الخيول دفعة واحدة ▲▼</h2>
+        <span class="meta" id="compareStatusMeta">مراقبة المشاركة قبل المغادرة: نشطة</span>
+      </div>
+
+      <textarea id="batchHorsesArea" class="textarea" placeholder="الصق قائمة الخيول دفعة واحدة للمقارنة أو النسخ (مثال:&#10;1 DALIVANA&#10;2 QASH QASH&#10;3 APPEL D'URGENCE)"></textarea>
+
+      <div class="btns">
+        <button type="button" id="loadFromExtractedBtn" class="btn primary">جلب الخيول المفروزة دفعة واحدة ▲▼</button>
+        <button type="button" id="copyBatchBtn" class="btn ok">نسخ الخيول دفعة واحدة</button>
+        <button type="button" id="clearBatchBtn" class="btn danger">مسح دفعة المقارنة</button>
+      </div>
+
+      <div class="table-wrap" style="margin-top:10px;">
+        <table class="horses-table" id="compareBatchTable">
+          <thead>
+            <tr>
+              <th data-cmp-col="num">N <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="name">CHEVAL <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="bap">BAP% <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="s600_der">600M-DER COURS-DIST <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="mey_600m">MEY.600M <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="mey_vits">MEY.VITS <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="mey_gan">MEY.GAN <span class="sep">|</span> ▲▼</th>
+              <th data-cmp-col="count">عدد المراتJ/H <span class="sep">|</span> ▲▼</th>
+            </tr>
+          </thead>
+          <tbody id="compareBatchBody"></tbody>
+        </table>
+      </div>
+
+      <div class="msg" id="compareMsgBox">مراقبة المشاركة قبل المغادرة مفعّلة: يتم حفظ البيانات ومراقبة النسخ/المشاركة تلقائياً قبل إغلاق الصفحة.</div>
+    </div>
   </div>
 
   <script>
     (function () {
-      /* [مثبّت] كود البيانات المستخرجة والمفروزة */
+      /* [مثبّت] كود البيانات المستخرجة والمفروزة والأزرار و Choose Files */
       const STORAGE_KEY = "galop_extracted_sorted_v1";
+      const COMPARE_BATCH_KEY = "galop_compare_batch_v1";
       const BLOCKED = new Set([
         "MME", "MLLE", "MR", "ECURIE", "SCEA", "FAMILLE", "HARAS",
         "EARL", "SAS", "SARL", "GIE", "PARTANTS", "ARRIVEE", "ARRIVÉE",
@@ -353,7 +400,6 @@
         return out;
       }
 
-      /* [معدّل] قراءة القيم الصريحة فقط للجدول دون تخمين */
       function getRowCells(x) {
         const info = String(x.info || "");
         const bapMatch = info.match(/\bBAP:\s*([^|]+)/i);
@@ -469,7 +515,10 @@
         }).join("\n");
         if (!textOut) return setMsg("لا يوجد نص للنسخ.");
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(textOut).then(function () { setMsg("تم نسخ البيانات المفروزة."); });
+          navigator.clipboard.writeText(textOut).then(function () {
+            hasCopiedOrShared = true;
+            setMsg("تم نسخ البيانات المفروزة.");
+          });
         }
       });
 
@@ -503,8 +552,192 @@
         setMsg("تم استخراج وفرز " + total + " سطر من " + files.length + " ملف.");
       });
 
+      /* [مضاف فقط] مستطيل المقارنة ونسخ الخيول دفعة واحدة + سهم المراقبة والمشاركة قبل المغادرة */
+      const batchHorsesArea = document.getElementById("batchHorsesArea");
+      const loadFromExtractedBtn = document.getElementById("loadFromExtractedBtn");
+      const copyBatchBtn = document.getElementById("copyBatchBtn");
+      const clearBatchBtn = document.getElementById("clearBatchBtn");
+      const compareBatchBody = document.getElementById("compareBatchBody");
+      const compareMsgBox = document.getElementById("compareMsgBox");
+      const compareStatusMeta = document.getElementById("compareStatusMeta");
+
+      let batchRows = [];
+      let cmpSortCol = "name";
+      let cmpSortAsc = true;
+      let hasCopiedOrShared = false;
+
+      function setCompareMsg(txt, isWarn) {
+        if (!compareMsgBox) return;
+        compareMsgBox.textContent = txt;
+        compareMsgBox.className = isWarn ? "msg warn" : "msg";
+      }
+
+      function saveBatch() {
+        try {
+          localStorage.setItem(COMPARE_BATCH_KEY, JSON.stringify({
+            text: batchHorsesArea ? batchHorsesArea.value : "",
+            rows: batchRows
+          }));
+        } catch (e) {}
+      }
+
+      function loadBatch() {
+        try {
+          const raw = localStorage.getItem(COMPARE_BATCH_KEY);
+          if (!raw) return;
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj.text === "string" && batchHorsesArea) {
+            batchHorsesArea.value = obj.text;
+          }
+          if (obj && Array.isArray(obj.rows)) {
+            batchRows = obj.rows;
+          }
+        } catch (e) {}
+      }
+
+      function buildBatchRowsFromText(rawText) {
+        const parsed = parseText(rawText);
+        return parsed.map(function (p) {
+          const matched = items.find(function (it) { return it.name.toLowerCase() === p.name.toLowerCase(); });
+          if (matched) {
+            return getRowCells({
+              num: p.num !== "-" ? p.num : matched.num,
+              name: p.name,
+              info: p.info || matched.info,
+              count: matched.count
+            });
+          }
+          return getRowCells({
+            num: p.num,
+            name: p.name,
+            info: p.info,
+            count: p.info ? 1 : 0
+          });
+        });
+      }
+
+      function renderBatchTable() {
+        if (!compareBatchBody) return;
+        const dir = cmpSortAsc ? 1 : -1;
+        const sorted = [...batchRows].sort(function (a, b) {
+          if (cmpSortCol === "num") {
+            const na = parseInt(a.num, 10);
+            const nb = parseInt(b.num, 10);
+            if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return (na - nb) * dir;
+          }
+          return String(a[cmpSortCol] || "-").localeCompare(String(b[cmpSortCol] || "-")) * dir;
+        });
+
+        if (!sorted.length) {
+          compareBatchBody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:12px;">لا توجد خيول في دفعة المقارنة بعد.</td></tr>';
+          return;
+        }
+
+        compareBatchBody.innerHTML = sorted.map(function (c) {
+          return `
+            <tr>
+              <td>${c.num} <span class="sep">|</span></td>
+              <td><strong>${c.name}</strong> <span class="sep">|</span></td>
+              <td>${c.bap} <span class="sep">|</span></td>
+              <td>${c.s600_der} <span class="sep">|</span></td>
+              <td>${c.mey_600m} <span class="sep">|</span></td>
+              <td>${c.mey_vits} <span class="sep">|</span></td>
+              <td>${c.mey_gan} <span class="sep">|</span></td>
+              <td><span class="sub">${c.count}</span> <span class="sep">|</span></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      document.querySelectorAll("#compareBatchTable > thead > tr > th[data-cmp-col]").forEach(function (th) {
+        th.addEventListener("click", function () {
+          const col = th.getAttribute("data-cmp-col");
+          if (cmpSortCol === col) cmpSortAsc = !cmpSortAsc;
+          else { cmpSortCol = col; cmpSortAsc = true; }
+          renderBatchTable();
+          setCompareMsg("مراقبة الفرز والمقارنة ▲▼ حسب: " + col);
+        });
+      });
+
+      if (loadFromExtractedBtn) {
+        loadFromExtractedBtn.addEventListener("click", function () {
+          const currentSorted = getSortedFiltered();
+          if (batchHorsesArea && batchHorsesArea.value.trim()) {
+            batchRows = buildBatchRowsFromText(batchHorsesArea.value);
+          } else {
+            batchRows = currentSorted.map(getRowCells);
+            if (batchHorsesArea) {
+              batchHorsesArea.value = batchRows.map(function (r) {
+                return (r.num !== "-" ? r.num + " " : "") + r.name;
+              }).join("\n");
+            }
+          }
+          hasCopiedOrShared = false;
+          saveBatch();
+          renderBatchTable();
+          setCompareMsg("تم تجهيز " + batchRows.length + " حصان دفعة واحدة للمقارنة والنسخ.");
+        });
+      }
+
+      if (copyBatchBtn) {
+        copyBatchBtn.addEventListener("click", function () {
+          if (!batchRows.length && batchHorsesArea && batchHorsesArea.value.trim()) {
+            batchRows = buildBatchRowsFromText(batchHorsesArea.value);
+            renderBatchTable();
+          }
+          const lines = batchRows.map(function (c) {
+            return [c.num, c.name, c.bap, c.s600_der, c.mey_600m, c.mey_vits, c.mey_gan, c.count].join(" | ");
+          }).join("\n");
+          if (!lines) return setCompareMsg("لا توجد خيول لنسخها دفعة واحدة.", true);
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lines).then(function () {
+              hasCopiedOrShared = true;
+              saveBatch();
+              setCompareMsg("تم نسخ " + batchRows.length + " حصان دفعة واحدة.");
+            });
+          } else {
+            hasCopiedOrShared = true;
+            setCompareMsg("تم تجهيز الدفعة للنسخ.");
+          }
+        });
+      }
+
+      if (clearBatchBtn) {
+        clearBatchBtn.addEventListener("click", function () {
+          batchRows = [];
+          if (batchHorsesArea) batchHorsesArea.value = "";
+          hasCopiedOrShared = true;
+          saveBatch();
+          renderBatchTable();
+          setCompareMsg("تم مسح دفعة المقارنة.");
+        });
+      }
+
+      if (batchHorsesArea) {
+        batchHorsesArea.addEventListener("input", function () {
+          hasCopiedOrShared = false;
+          batchRows = buildBatchRowsFromText(batchHorsesArea.value);
+          saveBatch();
+          renderBatchTable();
+        });
+      }
+
+      // مراقبة المشاركة/النسخ وحفظ البيانات تلقائياً قبل المغادرة
+      window.addEventListener("beforeunload", function (e) {
+        saveItems();
+        saveBatch();
+        if (batchRows.length > 0 && !hasCopiedOrShared) {
+          if (compareStatusMeta) compareStatusMeta.textContent = "مراقبة المشاركة قبل المغادرة: تنبيه دفعة غير منسوخة";
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+
       items = loadItems();
+      loadBatch();
       render();
+      renderBatchTable();
     })();
   </script>
 </body>
