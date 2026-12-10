@@ -265,6 +265,12 @@
       text-decoration: underline;
     }
 
+    .horse-num-tag {
+      color: var(--accent);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
     .log-row td {
       background: #080d1a !important;
       color: #cbd5e1;
@@ -378,8 +384,12 @@
         <div class="panel-card">
           <label class="card-label" for="groundTypeInput">نوع التربة:</label>
           <input id="groundTypeInput" class="dist-input" type="text" placeholder="مثال: PSF / Gazon / Souple" />
-          <label class="card-label" for="batchNamesInput" style="margin-top:8px;">نص الخيول مصحوبة بأرقامها الحديثة دفعة واحدة:</label>
-          <textarea id="batchNamesInput" class="batch-names-box" placeholder="1 DALIVANA þ&#10;2 QASH OQASH Þ&#10;3 APPEL D'URGENCE Þ"></textarea>
+
+          <label class="card-label" for="horseNumInput" style="margin-top:8px;">رقم الحصان (اختياري للأسماء غير المرقّمة):</label>
+          <input id="horseNumInput" class="dist-input" type="text" placeholder="مثال: 1 أو اتركه فارغاً لأرقام القائمة" />
+
+          <label class="card-label" for="batchNamesInput" style="margin-top:8px;">نسخ الخيول دفعة واحدة (مع أرقامها):</label>
+          <textarea id="batchNamesInput" class="batch-names-box" placeholder="Pouliches&#10;1 DALIVANA þ&#10;2 QASH OQASH Þ&#10;3 APPEL D'URGENCE Þ"></textarea>
           <div class="btns">
             <button type="button" id="applyBatchNamesBtn" class="btn ok">مقارنة هذه الخيول</button>
             <button type="button" id="resetBatchNamesBtn" class="btn warn">عرض كل الخيول</button>
@@ -427,7 +437,7 @@
         <button type="button" id="clearTableBtn" class="btn danger">مسح جميع البيانات</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: تم تفعيل نقل الخيول بأرقامها الحديثة إلى المقارنة ومطابقة الأسماء بدقة.</div>
+      <div class="msg" id="statusBar">جاهز: تم إضافة خانة رقم الحصان وعرض رقمه بجانب اسمه عند التطابق.</div>
     </div>
 
     <div class="box">
@@ -472,7 +482,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_compare_and_log_v10";
+      const STORAGE_KEY = "galop_horse_compare_and_log_v11";
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -483,6 +493,7 @@
       const toggleDistPanelBtn = document.getElementById("toggleDistPanelBtn");
       const distancesAveragesBox = document.getElementById("distancesAveragesBox");
       const groundTypeInput = document.getElementById("groundTypeInput");
+      const horseNumInput = document.getElementById("horseNumInput");
       const toggleAllLogsBtn = document.getElementById("toggleAllLogsBtn");
       const batchNamesInput = document.getElementById("batchNamesInput");
       const applyBatchNamesBtn = document.getElementById("applyBatchNamesBtn");
@@ -511,6 +522,7 @@
       let targetDistMeters = null;
       let todayDateStr = "";
       let groundTypeStr = "";
+      let horseNumOverride = "";
       let batchEntries = [];
       let manualCmpSort = false;
       let sortKey = "name";
@@ -556,6 +568,7 @@
             targetDist: targetDistInput ? targetDistInput.value : "",
             showDistancesPanel: showDistancesPanel,
             groundTypeStr: groundTypeStr,
+            horseNumOverride: horseNumOverride,
             batchNamesText: batchNamesInput ? batchNamesInput.value : "",
             batchEntries: batchEntries,
             manualCmpSort: manualCmpSort,
@@ -594,16 +607,18 @@
           .toLowerCase();
       }
 
-      function parseBatchEntries(rawText) {
+      function parseBatchEntries(rawText, overrideNumRaw) {
         const lines = String(rawText || "")
           .split(/[\r\n|,;]+/)
           .map(function (s) { return s.trim(); })
           .filter(Boolean);
 
+        const cleanOverrideNum = String(overrideNumRaw || "").trim().replace(/[^\d]/g, "");
         const parsed = [];
+
         lines.forEach(function (line, idx) {
           const m = line.match(/^\s*(\d{1,2})\s*(?:[\.\)\-–—:]|\s+)\s*(.+)$/);
-          const num = m ? m[1] : null;
+          const lineNum = m ? m[1] : null;
           const rawNamePart = stripTrailingFlags(m ? m[2] : line);
           const key = normalizeHorseKey(rawNamePart);
 
@@ -612,13 +627,12 @@
             return;
           }
 
-          const displayWithNum = num ? (num + " " + rawNamePart) : rawNamePart;
+          const finalNum = lineNum || (cleanOverrideNum ? cleanOverrideNum : null);
           parsed.push({
             order: idx,
-            num: num,
+            num: finalNum,
             key: key,
-            rawName: rawNamePart,
-            displayWithNum: displayWithNum
+            rawName: rawNamePart
           });
         });
 
@@ -951,7 +965,11 @@
         }
 
         const cleanHorseName = cleanVal(r.name);
-        const displayHorseName = batchMeta && batchMeta.displayWithNum ? batchMeta.displayWithNum : cleanHorseName;
+        const matchedNum = batchMeta && batchMeta.num ? String(batchMeta.num) : null;
+        const plainDisplayName = matchedNum ? (matchedNum + " " + cleanHorseName) : cleanHorseName;
+        const htmlDisplayName = matchedNum
+          ? `<span class="horse-num-tag">[${escapeHtml(matchedNum)}]</span>${escapeHtml(cleanHorseName)}`
+          : escapeHtml(cleanHorseName);
 
         const latestShortDate = formatShortDate(getLatestToken(r.date));
         const raceCode = extractRaceCode(r);
@@ -1008,9 +1026,10 @@
 
         return {
           id: r.id,
-          name: displayHorseName,
+          name: plainDisplayName,
+          name_html: htmlDisplayName,
           batchOrder: batchMeta ? batchMeta.order : 999999,
-          batchNum: batchMeta && batchMeta.num ? parseInt(batchMeta.num, 10) : 999999,
+          batchNum: matchedNum ? parseInt(matchedNum, 10) : 999999,
           date_desc_short: dateDescShort,
           mey_x5: meyX5,
           der_x5_stars: derX5Raw,
@@ -1234,7 +1253,7 @@
           const cells = cCols.map(function (k) {
             const v = escapeHtml(cr[k]);
             if (k === "name") {
-              return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}">${isOpen ? "▾ " : "▸ "}${v}</button> <span class="sep">|</span></td>`;
+              return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}">${isOpen ? "▾ " : "▸ "}${cr.name_html}</button> <span class="sep">|</span></td>`;
             }
             if (k === "der_x5_stars") {
               return `<td>${cr.der_x5_stars_html} <span class="sep">|</span></td>`;
@@ -1399,6 +1418,10 @@
             groundTypeStr = obj.groundTypeStr;
             groundTypeInput.value = obj.groundTypeStr;
           }
+          if (obj && typeof obj.horseNumOverride === "string" && horseNumInput) {
+            horseNumOverride = obj.horseNumOverride;
+            horseNumInput.value = obj.horseNumOverride;
+          }
           if (obj && typeof obj.batchNamesText === "string" && batchNamesInput) {
             batchNamesInput.value = obj.batchNamesText;
           }
@@ -1505,14 +1528,26 @@
         });
       }
 
+      if (horseNumInput) {
+        horseNumInput.addEventListener("input", function () {
+          horseNumOverride = horseNumInput.value.trim();
+          if (batchEntries.length) {
+            batchEntries = parseBatchEntries(batchNamesInput ? batchNamesInput.value : "", horseNumOverride);
+          }
+          saveState("تم تحديث خانة رقم الحصان وحفظها.");
+          renderCompareTable();
+        });
+      }
+
       if (applyBatchNamesBtn) {
         applyBatchNamesBtn.addEventListener("click", function () {
-          batchEntries = parseBatchEntries(batchNamesInput ? batchNamesInput.value : "");
+          horseNumOverride = horseNumInput ? horseNumInput.value.trim() : "";
+          batchEntries = parseBatchEntries(batchNamesInput ? batchNamesInput.value : "", horseNumOverride);
           manualCmpSort = false;
           const matchedCount = batchEntries.filter(function (entry) {
             return rows.some(function (r) { return normalizeHorseKey(r.name) === entry.key; });
           }).length;
-          saveState("تم نقل " + matchedCount + " من أصل " + batchEntries.length + " حصان بأرقامها الحديثة إلى جدول المقارنة.");
+          saveState("تم تطابق " + matchedCount + " من أصل " + batchEntries.length + " حصان وإظهار أرقامها بجانب أسمائها.");
           renderCompareTable();
         });
       }
@@ -1520,8 +1555,10 @@
       if (resetBatchNamesBtn) {
         resetBatchNamesBtn.addEventListener("click", function () {
           batchEntries = [];
+          horseNumOverride = "";
           manualCmpSort = false;
           if (batchNamesInput) batchNamesInput.value = "";
+          if (horseNumInput) horseNumInput.value = "";
           saveState("تم إظهار جميع الخيول وحفظ التغيير.");
           renderCompareTable();
         });
@@ -1606,11 +1643,13 @@
           rows = [];
           openLogIds = {};
           batchEntries = [];
+          horseNumOverride = "";
           manualCmpSort = false;
           targetDistMeters = null;
           groundTypeStr = "";
           if (pipeTextInput) pipeTextInput.value = "";
           if (batchNamesInput) batchNamesInput.value = "";
+          if (horseNumInput) horseNumInput.value = "";
           if (targetDistInput) targetDistInput.value = "";
           if (groundTypeInput) groundTypeInput.value = "";
           saveState("تم مسح جميع البيانات وحفظ التغيير.");
