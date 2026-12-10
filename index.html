@@ -193,6 +193,10 @@
       touch-action: manipulation;
     }
 
+    .btn:active {
+      opacity: 0.75;
+    }
+
     .btn.primary { background: var(--accent); color: #041824; border-color: var(--accent); }
     .btn.ok { background: #10b981; color: #041b12; border-color: #10b981; }
     .btn.warn { background: #1e293b; color: #fde68a; border-color: #eab308; }
@@ -424,7 +428,7 @@
     <div class="box">
       <div class="head">
         <h2>جدول مقارنة السباق الحالي (مستقل | يعرض فقط خيول الجدول الموحد المشاركة قبل المغادرة)</h2>
-        <span class="meta" id="raceCmpMeta">0 حصان مطابق من الجدول الموحد</span>
+        <span class="meta" id="raceCmpMeta">0 مشارك مدخل | جدول المقارنة مستقل</span>
       </div>
 
       <div class="table-wrap">
@@ -511,8 +515,14 @@
   </div>
 
   <script>
+    window.onerror = function (msg) {
+      var sb = document.getElementById("statusBar");
+      if (sb) sb.textContent = "تنبيه خطأ تم التقاطه: " + msg;
+      return false;
+    };
+
     (function () {
-      const STORAGE_KEY = "galop_horse_compare_and_log_v17";
+      const STORAGE_KEY = "galop_horse_compare_and_log_v18";
 
       const jsDiag = document.getElementById("jsDiag");
       const todayDateInput = document.getElementById("todayDateInput");
@@ -630,11 +640,9 @@
             raceSortKey: raceSortKey,
             raceSortAsc: raceSortAsc
           }));
-          updateMeta();
-          if (reasonMsg) setStatus(reasonMsg);
-        } catch (e) {
-          setStatus("تعذر الحفظ في المتصفح.");
-        }
+        } catch (e) {}
+        updateMeta();
+        if (reasonMsg) setStatus(reasonMsg);
       }
 
       function cleanVal(v) {
@@ -881,16 +889,6 @@
               const activeCls = targetDistMeters === m ? "dist-chip active" : "dist-chip";
               return `<button type="button" class="${activeCls}" data-pick-dist="${m}">${m}m</button>`;
             }).join("");
-
-            distancePickerChips.querySelectorAll("button[data-pick-dist]").forEach(function (btn) {
-              bindSafe(btn, "click", function () {
-                const picked = parseInt(btn.getAttribute("data-pick-dist"), 10);
-                targetDistMeters = picked;
-                if (targetDistInput) targetDistInput.value = picked + "m";
-                saveState("تم اختيار المسافة: " + picked + "m (±100m).");
-                renderAll();
-              });
-            });
           }
         }
 
@@ -944,6 +942,19 @@
             return `<span class="dist-avg-item">${inner}</span>`;
           }).join("");
         }
+      }
+
+      if (distancePickerChips) {
+        distancePickerChips.addEventListener("click", function (ev) {
+          const btn = ev.target.closest("button[data-pick-dist]");
+          if (!btn) return;
+          const picked = parseInt(btn.getAttribute("data-pick-dist"), 10);
+          if (!Number.isFinite(picked)) return;
+          targetDistMeters = picked;
+          if (targetDistInput) targetDistInput.value = picked + "m";
+          saveState("تم اختيار المسافة: " + picked + "m (±100m).");
+          renderAll();
+        });
       }
 
       function formatStarsBadge(avgDiff, count) {
@@ -1169,7 +1180,7 @@
           if (!Number.isNaN(numA) && !Number.isNaN(numB) && Number.isFinite(numA) && Number.isFinite(numB)) {
             return (numA - numB) * dir;
           }
-          return va.localeCompare(vb) * dir;
+          return va < vb ? -dir : (va > vb ? dir : 0);
         });
       }
 
@@ -1217,6 +1228,7 @@
       }
 
       function toggleHorseLog(horseId) {
+        if (!horseId) return;
         if (openLogIds[horseId]) {
           delete openLogIds[horseId];
         } else {
@@ -1226,7 +1238,6 @@
         renderAll();
       }
 
-      // الشرط الأساسي: يعرض في جدول المقارنة المستقل فقط الخيول الموجودة في الجدول الموحد والتي ضمن المشاركين قبل المغادرة
       function getRaceComparisonRows() {
         if (!raceParticipantEntries.length) return [];
 
@@ -1289,7 +1300,7 @@
           const cells = cCols.map(function (k) {
             const v = escapeHtml(cr[k]);
             if (k === "name") {
-              return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}">${isOpen ? "▾ " : "▸ "}${cr.name_html}</button> <span class="sep">|</span></td>`;
+              return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${escapeHtml(cr.id)}">${isOpen ? "▾ " : "▸ "}${cr.name_html}</button> <span class="sep">|</span></td>`;
             }
             if (k === "mey_x5") {
               return `<td>${cr.mey_x5_html} <span class="sep">|</span></td>`;
@@ -1322,11 +1333,13 @@
 
           return `<tr>${cells}</tr>${logDetail}`;
         }).join("");
+      }
 
-        raceCompareBody.querySelectorAll("button[data-toggle-id]").forEach(function (btn) {
-          bindSafe(btn, "click", function () {
-            toggleHorseLog(btn.getAttribute("data-toggle-id"));
-          });
+      if (raceCompareBody) {
+        raceCompareBody.addEventListener("click", function (ev) {
+          const btn = ev.target.closest("button[data-toggle-id]");
+          if (!btn) return;
+          toggleHorseLog(btn.getAttribute("data-toggle-id"));
         });
       }
 
@@ -1368,7 +1381,7 @@
               if (fastCls) inner = `<span class="${fastCls}">${inner}</span>`;
             }
 
-            return `<td><span class="editable-val" contenteditable="true" data-row-id="${rowId}" data-col="${col}" data-raw="${escapeHtml(val)}">${inner}</span><button type="button" class="mini-copy-btn" data-copy-val="${escapeHtml(val)}" title="نسخ الخانة">نسخ</button> <span class="sep">|</span></td>`;
+            return `<td><span class="editable-val" contenteditable="true" data-row-id="${escapeHtml(rowId)}" data-col="${col}" data-raw="${escapeHtml(val)}">${inner}</span><button type="button" class="mini-copy-btn" data-copy-val="${escapeHtml(val)}" title="نسخ الخانة">نسخ</button> <span class="sep">|</span></td>`;
           }).join("");
 
           const rowText = COLS.map(function (c) { return cleanVal(r[c]); }).join(" | ");
@@ -1376,49 +1389,53 @@
 
           return `<tr>${cellsHtml}${copyRowBtn}</tr>`;
         }).join("");
+      }
 
-        pipeResultBody.querySelectorAll("button[data-copy-val]").forEach(function (btn) {
-          bindSafe(btn, "click", function (ev) {
+      if (pipeResultBody) {
+        pipeResultBody.addEventListener("click", function (ev) {
+          const copyValBtn = ev.target.closest("button[data-copy-val]");
+          if (copyValBtn) {
             ev.stopPropagation();
-            const txt = btn.getAttribute("data-copy-val") || "";
+            const txt = copyValBtn.getAttribute("data-copy-val") || "";
             copyToClipboard(txt, "تم نسخ قيمة الخانة: " + txt);
-          });
-        });
+            return;
+          }
 
-        pipeResultBody.querySelectorAll("button[data-copy-row]").forEach(function (btn) {
-          bindSafe(btn, "click", function () {
-            const txt = btn.getAttribute("data-copy-row") || "";
+          const copyRowBtn = ev.target.closest("button[data-copy-row]");
+          if (copyRowBtn) {
+            const txt = copyRowBtn.getAttribute("data-copy-row") || "";
             copyToClipboard(txt, "تم نسخ سطر الحصان كاملاً.");
-          });
+          }
         });
 
-        pipeResultBody.querySelectorAll(".editable-val").forEach(function (el) {
-          bindSafe(el, "focus", function () {
-            const rawAttr = el.getAttribute("data-raw");
-            if (rawAttr !== null) {
-              el.textContent = rawAttr;
-            }
-          });
+        pipeResultBody.addEventListener("focusin", function (ev) {
+          const el = ev.target.closest(".editable-val");
+          if (!el) return;
+          const rawAttr = el.getAttribute("data-raw");
+          if (rawAttr !== null) el.textContent = rawAttr;
+        });
 
-          bindSafe(el, "blur", function () {
-            const targetRowId = el.getAttribute("data-row-id");
-            const targetCol = el.getAttribute("data-col");
-            const nextVal = cleanVal(el.textContent);
-            const rec = rows.find(function (item) { return item.id === targetRowId; });
-            if (rec && targetCol) {
-              rec[targetCol] = nextVal;
-              sortHorseRacesByLatestDate(rec);
-              saveState("تم تحديث (" + rec.name + " -> " + targetCol + ") في الجدول الموحد.");
-              renderAll();
-            }
-          });
+        pipeResultBody.addEventListener("focusout", function (ev) {
+          const el = ev.target.closest(".editable-val");
+          if (!el) return;
+          const targetRowId = el.getAttribute("data-row-id");
+          const targetCol = el.getAttribute("data-col");
+          const nextVal = cleanVal(el.textContent);
+          const rec = rows.find(function (item) { return item.id === targetRowId; });
+          if (rec && targetCol) {
+            rec[targetCol] = nextVal;
+            sortHorseRacesByLatestDate(rec);
+            saveState("تم تحديث (" + rec.name + " -> " + targetCol + ") في الجدول الموحد.");
+            renderAll();
+          }
+        });
 
-          bindSafe(el, "keydown", function (ev) {
-            if (ev.key === "Enter") {
-              ev.preventDefault();
-              el.blur();
-            }
-          });
+        pipeResultBody.addEventListener("keydown", function (ev) {
+          const el = ev.target.closest(".editable-val");
+          if (el && ev.key === "Enter") {
+            ev.preventDefault();
+            el.blur();
+          }
         });
       }
 
@@ -1488,31 +1505,34 @@
           setStatus("لا يوجد محتوى للنسخ.");
           return;
         }
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "0";
+          ta.style.left = "0";
+          ta.style.opacity = "0.01";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, txt.length);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) {
+            setStatus(doneMsg);
+            return;
+          }
+        } catch (e) {}
+
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(txt).then(function () {
             setStatus(doneMsg);
           }).catch(function () {
-            fallbackCopy(txt, doneMsg);
+            setStatus("تم تجهيز النص للنسخ.");
           });
         } else {
-          fallbackCopy(txt, doneMsg);
-        }
-      }
-
-      function fallbackCopy(txt, doneMsg) {
-        try {
-          const ta = document.createElement("textarea");
-          ta.value = txt;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          setStatus(doneMsg);
-        } catch (err) {
-          setStatus("تعذر النسخ التلقائي على الجهاز.");
+          setStatus("تم تجهيز النص للنسخ.");
         }
       }
 
