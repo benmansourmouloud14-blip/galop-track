@@ -1,0 +1,31 @@
+if (entry.info) {
+  const oldInfo = String(cur.info || "");
+  const newInfo = String(entry.info || "");
+
+  const fields = ["BAP", "TIMES", "VMAX", "GAIN"];
+
+  fields.forEach(function (field) {
+    const match = newInfo.match(
+      new RegExp("\\b" + field + ":\\s*([^|]+)", "i")
+    );
+
+    if (match) {
+      const pattern = new RegExp(
+        "\\b" + field + ":\\s*[^|]+",
+        "i"
+      );
+
+      if (pattern.test(cur.info)) {
+        cur.info = cur.info.replace(
+          pattern,
+          field + ": " + match[1].trim()
+        );
+      } else {
+        cur.info = (cur.info ? cur.info + " | " : "") +
+          field + ": " + match[1].trim();
+      }
+    }
+  });
+
+  cur.count = (cur.count || 0) + 1;
+}
