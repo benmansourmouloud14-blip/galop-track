@@ -259,7 +259,8 @@
       const BLOCKED = new Set([
         "MME", "MLLE", "MR", "ECURIE", "SCEA", "FAMILLE", "HARAS",
         "EARL", "SAS", "SARL", "GIE", "PARTANTS", "ARRIVEE", "ARRIVÉE",
-        "CHEVAL", "JOCKEY", "CORDE", "POIDS", "PRIX", "COURSE"
+        "CHEVAL", "JOCKEY", "CORDE", "POIDS", "PRIX", "COURSE",
+        "T5", "KM/H", "KM", "VITESSE", "MOYENNE"
       ]);
 
       const pdfInput = document.getElementById("pdfInput");
@@ -292,17 +293,14 @@
       let query = "";
       let isUnifiedTableVisible = true;
 
-      let batchRows = [];
-      let cmpSortCol = "name";
-      let cmpSortAsc = true;
-      let hasCopiedOrShared = false;
-
       function isNonHorseLine(line) {
         const s = String(line || "").trim();
         if (!s) return true;
         if (/^\d+(?:[.,]\d+)?\s*€?$/i.test(s)) return true;
         if (/^C\d+\s*[-–]/i.test(s) || /\bPRIX\s+DE\b/i.test(s) || /\b\d{3,4}\s*m\b/i.test(s)) return true;
-        if (/^Vitesse\s+moyenne\b/i.test(s) || /^Complete\s+data\s+set\b/i.test(s)) return true;
+        if (/^(?:\(?\s*km\s*\/\s*h\s*\)?|Vitesse\s+moyenne|Complete\s+data\s+set)\b/i.test(s)) return true;
+        if (/^\(\d{1,2}\)\s*(?:M(?:me|lle|r)\.?|[A-Z]{1,3}\.)\s+/i.test(s)) return true;
+        if (/\bT5\b/i.test(s) && /\b(?:LEBOUC|ANDIGNE|BOUDOT|POIRIER|REMOUE|LEMAITRE|MADAMET|MOUESAN|HAMELIN|[A-Z]{1,3}\.)\b/i.test(s)) return true;
         return false;
       }
 
@@ -357,18 +355,19 @@
           s = s.replace(/\s+\d{1,2}$/, "").trim();
           s = s.replace(/\s+/g, " ").trim();
 
-          if (!s || /^[\d\s.,:'"+\-/%€]+$/.test(s)) return "";
+          if (!s || /^[\d\s.,:'"+\-/%€()]+$/.test(s)) return "";
           if (isNonHorseLine(s)) return "";
+          if (/^(?:M(?:me|lle|r)\.?|[A-Z]{1,3}\.)\s+[A-ZÀ-ÿ'-]+/i.test(s) && s === s.toUpperCase()) return "";
           const tokens = s.split(/\s+/);
-          if (tokens.every(function (t) { return /^[\d.,+\-%€]+$/.test(t); })) return "";
+          if (tokens.every(function (t) { return /^[\d.,+\-%€()]+$/.test(t); })) return "";
           if (s.replace(/[^A-Za-zÀ-ÿ]/g, "").length < 2) return "";
           if (BLOCKED.has(s.toUpperCase())) return "";
           return s;
         },
         extractExplicitData: function (line) {
           const text = String(line || "");
-          if (/^Vitesse\s+moyenne\b/i.test(text.trim())) {
-            const vMatch = text.match(/Vitesse\s+moyenne\s+([0-9.,\s]+)/i);
+          if (/^(?:\(?\s*km\s*\/\s*h\s*\)?|Vitesse\s+moyenne)\b/i.test(text.trim())) {
+            const vMatch = text.match(/(?:\(?\s*km\s*\/\s*h\s*\)?|Vitesse\s+moyenne)\s+([0-9.,\s]+)/i);
             return vMatch ? "VMAX: " + vMatch[1].trim().split(/\s+/)[0] : "";
           }
           const t200Match = text.match(/\b200\s*m\s*[:=\-]?\s*(\d{1,2}[:']\d{2}[.,]\d{2}|\d{1,2}[.,]\d{2}s?)/i);
@@ -418,7 +417,7 @@
             if (!info && i + 1 < lines.length) {
               const nextLine = lines[i + 1];
               const nextHasHorse = /^(\d{1,2})[\s.\)-]+[A-Za-zÀ-ÿ]{2,}/i.test(nextLine);
-              if (!nextHasHorse && !isNonHorseLine(nextLine) && /(\d{2}:\d{2}[.,]\d{2}|BAP|VMAX|GAIN|GAN)/i.test(nextLine)) {
+              if (!nextHasHorse && !isNonHorseLine(nextLine) && /(\d{2}:\d{2}[.,]\d{2}|BAP|VMAX|GAIN|GAN|\(km\/h\))/i.test(nextLine)) {
                 info = this.extractExplicitData(nextLine);
               }
             }
@@ -528,7 +527,7 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           const arr = raw ? JSON.parse(raw) : [];
           if (!Array.isArray(arr)) return [];
-          return arr.filter(function (x) { return x && !isNonHorseLine(x.name); });
+          return arr.filter(function (x) { return x && StrictExtractSortEngine.cleanName(x.name) !== ""; });
         } catch (e) {
           return [];
         }
@@ -824,7 +823,6 @@
         }
       };
 
-      // --- ربط الأحداث ---
       if (toggleUnifiedTableBtn && unifiedTableWrap) {
         toggleUnifiedTableBtn.addEventListener("click", function () {
           isUnifiedTableVisible = !isUnifiedTableVisible;
