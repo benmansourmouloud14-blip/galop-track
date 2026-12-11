@@ -28,7 +28,7 @@
       font-size: 14px;
     }
 
-    .wrap { max-width: 1620px; margin: 0 auto; }
+    .wrap { max-width: 1680px; margin: 0 auto; }
 
     .box {
       background: var(--panel);
@@ -186,6 +186,37 @@
     .btn.ok { background: #10b981; color: #041b12; border-color: #10b981; }
     .btn.warn { background: #1e293b; color: #fde68a; border-color: #eab308; }
     .btn.danger { background: rgba(248, 113, 113, 0.15); color: #fca5a5; border-color: #ef4444; }
+
+    .mini-copy-btn {
+      background: #172554;
+      color: #bae6fd;
+      border: 1px solid #2563eb;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    .mini-copy-btn:hover { background: #1d4ed8; }
+
+    .editable-note {
+      display: inline-block;
+      min-width: 72px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      outline: none;
+      border: 1px dashed rgba(56, 189, 248, 0.4);
+      background: rgba(9, 15, 29, 0.65);
+    }
+
+    .editable-note:focus {
+      background: #172554;
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
 
     .table-wrap {
       overflow-x: auto;
@@ -362,7 +393,7 @@
         <button type="button" id="clearTableBtn" class="btn danger">مسح جميع البيانات</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: جدول واحد موحد بعناوين المقارنة وتصنيف المشاركين في الأعلى مع خط فاصل.</div>
+      <div class="msg" id="statusBar">جاهز: تم إضافة خانة كتابة ونسخ في الجدول الموحد فقط.</div>
     </div>
 
     <div class="box">
@@ -387,6 +418,7 @@
               <th data-csort="mey_gan">MYE GAN/عدد <span class="sep">|</span> ▲▼</th>
               <th data-csort="jh_rate">J/H%/عدد <span class="sep">|</span> ▲▼</th>
               <th data-csort="bap">BAP% <span class="sep">|</span> ▲▼</th>
+              <th data-csort="note">ملاحظة <span class="sep">|</span> ▲▼</th>
             </tr>
           </thead>
           <tbody id="unifiedTableBody"></tbody>
@@ -397,7 +429,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v1";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v3";
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -847,6 +879,31 @@
         };
       }
 
+      function formatMeyX5WithStars(avgDiff, count) {
+        if (avgDiff === null || !count) return { raw: "-", html: "-" };
+        const signStr = avgDiff > 0 ? ("+" + avgDiff) : String(avgDiff);
+        const baseLabel = signStr + "/" + count;
+        const roundedInt = Math.round(avgDiff);
+        if (roundedInt === 0) {
+          return {
+            raw: baseLabel,
+            html: `<span>${escapeHtml(baseLabel)}</span>`
+          };
+        }
+        const starsCount = Math.min(Math.max(Math.abs(roundedInt), 1), 10);
+        const stars = "★".repeat(starsCount);
+        if (avgDiff < 0) {
+          return {
+            raw: baseLabel + " " + stars,
+            html: `<span>${escapeHtml(baseLabel)}</span> <span class="plus-green">${stars}</span>`
+          };
+        }
+        return {
+          raw: baseLabel + " " + stars,
+          html: `<span>${escapeHtml(baseLabel)}</span> <span class="plus-red">${stars}</span>`
+        };
+      }
+
       function buildComparisonRow(r, batchMeta) {
         const t5Parts = splitAccumulated(r.t5);
         const arrParts = splitAccumulated(r.arr);
@@ -891,7 +948,7 @@
         const avgDiff = diffs.length
           ? Math.round((diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length) * 100) / 100
           : null;
-        const meyX5 = avgDiff !== null ? ((avgDiff > 0 ? ("+" + avgDiff) : String(avgDiff)) + "/" + diffs.length) : "-";
+        const meyX5Info = formatMeyX5WithStars(avgDiff, diffs.length);
 
         const lastT5 = parsePosNum(getLatestToken(r.t5));
         const lastArr = parsePosNum(getLatestToken(r.arr));
@@ -935,6 +992,8 @@
           mye600NpHtml = `${avg600}${signTag ? ` <span class="${signCls}">${signTag}</span>` : ""} <span class="meta">/${s600Nums.length}</span>`;
         }
 
+        const noteVal = cleanVal(r.note);
+
         return {
           id: r.id,
           isParticipant: !!batchMeta,
@@ -943,7 +1002,8 @@
           batchOrder: batchMeta ? batchMeta.order : 999999,
           batchNum: matchedNum ? parseInt(matchedNum, 10) : 999999,
           date_desc_short: dateDescShort,
-          mey_x5: meyX5,
+          mey_x5: meyX5Info.raw,
+          mey_x5_html: meyX5Info.html,
           der_x5_stars: derX5Raw,
           der_x5_stars_html: derX5Html,
           mey600_day_100: mey600Day100,
@@ -955,7 +1015,8 @@
           mey_vit: "-",
           mey_gan: "-",
           jh_rate: "-",
-          bap: "-"
+          bap: "-",
+          note: noteVal
         };
       }
 
@@ -998,7 +1059,8 @@
           if (!existing) {
             const fresh = {
               id: "horse_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-              name: cleanVal(incRow.name)
+              name: cleanVal(incRow.name),
+              note: "-"
             };
             RACE_COLS.forEach(function (col) {
               fresh[col] = cleanVal(incRow[col]);
@@ -1137,7 +1199,8 @@
           "mey_vit",
           "mey_gan",
           "jh_rate",
-          "bap"
+          "bap",
+          "note"
         ];
 
         const isOpen = !!openLogIds[cr.id];
@@ -1145,6 +1208,9 @@
           const v = escapeHtml(cr[k]);
           if (k === "name") {
             return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}">${isOpen ? "▾ " : "▸ "}${cr.name_html}</button> <span class="sep">|</span></td>`;
+          }
+          if (k === "mey_x5") {
+            return `<td>${cr.mey_x5_html} <span class="sep">|</span></td>`;
           }
           if (k === "der_x5_stars") {
             return `<td>${cr.der_x5_stars_html} <span class="sep">|</span></td>`;
@@ -1164,12 +1230,15 @@
           if (k === "mye_600m_np") {
             return `<td>${cr.mye_600m_np_html} <span class="sep">|</span></td>`;
           }
+          if (k === "note") {
+            return `<td><span class="editable-note" contenteditable="true" data-note-id="${cr.id}">${v}</span><button type="button" class="mini-copy-btn" data-copy-note="${v}" title="نسخ الملاحظة">نسخ</button> <span class="sep">|</span></td>`;
+          }
           return `<td>${v} <span class="sep">|</span></td>`;
         }).join("");
 
         const orig = rows.find(function (x) { return x.id === cr.id; });
         const logDetail = isOpen && orig
-          ? `<tr class="log-row"><td colspan="12">سجل <strong>${escapeHtml(orig.name)}</strong> (الأحدث أولاً): T4 [${escapeHtml(orig.t4)}] | T5 [${escapeHtml(orig.t5)}] | ARR [${escapeHtml(orig.arr)}] | 600m [${escapeHtml(orig.s600)}] | Dis [${escapeHtml(orig.dis)}] | Date [${escapeHtml(orig.date)}] | J [${escapeHtml(orig.j)}] | Jockey [${escapeHtml(orig.jockey)}] | Pos/Part [${escapeHtml(orig.posPart)}]</td></tr>`
+          ? `<tr class="log-row"><td colspan="13">سجل <strong>${escapeHtml(orig.name)}</strong> (الأحدث أولاً): T4 [${escapeHtml(orig.t4)}] | T5 [${escapeHtml(orig.t5)}] | ARR [${escapeHtml(orig.arr)}] | 600m [${escapeHtml(orig.s600)}] | Dis [${escapeHtml(orig.dis)}] | Date [${escapeHtml(orig.date)}] | J [${escapeHtml(orig.j)}] | Jockey [${escapeHtml(orig.jockey)}] | Pos/Part [${escapeHtml(orig.posPart)}]</td></tr>`
           : "";
 
         const rowClass = cr.isParticipant ? ' class="participant-row"' : "";
@@ -1182,7 +1251,7 @@
         const combinedForHighlight = grouped.top.concat(grouped.rest);
 
         if (!combinedForHighlight.length) {
-          unifiedTableBody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف السباقات أولاً.</td></tr>';
+          unifiedTableBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف السباقات أولاً.</td></tr>';
           if (unifiedTableInfo) unifiedTableInfo.textContent = "0 حصان";
           return;
         }
@@ -1205,7 +1274,7 @@
         }).join("");
 
         if (grouped.top.length && grouped.rest.length) {
-          html += `<tr class="divider-row"><td colspan="12">─── خط فاصل: الخيول المشاركة في الأعلى (${grouped.top.length}) | باقي الخيول في الجدول الموحد (${grouped.rest.length}) ───</td></tr>`;
+          html += `<tr class="divider-row"><td colspan="13">─── خط فاصل: الخيول المشاركة في الأعلى (${grouped.top.length}) | باقي الخيول في الجدول الموحد (${grouped.rest.length}) ───</td></tr>`;
         }
 
         html += grouped.rest.map(function (cr) {
@@ -1221,6 +1290,34 @@
         unifiedTableBody.querySelectorAll("button[data-toggle-id]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             toggleHorseLog(btn.getAttribute("data-toggle-id"));
+          });
+        });
+
+        unifiedTableBody.querySelectorAll(".editable-note").forEach(function (el) {
+          el.addEventListener("blur", function () {
+            const targetId = el.getAttribute("data-note-id");
+            const nextNote = cleanVal(el.textContent);
+            const rec = rows.find(function (item) { return item.id === targetId; });
+            if (rec) {
+              rec.note = nextNote;
+              saveState("تم حفظ الملاحظة لـ (" + rec.name + ").");
+              renderUnifiedTable();
+            }
+          });
+
+          el.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter") {
+              ev.preventDefault();
+              el.blur();
+            }
+          });
+        });
+
+        unifiedTableBody.querySelectorAll("button[data-copy-note]").forEach(function (btn) {
+          btn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            const txt = btn.getAttribute("data-copy-note") || "";
+            copyToClipboard(txt, "تم نسخ الملاحظة: " + txt);
           });
         });
       }
@@ -1274,7 +1371,7 @@
           }
           if (obj && Array.isArray(obj.rows)) {
             rows = obj.rows.map(function (r, idx) {
-              const copy = Object.assign({ id: r.id || ("horse_" + idx) }, r);
+              const copy = Object.assign({ id: r.id || ("horse_" + idx), note: cleanVal(r.note) }, r);
               sortHorseRacesByLatestDate(copy);
               return copy;
             });
