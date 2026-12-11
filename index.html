@@ -15,6 +15,7 @@
       --accent: #38bdf8;
       --ok: #34d399;
       --danger: #f87171;
+      --gold: #facc15;
     }
 
     * { box-sizing: border-box; }
@@ -257,6 +258,11 @@
       background: #10203b !important;
     }
 
+    .participant-name-text {
+      color: var(--gold) !important;
+      font-weight: 700;
+    }
+
     .divider-row > td {
       background: #060a14 !important;
       border-top: 3px solid var(--accent) !important;
@@ -393,7 +399,7 @@
         <button type="button" id="clearTableBtn" class="btn danger">مسح جميع البيانات</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: مطابقة محسّنة لأسماء الخيول المشاركة مع الجدول الموحد.</div>
+      <div class="msg" id="statusBar">جاهز: أسماء المشاركين في الأعلى ملوّنة باللون الأصفر.</div>
     </div>
 
     <div class="box">
@@ -429,7 +435,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v4";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v5";
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -975,9 +981,9 @@
         const cleanHorseName = cleanVal(r.name);
         const matchedNum = batchMeta && batchMeta.num ? String(batchMeta.num) : null;
         const plainDisplayName = matchedNum ? (matchedNum + " " + cleanHorseName) : cleanHorseName;
-        const htmlDisplayName = matchedNum
-          ? `<span class="horse-num-tag">[${escapeHtml(matchedNum)}]</span>${escapeHtml(cleanHorseName)}`
-          : escapeHtml(cleanHorseName);
+        const nameSpanClass = batchMeta ? "participant-name-text" : "";
+        const numHtml = matchedNum ? `<span class="horse-num-tag">[${escapeHtml(matchedNum)}]</span>` : "";
+        const htmlDisplayName = `${numHtml}<span class="${nameSpanClass}">${escapeHtml(cleanHorseName)}</span>`;
 
         const latestShortDate = formatShortDate(getLatestToken(r.date));
         const raceCode = extractRaceCode(r);
@@ -1314,7 +1320,7 @@
         }).join("");
 
         if (grouped.top.length && grouped.rest.length) {
-          html += `<tr class="divider-row"><td colspan="13">─── خط فاصل: الخيول المشاركة في الأعلى (${grouped.top.length}) | باقي الخيول في الجدول الموحد (${grouped.rest.length}) ───</td></tr>`;
+          html += `<tr class="divider-row"><td colspan="13">─── خط فاصل: المشاركون بالأصفر (${grouped.top.length}) | باقي الموحد (${grouped.rest.length}) ───</td></tr>`;
         }
 
         html += grouped.rest.map(function (cr) {
@@ -1325,7 +1331,7 @@
 
         if (unifiedTableInfo) {
           const totalInput = batchEntries.length ? (" / من أصل " + batchEntries.length) : "";
-          unifiedTableInfo.textContent = "المشاركون في الأعلى: " + grouped.top.length + totalInput + " | باقي الموحد: " + grouped.rest.length;
+          unifiedTableInfo.textContent = "المشاركون بالأصفر: " + grouped.top.length + totalInput + " | باقي الموحد: " + grouped.rest.length;
         }
 
         unifiedTableBody.querySelectorAll("button[data-toggle-id]").forEach(function (btn) {
