@@ -418,7 +418,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v20): تمييز دقيق بين السباقات المختلفة عند الالتقاط ومنع التكرار المطابق.</div>
+      <div class="msg" id="statusBar">جاهز (v21): إحصاء دقيق لعدد السجلات الملتقطة والخيول المضافة ومنع تكرار السباقات.</div>
     </div>
 
     <div class="box">
@@ -454,8 +454,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v20";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v21";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v20",
         "galop_horse_unified_single_table_v19",
         "galop_horse_unified_single_table_v18",
         "galop_horse_unified_single_table_v17",
@@ -559,7 +560,7 @@
 
       function buildPayload() {
         return {
-          version: "v20",
+          version: "v21",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           todayDateStr: todayDateStr,
@@ -744,8 +745,7 @@
         const t4Key = String(item.t4 || "-").trim();
         const t5Key = String(item.t5 || "-").trim();
         const arrKey = String(item.arr || "-").trim();
-        const jockeyKey = String(item.jockey || "-").trim().toLowerCase().replace(/\s+/g, " ");
-        return [dKey, crsKey, disKey, s600Key, posKey, t4Key, t5Key, arrKey, jockeyKey].join("||");
+        return [dKey, crsKey, disKey, s600Key, posKey, t4Key, t5Key, arrKey].join("||");
       }
 
       function getSortedRaceEntries(horseRow) {
@@ -1141,26 +1141,25 @@
         const s = String(blockStr || "").replace(/\s+/g, " ").trim();
         if (!s) return null;
 
-        const dateMatch = s.match(/\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\b/);
+        const dateMatch = s.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
         if (!dateMatch) return null;
 
         const date = dateMatch[1];
         const beforeDate = s.slice(0, dateMatch.index).trim();
         const afterDate = s.slice(dateMatch.index + dateMatch[0].length).trim();
 
-        const crsMatch = afterDate.match(/\b(C\d{1,2})\b\s*$/i);
+        const crsMatch = afterDate.match(/\b(C\d{1,2})\b/i);
         const crs = crsMatch ? crsMatch[1].toUpperCase() : "-";
-        const afterWithoutCrs = crsMatch ? afterDate.slice(0, crsMatch.index).trim() : afterDate;
+        const afterWithoutCrs = crsMatch ? afterDate.slice(crsMatch.index + crsMatch[0].length).trim() : afterDate;
 
-        const posMatch = afterWithoutCrs.match(/((?:\d{1,2}|-)\s*\/\s*(?:\d{1,2}|-))\s*$/);
+        const posMatch = afterWithoutCrs.match(/((?:\d{1,2}|-)\s*\/\s*(?:\d{1,2}|-))/);
         const posPart = posMatch ? posMatch[1].replace(/\s+/g, "") : "-";
-        const afterWithoutPos = posMatch ? afterWithoutCrs.slice(0, posMatch.index).trim() : afterWithoutCrs;
 
-        const afterTokens = afterWithoutPos.split(/\s+/).filter(Boolean);
+        const afterTokens = afterWithoutCrs.split(/\s+/).filter(Boolean);
         const j = afterTokens.length ? afterTokens[0] : "-";
         const jockey = afterTokens.length > 1 ? afterTokens.slice(1).join(" ") : "-";
 
-        const disMatch = beforeDate.match(/\b(\d{3,4})\s*m?\b/i);
+        const disMatch = beforeDate.match(/(\d{3,4})\s*m?\b/i);
         const dis = disMatch ? (disMatch[1] + "m") : "-";
         const beforeDis = disMatch ? beforeDate.slice(0, disMatch.index).trim() : beforeDate;
 
@@ -1201,7 +1200,9 @@
           }
         }
 
-        const name = cleanVal(nameTokens.join(" "));
+        const rawNameJoined = nameTokens.join(" ").trim();
+        const fallbackName = rawNameJoined || beforeSec.trim() || beforeDis.trim();
+        const name = cleanVal(fallbackName);
         if (name === "-") return null;
 
         return {
@@ -1223,7 +1224,7 @@
         const cleanJoined = String(joinedStr || "").replace(/\s+/g, " ").trim();
         if (!cleanJoined) return [];
 
-        const dateRegex = /\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b/g;
+        const dateRegex = /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/g;
         const matches = [];
         let m;
         while ((m = dateRegex.exec(cleanJoined)) !== null) {
@@ -1251,7 +1252,7 @@
           let suffixForCur = suffixTokens;
           let leftoverForNext = [];
 
-          if (i + 1 < matches.length && suffixTokens.length > 4) {
+          if (i + 1 < matches.length && suffixTokens.length > 3) {
             const crsIdx = suffixTokens.findIndex(function (tok) { return /^C\d{1,2}$/i.test(tok); });
             if (crsIdx !== -1 && crsIdx + 1 < suffixTokens.length) {
               suffixForCur = suffixTokens.slice(0, crsIdx + 1);
@@ -1361,7 +1362,12 @@
           }
         });
 
-        return { addedCount: addedCount, updatedCount: updatedCount, skippedDuplicates: skippedDuplicates };
+        return {
+          parsedCount: incomingList.length,
+          addedCount: addedCount,
+          updatedCount: updatedCount,
+          skippedDuplicates: skippedDuplicates
+        };
       }
 
       function sortGeneric(list, key, asc) {
@@ -1666,7 +1672,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات وتمييز السباقات وحفظها (" + rows.length + " حصان).");
+              saveState("تم تحميل السجلات وتنقيتها من التكرار وحفظها (" + rows.length + " حصان).");
               return;
             }
           }
@@ -1706,7 +1712,7 @@
           targetDistMeters = parseMeters(parsed.targetDist);
           if (targetDistInput) targetDistInput.value = parsed.targetDist;
         }
-        saveState("تم دمج النسخة الاحتياطية وتمييز السباقات بنجاح (الإجمالي: " + rows.length + " حصان).");
+        saveState("تم دمج النسخة الاحتياطية وتنقية التكرار بنجاح (الإجمالي: " + rows.length + " حصان).");
         renderAll();
       }
 
@@ -1745,9 +1751,10 @@
         const stats = mergeIncomingRaces(parsed);
         if (clearAfter && pipeTextInput) pipeTextInput.value = "";
         saveState(
-          "الإجمالي الآن " + rows.length + " حصان: جديد +" + stats.addedCount +
-          " | سباق مختلف مضاف " + stats.updatedCount +
-          " | مكرر مطابق متجاهل " + stats.skippedDuplicates +
+          "تم قراءة " + stats.parsedCount + " سجل من النص | الإجمالي الآن " + rows.length +
+          " حصان: جديد +" + stats.addedCount +
+          " | سباق مضاف +" + stats.updatedCount +
+          " | مكرر مستبعد " + stats.skippedDuplicates +
           (clearAfter ? " | تم مسح النص." : "")
         );
         renderAll();
