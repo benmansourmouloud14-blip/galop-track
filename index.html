@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>الجدول الموحد ومقارنة خيول السباق</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -91,6 +92,24 @@
       direction: ltr;
       text-align: left;
       outline: none;
+    }
+
+    .pdf-picker-box {
+      background: var(--panel-2);
+      border: 1px dashed #38bdf8;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pdf-file-input {
+      color: var(--text);
+      font-size: 12px;
+      max-width: 100%;
     }
 
     .dist-chips {
@@ -453,8 +472,14 @@
 
     <div class="box">
       <div class="head">
-        <h2>إضافة السباقات والنسخة الاحتياطية للجدول الموحد</h2>
+        <h2>إضافة السباقات (ملفات PDF مباشرة أو نص) والنسخة الاحتياطية</h2>
         <span class="meta" id="saveStateMeta">0 حصان | جاهز</span>
+      </div>
+
+      <div class="pdf-picker-box">
+        <label class="card-label" for="choosePdfsInput" style="margin:0;">Choose Files PDFs (إضافة تلقائية للجدول الموحد):</label>
+        <input id="choosePdfsInput" class="pdf-file-input" type="file" accept=".pdf,application/pdf" multiple />
+        <span class="meta" id="pdfAutoStatus">اختر ملف PDF أو ملفين ليُضافا تلقائياً للجدول الموحد</span>
       </div>
 
       <textarea id="pipeTextInput" class="textarea" placeholder="الصق بيانات السباقات هنا (يدعم النسخ المباشر من الهاتف حتى لو انقسم السجل على سطرين):&#10;MIAIMAOU 2 4 4 44.85 2200m 10/11/26 AMI C.BELMONT 4/8 C1"></textarea>
@@ -478,7 +503,7 @@
         <button type="button" id="restoreReplaceJsonBtn" class="btn warn">استبدال الجدول بنص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v28): مطابقة ذكية للمشاركين مع جميع خيول الجدول الموحد.</div>
+      <div class="msg" id="statusBar">جاهز (v29): اختيار ملفات PDF (Choose Files PDFs) يضيف البيانات تلقائياً إلى الجدول الموحد بدقة بدون تخمين.</div>
     </div>
 
     <div class="box">
@@ -514,8 +539,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v28";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v29";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v28",
         "galop_horse_unified_single_table_v27",
         "galop_horse_unified_single_table_v26",
         "galop_horse_unified_single_table_v25",
@@ -530,6 +556,11 @@
         "galop_horse_unified_single_table_v16",
         "galop_horse_unified_single_table_v15"
       ];
+
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -548,6 +579,9 @@
       const lineupMeta = document.getElementById("lineupMeta");
       const raceCompareTableWrap = document.getElementById("raceCompareTableWrap");
       const raceCompareTableBody = document.getElementById("raceCompareTableBody");
+
+      const choosePdfsInput = document.getElementById("choosePdfsInput");
+      const pdfAutoStatus = document.getElementById("pdfAutoStatus");
 
       const pipeTextInput = document.getElementById("pipeTextInput");
       const appendAndClearTextBtn = document.getElementById("appendAndClearTextBtn");
@@ -716,7 +750,7 @@
 
       function buildCompactPayload() {
         return {
-          version: "v28",
+          version: "v29",
           savedAt: new Date().toISOString(),
           todayDateStr: todayDateStr,
           targetDist: targetDistInput ? targetDistInput.value : "",
@@ -1632,24 +1666,93 @@
         };
       }
 
+      function applyIncomingRowsToUnified(parsedList, sourceLabel) {
+        const beforeCount = rows.length;
+        if (!parsedList || !parsedList.length) {
+          setStatus("لم يتم العثور على سجلات سباقات نصية صالحة داخل (" + sourceLabel + ") بدون تخمين.");
+          return;
+        }
+        const stats = mergeIncomingRaces(parsedList);
+        renderAll();
+        saveState(
+          sourceLabel + " -> مقروء: " + stats.parsedCount +
+          " | جديد: +" + stats.addedCount +
+          " | سباق مضاف: +" + stats.updatedCount +
+          " | مكرر: " + stats.skippedDuplicates +
+          " | العدد: " + beforeCount + " -> " + rows.length
+        );
+      }
+
+      async function extractTextFromSinglePdf(file) {
+        if (!window.pdfjsLib) {
+          throw new Error("مكتبة قراءة PDF غير متاحة حالياً.");
+        }
+        const buf = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        const pageTexts = [];
+
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const itemsByY = new Map();
+
+          content.items.forEach(function (it) {
+            if (!it || !it.str || !it.str.trim()) return;
+            const y = it.transform && Array.isArray(it.transform) ? Math.round(it.transform[5]) : p * 1000;
+            const x = it.transform && Array.isArray(it.transform) ? it.transform[4] : 0;
+            if (!itemsByY.has(y)) itemsByY.set(y, []);
+            itemsByY.get(y).push({ x: x, str: it.str.trim() });
+          });
+
+          const sortedYs = Array.from(itemsByY.keys()).sort(function (a, b) { return b - a; });
+          sortedYs.forEach(function (yKey) {
+            const lineParts = itemsByY.get(yKey)
+              .sort(function (a, b) { return a.x - b.x; })
+              .map(function (o) { return o.str; });
+            const line = lineParts.join(" ").replace(/\s+/g, " ").trim();
+            if (line) pageTexts.push(line);
+          });
+        }
+
+        return pageTexts.join("\n");
+      }
+
+      async function handleChoosePdfsAutoAdd() {
+        const files = choosePdfsInput && choosePdfsInput.files ? Array.from(choosePdfsInput.files) : [];
+        if (!files.length) return;
+
+        if (pdfAutoStatus) pdfAutoStatus.textContent = "جاري قراءة " + files.length + " ملف PDF وإضافته تلقائياً...";
+        setStatus("جاري استخراج البيانات الدقيقة من ملفات PDF...");
+
+        let combinedExtractedText = "";
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          try {
+            const txt = await extractTextFromSinglePdf(f);
+            if (txt) combinedExtractedText += (combinedExtractedText ? "\n" : "") + txt;
+          } catch (pdfErr) {
+            setStatus("تعذر قراءة الملف (" + f.name + ") في المتصفح.");
+          }
+        }
+
+        const parsedRecords = parsePipeLines(combinedExtractedText);
+        if (pdfAutoStatus) {
+          pdfAutoStatus.textContent = "تمت قراءة " + files.length + " ملف (" + parsedRecords.length + " سجل مستخرج)";
+        }
+
+        applyIncomingRowsToUnified(parsedRecords, "PDF (" + files.length + " ملف)");
+        choosePdfsInput.value = "";
+      }
+
       function handleAppend(clearAfter) {
         try {
-          const beforeCount = rows.length;
           const rawVal = pipeTextInput ? pipeTextInput.value : "";
           const parsed = parsePipeLines(rawVal);
           if (!parsed.length) {
-            return setStatus("لم يتم التعرف على سجلات صالحة في النص (العدد: " + beforeCount + ").");
+            return setStatus("لم يتم التعرف على سجلات صالحة في النص (العدد: " + rows.length + ").");
           }
-          const stats = mergeIncomingRaces(parsed);
           if (clearAfter && pipeTextInput) pipeTextInput.value = "";
-          renderAll();
-          saveState(
-            "مقروء: " + stats.parsedCount +
-            " | جديد: +" + stats.addedCount +
-            " | سباق مضاف: +" + stats.updatedCount +
-            " | مكرر: " + stats.skippedDuplicates +
-            " | العدد: " + beforeCount + " -> " + rows.length
-          );
+          applyIncomingRowsToUnified(parsed, "إضافة نصية");
         } catch (err) {
           setStatus("حدث خطأ أثناء المعالجة، أعد المحاولة.");
         }
@@ -1703,6 +1806,7 @@
         } catch (e) {}
       }
 
+      if (choosePdfsInput) choosePdfsInput.addEventListener("change", handleChoosePdfsAutoAdd);
       if (buildRaceCompareBtn) buildRaceCompareBtn.addEventListener("click", buildRaceComparisonTable);
       if (clearLineupBtn) clearLineupBtn.addEventListener("click", clearRaceLineup);
 
@@ -1807,9 +1911,7 @@
           reader.onload = function (ev) {
             try {
               const p = JSON.parse(String(ev.target && ev.target.result ? ev.target.result : ""));
-              if (Array.isArray(p.rows)) mergeIncomingRaces(p.rows);
-              saveState("تم استيراد النسخة الاحتياطية (" + rows.length + " حصان).");
-              renderAll();
+              if (Array.isArray(p.rows)) applyIncomingRowsToUnified(p.rows, "ملف JSON");
             } catch (err) { setStatus("ملف JSON غير صالح."); }
           };
           reader.readAsText(file, "utf-8");
@@ -1820,9 +1922,7 @@
         restoreMergeJsonBtn.addEventListener("click", function () {
           try {
             const p = JSON.parse(backupJsonBox ? backupJsonBox.value : "");
-            if (Array.isArray(p.rows)) mergeIncomingRaces(p.rows);
-            saveState("تم دمج JSON (" + rows.length + " حصان).");
-            renderAll();
+            if (Array.isArray(p.rows)) applyIncomingRowsToUnified(p.rows, "دمج JSON");
           } catch (e) { setStatus("صيغة JSON غير صحيحة."); }
         });
       }
