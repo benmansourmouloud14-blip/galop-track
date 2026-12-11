@@ -263,6 +263,17 @@
       font-weight: 700;
     }
 
+    .divider-row > td {
+      background: #060a14 !important;
+      border-top: 3px solid var(--accent) !important;
+      border-bottom: 3px solid var(--accent) !important;
+      padding: 7px 12px !important;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 11px;
+      text-align: center;
+    }
+
     .horse-toggle-btn {
       background: transparent;
       border: none;
@@ -361,11 +372,11 @@
           <label class="card-label" for="horseNumInput" style="margin-top:8px;">رقم الحصان (اختياري للأسماء غير المرقّمة):</label>
           <input id="horseNumInput" class="dist-input" type="text" placeholder="مثال: 1 أو اتركه فارغاً لأرقام القائمة" />
 
-          <label class="card-label" for="batchNamesInput" style="margin-top:8px;">نسخ الخيول المشاركة دفعة واحدة (تُلوّن بالأصفر وتُصنَّف في الأوائل):</label>
-          <textarea id="batchNamesInput" class="batch-names-box" placeholder="1 DALIVANA þ&#10;2 QASH OQASH Þ&#10;3 APPEL D'URGENCE Þ"></textarea>
+          <label class="card-label" for="batchNamesInput" style="margin-top:8px;">نسخ الخيول المشاركة دفعة واحدة (فوق الفاصل + أسهم الفرز للمشاركين فقط):</label>
+          <textarea id="batchNamesInput" class="batch-names-box" placeholder="1 DALIVANA&#10;2 QASH QASHÞ&#10;3 APPEL D'URGENCEÞ"></textarea>
           <div class="btns">
-            <button type="button" id="applyBatchNamesBtn" class="btn ok">تصنيف المشاركين بالأصفر</button>
-            <button type="button" id="resetBatchNamesBtn" class="btn warn">إلغاء تمييز المشاركين</button>
+            <button type="button" id="applyBatchNamesBtn" class="btn ok">تصنيف المشاركين في الأعلى</button>
+            <button type="button" id="resetBatchNamesBtn" class="btn warn">إلغاء تصنيف المشاركين</button>
           </div>
         </div>
       </div>
@@ -388,13 +399,13 @@
         <button type="button" id="clearTableBtn" class="btn danger">مسح جميع البيانات</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: تم إلغاء الفاصل وإبقاء اللون الأصفر للمشاركين.</div>
+      <div class="msg" id="statusBar">جاهز: خط فاصل للمشاركين + أسهم العناوين تفرز المشاركين فقط.</div>
     </div>
 
     <div class="box">
       <div class="head">
         <h2>الجدول الموحد (اضغط على اسم أي حصان لإظهار أو إخفاء سجله)</h2>
-        <span class="meta" id="unifiedTableInfo">الخيول المميزة بالأصفر + باقي الخيول في الجدول الموحد</span>
+        <span class="meta" id="unifiedTableInfo">المشاركون في الأعلى + خط فاصل + الخيول غير المشاركة في حدث اليوم</span>
       </div>
 
       <div class="table-wrap">
@@ -424,7 +435,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v6";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v7";
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -493,12 +504,12 @@
         const groundLabel = groundTypeStr ? groundTypeStr : "-";
         const matchedCount = batchEntries.length
           ? batchEntries.filter(function (entry) {
-              return rows.some(function (r) { return normalizeHorseKey(r.name) === entry.key; });
+              return rows.some(function (r) { return isHorseMatched(r.name, entry); });
             }).length
           : 0;
         const missingCount = batchEntries.length ? (batchEntries.length - matchedCount) : 0;
         const filterLabel = batchEntries.length
-          ? (" | مشاركون بالأصفر: " + matchedCount + "/" + batchEntries.length + (missingCount ? (" (غير مضاف بعد: " + missingCount + ")") : ""))
+          ? (" | مشاركو اليوم: " + matchedCount + "/" + batchEntries.length + (missingCount ? (" (غير مضاف: " + missingCount + ")") : ""))
           : "";
         if (cmpMeta) {
           cmpMeta.textContent = rows.length + " حصان | تاريخ اليوم: " + todayLabel + " | مسافة اليوم: " + distLabel + " | تربة: " + groundLabel + filterLabel;
@@ -539,7 +550,8 @@
 
       function stripTrailingFlags(str) {
         return String(str ?? "")
-          .replace(/(?:\s+(?:þ|Þ|A|a|oe|OE))+$/g, "")
+          .replace(/(?:[\s]+|(?=[A-Za-zÀ-ÿ]))(?:þ|Þ|oe|OE)+$/g, "")
+          .replace(/\s+(?:A|a)$/g, "")
           .trim();
       }
 
@@ -557,6 +569,16 @@
           .toLowerCase();
       }
 
+      function compactHorseKey(name) {
+        return normalizeHorseKey(name).replace(/\s+/g, "");
+      }
+
+      function isHorseMatched(rowName, entry) {
+        const k1 = normalizeHorseKey(rowName);
+        const c1 = compactHorseKey(rowName);
+        return k1 === entry.key || (c1.length >= 4 && c1 === entry.compactKey);
+      }
+
       function parseBatchEntries(rawText, overrideNumRaw) {
         const lines = String(rawText || "")
           .split(/[\r\n|,;]+/)
@@ -571,6 +593,7 @@
           const lineNum = m ? m[1] : null;
           const rawNamePart = stripTrailingFlags(m ? m[2] : line);
           const key = normalizeHorseKey(rawNamePart);
+          const cKey = compactHorseKey(rawNamePart);
 
           if (!key) return;
           if (!m && /^(pouliches|poulains|males|hongres|femelles|chevaux|lot|partants)$/i.test(rawNamePart)) {
@@ -582,11 +605,21 @@
             order: idx,
             num: finalNum,
             key: key,
+            compactKey: cKey,
             rawName: rawNamePart
           });
         });
 
         return parsed;
+      }
+
+      function findBatchMetaForRow(rowName) {
+        for (let i = 0; i < batchEntries.length; i++) {
+          if (isHorseMatched(rowName, batchEntries[i])) {
+            return batchEntries[i];
+          }
+        }
+        return null;
       }
 
       function applyBatchClassification(showMessage) {
@@ -600,18 +633,17 @@
           return;
         }
         batchEntries = parseBatchEntries(rawBatch, horseNumOverride);
-        manualCmpSort = false;
         const matchedCount = batchEntries.filter(function (entry) {
-          return rows.some(function (r) { return normalizeHorseKey(r.name) === entry.key; });
+          return rows.some(function (r) { return isHorseMatched(r.name, entry); });
         }).length;
         const missingList = batchEntries
           .filter(function (entry) {
-            return !rows.some(function (r) { return normalizeHorseKey(r.name) === entry.key; });
+            return !rows.some(function (r) { return isHorseMatched(r.name, entry); });
           })
           .map(function (entry) { return (entry.num ? (entry.num + " ") : "") + entry.rawName; });
 
-        const msg = "تم تمييز " + matchedCount + " من أصل " + batchEntries.length + " مشارك باللون الأصفر" +
-          (missingList.length ? (" | لم يُضَف سباقه بعد (" + missingList.length + "): " + missingList.join(", ")) : " (اكتملت جميع الأسماء الموجودة في الموحد)");
+        const msg = "تطابق " + matchedCount + " من أصل " + batchEntries.length + " مشارك" +
+          (missingList.length ? (" | غير مضاف في الجدول (" + missingList.length + "): " + missingList.join(", ")) : " (اكتملت جميع المشاركين)");
         saveState(showMessage ? msg : undefined);
         if (!showMessage) setStatus(msg);
         renderUnifiedTable();
@@ -1088,8 +1120,12 @@
         let skippedDuplicates = 0;
 
         incomingList.forEach(function (incRow) {
-          const key = normalizeHorseKey(incRow.name);
-          const existing = rows.find(function (r) { return normalizeHorseKey(r.name) === key; });
+          const incKey = normalizeHorseKey(incRow.name);
+          const incCompact = compactHorseKey(incRow.name);
+          const existing = rows.find(function (r) {
+            return normalizeHorseKey(r.name) === incKey ||
+              (incCompact.length >= 4 && compactHorseKey(r.name) === incCompact);
+          });
 
           if (!existing) {
             const fresh = {
@@ -1183,38 +1219,32 @@
         renderAll();
       }
 
-      function getUnifiedRowsOrdered() {
-        const participantMap = new Map();
-        batchEntries.forEach(function (entry) {
-          if (!participantMap.has(entry.key)) {
-            participantMap.set(entry.key, entry);
+      function getUnifiedRowsGrouped() {
+        const topParticipants = [];
+        const nonParticipants = [];
+
+        rows.forEach(function (r) {
+          const pMeta = findBatchMetaForRow(r.name);
+          if (pMeta) {
+            topParticipants.push(buildComparisonRow(r, pMeta));
+          } else {
+            nonParticipants.push(buildComparisonRow(r, null));
           }
         });
 
-        const built = rows.map(function (r) {
-          const k = normalizeHorseKey(r.name);
-          const pMeta = participantMap.get(k) || null;
-          return buildComparisonRow(r, pMeta);
-        });
-
+        let sortedTop;
         if (manualCmpSort) {
-          return sortGeneric(built, cmpSortKey, cmpSortAsc);
-        }
-
-        const topParticipants = built
-          .filter(function (item) { return item.isParticipant; })
-          .sort(function (a, b) {
+          sortedTop = sortGeneric(topParticipants, cmpSortKey, cmpSortAsc);
+        } else {
+          sortedTop = topParticipants.sort(function (a, b) {
             if (a.batchNum !== b.batchNum) return a.batchNum - b.batchNum;
             return a.batchOrder - b.batchOrder;
           });
+        }
 
-        const restHorses = sortGeneric(
-          built.filter(function (item) { return !item.isParticipant; }),
-          "name",
-          true
-        );
+        const sortedNonParticipants = sortGeneric(nonParticipants, "name", true);
 
-        return topParticipants.concat(restHorses);
+        return { top: sortedTop, rest: sortedNonParticipants };
       }
 
       function renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map) {
@@ -1278,34 +1308,45 @@
 
       function renderUnifiedTable() {
         if (!unifiedTableBody) return;
-        const orderedList = getUnifiedRowsOrdered();
+        const grouped = getUnifiedRowsGrouped();
+        const combinedForHighlight = grouped.top.concat(grouped.rest);
 
-        if (!orderedList.length) {
+        if (!combinedForHighlight.length) {
           unifiedTableBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف السباقات أولاً.</td></tr>';
           if (unifiedTableInfo) unifiedTableInfo.textContent = "0 حصان";
           return;
         }
 
-        const fastDay100Map = getFast600Map(orderedList, function (item) {
+        const fastDay100Map = getFast600Map(combinedForHighlight, function (item) {
           return parseNum(getLatestToken(item.mey600_day_100));
         });
 
-        const fastAll600Map = getFast600Map(orderedList, function (item) {
+        const fastAll600Map = getFast600Map(combinedForHighlight, function (item) {
           return parseNum(getLatestToken(item.mey_600_all));
         });
 
-        const fastLast600Map = getFast600Map(orderedList, function (item) {
+        const fastLast600Map = getFast600Map(combinedForHighlight, function (item) {
           return item.latest_s600_num;
         });
 
-        unifiedTableBody.innerHTML = orderedList.map(function (cr) {
+        let html = "";
+        html += grouped.top.map(function (cr) {
           return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map);
         }).join("");
 
-        const participantCount = orderedList.filter(function (x) { return x.isParticipant; }).length;
+        if (grouped.top.length && grouped.rest.length) {
+          html += `<tr class="divider-row"><td colspan="13">─── خط فاصل: الخيول المشاركة في حدث اليوم (${grouped.top.length}) | الخيول غير المشاركة (${grouped.rest.length}) ───</td></tr>`;
+        }
+
+        html += grouped.rest.map(function (cr) {
+          return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map);
+        }).join("");
+
+        unifiedTableBody.innerHTML = html;
+
         if (unifiedTableInfo) {
           const totalInput = batchEntries.length ? (" / من أصل " + batchEntries.length) : "";
-          unifiedTableInfo.textContent = "المميزون بالأصفر: " + participantCount + totalInput + " | إجمالي الجدول: " + orderedList.length;
+          unifiedTableInfo.textContent = "مشاركو اليوم: " + grouped.top.length + totalInput + " | غير مشاركين: " + grouped.rest.length;
         }
 
         unifiedTableBody.querySelectorAll("button[data-toggle-id]").forEach(function (btn) {
@@ -1518,7 +1559,7 @@
           manualCmpSort = false;
           if (batchNamesInput) batchNamesInput.value = "";
           if (horseNumInput) horseNumInput.value = "";
-          saveState("تم إلغاء تمييز المشاركين والعودة لترتيب الجدول الموحد.");
+          saveState("تم إلغاء تصنيف المشاركين والعودة لترتيب الجدول الموحد.");
           renderUnifiedTable();
         });
       }
@@ -1563,7 +1604,7 @@
           if (cmpSortKey === k) cmpSortAsc = !cmpSortAsc;
           else { cmpSortKey = k; cmpSortAsc = true; }
           manualCmpSort = true;
-          saveState("تم فرز الجدول الموحد حسب (" + k + ") وحفظه.");
+          saveState("تم فرز المشاركين حسب (" + k + ") وحفظه.");
           renderUnifiedTable();
         });
       });
