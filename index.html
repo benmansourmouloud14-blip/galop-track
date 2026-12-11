@@ -351,7 +351,7 @@
     <div class="box">
       <div class="head">
         <h1>إعدادات السباق والخيول المشاركة</h1>
-        <span class="meta" id="cmpMeta">0 حصان | تاريخ اليوم: - | مسافة اليوم: - | تربة: -</span>
+        <span class="meta" id="cmpMeta">0 حصان (غير محدود) | تاريخ اليوم: - | مسافة اليوم: - | تربة: -</span>
       </div>
 
       <div class="top-grid">
@@ -402,10 +402,10 @@
     <div class="box">
       <div class="head">
         <h2>إضافة السباقات والنسخة الاحتياطية للجدول الموحد</h2>
-        <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر</span>
+        <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر (بلا حد للأحصنة)</span>
       </div>
 
-      <textarea id="pipeTextInput" class="textarea" placeholder="الاسم | T4 | T5 | ARR | 600m | Dis | Date | J | Jockey | Pos/Part | Crs&#10;VANTA | 1 | 1 | 1 | 00:37.39 | 2000m | 25/09/26 | SAINT-CLOUD | L. PLOMMEE | 1/6 | C1"></textarea>
+      <textarea id="pipeTextInput" class="textarea" placeholder="يدعم الفواصل (|) أو النصوص المنسوخة مباشرة مثل:&#10;GOLD AND CASH 2 3 9 38.06 1900m 29/09/26 CHA L.GALLO 9/13 C3"></textarea>
 
       <div class="btns">
         <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
@@ -427,7 +427,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: تم ضبط فرز تاريخ/CX من الأحدث إلى الأقدم مع ترتيب السباقات C1..C7.</div>
+      <div class="msg" id="statusBar">جاهز: تم تفعيل إضافة النصوص المنسوخة بلا حد لعدد الأحصنة، وتلوين 600م (أخضر للأسرع، أزرق للثاني).</div>
     </div>
 
     <div class="box">
@@ -463,8 +463,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v10";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v11";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v10",
         "galop_horse_unified_single_table_v9",
         "galop_horse_unified_single_table_v8",
         "galop_horse_unified_single_table_v7",
@@ -564,7 +565,7 @@
           ? (" | مشاركو اليوم: " + matchedCount + "/" + batchEntries.length + (missingCount ? (" (غير مضاف: " + missingCount + ")") : ""))
           : "";
         if (cmpMeta) {
-          cmpMeta.textContent = rows.length + " حصان | تاريخ اليوم: " + todayLabel + " | مسافة اليوم: " + distLabel + " | تربة: " + groundLabel + filterLabel;
+          cmpMeta.textContent = rows.length + " حصان (غير محدود) | تاريخ اليوم: " + todayLabel + " | مسافة اليوم: " + distLabel + " | تربة: " + groundLabel + filterLabel;
         }
         if (saveStateMeta) {
           saveStateMeta.textContent = rows.length + " حصان | محفوظ (" + formatTimeStamp() + ")";
@@ -573,7 +574,7 @@
 
       function buildPayload() {
         return {
-          version: "v10",
+          version: "v11",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           todayDateStr: todayDateStr,
@@ -1136,12 +1137,13 @@
         const s600Nums = s600Parts.map(parseNum).filter(function (v) { return v !== null; });
         let mye600NpRaw = "-";
         let mye600NpHtml = "-";
+        let avg600Num = null;
         if (s600Nums.length) {
-          const avg600 = Math.round((s600Nums.reduce(function (a, b) { return a + b; }, 0) / s600Nums.length) * 100) / 100;
+          avg600Num = Math.round((s600Nums.reduce(function (a, b) { return a + b; }, 0) / s600Nums.length) * 100) / 100;
           const signTag = avgDiff !== null && avgDiff < 0 ? "-" : (avgDiff !== null && avgDiff > 0 ? "+" : "");
-          mye600NpRaw = avg600 + (signTag ? (" " + signTag) : "") + "/" + s600Nums.length;
+          mye600NpRaw = avg600Num + (signTag ? (" " + signTag) : "") + "/" + s600Nums.length;
           const signCls = signTag === "-" ? "plus-green" : (signTag === "+" ? "plus-red" : "");
-          mye600NpHtml = `${avg600}${signTag ? ` <span class="${signCls}">${signTag}</span>` : ""} <span class="meta">/${s600Nums.length}</span>`;
+          mye600NpHtml = `${avg600Num}${signTag ? ` <span class="${signCls}">${signTag}</span>` : ""} <span class="meta">/${s600Nums.length}</span>`;
         }
 
         const noteVal = cleanVal(r.note);
@@ -1164,6 +1166,7 @@
           mey_600_all: mey600All,
           last_600_dist_j_days: last600DistJDays,
           latest_s600_num: parseNum(latestS600),
+          avg_600_num: avg600Num,
           mye_600m_np: mye600NpRaw,
           mye_600m_np_html: mye600NpHtml,
           mey_vit: "-",
@@ -1180,24 +1183,129 @@
         return (first === "الاسم" || first === "cheval" || first === "nom") && second === "t4";
       }
 
+      function parseFreeTextRow(blockStr) {
+        const s = String(blockStr || "").replace(/\s+/g, " ").trim();
+        if (!s) return null;
+
+        const crsMatch = s.match(/\b(C\d{1,2})\b\s*$/i);
+        const crs = crsMatch ? crsMatch[1].toUpperCase() : "-";
+        const withoutCrs = crsMatch ? s.slice(0, crsMatch.index).trim() : s;
+
+        const posMatch = withoutCrs.match(/\b(\d{1,2}\s*\/\s*\d{1,2})\b\s*$/);
+        const posPart = posMatch ? posMatch[1].replace(/\s+/g, "") : "-";
+        const withoutPos = posMatch ? withoutCrs.slice(0, posMatch.index).trim() : withoutCrs;
+
+        const dateMatch = withoutPos.match(/\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\b/);
+        if (!dateMatch) return null;
+
+        const date = dateMatch[1];
+        const beforeDate = withoutPos.slice(0, dateMatch.index).trim();
+        const afterDate = withoutPos.slice(dateMatch.index + dateMatch[0].length).trim();
+
+        const afterTokens = afterDate.split(/\s+/).filter(Boolean);
+        const j = afterTokens.length ? afterTokens[0] : "-";
+        const jockey = afterTokens.length > 1 ? afterTokens.slice(1).join(" ") : "-";
+
+        const disMatch = beforeDate.match(/\b(\d{3,4})\s*m?\b/i);
+        if (!disMatch) return null;
+
+        const dis = disMatch[1] + "m";
+        const beforeDis = beforeDate.slice(0, disMatch.index).trim();
+
+        const secMatch = beforeDis.match(/\b(\d{2,3}(?:[.,]\d{1,2})?)\b\s*$/);
+        const s600 = secMatch ? secMatch[1].replace(",", ".") : "-";
+        const beforeSec = secMatch ? beforeDis.slice(0, secMatch.index).trim() : beforeDis;
+
+        const posTokens = beforeSec.split(/\s+/).filter(Boolean);
+        let t4 = "-";
+        let t5 = "-";
+        let arr = "-";
+        let nameTokens = posTokens;
+
+        if (posTokens.length >= 3) {
+          const c3 = posTokens[posTokens.length - 1];
+          const c2 = posTokens[posTokens.length - 2];
+          const c1 = posTokens[posTokens.length - 3];
+          if (/^\d{1,2}$/.test(c1) && /^\d{1,2}$/.test(c2) && /^\d{1,2}$/.test(c3)) {
+            t4 = c1;
+            t5 = c2;
+            arr = c3;
+            nameTokens = posTokens.slice(0, posTokens.length - 3);
+          } else if (/^\d{1,2}$/.test(c2) && /^\d{1,2}$/.test(c3)) {
+            t5 = c2;
+            arr = c3;
+            nameTokens = posTokens.slice(0, posTokens.length - 2);
+          }
+        } else if (posTokens.length === 2) {
+          if (/^\d{1,2}$/.test(posTokens[0]) && /^\d{1,2}$/.test(posTokens[1])) {
+            t5 = posTokens[0];
+            arr = posTokens[1];
+            nameTokens = [];
+          }
+        }
+
+        const name = cleanVal(nameTokens.join(" "));
+        if (name === "-") return null;
+
+        return {
+          name: name,
+          t4: cleanVal(t4),
+          t5: cleanVal(t5),
+          arr: cleanVal(arr),
+          s600: cleanVal(s600),
+          dis: cleanVal(dis),
+          date: cleanVal(date),
+          j: cleanVal(j),
+          jockey: cleanVal(jockey),
+          posPart: cleanVal(posPart),
+          crs: cleanVal(crs)
+        };
+      }
+
       function parsePipeLines(text) {
-        const lines = String(text || "")
+        const rawText = String(text || "");
+        const lines = rawText
           .split(/\r?\n/)
           .map(function (l) { return l.trim(); })
           .filter(Boolean);
 
         const parsed = [];
-        for (let i = 0; i < lines.length; i++) {
-          if (!lines[i].includes("|")) continue;
-          const parts = lines[i].split("|").map(function (p) { return p.trim(); });
-          if (isHeaderLine(parts)) continue;
+        const freeTextBuffer = [];
 
-          const row = {};
-          for (let c = 0; c < COLS.length; c++) {
-            row[COLS[c]] = cleanVal(parts[c]);
+        function flushFreeTextBuffer() {
+          if (!freeTextBuffer.length) return;
+          const joined = freeTextBuffer.join(" ");
+          freeTextBuffer.length = 0;
+          const regexMatches = joined.match(/.*?(\d{1,2}\s*\/\s*\d{1,2}(?:\s+C\d{1,2})?)/gi);
+          if (regexMatches && regexMatches.length) {
+            regexMatches.forEach(function (chunk) {
+              const item = parseFreeTextRow(chunk);
+              if (item) parsed.push(item);
+            });
+          } else {
+            const single = parseFreeTextRow(joined);
+            if (single) parsed.push(single);
           }
-          if (row.name !== "-") parsed.push(row);
         }
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (line.includes("|")) {
+            flushFreeTextBuffer();
+            const parts = line.split("|").map(function (p) { return p.trim(); });
+            if (isHeaderLine(parts)) continue;
+
+            const row = {};
+            for (let c = 0; c < COLS.length; c++) {
+              row[COLS[c]] = cleanVal(parts[c]);
+            }
+            if (row.name !== "-") parsed.push(row);
+          } else {
+            freeTextBuffer.push(line);
+          }
+        }
+
+        flushFreeTextBuffer();
         return parsed;
       }
 
@@ -1346,14 +1454,14 @@
           });
         }
 
-        const sortedNonParticipants = manualCmpSort && cmpSortKey === "date_desc_short"
-          ? sortGeneric(nonParticipants, "date_desc_short", cmpSortAsc)
+        const sortedNonParticipants = manualCmpSort
+          ? sortGeneric(nonParticipants, cmpSortKey, cmpSortAsc)
           : sortGeneric(nonParticipants, "name", true);
 
         return { top: sortedTop, rest: sortedNonParticipants };
       }
 
-      function renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map) {
+      function renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map, fastAvg600Map) {
         const cCols = [
           "name",
           "date_desc_short",
@@ -1395,7 +1503,9 @@
             return `<td>${clsLast ? `<span class="${clsLast}">${v}</span>` : v} <span class="sep">|</span></td>`;
           }
           if (k === "mye_600m_np") {
-            return `<td>${cr.mye_600m_np_html} <span class="sep">|</span></td>`;
+            const clsAvg = fastAvg600Map.get(cr.id);
+            const innerNp = clsAvg ? `<span class="${clsAvg}">${cr.mye_600m_np_html}</span>` : cr.mye_600m_np_html;
+            return `<td>${innerNp} <span class="sep">|</span></td>`;
           }
           if (k === "note") {
             return `<td><span class="editable-note" contenteditable="true" data-note-id="${cr.id}">${v}</span><button type="button" class="mini-copy-btn" data-copy-note="${v}" title="نسخ الملاحظة">نسخ</button> <span class="sep">|</span></td>`;
@@ -1419,7 +1529,7 @@
 
         if (!combinedForHighlight.length) {
           unifiedTableBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف السباقات أو استورد نسخة احتياطية.</td></tr>';
-          if (unifiedTableInfo) unifiedTableInfo.textContent = "0 حصان";
+          if (unifiedTableInfo) unifiedTableInfo.textContent = "0 حصان (غير محدود)";
           return;
         }
 
@@ -1435,9 +1545,13 @@
           return item.latest_s600_num;
         });
 
+        const fastAvg600Map = getFast600Map(combinedForHighlight, function (item) {
+          return item.avg_600_num;
+        });
+
         let html = "";
         html += grouped.top.map(function (cr) {
-          return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map);
+          return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map, fastAvg600Map);
         }).join("");
 
         if (grouped.top.length && grouped.rest.length) {
@@ -1445,14 +1559,14 @@
         }
 
         html += grouped.rest.map(function (cr) {
-          return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map);
+          return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map, fastAvg600Map);
         }).join("");
 
         unifiedTableBody.innerHTML = html;
 
         if (unifiedTableInfo) {
           const totalInput = batchEntries.length ? (" / من أصل " + batchEntries.length) : "";
-          unifiedTableInfo.textContent = "مشاركو اليوم: " + grouped.top.length + totalInput + " | غير مشاركين: " + grouped.rest.length;
+          unifiedTableInfo.textContent = "الإجمالي: " + combinedForHighlight.length + " (غير محدود) | مشاركو اليوم: " + grouped.top.length + totalInput + " | غير مشاركين: " + grouped.rest.length;
         }
 
         unifiedTableBody.querySelectorAll("button[data-toggle-id]").forEach(function (btn) {
@@ -1641,14 +1755,14 @@
 
       function handleAppend(clearAfter) {
         const parsed = parsePipeLines(pipeTextInput ? pipeTextInput.value : "");
-        if (!parsed.length) return setStatus("لا توجد أسطر صالحة مفصولة بـ | للإضافة.");
+        if (!parsed.length) return setStatus("لم يتم التعرف على سجلات صالحة في النص المنسوخ.");
         const stats = mergeIncomingRaces(parsed);
         if (clearAfter && pipeTextInput) pipeTextInput.value = "";
         if (batchNamesInput && batchNamesInput.value.trim()) {
           batchEntries = parseBatchEntries(batchNamesInput.value, horseNumOverride);
         }
         saveState(
-          "تم التحديث والحفظ: أضيف " + stats.addedCount + " حصان، وتحدّث " + stats.updatedCount + " حصان" +
+          "تم التحديث والحفظ (الإجمالي الآن " + rows.length + " حصان، بلا حد): أضيف " + stats.addedCount + " حصان، وتحدّث " + stats.updatedCount + " حصان" +
           (stats.skippedDuplicates ? (" (وتم تجاهل " + stats.skippedDuplicates + " سباق مكرر)") : "") +
           (clearAfter ? " وتم مسح النص." : "")
         );
