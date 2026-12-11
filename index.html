@@ -470,7 +470,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v13): جدول السجلات الفرعي مفعّل وتم تدقيق قواعد الحساب بالكامل.</div>
+      <div class="msg" id="statusBar">جاهز (v14): تم حذف الأصفار البادئة لتوقيت 600م ودعم السجلات ذات الشرطات (-).</div>
     </div>
 
     <div class="box">
@@ -506,8 +506,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v13";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v14";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v13",
         "galop_horse_unified_single_table_v12",
         "galop_horse_unified_single_table_v11",
         "galop_horse_unified_single_table_v10",
@@ -619,7 +620,7 @@
 
       function buildPayload() {
         return {
-          version: "v13",
+          version: "v14",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           todayDateStr: todayDateStr,
@@ -654,6 +655,17 @@
       function cleanVal(v) {
         const s = String(v ?? "").trim();
         return s ? s : "-";
+      }
+
+      function format600Display(raw600) {
+        const s = String(raw600 ?? "").trim();
+        if (!s || s === "-") return "-";
+        // إزالة الأصفار البادئة مثل 00" أو 00: مع الإبقاء على الصيغة مثل 34'45 أو 37.39
+        let cleaned = s.replace(/^0+\s*["':]\s*/, "");
+        if (/^0+\s*["':]\s*/.test(cleaned)) {
+          cleaned = cleaned.replace(/^0+\s*["':]\s*/, "");
+        }
+        return cleaned.trim() || "-";
       }
 
       function stripTrailingFlags(str) {
@@ -850,7 +862,8 @@
         for (let i = 0; i < raceCount; i++) {
           const item = { origIdx: i };
           RACE_COLS.forEach(function (col) {
-            item[col] = arraysByCol[col][i] !== undefined ? arraysByCol[col][i] : "-";
+            const rawCell = arraysByCol[col][i] !== undefined ? arraysByCol[col][i] : "-";
+            item[col] = col === "s600" ? format600Display(rawCell) : rawCell;
           });
           const dScore = parseDateScore(item.date);
           item.dateScore = dScore !== null ? dScore : -1;
@@ -869,6 +882,7 @@
 
       function sortHorseRacesByLatestDate(horseRow) {
         horseRow.crs = cleanVal(horseRow.crs);
+        horseRow.s600 = splitAccumulated(horseRow.s600).map(format600Display).join(" / ") || "-";
         const entries = getSortedRaceEntries(horseRow);
         if (entries.length <= 1) return;
 
@@ -894,7 +908,7 @@
 
         const incD = cleanVal(incRow.date);
         const incM = cleanVal(incRow.dis);
-        const incS = cleanVal(incRow.s600);
+        const incS = format600Display(incRow.s600);
         const incP = cleanVal(incRow.posPart);
         const incC = cleanVal(incRow.crs);
 
@@ -902,7 +916,7 @@
         for (let i = 0; i < len; i++) {
           const sameDate = (exDates[i] || "-") === incD;
           const sameDis = (exDis[i] || "-") === incM;
-          const same600 = (ex600[i] || "-") === incS;
+          const same600 = format600Display(ex600[i] || "-") === incS;
           const samePos = (exPos[i] || "-") === incP;
           const sameCrs = (exCrs[i] || "-") === incC;
           if (sameDate && sameDis && same600 && samePos && sameCrs) {
@@ -942,7 +956,8 @@
       }
 
       function parseNum(tok) {
-        const s = String(tok ?? "").trim().replace("%", "").replace(",", ".");
+        const cleaned = format600Display(String(tok ?? "").trim());
+        const s = cleaned.replace("%", "").replace("'", ".").replace(",", ".");
         if (!s || s === "-") return null;
         const n = parseFloat(s);
         return !Number.isNaN(n) && Number.isFinite(n) ? n : null;
@@ -960,13 +975,6 @@
         if (!parts.length) return "-";
         if (parts.length === 1) return parts[0].slice(0, 8);
         return parts[0].slice(0, 3) + "." + parts[parts.length - 1];
-      }
-
-      function avgAndCount(tokens) {
-        const nums = tokens.map(parseNum).filter(function (v) { return v !== null; });
-        if (!nums.length) return "-";
-        const sum = nums.reduce(function (a, b) { return a + b; }, 0);
-        return round2(sum / nums.length) + "/" + nums.length;
       }
 
       function collectAvailableDistances() {
@@ -1173,7 +1181,7 @@
           ? (round2(s600AllNums.reduce(function (a, b) { return a + b; }, 0) / s600AllNums.length) + "/" + s600AllNums.length)
           : "-";
 
-        const latestS600 = latestRace ? cleanVal(latestRace.s600) : "-";
+        const latestS600 = latestRace ? format600Display(latestRace.s600) : "-";
         const latestDis = latestRace ? cleanVal(latestRace.dis) : "-";
         const shortJ = latestRace ? shortenJockey(latestRace.jockey) : "-";
         const daysDiff = calcDaysBetween(latestRawDate, todayDateStr);
@@ -1250,7 +1258,7 @@
         const crs = crsMatch ? crsMatch[1].toUpperCase() : "-";
         const afterWithoutCrs = crsMatch ? afterDate.slice(0, crsMatch.index).trim() : afterDate;
 
-        const posMatch = afterWithoutCrs.match(/\b(\d{1,2}\s*\/\s*\d{1,2})\b\s*$/);
+        const posMatch = afterWithoutCrs.match(/((?:\d{1,2}|-)\s*\/\s*(?:\d{1,2}|-))\s*$/);
         const posPart = posMatch ? posMatch[1].replace(/\s+/g, "") : "-";
         const afterWithoutPos = posMatch ? afterWithoutCrs.slice(0, posMatch.index).trim() : afterWithoutCrs;
 
@@ -1262,8 +1270,9 @@
         const dis = disMatch ? (disMatch[1] + "m") : "-";
         const beforeDis = disMatch ? beforeDate.slice(0, disMatch.index).trim() : beforeDate;
 
-        const secMatch = beforeDis.match(/\b(\d{2,3}(?:[.,]\d{1,2})?)\b\s*$/);
-        const s600 = secMatch ? secMatch[1].replace(",", ".") : "-";
+        const secMatch = beforeDis.match(/((?:\d{1,2}\s*["':]\s*)?\d{1,3}(?:[.,']\d{1,2})?|-)\s*$/);
+        const rawSec = secMatch ? secMatch[1].trim() : "-";
+        const s600 = rawSec === "-" ? "-" : format600Display(rawSec);
         const beforeSec = secMatch ? beforeDis.slice(0, secMatch.index).trim() : beforeDis;
 
         const posTokens = beforeSec.split(/\s+/).filter(Boolean);
@@ -1272,22 +1281,26 @@
         let arr = "-";
         let nameTokens = posTokens;
 
+        function isPosToken(tok) {
+          return /^(?:\d{1,2}|-)$/.test(tok);
+        }
+
         if (posTokens.length >= 3) {
           const c3 = posTokens[posTokens.length - 1];
           const c2 = posTokens[posTokens.length - 2];
           const c1 = posTokens[posTokens.length - 3];
-          if (/^\d{1,2}$/.test(c1) && /^\d{1,2}$/.test(c2) && /^\d{1,2}$/.test(c3)) {
+          if (isPosToken(c1) && isPosToken(c2) && isPosToken(c3)) {
             t4 = c1;
             t5 = c2;
             arr = c3;
             nameTokens = posTokens.slice(0, posTokens.length - 3);
-          } else if (/^\d{1,2}$/.test(c2) && /^\d{1,2}$/.test(c3)) {
+          } else if (isPosToken(c2) && isPosToken(c3)) {
             t5 = c2;
             arr = c3;
             nameTokens = posTokens.slice(0, posTokens.length - 2);
           }
         } else if (posTokens.length === 2) {
-          if (/^\d{1,2}$/.test(posTokens[0]) && /^\d{1,2}$/.test(posTokens[1])) {
+          if (isPosToken(posTokens[0]) && isPosToken(posTokens[1])) {
             t5 = posTokens[0];
             arr = posTokens[1];
             nameTokens = [];
@@ -1350,7 +1363,7 @@
               suffixForCur = suffixTokens.slice(0, crsIdx + 1);
               leftoverForNext = suffixTokens.slice(crsIdx + 1);
             } else {
-              const posIdx = suffixTokens.findIndex(function (tok) { return /^\d{1,2}\/\d{1,2}$/.test(tok); });
+              const posIdx = suffixTokens.findIndex(function (tok) { return /^(?:\d{1,2}|-)\/(?:\d{1,2}|-)$/.test(tok); });
               if (posIdx !== -1 && posIdx + 1 < suffixTokens.length) {
                 suffixForCur = suffixTokens.slice(0, posIdx + 1);
                 leftoverForNext = suffixTokens.slice(posIdx + 1);
@@ -1398,7 +1411,8 @@
 
             const row = {};
             for (let c = 0; c < COLS.length; c++) {
-              row[COLS[c]] = cleanVal(parts[c]);
+              const colName = COLS[c];
+              row[colName] = colName === "s600" ? format600Display(parts[c]) : cleanVal(parts[c]);
             }
             if (row.name !== "-") parsed.push(row);
           } else {
@@ -1430,7 +1444,7 @@
               note: cleanVal(incRow.note)
             };
             RACE_COLS.forEach(function (col) {
-              fresh[col] = cleanVal(incRow[col]);
+              fresh[col] = col === "s600" ? format600Display(incRow[col]) : cleanVal(incRow[col]);
             });
             sortHorseRacesByLatestDate(fresh);
             rows.push(fresh);
@@ -1441,7 +1455,8 @@
               return;
             }
             RACE_COLS.forEach(function (col) {
-              existing[col] = accumulateColumnValue(existing[col], incRow[col]);
+              const valToAdd = col === "s600" ? format600Display(incRow[col]) : incRow[col];
+              existing[col] = accumulateColumnValue(existing[col], valToAdd);
             });
             if (incRow.note && cleanVal(incRow.note) !== "-" && cleanVal(existing.note) === "-") {
               existing.note = cleanVal(incRow.note);
@@ -1569,7 +1584,7 @@
             <td>${escapeHtml(cleanVal(raceItem.t4))}</td>
             <td>${escapeHtml(cleanVal(raceItem.t5))}</td>
             <td>${escapeHtml(cleanVal(raceItem.arr))}</td>
-            <td>${escapeHtml(cleanVal(raceItem.s600))}</td>
+            <td>${escapeHtml(format600Display(raceItem.s600))}</td>
             <td>${escapeHtml(cleanVal(raceItem.dis))}</td>
             <td>${escapeHtml(cleanVal(raceItem.date))}</td>
             <td>${escapeHtml(cleanVal(raceItem.j))}</td>
