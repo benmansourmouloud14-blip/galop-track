@@ -208,11 +208,11 @@
 
     .runner-badge {
       display: inline-block;
-      background: rgba(56, 189, 248, 0.18);
+      background: rgba(56, 189, 248, 0.22);
       color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.5);
+      border: 1px solid rgba(56, 189, 248, 0.55);
       border-radius: 5px;
-      padding: 1px 5px;
+      padding: 1px 6px;
       font-size: 10px;
       font-weight: 700;
       margin-right: 4px;
@@ -221,6 +221,17 @@
     tr.runner-row > td {
       background: var(--runner-bg) !important;
       border-top: 1px solid var(--runner-border);
+    }
+
+    .missing-runners-note {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: #fde68a;
+      font-size: 12px;
+      display: none;
     }
 
     .mini-copy-btn {
@@ -426,14 +437,16 @@
 
     <div class="box">
       <div class="head">
-        <h2>نسخ الخيول مع أرقامها دفعة واحدة وتصنيف المشاركين للأعلى</h2>
-        <span class="meta" id="lineupMeta">المشاركون المصنفون في الأعلى: 0</span>
+        <h2>مقارنة خيول السباق قبل المغادرة (تصفية وترتيب من الجدول الموحد دون إضافة صفوف فارغة)</h2>
+        <span class="meta" id="lineupMeta">وضع العرض: جميع خيول الجدول</span>
       </div>
-      <textarea id="raceLineupInput" class="lineup-textarea" placeholder="الصق قائمة الخيول بأرقامها دفعة واحدة، مثال:&#10;1 GOLD AND CASH&#10;2 VANTA&#10;3 DANCE DE LUNE"></textarea>
+      <textarea id="raceLineupInput" class="lineup-textarea" placeholder="الصق قائمة الخيول المشاركة بأرقامها دفعة واحدة، مثال:&#10;1 DALIVANAþ&#10;2 QASH QASHÞ&#10;3 APPEL D'URGENCEþ"></textarea>
       <div class="btns">
-        <button type="button" id="applyLineupTopBtn" class="btn primary">تطبيق قائمة السباق وتصنيفها للأعلى</button>
-        <button type="button" id="clearLineupBtn" class="btn warn">إلغاء تصنيف القائمة (إرجاع الترتيب العادي)</button>
+        <button type="button" id="filterRunnersOnlyBtn" class="btn primary">عرض الخيول المشاركة فقط (للمقارنة قبل المغادرة)</button>
+        <button type="button" id="pinRunnersTopBtn" class="btn ok">وضع المشاركين في الأعلى مع بقية الجدول</button>
+        <button type="button" id="clearLineupBtn" class="btn warn">إظهار جميع خيول الجدول (إلغاء التصفية)</button>
       </div>
+      <div class="missing-runners-note" id="missingRunnersBox"></div>
     </div>
 
     <div class="box">
@@ -442,12 +455,13 @@
         <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر لكل حصان</span>
       </div>
 
-      <textarea id="pipeTextInput" class="textarea" placeholder="يدعم الفواصل (|) أو النصوص المنسوخة مباشرة مثل:&#10;GOLD AND CASH 2 3 9 38.06 1900m 29/09/26 CHA L.GALLO 9/13 C3"></textarea>
+      <textarea id="pipeTextInput" class="textarea" placeholder="يدعم الفواصل (|) أو النصوص المنسوخة من الهاتف (حتى لو انقسم السجل على سطرين):&#10;MIAIMAOU 2 4 4 44.85 2200m 10/11/26 AMI&#10;C.BELMONT 4/8 C1"></textarea>
 
       <div class="btns">
         <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
         <button type="button" id="appendKeepTextBtn" class="btn ok">إضافة للجدول مع الإبقاء على النص</button>
         <button type="button" id="clearTextOnlyBtn" class="btn warn">مسح خانة النص فقط</button>
+        <button type="button" id="cleanEmptyRowsBtn" class="btn warn">حذف الصفوف الفارغة إن وُجدت</button>
         <button type="button" id="copyFullTableBtn" class="btn ok">نسخ السجل كاملاً</button>
         <button type="button" id="downloadBackupBtn" class="btn primary">تحميل الجدول الموحد (JSON)</button>
         <button type="button" id="uploadBackupBtn" class="btn warn">استيراد ملف نسخة احتياطية</button>
@@ -464,7 +478,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v25): إضافة كاملة للدفعات الكبيرة + تصنيف خيول السباق بأرقامها للأعلى.</div>
+      <div class="msg" id="statusBar">جاهز (v26): معالجة كاملة لنسخ الهاتف متعدد الأسطر + مقارنة المشاركين من الجدول الموحد بدون صفوف فارغة.</div>
     </div>
 
     <div class="box">
@@ -500,8 +514,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v25";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v26";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v25",
         "galop_horse_unified_single_table_v24",
         "galop_horse_unified_single_table_v23",
         "galop_horse_unified_single_table_v22",
@@ -538,14 +553,17 @@
       const toggleAllLogsBtn = document.getElementById("toggleAllLogsBtn");
 
       const raceLineupInput = document.getElementById("raceLineupInput");
-      const applyLineupTopBtn = document.getElementById("applyLineupTopBtn");
+      const filterRunnersOnlyBtn = document.getElementById("filterRunnersOnlyBtn");
+      const pinRunnersTopBtn = document.getElementById("pinRunnersTopBtn");
       const clearLineupBtn = document.getElementById("clearLineupBtn");
       const lineupMeta = document.getElementById("lineupMeta");
+      const missingRunnersBox = document.getElementById("missingRunnersBox");
 
       const pipeTextInput = document.getElementById("pipeTextInput");
       const appendAndClearTextBtn = document.getElementById("appendAndClearTextBtn");
       const appendKeepTextBtn = document.getElementById("appendKeepTextBtn");
       const clearTextOnlyBtn = document.getElementById("clearTextOnlyBtn");
+      const cleanEmptyRowsBtn = document.getElementById("cleanEmptyRowsBtn");
       const copyFullTableBtn = document.getElementById("copyFullTableBtn");
       const downloadBackupBtn = document.getElementById("downloadBackupBtn");
       const uploadBackupBtn = document.getElementById("uploadBackupBtn");
@@ -576,6 +594,8 @@
       let cmpSortKey = "name";
       let cmpSortAsc = true;
       let lineupRankMap = {};
+      let filterOnlyRunners = false;
+      let missingRunnerLabels = [];
 
       function getCurrentFormattedDate() {
         const d = new Date();
@@ -630,6 +650,7 @@
       function stripTrailingFlags(str) {
         return String(str ?? "")
           .replace(/(?:[\s]+|(?=[A-Za-zÀ-ÿ]))(?:þ|Þ|oe|OE)+$/g, "")
+          .replace(/[þÞ]+/g, "")
           .replace(/\s+(?:A|a)$/g, "")
           .trim();
       }
@@ -648,6 +669,18 @@
           .toLowerCase();
       }
 
+      function hasAnyRaceData(row) {
+        return RACE_COLS.some(function (col) {
+          return cleanVal(row[col]) !== "-";
+        });
+      }
+
+      function removeEmptyRowsInternal() {
+        const before = rows.length;
+        rows = rows.filter(hasAnyRaceData);
+        return before - rows.length;
+      }
+
       function parseLineupItems(rawText) {
         const lines = String(rawText || "")
           .split(/\r?\n/)
@@ -655,54 +688,49 @@
           .filter(Boolean);
 
         const result = [];
-        lines.forEach(function (line, idx) {
+        lines.forEach(function (line) {
           const m = line.match(/^\s*(\d{1,2})\s*(?:[\.\)\-–—:]|\s+)\s*(.+)$/);
           if (m) {
             const num = parseInt(m[1], 10);
-            const hName = cleanVal(m[2]);
-            if (hName !== "-" && Number.isFinite(num)) {
-              result.push({ num: num, name: hName, key: normalizeHorseKey(hName) });
-              return;
+            const hName = cleanVal(stripTrailingFlags(m[2]));
+            const key = normalizeHorseKey(hName);
+            if (hName !== "-" && key && Number.isFinite(num)) {
+              result.push({ num: num, name: hName, key: key });
             }
-          }
-          const hNameOnly = cleanVal(line);
-          if (hNameOnly !== "-") {
-            result.push({ num: idx + 1, name: hNameOnly, key: normalizeHorseKey(hNameOnly) });
           }
         });
         return result;
       }
 
-      function applyRaceLineupToTop() {
+      function processLineup(onlyShowRunners) {
         const items = parseLineupItems(raceLineupInput ? raceLineupInput.value : "");
         lineupRankMap = {};
-        items.forEach(function (it) {
-          if (it.key) lineupRankMap[it.key] = it.num;
-        });
+        missingRunnerLabels = [];
+        filterOnlyRunners = !!onlyShowRunners;
 
-        let addedFromLineup = 0;
-        items.forEach(function (it, idx) {
-          const exists = rows.some(function (r) { return normalizeHorseKey(r.name) === it.key; });
-          if (!exists && it.key) {
-            const fresh = {
-              id: "horse_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 6),
-              name: it.name,
-              note: "-"
-            };
-            RACE_COLS.forEach(function (c) { fresh[c] = "-"; });
-            rows.push(fresh);
-            addedFromLineup++;
+        const existingKeySet = new Set(rows.map(function (r) { return normalizeHorseKey(r.name); }));
+
+        items.forEach(function (it) {
+          lineupRankMap[it.key] = it.num;
+          if (!existingKeySet.has(it.key)) {
+            missingRunnerLabels.push("#" + it.num + " " + it.name);
           }
         });
 
-        saveState("تم تصنيف " + items.length + " حصان من قائمة السباق في الأعلى (مضاف جديد: +" + addedFromLineup + ").");
+        const matchedCount = items.length - missingRunnerLabels.length;
         renderAll();
+        saveState(
+          (onlyShowRunners ? "تصفية المشاركين فقط: " : "تصنيف المشاركين في الأعلى: ") +
+          matchedCount + " من " + items.length + " موجودون ببياناتهم في الجدول الموحد."
+        );
       }
 
       function clearRaceLineup() {
         lineupRankMap = {};
+        filterOnlyRunners = false;
+        missingRunnerLabels = [];
         if (raceLineupInput) raceLineupInput.value = "";
-        saveState("تم إلغاء تصنيف قائمة السباق وإرجاع الترتيب العادي.");
+        saveState("تم إظهار جميع خيول الجدول الموحد.");
         renderAll();
       }
 
@@ -718,17 +746,33 @@
           saveStateMeta.textContent = rows.length + " حصان | محفوظ (" + formatTimeStamp() + ")";
         }
         if (lineupMeta) {
-          lineupMeta.textContent = "المشاركون المصنفون في الأعلى: " + lineupCount;
+          if (!lineupCount) {
+            lineupMeta.textContent = "وضع العرض: جميع خيول الجدول (" + rows.length + ")";
+          } else if (filterOnlyRunners) {
+            lineupMeta.textContent = "تصفية السباق: المشاركون فقط (" + lineupCount + " رقم)";
+          } else {
+            lineupMeta.textContent = "المشاركون في الأعلى (" + lineupCount + " رقم) + بقية الجدول";
+          }
+        }
+        if (missingRunnersBox) {
+          if (missingRunnerLabels.length) {
+            missingRunnersBox.style.display = "block";
+            missingRunnersBox.textContent = "خيول مشاركة غير مسجلة بعد في الجدول الموحد (" + missingRunnerLabels.length + "): " + missingRunnerLabels.join(" | ");
+          } else {
+            missingRunnersBox.style.display = "none";
+            missingRunnersBox.textContent = "";
+          }
         }
       }
 
       function buildPayload() {
         return {
-          version: "v25",
+          version: "v26",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: raceLineupInput ? raceLineupInput.value : "",
           lineupRankMap: lineupRankMap,
+          filterOnlyRunners: filterOnlyRunners,
           todayDateStr: todayDateStr,
           targetDist: targetDistInput ? targetDistInput.value : "",
           showDistancesPanel: showDistancesPanel,
@@ -1245,21 +1289,39 @@
         return lower.startsWith("name t4 t5 arr") || lower.startsWith("الاسم ");
       }
 
+      function normalizeBrokenMobileLines(rawText) {
+        const rawLines = String(rawText || "")
+          .split(/\r?\n/)
+          .map(function (l) { return l.trim(); })
+          .filter(Boolean);
+
+        const merged = [];
+        for (let i = 0; i < rawLines.length; i++) {
+          const cur = rawLines[i];
+          if (isHeaderRowText(cur)) continue;
+
+          if (cur.includes("|")) {
+            merged.push(cur);
+            continue;
+          }
+
+          const hasDate = /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(cur);
+          if (!hasDate && merged.length > 0 && !merged[merged.length - 1].includes("|")) {
+            merged[merged.length - 1] = merged[merged.length - 1] + " " + cur;
+          } else {
+            merged.push(cur);
+          }
+        }
+        return merged;
+      }
+
       function parseSingleLineRow(lineStr) {
         try {
           const s = String(lineStr || "").replace(/\s+/g, " ").trim();
           if (!s || isHeaderRowText(s)) return null;
 
           const dateMatch = s.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
-          if (!dateMatch) {
-            const plainName = cleanVal(s.replace(/^\s*\d{1,2}\s*(?:[\.\)\-–—:]|\s+)\s*/, ""));
-            if (plainName === "-") return null;
-            return {
-              name: plainName,
-              t4: "-", t5: "-", arr: "-", s600: "-", dis: "-",
-              date: "-", j: "-", jockey: "-", posPart: "-", crs: "-"
-            };
-          }
+          if (!dateMatch) return null;
 
           const date = dateMatch[1];
           const beforeDate = s.slice(0, dateMatch.index).trim();
@@ -1310,7 +1372,8 @@
             nameTokens = tokens.slice(0, tokens.length - 1);
           }
 
-          const name = cleanVal(nameTokens.join(" ").trim());
+          const cleanName = stripTrailingFlags(nameTokens.join(" ").trim());
+          const name = cleanVal(cleanName);
           if (name === "-") return null;
 
           return {
@@ -1332,11 +1395,7 @@
       }
 
       function parsePipeLines(text) {
-        const lines = String(text || "")
-          .split(/\r?\n/)
-          .map(function (l) { return l.trim(); })
-          .filter(Boolean);
-
+        const lines = normalizeBrokenMobileLines(text);
         const parsed = [];
 
         for (let i = 0; i < lines.length; i++) {
@@ -1367,7 +1426,10 @@
         let skippedDuplicates = 0;
 
         incomingList.forEach(function (incRow, idx) {
+          if (!hasAnyRaceData(incRow)) return;
           const incKey = normalizeHorseKey(incRow.name);
+          if (!incKey) return;
+
           const existing = rows.find(function (r) {
             return normalizeHorseKey(r.name) === incKey;
           });
@@ -1375,7 +1437,7 @@
           if (!existing) {
             const fresh = {
               id: "horse_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 7),
-              name: cleanVal(incRow.name),
+              name: cleanVal(stripTrailingFlags(incRow.name)),
               note: cleanVal(incRow.note)
             };
             RACE_COLS.forEach(function (col) {
@@ -1409,8 +1471,15 @@
 
       function sortWithLineupPriority(list) {
         const hasLineup = Object.keys(lineupRankMap).length > 0;
-        return [...list].sort(function (a, b) {
-          if (hasLineup) {
+        let working = list;
+        if (hasLineup && filterOnlyRunners) {
+          working = list.filter(function (item) {
+            return item.runnerNum !== null && item.runnerNum !== undefined;
+          });
+        }
+
+        return [...working].sort(function (a, b) {
+          if (hasLineup && !manualCmpSort) {
             const ra = a.runnerNum !== null && a.runnerNum !== undefined ? a.runnerNum : 999999;
             const rb = b.runnerNum !== null && b.runnerNum !== undefined ? b.runnerNum : 999999;
             if (ra !== rb) return ra - rb;
@@ -1518,8 +1587,8 @@
         const builtRows = sortWithLineupPriority(rows.map(buildComparisonRow));
 
         if (!builtRows.length) {
-          unifiedTableBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف السباقات أو استورد نسخة احتياطية.</td></tr>';
-          if (unifiedTableInfo) unifiedTableInfo.textContent = "إجمالي الخيول في الجدول الموحد: 0";
+          unifiedTableBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:14px;">لا توجد خيول مطابقة للعرض حالياً. اضغط (إظهار جميع خيول الجدول) أو أضف بيانات السباقات.</td></tr>';
+          if (unifiedTableInfo) unifiedTableInfo.textContent = "المعروض: 0 | إجمالي الجدول الموحد: " + rows.length;
           return;
         }
 
@@ -1541,7 +1610,7 @@
         }).join("");
 
         if (unifiedTableInfo) {
-          unifiedTableInfo.textContent = "إجمالي الخيول في الجدول الموحد: " + builtRows.length;
+          unifiedTableInfo.textContent = "المعروض: " + builtRows.length + " | إجمالي الجدول الموحد: " + rows.length;
         }
 
         unifiedTableBody.querySelectorAll("button[data-toggle-id]").forEach(function (btn) {
@@ -1592,6 +1661,7 @@
         if (typeof obj.text === "string" && pipeTextInput) pipeTextInput.value = obj.text;
         if (typeof obj.lineupText === "string" && raceLineupInput) raceLineupInput.value = obj.lineupText;
         if (obj.lineupRankMap && typeof obj.lineupRankMap === "object") lineupRankMap = obj.lineupRankMap;
+        if (typeof obj.filterOnlyRunners === "boolean") filterOnlyRunners = obj.filterOnlyRunners;
         if (typeof obj.todayDateStr === "string" && obj.todayDateStr.trim()) {
           todayDateStr = obj.todayDateStr;
           if (todayDateInput) todayDateInput.value = todayDateStr;
@@ -1607,11 +1677,13 @@
         }
         if (typeof obj.manualCmpSort === "boolean") manualCmpSort = obj.manualCmpSort;
         if (Array.isArray(obj.rows)) {
-          rows = obj.rows.map(function (r, idx) {
-            const copy = Object.assign({ id: r.id || ("horse_" + idx), note: cleanVal(r.note), crs: cleanVal(r.crs) }, r);
-            sortHorseRacesByLatestDate(copy);
-            return copy;
-          });
+          rows = obj.rows
+            .map(function (r, idx) {
+              const copy = Object.assign({ id: r.id || ("horse_" + idx), note: cleanVal(r.note), crs: cleanVal(r.crs) }, r);
+              sortHorseRacesByLatestDate(copy);
+              return copy;
+            })
+            .filter(hasAnyRaceData);
         }
         if (obj.openLogIds && typeof obj.openLogIds === "object") openLogIds = obj.openLogIds;
         if (typeof obj.cmpSortKey === "string") cmpSortKey = obj.cmpSortKey;
@@ -1629,7 +1701,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان).");
+              saveState("تم تحميل السجلات النظيفة (" + rows.length + " حصان).");
               return;
             }
           }
@@ -1660,8 +1732,17 @@
         }
       }
 
-      if (applyLineupTopBtn) applyLineupTopBtn.addEventListener("click", applyRaceLineupToTop);
+      if (filterRunnersOnlyBtn) filterRunnersOnlyBtn.addEventListener("click", function () { manualCmpSort = false; processLineup(true); });
+      if (pinRunnersTopBtn) pinRunnersTopBtn.addEventListener("click", function () { manualCmpSort = false; processLineup(false); });
       if (clearLineupBtn) clearLineupBtn.addEventListener("click", clearRaceLineup);
+
+      if (cleanEmptyRowsBtn) {
+        cleanEmptyRowsBtn.addEventListener("click", function () {
+          const removed = removeEmptyRowsInternal();
+          saveState("تم حذف " + removed + " صف فارغ (المتبقي: " + rows.length + " حصان ببيانات كاملة).");
+          renderAll();
+        });
+      }
 
       if (todayDateInput) {
         todayDateInput.addEventListener("input", function () {
@@ -1843,6 +1924,8 @@
           rows = [];
           openLogIds = {};
           lineupRankMap = {};
+          filterOnlyRunners = false;
+          missingRunnerLabels = [];
           manualCmpSort = false;
           targetDistMeters = null;
           groundTypeStr = "";
