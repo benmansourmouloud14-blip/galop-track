@@ -418,7 +418,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v16): كل حصان محفوظ ببياناته الكاملة داخل الجدول الموحد.</div>
+      <div class="msg" id="statusBar">جاهز (v17): تم تنظيف وإزالة تكرار السباقات من سجل كل حصان تلقائياً.</div>
     </div>
 
     <div class="box">
@@ -454,8 +454,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v16";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v17";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v16",
         "galop_horse_unified_single_table_v15",
         "galop_horse_unified_single_table_v14",
         "galop_horse_unified_single_table_v13",
@@ -555,7 +556,7 @@
 
       function buildPayload() {
         return {
-          version: "v16",
+          version: "v17",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           todayDateStr: todayDateStr,
@@ -708,6 +709,19 @@
         return Number.isFinite(diffDays) ? diffDays : null;
       }
 
+      function buildRaceUniqueKey(item) {
+        const d = formatShortDate(item.date);
+        const dis = String(item.dis || "-").trim().toLowerCase();
+        const s600 = format600Display(item.s600);
+        const pos = String(item.posPart || "-").trim().toLowerCase();
+        const crs = String(item.crs || "-").trim().toUpperCase();
+        const t4 = String(item.t4 || "-").trim();
+        const t5 = String(item.t5 || "-").trim();
+        const arr = String(item.arr || "-").trim();
+        const jockey = String(item.jockey || "-").trim().toLowerCase();
+        return [d, dis, s600, pos, crs, t4, t5, arr, jockey].join("||");
+      }
+
       function getSortedRaceEntries(horseRow) {
         const arraysByCol = {};
         RACE_COLS.forEach(function (col) {
@@ -719,33 +733,48 @@
           RACE_COLS.map(function (col) { return arraysByCol[col].length; }).concat([0])
         );
 
-        const entries = [];
+        const rawEntries = [];
         for (let i = 0; i < raceCount; i++) {
           const item = { origIdx: i };
           RACE_COLS.forEach(function (col) {
             const rawCell = arraysByCol[col][i] !== undefined ? arraysByCol[col][i] : "-";
-            item[col] = col === "s600" ? format600Display(rawCell) : rawCell;
+            item[col] = col === "s600" ? format600Display(rawCell) : cleanVal(rawCell);
           });
+          const hasAnyRealData = RACE_COLS.some(function (col) { return item[col] !== "-"; });
+          if (!hasAnyRealData) continue;
+
           const dScore = parseDateScore(item.date);
           item.dateScore = dScore !== null ? dScore : -1;
           item.crsNum = parseCourseOrderNum(item.crs);
-          entries.push(item);
+          rawEntries.push(item);
         }
 
-        entries.sort(function (a, b) {
+        const seenKeys = new Set();
+        const uniqueEntries = [];
+        rawEntries.forEach(function (entry) {
+          const key = buildRaceUniqueKey(entry);
+          if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            uniqueEntries.push(entry);
+          }
+        });
+
+        uniqueEntries.sort(function (a, b) {
           if (a.dateScore !== b.dateScore) return b.dateScore - a.dateScore;
           if (a.crsNum !== b.crsNum) return a.crsNum - b.crsNum;
           return b.origIdx - a.origIdx;
         });
 
-        return entries;
+        return uniqueEntries;
       }
 
       function sortHorseRacesByLatestDate(horseRow) {
         horseRow.crs = cleanVal(horseRow.crs);
-        horseRow.s600 = splitAccumulated(horseRow.s600).map(format600Display).join(" / ") || "-";
         const entries = getSortedRaceEntries(horseRow);
-        if (entries.length <= 1) return;
+        if (!entries.length) {
+          RACE_COLS.forEach(function (col) { horseRow[col] = "-"; });
+          return;
+        }
 
         RACE_COLS.forEach(function (col) {
           const vals = entries.map(function (e) { return e[col]; });
@@ -755,30 +784,23 @@
       }
 
       function isSameRaceSignature(existingRow, incRow) {
-        const exDates = splitAccumulated(existingRow.date);
-        const exDis = splitAccumulated(existingRow.dis);
-        const ex600 = splitAccumulated(existingRow.s600);
-        const exPos = splitAccumulated(existingRow.posPart);
-        const exCrs = splitAccumulated(existingRow.crs);
-
-        const incD = cleanVal(incRow.date);
-        const incM = cleanVal(incRow.dis);
-        const incS = format600Display(incRow.s600);
-        const incP = cleanVal(incRow.posPart);
-        const incC = cleanVal(incRow.crs);
-
-        const len = Math.max(exDates.length, exDis.length, ex600.length, exPos.length, exCrs.length);
-        for (let i = 0; i < len; i++) {
-          const sameDate = (exDates[i] || "-") === incD;
-          const sameDis = (exDis[i] || "-") === incM;
-          const same600 = format600Display(ex600[i] || "-") === incS;
-          const samePos = (exPos[i] || "-") === incP;
-          const sameCrs = (exCrs[i] || "-") === incC;
-          if (sameDate && sameDis && same600 && samePos && sameCrs) {
-            return true;
-          }
-        }
-        return false;
+        const incItem = {
+          t4: cleanVal(incRow.t4),
+          t5: cleanVal(incRow.t5),
+          arr: cleanVal(incRow.arr),
+          s600: format600Display(incRow.s600),
+          dis: cleanVal(incRow.dis),
+          date: cleanVal(incRow.date),
+          j: cleanVal(incRow.j),
+          jockey: cleanVal(incRow.jockey),
+          posPart: cleanVal(incRow.posPart),
+          crs: cleanVal(incRow.crs)
+        };
+        const incKey = buildRaceUniqueKey(incItem);
+        const existingEntries = getSortedRaceEntries(existingRow);
+        return existingEntries.some(function (ex) {
+          return buildRaceUniqueKey(ex) === incKey;
+        });
       }
 
       function accumulateColumnValue(existingVal, incomingVal) {
@@ -882,16 +904,14 @@
           const distSummaries = availDists.map(function (m) {
             const secs = [];
             rows.forEach(function (r) {
-              const disList = splitAccumulated(r.dis);
-              const s600List = splitAccumulated(r.s600);
-              const len = Math.max(disList.length, s600List.length);
-              for (let i = 0; i < len; i++) {
-                const dm = parseMeters(disList[i]);
-                const sec = parseNum(s600List[i]);
+              const sortedEntries = getSortedRaceEntries(r);
+              sortedEntries.forEach(function (raceItem) {
+                const dm = parseMeters(raceItem.dis);
+                const sec = parseNum(raceItem.s600);
                 if (dm === m && sec !== null && sec > 0) {
                   secs.push(sec);
                 }
-              }
+              });
             });
 
             const avgVal = secs.length
@@ -998,7 +1018,9 @@
         const latestRace = sortedRaces.length ? sortedRaces[0] : null;
         const latestRawDate = latestRace ? cleanVal(latestRace.date) : "-";
         const latestShortDate = formatShortDate(latestRawDate);
-        const raceCode = extractRaceCode(r);
+        const raceCode = latestRace && latestRace.crs && latestRace.crs !== "-"
+          ? (String(latestRace.crs).match(/\b(C\d{1,2})\b/i)?.[1]?.toUpperCase() || String(latestRace.crs).trim())
+          : extractRaceCode(r);
         const dateDescShort = latestShortDate === "-"
           ? (raceCode || "-")
           : (raceCode ? (latestShortDate + "/" + raceCode) : latestShortDate);
@@ -1297,6 +1319,7 @@
             addedCount++;
           } else {
             if (isSameRaceSignature(existing, incRow)) {
+              sortHorseRacesByLatestDate(existing);
               skippedDuplicates++;
               return;
             }
@@ -1412,7 +1435,7 @@
 
         return `<tr class="log-row"><td colspan="13">
           <div class="sub-log-box">
-            <div class="sub-log-title">سجل سباقات ${escapeHtml(orig.name)} (الأحدث أولاً — ${sortedEntries.length} سباق)</div>
+            <div class="sub-log-title">سجل سباقات ${escapeHtml(orig.name)} (الأحدث أولاً — ${sortedEntries.length} سباق فريد)</div>
             <table class="sub-log-table">
               <thead>
                 <tr>
@@ -1617,11 +1640,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              if (allKeys[i] !== STORAGE_KEY) {
-                saveState("تم ترحيل بياناتك تلقائياً وحفظها (" + rows.length + " حصان).");
-              } else if (backupJsonBox) {
-                backupJsonBox.value = JSON.stringify(buildPayload(), null, 2);
-              }
+              saveState("تم تحميل وتنقية السجلات من التكرار وحفظها (" + rows.length + " حصان).");
               return;
             }
           }
@@ -1661,7 +1680,7 @@
           targetDistMeters = parseMeters(parsed.targetDist);
           if (targetDistInput) targetDistInput.value = parsed.targetDist;
         }
-        saveState("تم دمج النسخة الاحتياطية بنجاح (الإجمالي: " + rows.length + " حصان).");
+        saveState("تم دمج النسخة الاحتياطية وتنقية التكرار بنجاح (الإجمالي: " + rows.length + " حصان).");
         renderAll();
       }
 
