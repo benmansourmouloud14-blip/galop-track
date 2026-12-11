@@ -166,6 +166,23 @@
       outline: none;
     }
 
+    .backup-box {
+      width: 100%;
+      min-height: 76px;
+      background: #090f1d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 11px;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+      outline: none;
+      margin-top: 8px;
+    }
+
     .btns {
       display: flex;
       flex-wrap: wrap;
@@ -340,7 +357,7 @@
       <div class="top-grid">
         <div class="panel-card">
           <label class="card-label" for="todayDateInput">تاريخ اليوم:</label>
-          <input id="todayDateInput" class="dist-input" type="text" placeholder="10/12/2026" />
+          <input id="todayDateInput" class="dist-input" type="text" placeholder="11/12/2026" />
           <div class="btns">
             <button type="button" id="setTodayNowBtn" class="btn">تحديث تاريخ اليوم</button>
           </div>
@@ -384,8 +401,8 @@
 
     <div class="box">
       <div class="head">
-        <h2>إضافة السباقات إلى الجدول الموحد (مرتبة حسب أحدث تاريخ بدون تكرار الاسم)</h2>
-        <span class="meta" id="saveStateMeta">احفظ الصفحة بعد التحديث</span>
+        <h2>إضافة السباقات والنسخة الاحتياطية للجدول الموحد</h2>
+        <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر</span>
       </div>
 
       <textarea id="pipeTextInput" class="textarea" placeholder="الاسم | T4 | T5 | ARR | 600m | Dis | Date | J | Jockey | Pos/Part&#10;VANTA | 1 | 1 | 1 | 38.13 | 2000m | 25/09/26 | STC | L. PLOMMEE | 1/6"></textarea>
@@ -395,11 +412,22 @@
         <button type="button" id="appendKeepTextBtn" class="btn ok">إضافة للجدول مع الإبقاء على النص</button>
         <button type="button" id="clearTextOnlyBtn" class="btn warn">مسح خانة النص فقط</button>
         <button type="button" id="copyFullTableBtn" class="btn ok">نسخ السجل كاملاً</button>
+        <button type="button" id="downloadBackupBtn" class="btn primary">تحميل الجدول الموحد (JSON)</button>
+        <button type="button" id="uploadBackupBtn" class="btn warn">استيراد ملف نسخة احتياطية</button>
         <button type="button" id="savePageNowBtn" class="btn primary">حفظ البيانات الآن</button>
         <button type="button" id="clearTableBtn" class="btn danger">مسح جميع البيانات</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: خط فاصل للمشاركين + أسهم العناوين تفرز المشاركين فقط.</div>
+      <input type="file" id="backupFileInput" accept=".json,application/json,text/plain" style="display:none;" />
+
+      <textarea id="backupJsonBox" class="backup-box" placeholder="اختياري: الصق هنا نص النسخة الاحتياطية JSON لاستعادته أو دمجُه، أو اضغط على (تحميل الجدول الموحد JSON) لحفظ ملف كامل على هاتفك."></textarea>
+      <div class="btns">
+        <button type="button" id="restoreMergeJsonBtn" class="btn ok">دمج نص JSON مع الموجود</button>
+        <button type="button" id="restoreReplaceJsonBtn" class="btn warn">استبدال الجدول بنص JSON</button>
+        <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
+      </div>
+
+      <div class="msg" id="statusBar">جاهز: بياناتك محفوظة تلقائياً مع إمكانية تحميل الجدول الموحد واستعادته في أي وقت.</div>
     </div>
 
     <div class="box">
@@ -435,7 +463,14 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v7";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v8";
+      const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v7",
+        "galop_horse_unified_single_table_v6",
+        "galop_horse_unified_single_table_v5",
+        "galop_horse_unified_single_table_v4",
+        "galop_horse_unified_single_table_v3"
+      ];
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -457,6 +492,13 @@
       const appendKeepTextBtn = document.getElementById("appendKeepTextBtn");
       const clearTextOnlyBtn = document.getElementById("clearTextOnlyBtn");
       const copyFullTableBtn = document.getElementById("copyFullTableBtn");
+      const downloadBackupBtn = document.getElementById("downloadBackupBtn");
+      const uploadBackupBtn = document.getElementById("uploadBackupBtn");
+      const backupFileInput = document.getElementById("backupFileInput");
+      const backupJsonBox = document.getElementById("backupJsonBox");
+      const restoreMergeJsonBtn = document.getElementById("restoreMergeJsonBtn");
+      const restoreReplaceJsonBtn = document.getElementById("restoreReplaceJsonBtn");
+      const copyBackupJsonBtn = document.getElementById("copyBackupJsonBtn");
       const savePageNowBtn = document.getElementById("savePageNowBtn");
       const clearTableBtn = document.getElementById("clearTableBtn");
 
@@ -489,6 +531,14 @@
         return dd + "/" + mm + "/" + yyyy;
       }
 
+      function getFileDateStamp() {
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const yyyy = d.getFullYear();
+        return yyyy + "-" + mm + "-" + dd;
+      }
+
       function formatTimeStamp() {
         const now = new Date();
         return now.toTimeString().slice(0, 8);
@@ -519,23 +569,33 @@
         }
       }
 
+      function buildPayload() {
+        return {
+          version: "v8",
+          savedAt: new Date().toISOString(),
+          text: pipeTextInput ? pipeTextInput.value : "",
+          todayDateStr: todayDateStr,
+          targetDist: targetDistInput ? targetDistInput.value : "",
+          showDistancesPanel: showDistancesPanel,
+          groundTypeStr: groundTypeStr,
+          horseNumOverride: horseNumOverride,
+          batchNamesText: batchNamesInput ? batchNamesInput.value : "",
+          batchEntries: batchEntries,
+          manualCmpSort: manualCmpSort,
+          rows: rows,
+          openLogIds: openLogIds,
+          cmpSortKey: cmpSortKey,
+          cmpSortAsc: cmpSortAsc
+        };
+      }
+
       function saveState(reasonMsg) {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            text: pipeTextInput ? pipeTextInput.value : "",
-            todayDateStr: todayDateStr,
-            targetDist: targetDistInput ? targetDistInput.value : "",
-            showDistancesPanel: showDistancesPanel,
-            groundTypeStr: groundTypeStr,
-            horseNumOverride: horseNumOverride,
-            batchNamesText: batchNamesInput ? batchNamesInput.value : "",
-            batchEntries: batchEntries,
-            manualCmpSort: manualCmpSort,
-            rows: rows,
-            openLogIds: openLogIds,
-            cmpSortKey: cmpSortKey,
-            cmpSortAsc: cmpSortAsc
-          }));
+          const payload = buildPayload();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          if (backupJsonBox) {
+            backupJsonBox.value = JSON.stringify(payload, null, 2);
+          }
           updateMeta();
           if (reasonMsg) setStatus(reasonMsg);
         } catch (e) {
@@ -1131,7 +1191,7 @@
             const fresh = {
               id: "horse_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
               name: cleanVal(incRow.name),
-              note: "-"
+              note: cleanVal(incRow.note)
             };
             RACE_COLS.forEach(function (col) {
               fresh[col] = cleanVal(incRow[col]);
@@ -1147,6 +1207,9 @@
             RACE_COLS.forEach(function (col) {
               existing[col] = accumulateColumnValue(existing[col], incRow[col]);
             });
+            if (incRow.note && cleanVal(incRow.note) !== "-" && cleanVal(existing.note) === "-") {
+              existing.note = cleanVal(incRow.note);
+            }
             sortHorseRacesByLatestDate(existing);
             updatedCount++;
           }
@@ -1312,7 +1375,7 @@
         const combinedForHighlight = grouped.top.concat(grouped.rest);
 
         if (!combinedForHighlight.length) {
-          unifiedTableBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف السباقات أولاً.</td></tr>';
+          unifiedTableBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف السباقات أو استورد نسخة احتياطية.</td></tr>';
           if (unifiedTableInfo) unifiedTableInfo.textContent = "0 حصان";
           return;
         }
@@ -1390,60 +1453,138 @@
         renderUnifiedTable();
       }
 
+      function applyParsedObjectToState(obj) {
+        if (!obj || typeof obj !== "object") return false;
+        if (typeof obj.text === "string" && pipeTextInput) pipeTextInput.value = obj.text;
+        if (typeof obj.todayDateStr === "string" && obj.todayDateStr.trim()) {
+          todayDateStr = obj.todayDateStr;
+          if (todayDateInput) todayDateInput.value = todayDateStr;
+        }
+        if (typeof obj.targetDist === "string" && targetDistInput) {
+          targetDistInput.value = obj.targetDist;
+          targetDistMeters = parseMeters(obj.targetDist);
+        }
+        if (typeof obj.showDistancesPanel === "boolean") {
+          showDistancesPanel = obj.showDistancesPanel;
+        }
+        if (typeof obj.groundTypeStr === "string" && groundTypeInput) {
+          groundTypeStr = obj.groundTypeStr;
+          groundTypeInput.value = obj.groundTypeStr;
+        }
+        if (typeof obj.horseNumOverride === "string" && horseNumInput) {
+          horseNumOverride = obj.horseNumOverride;
+          horseNumInput.value = obj.horseNumOverride;
+        }
+        if (typeof obj.batchNamesText === "string" && batchNamesInput) {
+          batchNamesInput.value = obj.batchNamesText;
+        }
+        if (Array.isArray(obj.batchEntries)) {
+          batchEntries = obj.batchEntries;
+        } else if (typeof obj.batchNamesText === "string" && obj.batchNamesText.trim()) {
+          batchEntries = parseBatchEntries(obj.batchNamesText, horseNumOverride);
+        }
+        if (typeof obj.manualCmpSort === "boolean") {
+          manualCmpSort = obj.manualCmpSort;
+        }
+        if (Array.isArray(obj.rows)) {
+          rows = obj.rows.map(function (r, idx) {
+            const copy = Object.assign({ id: r.id || ("horse_" + idx), note: cleanVal(r.note) }, r);
+            sortHorseRacesByLatestDate(copy);
+            return copy;
+          });
+        }
+        if (obj.openLogIds && typeof obj.openLogIds === "object") {
+          openLogIds = obj.openLogIds;
+        }
+        if (typeof obj.cmpSortKey === "string") cmpSortKey = obj.cmpSortKey;
+        if (typeof obj.cmpSortAsc === "boolean") cmpSortAsc = obj.cmpSortAsc;
+        return true;
+      }
+
       function loadState() {
+        todayDateStr = getCurrentFormattedDate();
+        if (todayDateInput) todayDateInput.value = todayDateStr;
+
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            todayDateStr = getCurrentFormattedDate();
-            if (todayDateInput) todayDateInput.value = todayDateStr;
-            return;
+          const allKeys = [STORAGE_KEY].concat(LEGACY_KEYS);
+          for (let i = 0; i < allKeys.length; i++) {
+            const raw = localStorage.getItem(allKeys[i]);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            if (applyParsedObjectToState(parsed)) {
+              if (allKeys[i] !== STORAGE_KEY) {
+                saveState("تم ترحيل بياناتك تلقائياً من النسخة السابقة وحفظها (" + rows.length + " حصان).");
+              } else if (backupJsonBox) {
+                backupJsonBox.value = JSON.stringify(buildPayload(), null, 2);
+              }
+              return;
+            }
           }
-          const obj = JSON.parse(raw);
-          if (obj && typeof obj.text === "string" && pipeTextInput) pipeTextInput.value = obj.text;
-          if (obj && typeof obj.todayDateStr === "string") {
-            todayDateStr = obj.todayDateStr;
-            if (todayDateInput) todayDateInput.value = todayDateStr;
-          } else {
-            todayDateStr = getCurrentFormattedDate();
-            if (todayDateInput) todayDateInput.value = todayDateStr;
-          }
-          if (obj && typeof obj.targetDist === "string" && targetDistInput) {
-            targetDistInput.value = obj.targetDist;
-            targetDistMeters = parseMeters(obj.targetDist);
-          }
-          if (obj && typeof obj.showDistancesPanel === "boolean") {
-            showDistancesPanel = obj.showDistancesPanel;
-          }
-          if (obj && typeof obj.groundTypeStr === "string" && groundTypeInput) {
-            groundTypeStr = obj.groundTypeStr;
-            groundTypeInput.value = obj.groundTypeStr;
-          }
-          if (obj && typeof obj.horseNumOverride === "string" && horseNumInput) {
-            horseNumOverride = obj.horseNumOverride;
-            horseNumInput.value = obj.horseNumOverride;
-          }
-          if (obj && typeof obj.batchNamesText === "string" && batchNamesInput) {
-            batchNamesInput.value = obj.batchNamesText;
-          }
-          if (obj && Array.isArray(obj.batchEntries)) {
-            batchEntries = obj.batchEntries;
-          }
-          if (obj && typeof obj.manualCmpSort === "boolean") {
-            manualCmpSort = obj.manualCmpSort;
-          }
-          if (obj && Array.isArray(obj.rows)) {
-            rows = obj.rows.map(function (r, idx) {
-              const copy = Object.assign({ id: r.id || ("horse_" + idx), note: cleanVal(r.note) }, r);
-              sortHorseRacesByLatestDate(copy);
-              return copy;
-            });
-          }
-          if (obj && obj.openLogIds && typeof obj.openLogIds === "object") {
-            openLogIds = obj.openLogIds;
-          }
-          if (obj && typeof obj.cmpSortKey === "string") cmpSortKey = obj.cmpSortKey;
-          if (obj && typeof obj.cmpSortAsc === "boolean") cmpSortAsc = obj.cmpSortAsc;
         } catch (e) {}
+      }
+
+      function importBackupJsonString(rawJsonText, shouldMerge) {
+        const trimmed = String(rawJsonText || "").trim();
+        if (!trimmed) {
+          return setStatus("أدخل أو الصق محتوى JSON صالحاً أولاً.");
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(trimmed);
+        } catch (e) {
+          return setStatus("صيغة JSON غير صحيحة، تأكد من لصق النص كاملاً دون اقتطاع.");
+        }
+
+        if (!shouldMerge) {
+          rows = [];
+          openLogIds = {};
+          batchEntries = [];
+          applyParsedObjectToState(parsed);
+          saveState("تم استبدال الجدول الموحد بالكامل من النسخة الاحتياطية (" + rows.length + " حصان).");
+          renderAll();
+          return;
+        }
+
+        if (Array.isArray(parsed.rows)) {
+          mergeIncomingRaces(parsed.rows);
+        }
+        if (typeof parsed.batchNamesText === "string" && parsed.batchNamesText.trim()) {
+          if (batchNamesInput && !batchNamesInput.value.trim()) {
+            batchNamesInput.value = parsed.batchNamesText;
+          }
+          batchEntries = parseBatchEntries(batchNamesInput ? batchNamesInput.value : parsed.batchNamesText, horseNumOverride);
+        }
+        if (typeof parsed.groundTypeStr === "string" && parsed.groundTypeStr.trim() && !groundTypeStr) {
+          groundTypeStr = parsed.groundTypeStr;
+          if (groundTypeInput) groundTypeInput.value = groundTypeStr;
+        }
+        if (typeof parsed.targetDist === "string" && parsed.targetDist.trim() && targetDistMeters === null) {
+          targetDistMeters = parseMeters(parsed.targetDist);
+          if (targetDistInput) targetDistInput.value = parsed.targetDist;
+        }
+        saveState("تم دمج النسخة الاحتياطية بنجاح (الإجمالي: " + rows.length + " حصان).");
+        renderAll();
+      }
+
+      function downloadUnifiedBackupFile() {
+        const payload = buildPayload();
+        const jsonStr = JSON.stringify(payload, null, 2);
+        if (backupJsonBox) backupJsonBox.value = jsonStr;
+        try {
+          const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "galop_unified_backup_" + getFileDateStamp() + ".json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+          setStatus("تم تحميل ملف النسخة الاحتياطية للجدول الموحد (" + rows.length + " حصان).");
+        } catch (e) {
+          copyToClipboard(jsonStr, "تم نسخ النسخة الاحتياطية JSON إلى الحافظة.");
+        }
       }
 
       function copyToClipboard(txt, doneMsg) {
@@ -1591,6 +1732,49 @@
         });
       }
 
+      if (downloadBackupBtn) {
+        downloadBackupBtn.addEventListener("click", downloadUnifiedBackupFile);
+      }
+
+      if (uploadBackupBtn && backupFileInput) {
+        uploadBackupBtn.addEventListener("click", function () {
+          backupFileInput.value = "";
+          backupFileInput.click();
+        });
+
+        backupFileInput.addEventListener("change", function () {
+          const file = backupFileInput.files && backupFileInput.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const content = String(ev.target && ev.target.result ? ev.target.result : "");
+            if (backupJsonBox) backupJsonBox.value = content;
+            importBackupJsonString(content, true);
+          };
+          reader.readAsText(file, "utf-8");
+        });
+      }
+
+      if (restoreMergeJsonBtn) {
+        restoreMergeJsonBtn.addEventListener("click", function () {
+          importBackupJsonString(backupJsonBox ? backupJsonBox.value : "", true);
+        });
+      }
+
+      if (restoreReplaceJsonBtn) {
+        restoreReplaceJsonBtn.addEventListener("click", function () {
+          importBackupJsonString(backupJsonBox ? backupJsonBox.value : "", false);
+        });
+      }
+
+      if (copyBackupJsonBtn) {
+        copyBackupJsonBtn.addEventListener("click", function () {
+          const jsonStr = JSON.stringify(buildPayload(), null, 2);
+          if (backupJsonBox) backupJsonBox.value = jsonStr;
+          copyToClipboard(jsonStr, "تم نسخ نص النسخة الاحتياطية JSON بالكامل.");
+        });
+      }
+
       if (savePageNowBtn) {
         savePageNowBtn.addEventListener("click", function () {
           saveState("تم حفظ جميع البيانات والتحديثات بنجاح (" + formatTimeStamp() + ").");
@@ -1632,6 +1816,7 @@
           if (horseNumInput) horseNumInput.value = "";
           if (targetDistInput) targetDistInput.value = "";
           if (groundTypeInput) groundTypeInput.value = "";
+          if (backupJsonBox) backupJsonBox.value = "";
           saveState("تم مسح جميع البيانات وحفظ التغيير.");
           renderAll();
         });
