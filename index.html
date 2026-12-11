@@ -315,10 +315,53 @@
     }
 
     .log-row td {
-      background: #080d1a !important;
+      background: #070c18 !important;
       color: #cbd5e1;
       font-size: 11px;
-      padding: 8px 12px !important;
+      padding: 8px 10px !important;
+    }
+
+    .sub-log-box {
+      border: 1px solid #283548;
+      border-radius: 8px;
+      overflow-x: auto;
+      background: #090f1d;
+    }
+
+    .sub-log-title {
+      padding: 6px 10px;
+      background: #111b30;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 11px;
+      border-bottom: 1px solid #283548;
+    }
+
+    table.sub-log-table {
+      width: 100%;
+      border-collapse: collapse;
+      direction: ltr;
+      text-align: left;
+      font-family: monospace;
+      font-size: 11px;
+    }
+
+    table.sub-log-table th {
+      background: #131c31;
+      color: var(--accent);
+      padding: 6px 8px;
+      border-bottom: 1px solid #283548;
+      border-right: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+
+    table.sub-log-table td {
+      background: #090f1d !important;
+      color: #e2e8f0;
+      padding: 6px 8px !important;
+      border-bottom: 1px solid #1e293b;
+      border-right: 1px solid #1e293b;
+      white-space: nowrap;
     }
 
     .plus-green { color: #34d399; font-weight: 700; }
@@ -427,7 +470,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v12): تم تحسين قراءة النصوص المنسوخة بكل أشكالها.</div>
+      <div class="msg" id="statusBar">جاهز (v13): جدول السجلات الفرعي مفعّل وتم تدقيق قواعد الحساب بالكامل.</div>
     </div>
 
     <div class="box">
@@ -463,8 +506,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v12";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v13";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v12",
         "galop_horse_unified_single_table_v11",
         "galop_horse_unified_single_table_v10",
         "galop_horse_unified_single_table_v9",
@@ -575,7 +619,7 @@
 
       function buildPayload() {
         return {
-          version: "v12",
+          version: "v13",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           todayDateStr: todayDateStr,
@@ -791,8 +835,7 @@
         return Number.isFinite(diffDays) ? diffDays : null;
       }
 
-      function sortHorseRacesByLatestDate(horseRow) {
-        horseRow.crs = cleanVal(horseRow.crs);
+      function getSortedRaceEntries(horseRow) {
         const arraysByCol = {};
         RACE_COLS.forEach(function (col) {
           arraysByCol[col] = splitAccumulated(horseRow[col]);
@@ -802,8 +845,6 @@
           null,
           RACE_COLS.map(function (col) { return arraysByCol[col].length; }).concat([0])
         );
-
-        if (raceCount <= 1) return;
 
         const entries = [];
         for (let i = 0; i < raceCount; i++) {
@@ -822,6 +863,14 @@
           if (a.crsNum !== b.crsNum) return a.crsNum - b.crsNum;
           return b.origIdx - a.origIdx;
         });
+
+        return entries;
+      }
+
+      function sortHorseRacesByLatestDate(horseRow) {
+        horseRow.crs = cleanVal(horseRow.crs);
+        const entries = getSortedRaceEntries(horseRow);
+        if (entries.length <= 1) return;
 
         RACE_COLS.forEach(function (col) {
           const vals = entries.map(function (e) { return e[col]; });
@@ -899,6 +948,10 @@
         return !Number.isNaN(n) && Number.isFinite(n) ? n : null;
       }
 
+      function round2(val) {
+        return Math.round(val * 100) / 100;
+      }
+
       function shortenJockey(jockeyRaw) {
         const latest = getLatestToken(jockeyRaw);
         if (!latest || latest === "-") return "-";
@@ -913,8 +966,7 @@
         const nums = tokens.map(parseNum).filter(function (v) { return v !== null; });
         if (!nums.length) return "-";
         const sum = nums.reduce(function (a, b) { return a + b; }, 0);
-        const avg = Math.round((sum / nums.length) * 100) / 100;
-        return avg + "/" + nums.length;
+        return round2(sum / nums.length) + "/" + nums.length;
       }
 
       function collectAvailableDistances() {
@@ -973,14 +1025,14 @@
               for (let i = 0; i < len; i++) {
                 const dm = parseMeters(disList[i]);
                 const sec = parseNum(s600List[i]);
-                if (dm === m && sec !== null) {
+                if (dm === m && sec !== null && sec > 0) {
                   secs.push(sec);
                 }
               }
             });
 
             const avgVal = secs.length
-              ? (Math.round((secs.reduce(function (a, b) { return a + b; }, 0) / secs.length) * 100) / 100)
+              ? round2(secs.reduce(function (a, b) { return a + b; }, 0) / secs.length)
               : null;
 
             return {
@@ -1055,32 +1107,29 @@
       }
 
       function buildComparisonRow(r, batchMeta) {
-        const t5Parts = splitAccumulated(r.t5);
-        const arrParts = splitAccumulated(r.arr);
-        const s600Parts = splitAccumulated(r.s600);
-        const disParts = splitAccumulated(r.dis);
-
-        const maxLen = Math.max(t5Parts.length, arrParts.length, s600Parts.length, disParts.length);
+        const sortedRaces = getSortedRaceEntries(r);
         const diffs = [];
         const s600DayRange = [];
+        const s600AllNums = [];
 
-        for (let i = 0; i < maxLen; i++) {
-          const p5 = parsePosNum(t5Parts[i]);
-          const pArr = parsePosNum(arrParts[i]);
+        sortedRaces.forEach(function (raceItem) {
+          const p5 = parsePosNum(raceItem.t5);
+          const pArr = parsePosNum(raceItem.arr);
           if (p5 !== null && pArr !== null) {
             diffs.push(pArr - p5);
           }
 
-          const sec = parseNum(s600Parts[i]);
-          const distM = parseMeters(disParts[i]);
-          if (sec !== null) {
+          const sec = parseNum(raceItem.s600);
+          const distM = parseMeters(raceItem.dis);
+          if (sec !== null && sec > 0) {
+            s600AllNums.push(sec);
             if (targetDistMeters === null) {
               s600DayRange.push(sec);
             } else if (distM !== null && Math.abs(distM - targetDistMeters) <= 100) {
               s600DayRange.push(sec);
             }
           }
-        }
+        });
 
         const cleanHorseName = cleanVal(r.name);
         const matchedNum = batchMeta && batchMeta.num ? String(batchMeta.num) : null;
@@ -1089,7 +1138,8 @@
         const numHtml = matchedNum ? `<span class="horse-num-tag">[${escapeHtml(matchedNum)}]</span>` : "";
         const htmlDisplayName = `${numHtml}<span class="${nameSpanClass}">${escapeHtml(cleanHorseName)}</span>`;
 
-        const latestRawDate = getLatestToken(r.date);
+        const latestRace = sortedRaces.length ? sortedRaces[0] : null;
+        const latestRawDate = latestRace ? cleanVal(latestRace.date) : "-";
         const latestShortDate = formatShortDate(latestRawDate);
         const raceCode = extractRaceCode(r);
         const dateDescShort = latestShortDate === "-"
@@ -1100,12 +1150,12 @@
         const crsNumVal = parseCourseOrderNum(raceCode || latestRawDate);
 
         const avgDiff = diffs.length
-          ? Math.round((diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length) * 100) / 100
+          ? round2(diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length)
           : null;
         const meyX5Info = formatMeyX5WithStars(avgDiff, diffs.length);
 
-        const lastT5 = parsePosNum(getLatestToken(r.t5));
-        const lastArr = parsePosNum(getLatestToken(r.arr));
+        const lastT5 = latestRace ? parsePosNum(latestRace.t5) : null;
+        const lastArr = latestRace ? parsePosNum(latestRace.arr) : null;
         let derX5Raw = "-";
         let derX5Html = "-";
         if (lastT5 !== null && lastArr !== null) {
@@ -1116,16 +1166,17 @@
         }
 
         const mey600Day100 = s600DayRange.length
-          ? ((Math.round((s600DayRange.reduce(function (a, b) { return a + b; }, 0) / s600DayRange.length) * 100) / 100) + "/" + s600DayRange.length)
+          ? (round2(s600DayRange.reduce(function (a, b) { return a + b; }, 0) / s600DayRange.length) + "/" + s600DayRange.length)
           : "-";
 
-        const mey600All = avgAndCount(s600Parts);
+        const mey600All = s600AllNums.length
+          ? (round2(s600AllNums.reduce(function (a, b) { return a + b; }, 0) / s600AllNums.length) + "/" + s600AllNums.length)
+          : "-";
 
-        const latestS600 = getLatestToken(r.s600);
-        const latestDis = getLatestToken(r.dis);
-        const shortJ = shortenJockey(r.jockey);
-        const latestDate = getLatestToken(r.date);
-        const daysDiff = calcDaysBetween(latestDate, todayDateStr);
+        const latestS600 = latestRace ? cleanVal(latestRace.s600) : "-";
+        const latestDis = latestRace ? cleanVal(latestRace.dis) : "-";
+        const shortJ = latestRace ? shortenJockey(latestRace.jockey) : "-";
+        const daysDiff = calcDaysBetween(latestRawDate, todayDateStr);
         const daysLabel = daysDiff !== null ? (daysDiff + "j") : "-";
 
         const lastSegs = [];
@@ -1135,16 +1186,15 @@
         if (daysLabel !== "-") lastSegs.push(daysLabel);
         const last600DistJDays = lastSegs.length ? lastSegs.join("/") : "-";
 
-        const s600Nums = s600Parts.map(parseNum).filter(function (v) { return v !== null; });
         let mye600NpRaw = "-";
         let mye600NpHtml = "-";
         let avg600Num = null;
-        if (s600Nums.length) {
-          avg600Num = Math.round((s600Nums.reduce(function (a, b) { return a + b; }, 0) / s600Nums.length) * 100) / 100;
+        if (s600AllNums.length) {
+          avg600Num = round2(s600AllNums.reduce(function (a, b) { return a + b; }, 0) / s600AllNums.length);
           const signTag = avgDiff !== null && avgDiff < 0 ? "-" : (avgDiff !== null && avgDiff > 0 ? "+" : "");
-          mye600NpRaw = avg600Num + (signTag ? (" " + signTag) : "") + "/" + s600Nums.length;
+          mye600NpRaw = avg600Num + (signTag ? (" " + signTag) : "") + "/" + s600AllNums.length;
           const signCls = signTag === "-" ? "plus-green" : (signTag === "+" ? "plus-red" : "");
-          mye600NpHtml = `${avg600Num}${signTag ? ` <span class="${signCls}">${signTag}</span>` : ""} <span class="meta">/${s600Nums.length}</span>`;
+          mye600NpHtml = `${avg600Num}${signTag ? ` <span class="${signCls}">${signTag}</span>` : ""} <span class="meta">/${s600AllNums.length}</span>`;
         }
 
         const noteVal = cleanVal(r.note);
@@ -1512,6 +1562,47 @@
         return { top: sortedTop, rest: sortedNonParticipants };
       }
 
+      function renderHorseSubLogTable(orig) {
+        const sortedEntries = getSortedRaceEntries(orig);
+        const bodyRows = sortedEntries.map(function (raceItem) {
+          return `<tr>
+            <td>${escapeHtml(cleanVal(raceItem.t4))}</td>
+            <td>${escapeHtml(cleanVal(raceItem.t5))}</td>
+            <td>${escapeHtml(cleanVal(raceItem.arr))}</td>
+            <td>${escapeHtml(cleanVal(raceItem.s600))}</td>
+            <td>${escapeHtml(cleanVal(raceItem.dis))}</td>
+            <td>${escapeHtml(cleanVal(raceItem.date))}</td>
+            <td>${escapeHtml(cleanVal(raceItem.j))}</td>
+            <td>${escapeHtml(cleanVal(raceItem.jockey))}</td>
+            <td>${escapeHtml(cleanVal(raceItem.posPart))}</td>
+            <td>${escapeHtml(cleanVal(raceItem.crs))}</td>
+          </tr>`;
+        }).join("");
+
+        return `<tr class="log-row"><td colspan="13">
+          <div class="sub-log-box">
+            <div class="sub-log-title">سجل سباقات ${escapeHtml(orig.name)} (الأحدث أولاً — ${sortedEntries.length} سباق)</div>
+            <table class="sub-log-table">
+              <thead>
+                <tr>
+                  <th>T4</th>
+                  <th>T5</th>
+                  <th>ARR</th>
+                  <th>600m</th>
+                  <th>Dis</th>
+                  <th>Date</th>
+                  <th>J</th>
+                  <th>Jockey</th>
+                  <th>Pos/Part</th>
+                  <th>Crs</th>
+                </tr>
+              </thead>
+              <tbody>${bodyRows}</tbody>
+            </table>
+          </div>
+        </td></tr>`;
+      }
+
       function renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map, fastAvg600Map) {
         const cCols = [
           "name",
@@ -1565,9 +1656,7 @@
         }).join("");
 
         const orig = rows.find(function (x) { return x.id === cr.id; });
-        const logDetail = isOpen && orig
-          ? `<tr class="log-row"><td colspan="13">سجل <strong>${escapeHtml(orig.name)}</strong> (الأحدث أولاً): T4 [${escapeHtml(orig.t4)}] | T5 [${escapeHtml(orig.t5)}] | ARR [${escapeHtml(orig.arr)}] | 600m [${escapeHtml(orig.s600)}] | Dis [${escapeHtml(orig.dis)}] | Date [${escapeHtml(orig.date)}] | J [${escapeHtml(orig.j)}] | Jockey [${escapeHtml(orig.jockey)}] | Pos/Part [${escapeHtml(orig.posPart)}] | Crs [${escapeHtml(cleanVal(orig.crs))}]</td></tr>`
-          : "";
+        const logDetail = isOpen && orig ? renderHorseSubLogTable(orig) : "";
 
         const rowClass = cr.isParticipant ? ' class="participant-row"' : "";
         return `<tr${rowClass}>${cells}</tr>${logDetail}`;
