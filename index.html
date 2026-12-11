@@ -418,7 +418,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v21): إحصاء دقيق لعدد السجلات الملتقطة والخيول المضافة ومنع تكرار السباقات.</div>
+      <div class="msg" id="statusBar">جاهز (v22): معالجة آمنة للدفعات الكبيرة ومنع تكرار السباقات في السجل.</div>
     </div>
 
     <div class="box">
@@ -454,8 +454,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v21";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v22";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v21",
         "galop_horse_unified_single_table_v20",
         "galop_horse_unified_single_table_v19",
         "galop_horse_unified_single_table_v18",
@@ -560,7 +561,7 @@
 
       function buildPayload() {
         return {
-          version: "v21",
+          version: "v22",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           todayDateStr: todayDateStr,
@@ -585,7 +586,8 @@
           updateMeta();
           if (reasonMsg) setStatus(reasonMsg);
         } catch (e) {
-          setStatus("تعذر الحفظ التلقائي في المتصفح.");
+          updateMeta();
+          if (reasonMsg) setStatus(reasonMsg);
         }
       }
 
@@ -738,14 +740,16 @@
 
       function buildRaceUniqueKey(item) {
         const dKey = normalizeDateKey(item.date);
-        const crsKey = String(item.crs || "-").trim().toUpperCase();
         const disKey = normalizeDistKey(item.dis);
         const s600Key = normalizeSecKey(item.s600);
-        const posKey = String(item.posPart || "-").trim().toLowerCase().replace(/\s+/g, "");
-        const t4Key = String(item.t4 || "-").trim();
         const t5Key = String(item.t5 || "-").trim();
         const arrKey = String(item.arr || "-").trim();
-        return [dKey, crsKey, disKey, s600Key, posKey, t4Key, t5Key, arrKey].join("||");
+        if (dKey) {
+          return [dKey, disKey, s600Key, t5Key, arrKey].join("||");
+        }
+        const crsKey = String(item.crs || "-").trim().toUpperCase();
+        const posKey = String(item.posPart || "-").trim().toLowerCase().replace(/\s+/g, "");
+        return ["nodate", crsKey, disKey, s600Key, posKey, t5Key, arrKey].join("||");
       }
 
       function getSortedRaceEntries(horseRow) {
@@ -776,12 +780,16 @@
         }
 
         const seenRaceKeys = new Set();
+        const seenDateKeys = new Set();
         const uniqueEntries = [];
 
         rawEntries.forEach(function (entry) {
           const fullKey = buildRaceUniqueKey(entry);
+          const dKey = normalizeDateKey(entry.date);
           if (seenRaceKeys.has(fullKey)) return;
+          if (dKey && seenDateKeys.has(dKey)) return;
           seenRaceKeys.add(fullKey);
+          if (dKey) seenDateKeys.add(dKey);
           uniqueEntries.push(entry);
         });
 
@@ -823,9 +831,12 @@
           crs: cleanVal(incRow.crs)
         };
         const incKey = buildRaceUniqueKey(incItem);
+        const incDateKey = normalizeDateKey(incItem.date);
         const existingEntries = getSortedRaceEntries(existingRow);
         return existingEntries.some(function (ex) {
-          return buildRaceUniqueKey(ex) === incKey;
+          if (buildRaceUniqueKey(ex) === incKey) return true;
+          if (incDateKey && normalizeDateKey(ex.date) === incDateKey) return true;
+          return false;
         });
       }
 
@@ -1138,86 +1149,90 @@
       }
 
       function parseFreeTextRow(blockStr) {
-        const s = String(blockStr || "").replace(/\s+/g, " ").trim();
-        if (!s) return null;
+        try {
+          const s = String(blockStr || "").replace(/\s+/g, " ").trim();
+          if (!s) return null;
 
-        const dateMatch = s.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
-        if (!dateMatch) return null;
+          const dateMatch = s.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
+          if (!dateMatch) return null;
 
-        const date = dateMatch[1];
-        const beforeDate = s.slice(0, dateMatch.index).trim();
-        const afterDate = s.slice(dateMatch.index + dateMatch[0].length).trim();
+          const date = dateMatch[1];
+          const beforeDate = s.slice(0, dateMatch.index).trim();
+          const afterDate = s.slice(dateMatch.index + dateMatch[0].length).trim();
 
-        const crsMatch = afterDate.match(/\b(C\d{1,2})\b/i);
-        const crs = crsMatch ? crsMatch[1].toUpperCase() : "-";
-        const afterWithoutCrs = crsMatch ? afterDate.slice(crsMatch.index + crsMatch[0].length).trim() : afterDate;
+          const crsMatch = afterDate.match(/\b(C\d{1,2})\b/i);
+          const crs = crsMatch ? crsMatch[1].toUpperCase() : "-";
+          const afterWithoutCrs = crsMatch ? afterDate.slice(crsMatch.index + crsMatch[0].length).trim() : afterDate;
 
-        const posMatch = afterWithoutCrs.match(/((?:\d{1,2}|-)\s*\/\s*(?:\d{1,2}|-))/);
-        const posPart = posMatch ? posMatch[1].replace(/\s+/g, "") : "-";
+          const posMatch = afterWithoutCrs.match(/((?:\d{1,2}|-)\s*\/\s*(?:\d{1,2}|-))/);
+          const posPart = posMatch ? posMatch[1].replace(/\s+/g, "") : "-";
 
-        const afterTokens = afterWithoutCrs.split(/\s+/).filter(Boolean);
-        const j = afterTokens.length ? afterTokens[0] : "-";
-        const jockey = afterTokens.length > 1 ? afterTokens.slice(1).join(" ") : "-";
+          const afterTokens = afterWithoutCrs.split(/\s+/).filter(Boolean);
+          const j = afterTokens.length ? afterTokens[0] : "-";
+          const jockey = afterTokens.length > 1 ? afterTokens.slice(1).join(" ") : "-";
 
-        const disMatch = beforeDate.match(/(\d{3,4})\s*m?\b/i);
-        const dis = disMatch ? (disMatch[1] + "m") : "-";
-        const beforeDis = disMatch ? beforeDate.slice(0, disMatch.index).trim() : beforeDate;
+          const disMatch = beforeDate.match(/(\d{3,4})\s*m?\b/i);
+          const dis = disMatch ? (disMatch[1] + "m") : "-";
+          const beforeDis = disMatch ? beforeDate.slice(0, disMatch.index).trim() : beforeDate;
 
-        const secMatch = beforeDis.match(/((?:\d{1,2}\s*["':]\s*)?\d{1,3}(?:[.,']\d{1,2})?|-)\s*$/);
-        const rawSec = secMatch ? secMatch[1].trim() : "-";
-        const s600 = rawSec === "-" ? "-" : format600Display(rawSec);
-        const beforeSec = secMatch ? beforeDis.slice(0, secMatch.index).trim() : beforeDis;
+          const secMatch = beforeDis.match(/((?:\d{1,2}\s*["':]\s*)?\d{1,3}(?:[.,']\d{1,2})?|-)\s*$/);
+          const rawSec = secMatch ? secMatch[1].trim() : "-";
+          const s600 = rawSec === "-" ? "-" : format600Display(rawSec);
+          const beforeSec = secMatch ? beforeDis.slice(0, secMatch.index).trim() : beforeDis;
 
-        const posTokens = beforeSec.split(/\s+/).filter(Boolean);
-        let t4 = "-";
-        let t5 = "-";
-        let arr = "-";
-        let nameTokens = posTokens;
+          const posTokens = beforeSec.split(/\s+/).filter(Boolean);
+          let t4 = "-";
+          let t5 = "-";
+          let arr = "-";
+          let nameTokens = posTokens;
 
-        function isPosToken(tok) {
-          return /^(?:\d{1,2}|-)$/.test(tok);
-        }
-
-        if (posTokens.length >= 3) {
-          const c3 = posTokens[posTokens.length - 1];
-          const c2 = posTokens[posTokens.length - 2];
-          const c1 = posTokens[posTokens.length - 3];
-          if (isPosToken(c1) && isPosToken(c2) && isPosToken(c3)) {
-            t4 = c1;
-            t5 = c2;
-            arr = c3;
-            nameTokens = posTokens.slice(0, posTokens.length - 3);
-          } else if (isPosToken(c2) && isPosToken(c3)) {
-            t5 = c2;
-            arr = c3;
-            nameTokens = posTokens.slice(0, posTokens.length - 2);
+          function isPosToken(tok) {
+            return /^(?:\d{1,2}|-)$/.test(tok);
           }
-        } else if (posTokens.length === 2) {
-          if (isPosToken(posTokens[0]) && isPosToken(posTokens[1])) {
-            t5 = posTokens[0];
-            arr = posTokens[1];
-            nameTokens = [];
+
+          if (posTokens.length >= 3) {
+            const c3 = posTokens[posTokens.length - 1];
+            const c2 = posTokens[posTokens.length - 2];
+            const c1 = posTokens[posTokens.length - 3];
+            if (isPosToken(c1) && isPosToken(c2) && isPosToken(c3)) {
+              t4 = c1;
+              t5 = c2;
+              arr = c3;
+              nameTokens = posTokens.slice(0, posTokens.length - 3);
+            } else if (isPosToken(c2) && isPosToken(c3)) {
+              t5 = c2;
+              arr = c3;
+              nameTokens = posTokens.slice(0, posTokens.length - 2);
+            }
+          } else if (posTokens.length === 2) {
+            if (isPosToken(posTokens[0]) && isPosToken(posTokens[1])) {
+              t5 = posTokens[0];
+              arr = posTokens[1];
+              nameTokens = [];
+            }
           }
+
+          const rawNameJoined = nameTokens.join(" ").trim();
+          const fallbackName = rawNameJoined || beforeSec.trim() || beforeDis.trim();
+          const name = cleanVal(fallbackName);
+          if (name === "-") return null;
+
+          return {
+            name: name,
+            t4: cleanVal(t4),
+            t5: cleanVal(t5),
+            arr: cleanVal(arr),
+            s600: cleanVal(s600),
+            dis: cleanVal(dis),
+            date: cleanVal(date),
+            j: cleanVal(j),
+            jockey: cleanVal(jockey),
+            posPart: cleanVal(posPart),
+            crs: cleanVal(crs)
+          };
+        } catch (err) {
+          return null;
         }
-
-        const rawNameJoined = nameTokens.join(" ").trim();
-        const fallbackName = rawNameJoined || beforeSec.trim() || beforeDis.trim();
-        const name = cleanVal(fallbackName);
-        if (name === "-") return null;
-
-        return {
-          name: name,
-          t4: cleanVal(t4),
-          t5: cleanVal(t5),
-          arr: cleanVal(arr),
-          s600: cleanVal(s600),
-          dis: cleanVal(dis),
-          date: cleanVal(date),
-          j: cleanVal(j),
-          jockey: cleanVal(jockey),
-          posPart: cleanVal(posPart),
-          crs: cleanVal(crs)
-        };
       }
 
       function splitFreeTextIntoRecords(joinedStr) {
@@ -1237,31 +1252,32 @@
         }
 
         const records = [];
-        let prevEnd = 0;
+        let cursor = 0;
 
         for (let i = 0; i < matches.length; i++) {
           const cur = matches[i];
           const nextStart = (i + 1 < matches.length) ? matches[i + 1].index : cleanJoined.length;
           const dateEnd = cur.index + cur.length;
 
-          const prefixPart = cleanJoined.slice(prevEnd, cur.index).trim();
+          const startPos = Math.max(cursor, 0);
+          const prefixPart = cleanJoined.slice(startPos, cur.index).trim();
           const dateStr = cleanJoined.slice(cur.index, dateEnd).trim();
           const suffixPart = cleanJoined.slice(dateEnd, nextStart).trim();
 
           const suffixTokens = suffixPart.split(/\s+/).filter(Boolean);
           let suffixForCur = suffixTokens;
-          let leftoverForNext = [];
+          let leftoverTokens = [];
 
           if (i + 1 < matches.length && suffixTokens.length > 3) {
             const crsIdx = suffixTokens.findIndex(function (tok) { return /^C\d{1,2}$/i.test(tok); });
             if (crsIdx !== -1 && crsIdx + 1 < suffixTokens.length) {
               suffixForCur = suffixTokens.slice(0, crsIdx + 1);
-              leftoverForNext = suffixTokens.slice(crsIdx + 1);
+              leftoverTokens = suffixTokens.slice(crsIdx + 1);
             } else {
               const posIdx = suffixTokens.findIndex(function (tok) { return /^(?:\d{1,2}|-)\/(?:\d{1,2}|-)$/.test(tok); });
               if (posIdx !== -1 && posIdx + 1 < suffixTokens.length) {
                 suffixForCur = suffixTokens.slice(0, posIdx + 1);
-                leftoverForNext = suffixTokens.slice(posIdx + 1);
+                leftoverTokens = suffixTokens.slice(posIdx + 1);
               }
             }
           }
@@ -1270,8 +1286,17 @@
           const parsedItem = parseFreeTextRow(fullBlock);
           if (parsedItem) records.push(parsedItem);
 
-          prevEnd = nextStart - (leftoverForNext.length ? leftoverForNext.join(" ").length + 1 : 0);
-          if (prevEnd < dateEnd) prevEnd = dateEnd;
+          if (i + 1 < matches.length) {
+            if (leftoverTokens.length) {
+              const leftoverStr = leftoverTokens.join(" ");
+              const foundLeftIdx = cleanJoined.lastIndexOf(leftoverStr, nextStart);
+              cursor = foundLeftIdx !== -1 && foundLeftIdx >= dateEnd ? foundLeftIdx : nextStart;
+            } else {
+              cursor = nextStart;
+            }
+          } else {
+            cursor = cleanJoined.length;
+          }
         }
 
         return records;
@@ -1746,18 +1771,27 @@
       }
 
       function handleAppend(clearAfter) {
-        const parsed = parsePipeLines(pipeTextInput ? pipeTextInput.value : "");
-        if (!parsed.length) return setStatus("لم يتم التعرف على سجلات صالحة في النص المنسوخ.");
-        const stats = mergeIncomingRaces(parsed);
-        if (clearAfter && pipeTextInput) pipeTextInput.value = "";
-        saveState(
-          "تم قراءة " + stats.parsedCount + " سجل من النص | الإجمالي الآن " + rows.length +
-          " حصان: جديد +" + stats.addedCount +
-          " | سباق مضاف +" + stats.updatedCount +
-          " | مكرر مستبعد " + stats.skippedDuplicates +
-          (clearAfter ? " | تم مسح النص." : "")
-        );
-        renderAll();
+        try {
+          const rawVal = pipeTextInput ? pipeTextInput.value : "";
+          const parsed = parsePipeLines(rawVal);
+          if (!parsed.length) {
+            return setStatus("لم يتم التعرف على سجلات صالحة في النص المنسوخ.");
+          }
+          const stats = mergeIncomingRaces(parsed);
+          if (clearAfter && pipeTextInput) {
+            pipeTextInput.value = "";
+          }
+          renderAll();
+          saveState(
+            "تم قراءة " + stats.parsedCount + " سجل من النص | الإجمالي الآن " + rows.length +
+            " حصان: جديد +" + stats.addedCount +
+            " | سباق مضاف +" + stats.updatedCount +
+            " | مكرر مستبعد " + stats.skippedDuplicates +
+            (clearAfter ? " | تم مسح النص." : "")
+          );
+        } catch (err) {
+          setStatus("حدث خطأ أثناء معالجة النص، أعد المحاولة أو قسّم الدفعة.");
+        }
       }
 
       if (todayDateInput) {
