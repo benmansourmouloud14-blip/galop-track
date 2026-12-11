@@ -396,7 +396,7 @@
         <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر لكل حصان</span>
       </div>
 
-      <textarea id="pipeTextInput" class="textarea" placeholder="يدعم الفواصل (|) أو النصوص المنسوخة مباشرة مثل:&#10;GOLD AND CASH 2 3 9 38.06 1900m 29/09/26 CHA L.GALLO 9/13 C3"></textarea>
+      <textarea id="pipeTextInput" class="textarea" placeholder="يدعم الفواصل (|) أو النصوص المنسوخة مباشرة مثل:&#10;VANTA 1 1 1 37.38 2000m 25/09/26 SC L.PLOMMEE 1/6 C1"></textarea>
 
       <div class="btns">
         <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
@@ -418,7 +418,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v22): معالجة آمنة للدفعات الكبيرة ومنع تكرار السباقات في السجل.</div>
+      <div class="msg" id="statusBar">جاهز (v24): إضافة فورية ودقيقة للخيول مع الحفاظ على سجل السباقات.</div>
     </div>
 
     <div class="box">
@@ -454,8 +454,10 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v22";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v24";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v23",
+        "galop_horse_unified_single_table_v22",
         "galop_horse_unified_single_table_v21",
         "galop_horse_unified_single_table_v20",
         "galop_horse_unified_single_table_v19",
@@ -561,7 +563,7 @@
 
       function buildPayload() {
         return {
-          version: "v22",
+          version: "v24",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           todayDateStr: todayDateStr,
@@ -579,7 +581,10 @@
       function saveState(reasonMsg) {
         try {
           const payload = buildPayload();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          const serialized = JSON.stringify(payload);
+          try {
+            localStorage.setItem(STORAGE_KEY, serialized);
+          } catch (storageErr) {}
           if (backupJsonBox) {
             backupJsonBox.value = JSON.stringify(payload, null, 2);
           }
@@ -625,10 +630,6 @@
           .replace(/\s+/g, " ")
           .trim()
           .toLowerCase();
-      }
-
-      function compactHorseKey(name) {
-        return normalizeHorseKey(name).replace(/\s+/g, "");
       }
 
       function splitAccumulated(val) {
@@ -1145,13 +1146,18 @@
         const first = String(parts[0] || "").trim().toLowerCase();
         const second = String(parts[1] || "").trim().toLowerCase();
         return (first === "الاسم" || first === "cheval" || first === "nom" || first === "name") &&
-          (second === "t4" || second === "t5");
+          (second === "t4" || second === "t5" || second.includes("تاريخ"));
       }
 
-      function parseFreeTextRow(blockStr) {
+      function isHeaderRowText(lineStr) {
+        const lower = String(lineStr || "").trim().toLowerCase();
+        return lower.startsWith("name t4 t5 arr") || lower.startsWith("الاسم ");
+      }
+
+      function parseSingleLineRow(lineStr) {
         try {
-          const s = String(blockStr || "").replace(/\s+/g, " ").trim();
-          if (!s) return null;
+          const s = String(lineStr || "").replace(/\s+/g, " ").trim();
+          if (!s || isHeaderRowText(s)) return null;
 
           const dateMatch = s.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
           if (!dateMatch) return null;
@@ -1167,7 +1173,11 @@
           const posMatch = afterWithoutCrs.match(/((?:\d{1,2}|-)\s*\/\s*(?:\d{1,2}|-))/);
           const posPart = posMatch ? posMatch[1].replace(/\s+/g, "") : "-";
 
-          const afterTokens = afterWithoutCrs.split(/\s+/).filter(Boolean);
+          const afterWithoutPos = posMatch
+            ? afterWithoutCrs.replace(posMatch[0], " ").replace(/\s+/g, " ").trim()
+            : afterWithoutCrs;
+
+          const afterTokens = afterWithoutPos.split(/\s+/).filter(Boolean);
           const j = afterTokens.length ? afterTokens[0] : "-";
           const jockey = afterTokens.length > 1 ? afterTokens.slice(1).join(" ") : "-";
 
@@ -1175,46 +1185,42 @@
           const dis = disMatch ? (disMatch[1] + "m") : "-";
           const beforeDis = disMatch ? beforeDate.slice(0, disMatch.index).trim() : beforeDate;
 
-          const secMatch = beforeDis.match(/((?:\d{1,2}\s*["':]\s*)?\d{1,3}(?:[.,']\d{1,2})?|-)\s*$/);
-          const rawSec = secMatch ? secMatch[1].trim() : "-";
-          const s600 = rawSec === "-" ? "-" : format600Display(rawSec);
-          const beforeSec = secMatch ? beforeDis.slice(0, secMatch.index).trim() : beforeDis;
-
-          const posTokens = beforeSec.split(/\s+/).filter(Boolean);
+          const tokens = beforeDis.split(/\s+/).filter(Boolean);
           let t4 = "-";
           let t5 = "-";
           let arr = "-";
-          let nameTokens = posTokens;
+          let s600 = "-";
+          let nameTokens = tokens;
 
-          function isPosToken(tok) {
+          function isPosOrDash(tok) {
             return /^(?:\d{1,2}|-)$/.test(tok);
           }
 
-          if (posTokens.length >= 3) {
-            const c3 = posTokens[posTokens.length - 1];
-            const c2 = posTokens[posTokens.length - 2];
-            const c1 = posTokens[posTokens.length - 3];
-            if (isPosToken(c1) && isPosToken(c2) && isPosToken(c3)) {
-              t4 = c1;
-              t5 = c2;
-              arr = c3;
-              nameTokens = posTokens.slice(0, posTokens.length - 3);
-            } else if (isPosToken(c2) && isPosToken(c3)) {
-              t5 = c2;
-              arr = c3;
-              nameTokens = posTokens.slice(0, posTokens.length - 2);
-            }
-          } else if (posTokens.length === 2) {
-            if (isPosToken(posTokens[0]) && isPosToken(posTokens[1])) {
-              t5 = posTokens[0];
-              arr = posTokens[1];
-              nameTokens = [];
-            }
+          function isSecOrDash(tok) {
+            return tok === "-" || /^(?:\d{1,2}\s*["':]\s*)?\d{1,3}(?:[.,']\d{1,2})?$/.test(tok);
           }
 
-          const rawNameJoined = nameTokens.join(" ").trim();
-          const fallbackName = rawNameJoined || beforeSec.trim() || beforeDis.trim();
-          const name = cleanVal(fallbackName);
+          if (tokens.length >= 5 && isPosOrDash(tokens[tokens.length - 4]) && isPosOrDash(tokens[tokens.length - 3]) && isPosOrDash(tokens[tokens.length - 2]) && isSecOrDash(tokens[tokens.length - 1])) {
+            t4 = tokens[tokens.length - 4];
+            t5 = tokens[tokens.length - 3];
+            arr = tokens[tokens.length - 2];
+            s600 = tokens[tokens.length - 1] === "-" ? "-" : format600Display(tokens[tokens.length - 1]);
+            nameTokens = tokens.slice(0, tokens.length - 4);
+          } else if (tokens.length >= 4 && isPosOrDash(tokens[tokens.length - 3]) && isPosOrDash(tokens[tokens.length - 2]) && isSecOrDash(tokens[tokens.length - 1])) {
+            t5 = tokens[tokens.length - 3];
+            arr = tokens[tokens.length - 2];
+            s600 = tokens[tokens.length - 1] === "-" ? "-" : format600Display(tokens[tokens.length - 1]);
+            nameTokens = tokens.slice(0, tokens.length - 3);
+          } else if (tokens.length >= 3 && isPosOrDash(tokens[tokens.length - 2]) && isSecOrDash(tokens[tokens.length - 1])) {
+            arr = tokens[tokens.length - 2];
+            s600 = tokens[tokens.length - 1] === "-" ? "-" : format600Display(tokens[tokens.length - 1]);
+            nameTokens = tokens.slice(0, tokens.length - 2);
+          } else if (tokens.length >= 2 && isSecOrDash(tokens[tokens.length - 1])) {
+            s600 = tokens[tokens.length - 1] === "-" ? "-" : format600Display(tokens[tokens.length - 1]);
+            nameTokens = tokens.slice(0, tokens.length - 1);
+          }
+
+          const name = cleanVal(nameTokens.join(" ").trim());
           if (name === "-") return null;
 
           return {
@@ -1235,73 +1241,6 @@
         }
       }
 
-      function splitFreeTextIntoRecords(joinedStr) {
-        const cleanJoined = String(joinedStr || "").replace(/\s+/g, " ").trim();
-        if (!cleanJoined) return [];
-
-        const dateRegex = /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/g;
-        const matches = [];
-        let m;
-        while ((m = dateRegex.exec(cleanJoined)) !== null) {
-          matches.push({ index: m.index, length: m[0].length });
-        }
-
-        if (!matches.length) {
-          const single = parseFreeTextRow(cleanJoined);
-          return single ? [single] : [];
-        }
-
-        const records = [];
-        let cursor = 0;
-
-        for (let i = 0; i < matches.length; i++) {
-          const cur = matches[i];
-          const nextStart = (i + 1 < matches.length) ? matches[i + 1].index : cleanJoined.length;
-          const dateEnd = cur.index + cur.length;
-
-          const startPos = Math.max(cursor, 0);
-          const prefixPart = cleanJoined.slice(startPos, cur.index).trim();
-          const dateStr = cleanJoined.slice(cur.index, dateEnd).trim();
-          const suffixPart = cleanJoined.slice(dateEnd, nextStart).trim();
-
-          const suffixTokens = suffixPart.split(/\s+/).filter(Boolean);
-          let suffixForCur = suffixTokens;
-          let leftoverTokens = [];
-
-          if (i + 1 < matches.length && suffixTokens.length > 3) {
-            const crsIdx = suffixTokens.findIndex(function (tok) { return /^C\d{1,2}$/i.test(tok); });
-            if (crsIdx !== -1 && crsIdx + 1 < suffixTokens.length) {
-              suffixForCur = suffixTokens.slice(0, crsIdx + 1);
-              leftoverTokens = suffixTokens.slice(crsIdx + 1);
-            } else {
-              const posIdx = suffixTokens.findIndex(function (tok) { return /^(?:\d{1,2}|-)\/(?:\d{1,2}|-)$/.test(tok); });
-              if (posIdx !== -1 && posIdx + 1 < suffixTokens.length) {
-                suffixForCur = suffixTokens.slice(0, posIdx + 1);
-                leftoverTokens = suffixTokens.slice(posIdx + 1);
-              }
-            }
-          }
-
-          const fullBlock = (prefixPart + " " + dateStr + " " + suffixForCur.join(" ")).trim();
-          const parsedItem = parseFreeTextRow(fullBlock);
-          if (parsedItem) records.push(parsedItem);
-
-          if (i + 1 < matches.length) {
-            if (leftoverTokens.length) {
-              const leftoverStr = leftoverTokens.join(" ");
-              const foundLeftIdx = cleanJoined.lastIndexOf(leftoverStr, nextStart);
-              cursor = foundLeftIdx !== -1 && foundLeftIdx >= dateEnd ? foundLeftIdx : nextStart;
-            } else {
-              cursor = nextStart;
-            }
-          } else {
-            cursor = cleanJoined.length;
-          }
-        }
-
-        return records;
-      }
-
       function parsePipeLines(text) {
         const rawText = String(text || "");
         const lines = rawText
@@ -1310,22 +1249,12 @@
           .filter(Boolean);
 
         const parsed = [];
-        const freeTextBuffer = [];
-
-        function flushFreeTextBuffer() {
-          if (!freeTextBuffer.length) return;
-          const joined = freeTextBuffer.join(" ");
-          freeTextBuffer.length = 0;
-          const items = splitFreeTextIntoRecords(joined);
-          items.forEach(function (item) {
-            if (item) parsed.push(item);
-          });
-        }
 
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
+          if (isHeaderRowText(line)) continue;
+
           if (line.includes("|")) {
-            flushFreeTextBuffer();
             const parts = line.split("|").map(function (p) { return p.trim(); });
             if (isHeaderLine(parts)) continue;
 
@@ -1336,11 +1265,30 @@
             }
             if (row.name !== "-") parsed.push(row);
           } else {
-            freeTextBuffer.push(line);
+            const singleItem = parseSingleLineRow(line);
+            if (singleItem) {
+              parsed.push(singleItem);
+            } else {
+              const dateRegex = /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/g;
+              const matches = [];
+              let m;
+              while ((m = dateRegex.exec(line)) !== null) {
+                matches.push({ index: m.index, length: m[0].length });
+              }
+              if (matches.length > 1) {
+                let startIdx = 0;
+                for (let k = 0; k < matches.length; k++) {
+                  const endPos = k + 1 < matches.length ? matches[k + 1].index : line.length;
+                  const chunk = line.slice(startIdx, endPos).trim();
+                  const subParsed = parseSingleLineRow(chunk);
+                  if (subParsed) parsed.push(subParsed);
+                  startIdx = endPos;
+                }
+              }
+            }
           }
         }
 
-        flushFreeTextBuffer();
         return parsed;
       }
 
@@ -1349,17 +1297,15 @@
         let updatedCount = 0;
         let skippedDuplicates = 0;
 
-        incomingList.forEach(function (incRow) {
+        incomingList.forEach(function (incRow, idx) {
           const incKey = normalizeHorseKey(incRow.name);
-          const incCompact = compactHorseKey(incRow.name);
           const existing = rows.find(function (r) {
-            return normalizeHorseKey(r.name) === incKey ||
-              (incCompact.length >= 4 && compactHorseKey(r.name) === incCompact);
+            return normalizeHorseKey(r.name) === incKey;
           });
 
           if (!existing) {
             const fresh = {
-              id: "horse_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+              id: "horse_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 7),
               name: cleanVal(incRow.name),
               note: cleanVal(incRow.note)
             };
@@ -1772,10 +1718,11 @@
 
       function handleAppend(clearAfter) {
         try {
+          const beforeCount = rows.length;
           const rawVal = pipeTextInput ? pipeTextInput.value : "";
           const parsed = parsePipeLines(rawVal);
           if (!parsed.length) {
-            return setStatus("لم يتم التعرف على سجلات صالحة في النص المنسوخ.");
+            return setStatus("لم يتم التعرف على سجلات صالحة في النص المنسوخ (العدد: " + beforeCount + ").");
           }
           const stats = mergeIncomingRaces(parsed);
           if (clearAfter && pipeTextInput) {
@@ -1783,14 +1730,15 @@
           }
           renderAll();
           saveState(
-            "تم قراءة " + stats.parsedCount + " سجل من النص | الإجمالي الآن " + rows.length +
-            " حصان: جديد +" + stats.addedCount +
-            " | سباق مضاف +" + stats.updatedCount +
-            " | مكرر مستبعد " + stats.skippedDuplicates +
+            "مقروء: " + stats.parsedCount +
+            " | جديد: +" + stats.addedCount +
+            " | سباق مضاف: +" + stats.updatedCount +
+            " | مكرر: " + stats.skippedDuplicates +
+            " | العدد كان " + beforeCount + " وأصبح " + rows.length +
             (clearAfter ? " | تم مسح النص." : "")
           );
         } catch (err) {
-          setStatus("حدث خطأ أثناء معالجة النص، أعد المحاولة أو قسّم الدفعة.");
+          setStatus("حدث خطأ أثناء معالجة النص، أعد المحاولة.");
         }
       }
 
