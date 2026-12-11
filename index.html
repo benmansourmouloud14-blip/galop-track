@@ -232,19 +232,6 @@
       margin-left: 5px;
     }
 
-    .mini-copy-btn {
-      background: #172554;
-      color: #bae6fd;
-      border: 1px solid #2563eb;
-      border-radius: 5px;
-      padding: 1px 6px;
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-left: 5px;
-      vertical-align: middle;
-    }
-
     .editable-note {
       display: inline-block;
       min-width: 72px;
@@ -431,7 +418,6 @@
       </div>
     </div>
 
-    <!-- جدول مقارنة السباق الحالي قبل المغادرة -->
     <div class="box race-compare-box">
       <div class="head">
         <h2>جدول مقارنة خيول السباق قبل المغادرة (من بيانات الجدول الموحد)</h2>
@@ -465,7 +451,6 @@
       </div>
     </div>
 
-    <!-- إضافة بيانات السباقات -->
     <div class="box">
       <div class="head">
         <h2>إضافة السباقات والنسخة الاحتياطية للجدول الموحد</h2>
@@ -493,10 +478,9 @@
         <button type="button" id="restoreReplaceJsonBtn" class="btn warn">استبدال الجدول بنص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v27): جدول مقارنة مستقل للمشاركين + معالجة سريعة ومستقرة لجميع السطور.</div>
+      <div class="msg" id="statusBar">جاهز (v28): مطابقة ذكية للمشاركين مع جميع خيول الجدول الموحد.</div>
     </div>
 
-    <!-- الجدول الموحد الكامل -->
     <div class="box">
       <div class="head">
         <h2>الجدول الموحد الكامل (اضغط على اسم أي حصان لإظهار أو إخفاء سجل سباقاته)</h2>
@@ -530,8 +514,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v27";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v28";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v27",
         "galop_horse_unified_single_table_v26",
         "galop_horse_unified_single_table_v25",
         "galop_horse_unified_single_table_v24",
@@ -643,9 +628,11 @@
 
       function stripTrailingFlags(str) {
         return String(str ?? "")
+          .replace(/[^\x20-\x7E\u00C0-\u024F\u0600-\u06FF\s']/g, " ")
           .replace(/(?:[\s]+|(?=[A-Za-zÀ-ÿ]))(?:þ|Þ|oe|OE)+$/g, "")
           .replace(/[þÞ]+/g, "")
           .replace(/\s+(?:A|a)$/g, "")
+          .replace(/\s+/g, " ")
           .trim();
       }
 
@@ -661,6 +648,24 @@
           .replace(/\s+/g, " ")
           .trim()
           .toLowerCase();
+      }
+
+      function findMatchingHorseRow(targetKey) {
+        if (!targetKey) return null;
+        const exact = rows.find(function (r) { return normalizeHorseKey(r.name) === targetKey; });
+        if (exact) return exact;
+
+        const targetTokens = targetKey.split(" ").filter(Boolean);
+        if (!targetTokens.length) return null;
+
+        return rows.find(function (r) {
+          const rk = normalizeHorseKey(r.name);
+          if (!rk) return false;
+          if (rk.includes(targetKey) || targetKey.includes(rk)) return true;
+          const rTokens = rk.split(" ").filter(Boolean);
+          if (targetTokens.length >= 2 && targetTokens.every(function (t) { return rTokens.includes(t); })) return true;
+          return false;
+        }) || null;
       }
 
       function hasAnyRaceData(row) {
@@ -711,7 +716,7 @@
 
       function buildCompactPayload() {
         return {
-          version: "v27",
+          version: "v28",
           savedAt: new Date().toISOString(),
           todayDateStr: todayDateStr,
           targetDist: targetDistInput ? targetDistInput.value : "",
@@ -763,7 +768,7 @@
             lineupMeta.textContent = "الصق أرقام وأسماء المشاركين لتظهر مقارنتهم الفورية هنا";
           } else {
             const matched = raceLineupItems.filter(function (it) {
-              return rows.some(function (r) { return normalizeHorseKey(r.name) === it.key; });
+              return !!findMatchingHorseRow(it.key);
             }).length;
             lineupMeta.textContent = "المشاركون في السباق: " + raceLineupItems.length + " | لديهم بيانات في الجدول: " + matched;
           }
@@ -1206,7 +1211,7 @@
         raceCompareTableWrap.style.display = "block";
 
         const builtRaceRows = raceLineupItems.map(function (item) {
-          const foundOrig = rows.find(function (r) { return normalizeHorseKey(r.name) === item.key; });
+          const foundOrig = findMatchingHorseRow(item.key);
           if (foundOrig) {
             const cr = buildComparisonRow(foundOrig);
             cr.runnerNum = item.num;
@@ -1591,9 +1596,7 @@
           const incKey = normalizeHorseKey(incRow.name);
           if (!incKey) return;
 
-          const existing = rows.find(function (r) {
-            return normalizeHorseKey(r.name) === incKey;
-          });
+          const existing = findMatchingHorseRow(incKey);
 
           if (!existing) {
             const fresh = {
