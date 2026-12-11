@@ -427,7 +427,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: تم تفعيل عمود Crs في الخانة الثانية (تاريخ/CX) وفي السجل التفصيلي.</div>
+      <div class="msg" id="statusBar">جاهز: تم ضبط فرز تاريخ/CX من الأحدث إلى الأقدم مع ترتيب السباقات C1..C7.</div>
     </div>
 
     <div class="box">
@@ -463,8 +463,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v9";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v10";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v9",
         "galop_horse_unified_single_table_v8",
         "galop_horse_unified_single_table_v7",
         "galop_horse_unified_single_table_v6",
@@ -572,7 +573,7 @@
 
       function buildPayload() {
         return {
-          version: "v9",
+          version: "v10",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           todayDateStr: todayDateStr,
@@ -720,7 +721,7 @@
         const s = String(dateStr ?? "").trim();
         if (!s || s === "-") return null;
 
-        let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+        let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
         if (m) {
           const day = parseInt(m[1], 10);
           const month = parseInt(m[2], 10);
@@ -730,7 +731,7 @@
           return { year: year, month: month, day: day, utcMs: Date.UTC(year, month - 1, day) };
         }
 
-        m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+        m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
         if (m) {
           const year = parseInt(m[1], 10);
           const month = parseInt(m[2], 10);
@@ -765,6 +766,13 @@
           if (m && m[1]) return m[1].toUpperCase();
         }
         return null;
+      }
+
+      function parseCourseOrderNum(str) {
+        const m = String(str ?? "").match(/\bC(\d{1,3})\b/i);
+        if (!m) return 999999;
+        const n = parseInt(m[1], 10);
+        return Number.isFinite(n) ? n : 999999;
       }
 
       function parseDateScore(dateStr) {
@@ -803,11 +811,13 @@
           });
           const dScore = parseDateScore(item.date);
           item.dateScore = dScore !== null ? dScore : -1;
+          item.crsNum = parseCourseOrderNum(item.crs);
           entries.push(item);
         }
 
         entries.sort(function (a, b) {
           if (a.dateScore !== b.dateScore) return b.dateScore - a.dateScore;
+          if (a.crsNum !== b.crsNum) return a.crsNum - b.crsNum;
           return b.origIdx - a.origIdx;
         });
 
@@ -1077,11 +1087,15 @@
         const numHtml = matchedNum ? `<span class="horse-num-tag">[${escapeHtml(matchedNum)}]</span>` : "";
         const htmlDisplayName = `${numHtml}<span class="${nameSpanClass}">${escapeHtml(cleanHorseName)}</span>`;
 
-        const latestShortDate = formatShortDate(getLatestToken(r.date));
+        const latestRawDate = getLatestToken(r.date);
+        const latestShortDate = formatShortDate(latestRawDate);
         const raceCode = extractRaceCode(r);
         const dateDescShort = latestShortDate === "-"
           ? (raceCode || "-")
           : (raceCode ? (latestShortDate + "/" + raceCode) : latestShortDate);
+
+        const dateScoreVal = parseDateScore(latestRawDate);
+        const crsNumVal = parseCourseOrderNum(raceCode || latestRawDate);
 
         const avgDiff = diffs.length
           ? Math.round((diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length) * 100) / 100
@@ -1140,6 +1154,8 @@
           batchOrder: batchMeta ? batchMeta.order : 999999,
           batchNum: matchedNum ? parseInt(matchedNum, 10) : 999999,
           date_desc_short: dateDescShort,
+          dateScoreVal: dateScoreVal,
+          crsNumVal: crsNumVal,
           mey_x5: meyX5Info.raw,
           mey_x5_html: meyX5Info.html,
           der_x5_stars: derX5Raw,
@@ -1230,6 +1246,20 @@
       }
 
       function sortGeneric(list, key, asc) {
+        if (key === "date_desc_short") {
+          const dir = asc ? 1 : -1;
+          return [...list].sort(function (a, b) {
+            const da = a.dateScoreVal !== null ? a.dateScoreVal : -1;
+            const db = b.dateScoreVal !== null ? b.dateScoreVal : -1;
+            if (da === -1 && db === -1) return 0;
+            if (da === -1) return 1;
+            if (db === -1) return -1;
+            if (da !== db) return (da - db) * dir;
+            if (a.crsNumVal !== b.crsNumVal) return a.crsNumVal - b.crsNumVal;
+            return String(a.name || "").localeCompare(String(b.name || ""));
+          });
+        }
+
         const dir = asc ? 1 : -1;
         return [...list].sort(function (a, b) {
           const va = String(a[key] ?? "-").trim();
@@ -1316,7 +1346,9 @@
           });
         }
 
-        const sortedNonParticipants = sortGeneric(nonParticipants, "name", true);
+        const sortedNonParticipants = manualCmpSort && cmpSortKey === "date_desc_short"
+          ? sortGeneric(nonParticipants, "date_desc_short", cmpSortAsc)
+          : sortGeneric(nonParticipants, "name", true);
 
         return { top: sortedTop, rest: sortedNonParticipants };
       }
@@ -1796,10 +1828,14 @@
       document.querySelectorAll("#unifiedCompareTable > thead > tr > th[data-csort]").forEach(function (th) {
         th.addEventListener("click", function () {
           const k = th.getAttribute("data-csort");
-          if (cmpSortKey === k) cmpSortAsc = !cmpSortAsc;
-          else { cmpSortKey = k; cmpSortAsc = true; }
+          if (cmpSortKey === k) {
+            cmpSortAsc = !cmpSortAsc;
+          } else {
+            cmpSortKey = k;
+            cmpSortAsc = k === "date_desc_short" ? false : true;
+          }
           manualCmpSort = true;
-          saveState("تم فرز المشاركين حسب (" + k + ") وحفظه.");
+          saveState("تم فرز الجدول حسب (" + k + ") وحفظه.");
           renderUnifiedTable();
         });
       });
