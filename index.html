@@ -64,6 +64,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
+      margin-bottom: 10px;
     }
 
     .card-label {
@@ -131,18 +132,32 @@
       padding: 4px 8px;
     }
 
-    .textarea, .btn {
+    .textarea, .btn, .lineup-textarea {
       border-radius: 8px;
       font-size: 12px;
     }
 
     .textarea {
       width: 100%;
-      min-height: 120px;
+      min-height: 110px;
       background: #090f1d;
       color: var(--text);
       border: 1px solid var(--border);
       padding: 9px;
+      font-family: monospace;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+      outline: none;
+    }
+
+    .lineup-textarea {
+      width: 100%;
+      min-height: 84px;
+      background: #090f1d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px;
       font-family: monospace;
       direction: ltr;
       text-align: left;
@@ -203,6 +218,45 @@
     }
 
     .mini-copy-btn:hover { background: #1d4ed8; }
+
+    .runner-num-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.24);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 5px;
+    }
+
+    .unlisted-tag {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.12);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      margin-left: 5px;
+    }
+
+    tr.today-runner-row > td {
+      background: #101f3b !important;
+    }
+
+    tr.section-divider-row > td {
+      background: #060a12 !important;
+      padding: 9px 12px !important;
+      border-top: 3px solid var(--gold) !important;
+      border-bottom: 3px solid var(--gold) !important;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 12px;
+      text-align: center;
+      direction: rtl;
+    }
 
     .editable-note {
       display: inline-block;
@@ -388,6 +442,15 @@
           <input id="groundTypeInput" class="dist-input" type="text" placeholder="مثال: PSF / Gazon / Souple" />
         </div>
       </div>
+
+      <div class="panel-card">
+        <label class="card-label" for="todayLineupInput">مشاركو سباق اليوم قبل المغادرة (أرقام وأسماء المشاركين لتصنيفهم بأرقامهم فوق الخط الفاصل في الجدول الموحد):</label>
+        <textarea id="todayLineupInput" class="lineup-textarea" placeholder="مثال:&#10;1 GOLD AND CASH&#10;2 HYPERCORE&#10;3 SHIAWASE"></textarea>
+        <div class="btns">
+          <button type="button" id="applyLineupBtn" class="btn primary">تصنيف المشاركين بأرقامهم في الجدول</button>
+          <button type="button" id="clearLineupBtn" class="btn warn">إلغاء تصنيف السباق</button>
+        </div>
+      </div>
     </div>
 
     <div class="box">
@@ -486,6 +549,9 @@
       const toggleDistPanelBtn = document.getElementById("toggleDistPanelBtn");
       const distancesAveragesBox = document.getElementById("distancesAveragesBox");
       const groundTypeInput = document.getElementById("groundTypeInput");
+      const todayLineupInput = document.getElementById("todayLineupInput");
+      const applyLineupBtn = document.getElementById("applyLineupBtn");
+      const clearLineupBtn = document.getElementById("clearLineupBtn");
       const toggleAllLogsBtn = document.getElementById("toggleAllLogsBtn");
 
       const pipeTextInput = document.getElementById("pipeTextInput");
@@ -518,6 +584,8 @@
       let targetDistMeters = null;
       let todayDateStr = "";
       let groundTypeStr = "";
+      let lineupTextStr = "";
+      let todayLineupItems = [];
       let manualCmpSort = false;
       let cmpSortKey = "name";
       let cmpSortAsc = true;
@@ -564,6 +632,7 @@
           version: "v22",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
+          lineupText: lineupTextStr,
           todayDateStr: todayDateStr,
           targetDist: targetDistInput ? targetDistInput.value : "",
           showDistancesPanel: showDistancesPanel,
@@ -629,6 +698,45 @@
 
       function compactHorseKey(name) {
         return normalizeHorseKey(name).replace(/\s+/g, "");
+      }
+
+      function parseLineupList(rawText) {
+        const lines = String(rawText || "")
+          .split(/\r?\n/)
+          .map(function (l) { return l.trim(); })
+          .filter(Boolean);
+
+        const list = [];
+        const seenNums = new Set();
+
+        lines.forEach(function (line) {
+          const m = line.match(/^\s*(\d{1,2})\s*(?:[\.\)\-–—:]|\s+)\s*(.+)$/);
+          if (!m) return;
+          const num = parseInt(m[1], 10);
+          const hName = cleanVal(stripTrailingFlags(m[2]));
+          const key = normalizeHorseKey(hName);
+          if (!Number.isFinite(num) || seenNums.has(num) || hName === "-" || !key) return;
+          seenNums.add(num);
+          list.push({
+            num: num,
+            name: hName,
+            key: key,
+            compact: key.replace(/\s+/g, "")
+          });
+        });
+
+        list.sort(function (a, b) { return a.num - b.num; });
+        return list;
+      }
+
+      function findHorseForLineupItem(item) {
+        return rows.find(function (r) {
+          const rk = normalizeHorseKey(r.name);
+          const rc = compactHorseKey(r.name);
+          if (rk === item.key || (item.compact.length >= 4 && rc === item.compact)) return true;
+          if (rk.includes(item.key) || item.key.includes(rk)) return true;
+          return false;
+        }) || null;
       }
 
       function splitAccumulated(val) {
@@ -1141,6 +1249,36 @@
         };
       }
 
+      function buildUnlistedRunnerRow(item) {
+        return {
+          id: "unlisted_" + item.num,
+          runnerNum: item.num,
+          isTodayRunner: true,
+          isUnlisted: true,
+          name: item.name,
+          name_html: `<span class="runner-num-badge">#${item.num}</span>${escapeHtml(item.name)}<span class="unlisted-tag">غير مسجل</span>`,
+          date_desc_short: "-",
+          dateScoreVal: -1,
+          crsNumVal: 999999,
+          mey_x5: "-",
+          mey_x5_html: "-",
+          der_x5_stars: "-",
+          der_x5_stars_html: "-",
+          mey600_day_100: "-",
+          mey_600_all: "-",
+          last_600_dist_j_days: "-",
+          latest_s600_num: null,
+          avg_600_num: null,
+          mye_600m_np: "-",
+          mye_600m_np_html: "-",
+          mey_vit: "-",
+          mey_gan: "-",
+          jh_rate: "-",
+          bap: "-",
+          note: "-"
+        };
+      }
+
       function isHeaderLine(parts) {
         const first = String(parts[0] || "").trim().toLowerCase();
         const second = String(parts[1] || "").trim().toLowerCase();
@@ -1154,7 +1292,48 @@
           if (!s) return null;
 
           const dateMatch = s.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
-          if (!dateMatch) return null;
+          if (!dateMatch) {
+            const disOnlyMatch = s.match(/(\d{3,4})\s*m\b/i);
+            const beforeDisOnly = disOnlyMatch ? s.slice(0, disOnlyMatch.index).trim() : s;
+            const toksOnly = beforeDisOnly.split(/\s+/).filter(Boolean);
+            const isPosTok = function (t) { return /^(?:\d{1,2}|-)$/.test(t); };
+            const isSecTok = function (t) { return t === "-" || /^(?:\d{1,2}\s*["':]\s*)?\d{1,3}(?:[.,']\d{1,2})?$/.test(t); };
+
+            let t4o = "-", t5o = "-", arro = "-", s600o = "-", nameToksO = toksOnly;
+            if (toksOnly.length >= 5 && isPosTok(toksOnly[toksOnly.length - 4]) && isPosTok(toksOnly[toksOnly.length - 3]) && isPosTok(toksOnly[toksOnly.length - 2]) && isSecTok(toksOnly[toksOnly.length - 1])) {
+              t4o = toksOnly[toksOnly.length - 4];
+              t5o = toksOnly[toksOnly.length - 3];
+              arro = toksOnly[toksOnly.length - 2];
+              s600o = toksOnly[toksOnly.length - 1] === "-" ? "-" : format600Display(toksOnly[toksOnly.length - 1]);
+              nameToksO = toksOnly.slice(0, toksOnly.length - 4);
+            } else if (toksOnly.length >= 4 && isPosTok(toksOnly[toksOnly.length - 3]) && isPosTok(toksOnly[toksOnly.length - 2]) && isSecTok(toksOnly[toksOnly.length - 1])) {
+              t5o = toksOnly[toksOnly.length - 3];
+              arro = toksOnly[toksOnly.length - 2];
+              s600o = toksOnly[toksOnly.length - 1] === "-" ? "-" : format600Display(toksOnly[toksOnly.length - 1]);
+              nameToksO = toksOnly.slice(0, toksOnly.length - 3);
+            } else if (toksOnly.length >= 3 && isPosTok(toksOnly[toksOnly.length - 2]) && isSecTok(toksOnly[toksOnly.length - 1])) {
+              arro = toksOnly[toksOnly.length - 2];
+              s600o = toksOnly[toksOnly.length - 1] === "-" ? "-" : format600Display(toksOnly[toksOnly.length - 1]);
+              nameToksO = toksOnly.slice(0, toksOnly.length - 2);
+            }
+
+            const nOnly = cleanVal(nameToksO.join(" "));
+            if (nOnly === "-" || (t5o === "-" && arro === "-" && s600o === "-")) return null;
+
+            return {
+              name: nOnly,
+              t4: cleanVal(t4o),
+              t5: cleanVal(t5o),
+              arr: cleanVal(arro),
+              s600: cleanVal(s600o),
+              dis: cleanVal(disOnlyMatch ? (disOnlyMatch[1] + "m") : "-"),
+              date: "-",
+              j: "-",
+              jockey: "-",
+              posPart: "-",
+              crs: "-"
+            };
+          }
 
           const date = dateMatch[1];
           const beforeDate = s.slice(0, dateMatch.index).trim();
@@ -1335,8 +1514,12 @@
               row[colName] = colName === "s600" ? format600Display(parts[c]) : cleanVal(parts[c]);
             }
             if (row.name !== "-") parsed.push(row);
-          } else {
+          } else if (/\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(line) || /\b\d{3,4}m\b/i.test(line)) {
             freeTextBuffer.push(line);
+          } else {
+            flushFreeTextBuffer();
+            const single = parseFreeTextRow(line);
+            if (single) parsed.push(single);
           }
         }
 
@@ -1532,9 +1715,13 @@
         ];
 
         const isOpen = !!openLogIds[cr.id];
+        const rowClass = cr.isTodayRunner ? ' class="today-runner-row"' : "";
         const cells = cCols.map(function (k) {
           const v = escapeHtml(cr[k]);
           if (k === "name") {
+            if (cr.isUnlisted) {
+              return `<td>${cr.name_html} <span class="sep">|</span></td>`;
+            }
             return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}">${isOpen ? "▾ " : "▸ "}${cr.name_html}</button> <span class="sep">|</span></td>`;
           }
           if (k === "mey_x5") {
@@ -1561,52 +1748,99 @@
             return `<td>${innerNp} <span class="sep">|</span></td>`;
           }
           if (k === "note") {
+            if (cr.isUnlisted) return `<td>- <span class="sep">|</span></td>`;
             return `<td><span class="editable-note" contenteditable="true" data-note-id="${cr.id}">${v}</span><button type="button" class="mini-copy-btn" data-copy-note="${v}" title="نسخ الملاحظة">نسخ</button> <span class="sep">|</span></td>`;
           }
           return `<td>${v} <span class="sep">|</span></td>`;
         }).join("");
 
-        const orig = rows.find(function (x) { return x.id === cr.id; });
+        const orig = cr.isUnlisted ? null : rows.find(function (x) { return x.id === cr.id; });
         const logDetail = isOpen && orig ? renderHorseSubLogTable(orig) : "";
 
-        return `<tr>${cells}</tr>${logDetail}`;
+        return `<tr${rowClass}>${cells}</tr>${logDetail}`;
       }
 
       function renderUnifiedTable() {
         if (!unifiedTableBody) return;
-        let builtRows = rows.map(buildComparisonRow);
-        if (manualCmpSort) {
-          builtRows = sortGeneric(builtRows, cmpSortKey, cmpSortAsc);
+
+        let displayRows = [];
+        const matchedRowIds = new Set();
+
+        if (todayLineupItems.length) {
+          let lineupBuilt = todayLineupItems.map(function (item) {
+            const matched = findHorseForLineupItem(item);
+            if (matched) {
+              matchedRowIds.add(matched.id);
+              const cr = buildComparisonRow(matched);
+              cr.runnerNum = item.num;
+              cr.isTodayRunner = true;
+              cr.name_html = `<span class="runner-num-badge">#${item.num}</span>${escapeHtml(cr.name)}`;
+              return cr;
+            }
+            return buildUnlistedRunnerRow(item);
+          });
+
+          if (manualCmpSort) {
+            lineupBuilt = sortGeneric(lineupBuilt, cmpSortKey, cmpSortAsc);
+          } else {
+            lineupBuilt.sort(function (a, b) { return a.runnerNum - b.runnerNum; });
+          }
+
+          let otherBuilt = rows
+            .filter(function (r) { return !matchedRowIds.has(r.id); })
+            .map(buildComparisonRow);
+
+          if (manualCmpSort) {
+            otherBuilt = sortGeneric(otherBuilt, cmpSortKey, cmpSortAsc);
+          }
+
+          displayRows = lineupBuilt.concat([
+            {
+              id: "__lineup_divider__",
+              isDivider: true,
+              label: `▼ مشاركو سباق اليوم (${lineupBuilt.length}) — خط فاصل — باقي جدول المواجهات (${otherBuilt.length}) ▼`
+            }
+          ]).concat(otherBuilt);
+        } else {
+          let builtRows = rows.map(buildComparisonRow);
+          if (manualCmpSort) {
+            builtRows = sortGeneric(builtRows, cmpSortKey, cmpSortAsc);
+          }
+          displayRows = builtRows;
         }
 
-        if (!builtRows.length) {
+        const realDataRows = displayRows.filter(function (d) { return !d.isDivider; });
+        if (!realDataRows.length) {
           unifiedTableBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف السباقات أو استورد نسخة احتياطية.</td></tr>';
           if (unifiedTableInfo) unifiedTableInfo.textContent = "إجمالي الخيول في الجدول الموحد: 0";
           return;
         }
 
-        const fastDay100Map = getFast600Map(builtRows, function (item) {
+        const fastDay100Map = getFast600Map(realDataRows, function (item) {
           return parseNum(getLatestToken(item.mey600_day_100));
         });
 
-        const fastAll600Map = getFast600Map(builtRows, function (item) {
+        const fastAll600Map = getFast600Map(realDataRows, function (item) {
           return parseNum(getLatestToken(item.mey_600_all));
         });
 
-        const fastLast600Map = getFast600Map(builtRows, function (item) {
+        const fastLast600Map = getFast600Map(realDataRows, function (item) {
           return item.latest_s600_num;
         });
 
-        const fastAvg600Map = getFast600Map(builtRows, function (item) {
+        const fastAvg600Map = getFast600Map(realDataRows, function (item) {
           return item.avg_600_num;
         });
 
-        unifiedTableBody.innerHTML = builtRows.map(function (cr) {
+        unifiedTableBody.innerHTML = displayRows.map(function (cr) {
+          if (cr.isDivider) {
+            return `<tr class="section-divider-row"><td colspan="13">${escapeHtml(cr.label)}</td></tr>`;
+          }
           return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map, fastAvg600Map);
         }).join("");
 
         if (unifiedTableInfo) {
-          unifiedTableInfo.textContent = "إجمالي الخيول في الجدول الموحد: " + builtRows.length;
+          unifiedTableInfo.textContent = "إجمالي الخيول في الجدول الموحد: " + rows.length;
         }
 
         unifiedTableBody.querySelectorAll("button[data-toggle-id]").forEach(function (btn) {
@@ -1653,6 +1887,11 @@
       function applyParsedObjectToState(obj) {
         if (!obj || typeof obj !== "object") return false;
         if (typeof obj.text === "string" && pipeTextInput) pipeTextInput.value = obj.text;
+        if (typeof obj.lineupText === "string") {
+          lineupTextStr = obj.lineupText;
+          if (todayLineupInput) todayLineupInput.value = lineupTextStr;
+          todayLineupItems = parseLineupList(lineupTextStr);
+        }
         if (typeof obj.todayDateStr === "string" && obj.todayDateStr.trim()) {
           todayDateStr = obj.todayDateStr;
           if (todayDateInput) todayDateInput.value = todayDateStr;
@@ -1792,6 +2031,26 @@
         } catch (err) {
           setStatus("حدث خطأ أثناء معالجة النص، أعد المحاولة أو قسّم الدفعة.");
         }
+      }
+
+      if (applyLineupBtn) {
+        applyLineupBtn.addEventListener("click", function () {
+          lineupTextStr = todayLineupInput ? todayLineupInput.value : "";
+          todayLineupItems = parseLineupList(lineupTextStr);
+          manualCmpSort = false;
+          saveState("تم تصنيف " + todayLineupItems.length + " مشارك بأرقامهم فوق الخط الفاصل.");
+          renderAll();
+        });
+      }
+
+      if (clearLineupBtn) {
+        clearLineupBtn.addEventListener("click", function () {
+          lineupTextStr = "";
+          todayLineupItems = [];
+          if (todayLineupInput) todayLineupInput.value = "";
+          saveState("تم إلغاء تصنيف مشاركي السباق.");
+          renderAll();
+        });
       }
 
       if (todayDateInput) {
@@ -1957,10 +2216,13 @@
         clearTableBtn.addEventListener("click", function () {
           rows = [];
           openLogIds = {};
+          todayLineupItems = [];
+          lineupTextStr = "";
           manualCmpSort = false;
           targetDistMeters = null;
           groundTypeStr = "";
           if (pipeTextInput) pipeTextInput.value = "";
+          if (todayLineupInput) todayLineupInput.value = "";
           if (targetDistInput) targetDistInput.value = "";
           if (groundTypeInput) groundTypeInput.value = "";
           if (backupJsonBox) backupJsonBox.value = "";
