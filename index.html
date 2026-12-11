@@ -418,7 +418,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v17): تم تنظيف وإزالة تكرار السباقات من سجل كل حصان تلقائياً.</div>
+      <div class="msg" id="statusBar">جاهز (v18): منع تكرار السباقات والتواريخ داخل سجل كل حصان تلقائياً.</div>
     </div>
 
     <div class="box">
@@ -454,8 +454,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v17";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v18";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v17",
         "galop_horse_unified_single_table_v16",
         "galop_horse_unified_single_table_v15",
         "galop_horse_unified_single_table_v14",
@@ -556,7 +557,7 @@
 
       function buildPayload() {
         return {
-          version: "v17",
+          version: "v18",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           todayDateStr: todayDateStr,
@@ -709,17 +710,26 @@
         return Number.isFinite(diffDays) ? diffDays : null;
       }
 
+      function normalizeDateKey(dateStr) {
+        const p = parseDateParts(dateStr);
+        if (p) {
+          return String(p.year).padStart(4, "0") + "-" +
+            String(p.month).padStart(2, "0") + "-" +
+            String(p.day).padStart(2, "0");
+        }
+        return String(dateStr || "-").trim().toLowerCase();
+      }
+
       function buildRaceUniqueKey(item) {
-        const d = formatShortDate(item.date);
-        const dis = String(item.dis || "-").trim().toLowerCase();
-        const s600 = format600Display(item.s600);
-        const pos = String(item.posPart || "-").trim().toLowerCase();
-        const crs = String(item.crs || "-").trim().toUpperCase();
-        const t4 = String(item.t4 || "-").trim();
-        const t5 = String(item.t5 || "-").trim();
-        const arr = String(item.arr || "-").trim();
-        const jockey = String(item.jockey || "-").trim().toLowerCase();
-        return [d, dis, s600, pos, crs, t4, t5, arr, jockey].join("||");
+        const dKey = normalizeDateKey(item.date);
+        const crsKey = String(item.crs || "-").trim().toUpperCase();
+        const disKey = String(item.dis || "-").trim().toLowerCase();
+        const s600Key = format600Display(item.s600);
+        const posKey = String(item.posPart || "-").trim().toLowerCase();
+        const t4Key = String(item.t4 || "-").trim();
+        const t5Key = String(item.t5 || "-").trim();
+        const arrKey = String(item.arr || "-").trim();
+        return [dKey, crsKey, disKey, s600Key, posKey, t4Key, t5Key, arrKey].join("||");
       }
 
       function getSortedRaceEntries(horseRow) {
@@ -857,8 +867,8 @@
       function collectAvailableDistances() {
         const set = new Set();
         rows.forEach(function (r) {
-          splitAccumulated(r.dis).forEach(function (d) {
-            const m = parseMeters(d);
+          getSortedRaceEntries(r).forEach(function (raceItem) {
+            const m = parseMeters(raceItem.dis);
             if (m !== null) set.add(m);
           });
         });
@@ -1640,7 +1650,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل وتنقية السجلات من التكرار وحفظها (" + rows.length + " حصان).");
+              saveState("تم تحميل وتنقية السجلات من تكرار السباقات والتواريخ (" + rows.length + " حصان).");
               return;
             }
           }
