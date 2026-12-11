@@ -88,22 +88,6 @@
       outline: none;
     }
 
-    .batch-names-box {
-      width: 100%;
-      min-height: 110px;
-      background: #090f1d;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      font-family: monospace;
-      font-size: 12px;
-      direction: ltr;
-      text-align: left;
-      resize: vertical;
-      outline: none;
-    }
-
     .dist-chips {
       display: flex;
       flex-wrap: wrap;
@@ -271,26 +255,6 @@
       background: #0d1527;
     }
 
-    .participant-row > td {
-      background: #10203b !important;
-    }
-
-    .participant-name-text {
-      color: var(--gold) !important;
-      font-weight: 700;
-    }
-
-    .divider-row > td {
-      background: #060a14 !important;
-      border-top: 3px solid var(--accent) !important;
-      border-bottom: 3px solid var(--accent) !important;
-      padding: 7px 12px !important;
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 11px;
-      text-align: center;
-    }
-
     .horse-toggle-btn {
       background: transparent;
       border: none;
@@ -306,12 +270,6 @@
     .horse-toggle-btn:hover {
       color: var(--accent);
       text-decoration: underline;
-    }
-
-    .horse-num-tag {
-      color: var(--gold);
-      font-weight: 700;
-      margin-right: 4px;
     }
 
     .log-row td {
@@ -393,8 +351,8 @@
   <div class="wrap">
     <div class="box">
       <div class="head">
-        <h1>إعدادات السباق والخيول المشاركة</h1>
-        <span class="meta" id="cmpMeta">0 حصان (غير محدود) | تاريخ اليوم: - | مسافة اليوم: - | تربة: -</span>
+        <h1>الجدول الموحد — بيانات كل حصان وسجل سباقاته</h1>
+        <span class="meta" id="cmpMeta">0 حصان | تاريخ اليوم: - | مسافة: - | تربة: -</span>
       </div>
 
       <div class="top-grid">
@@ -428,16 +386,6 @@
         <div class="panel-card">
           <label class="card-label" for="groundTypeInput">نوع التربة:</label>
           <input id="groundTypeInput" class="dist-input" type="text" placeholder="مثال: PSF / Gazon / Souple" />
-
-          <label class="card-label" for="horseNumInput" style="margin-top:8px;">رقم الحصان (اختياري للأسماء غير المرقّمة):</label>
-          <input id="horseNumInput" class="dist-input" type="text" placeholder="مثال: 1 أو اتركه فارغاً لأرقام القائمة" />
-
-          <label class="card-label" for="batchNamesInput" style="margin-top:8px;">نسخ الخيول المشاركة دفعة واحدة (فوق الفاصل + أسهم الفرز للمشاركين فقط):</label>
-          <textarea id="batchNamesInput" class="batch-names-box" placeholder="1 DALIVANA&#10;2 QASH QASHÞ&#10;3 APPEL D'URGENCEÞ"></textarea>
-          <div class="btns">
-            <button type="button" id="applyBatchNamesBtn" class="btn ok">تصنيف المشاركين في الأعلى</button>
-            <button type="button" id="resetBatchNamesBtn" class="btn warn">إلغاء تصنيف المشاركين</button>
-          </div>
         </div>
       </div>
     </div>
@@ -445,7 +393,7 @@
     <div class="box">
       <div class="head">
         <h2>إضافة السباقات والنسخة الاحتياطية للجدول الموحد</h2>
-        <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر (بلا حد للأحصنة)</span>
+        <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر لكل حصان</span>
       </div>
 
       <textarea id="pipeTextInput" class="textarea" placeholder="يدعم الفواصل (|) أو النصوص المنسوخة مباشرة مثل:&#10;GOLD AND CASH 2 3 9 38.06 1900m 29/09/26 CHA L.GALLO 9/13 C3"></textarea>
@@ -463,20 +411,20 @@
 
       <input type="file" id="backupFileInput" accept=".json,application/json,text/plain" style="display:none;" />
 
-      <textarea id="backupJsonBox" class="backup-box" placeholder="اختياري: الصق هنا نص النسخة الاحتياطية JSON لاستعادته أو دمجُه، أو اضغط على (تحميل الجدول الموحد JSON) لحفظ ملف كامل على هاتفك."></textarea>
+      <textarea id="backupJsonBox" class="backup-box" placeholder="اختياري: الصق هنا نص النسخة الاحتياطية JSON لاستعادته أو دمجُه، أو اضغط على (تحميل الجدول الموحد JSON) لحفظ ملف كامل."></textarea>
       <div class="btns">
         <button type="button" id="restoreMergeJsonBtn" class="btn ok">دمج نص JSON مع الموجود</button>
         <button type="button" id="restoreReplaceJsonBtn" class="btn warn">استبدال الجدول بنص JSON</button>
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v14): تم حذف الأصفار البادئة لتوقيت 600م ودعم السجلات ذات الشرطات (-).</div>
+      <div class="msg" id="statusBar">جاهز (v16): كل حصان محفوظ ببياناته الكاملة داخل الجدول الموحد.</div>
     </div>
 
     <div class="box">
       <div class="head">
-        <h2>الجدول الموحد (اضغط على اسم أي حصان لإظهار أو إخفاء سجله)</h2>
-        <span class="meta" id="unifiedTableInfo">المشاركون في الأعلى + خط فاصل + الخيول غير المشاركة في حدث اليوم</span>
+        <h2>الجدول الموحد (اضغط على اسم أي حصان لإظهار أو إخفاء جدول سباقاته)</h2>
+        <span class="meta" id="unifiedTableInfo">إجمالي الخيول في الجدول الموحد: 0</span>
       </div>
 
       <div class="table-wrap">
@@ -506,8 +454,10 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v14";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v16";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v15",
+        "galop_horse_unified_single_table_v14",
         "galop_horse_unified_single_table_v13",
         "galop_horse_unified_single_table_v12",
         "galop_horse_unified_single_table_v11",
@@ -530,11 +480,7 @@
       const toggleDistPanelBtn = document.getElementById("toggleDistPanelBtn");
       const distancesAveragesBox = document.getElementById("distancesAveragesBox");
       const groundTypeInput = document.getElementById("groundTypeInput");
-      const horseNumInput = document.getElementById("horseNumInput");
       const toggleAllLogsBtn = document.getElementById("toggleAllLogsBtn");
-      const batchNamesInput = document.getElementById("batchNamesInput");
-      const applyBatchNamesBtn = document.getElementById("applyBatchNamesBtn");
-      const resetBatchNamesBtn = document.getElementById("resetBatchNamesBtn");
 
       const pipeTextInput = document.getElementById("pipeTextInput");
       const appendAndClearTextBtn = document.getElementById("appendAndClearTextBtn");
@@ -566,8 +512,6 @@
       let targetDistMeters = null;
       let todayDateStr = "";
       let groundTypeStr = "";
-      let horseNumOverride = "";
-      let batchEntries = [];
       let manualCmpSort = false;
       let cmpSortKey = "name";
       let cmpSortAsc = true;
@@ -601,17 +545,8 @@
         const distLabel = targetDistMeters !== null ? (targetDistMeters + "m (±100m)") : "-";
         const todayLabel = todayDateStr ? todayDateStr : "-";
         const groundLabel = groundTypeStr ? groundTypeStr : "-";
-        const matchedCount = batchEntries.length
-          ? batchEntries.filter(function (entry) {
-              return rows.some(function (r) { return isHorseMatched(r.name, entry); });
-            }).length
-          : 0;
-        const missingCount = batchEntries.length ? (batchEntries.length - matchedCount) : 0;
-        const filterLabel = batchEntries.length
-          ? (" | مشاركو اليوم: " + matchedCount + "/" + batchEntries.length + (missingCount ? (" (غير مضاف: " + missingCount + ")") : ""))
-          : "";
         if (cmpMeta) {
-          cmpMeta.textContent = rows.length + " حصان (غير محدود) | تاريخ اليوم: " + todayLabel + " | مسافة اليوم: " + distLabel + " | تربة: " + groundLabel + filterLabel;
+          cmpMeta.textContent = rows.length + " حصان | تاريخ اليوم: " + todayLabel + " | مسافة: " + distLabel + " | تربة: " + groundLabel;
         }
         if (saveStateMeta) {
           saveStateMeta.textContent = rows.length + " حصان | محفوظ (" + formatTimeStamp() + ")";
@@ -620,16 +555,13 @@
 
       function buildPayload() {
         return {
-          version: "v14",
+          version: "v16",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           todayDateStr: todayDateStr,
           targetDist: targetDistInput ? targetDistInput.value : "",
           showDistancesPanel: showDistancesPanel,
           groundTypeStr: groundTypeStr,
-          horseNumOverride: horseNumOverride,
-          batchNamesText: batchNamesInput ? batchNamesInput.value : "",
-          batchEntries: batchEntries,
           manualCmpSort: manualCmpSort,
           rows: rows,
           openLogIds: openLogIds,
@@ -660,7 +592,6 @@
       function format600Display(raw600) {
         const s = String(raw600 ?? "").trim();
         if (!s || s === "-") return "-";
-        // إزالة الأصفار البادئة مثل 00" أو 00: مع الإبقاء على الصيغة مثل 34'45 أو 37.39
         let cleaned = s.replace(/^0+\s*["':]\s*/, "");
         if (/^0+\s*["':]\s*/.test(cleaned)) {
           cleaned = cleaned.replace(/^0+\s*["':]\s*/, "");
@@ -691,82 +622,6 @@
 
       function compactHorseKey(name) {
         return normalizeHorseKey(name).replace(/\s+/g, "");
-      }
-
-      function isHorseMatched(rowName, entry) {
-        const k1 = normalizeHorseKey(rowName);
-        const c1 = compactHorseKey(rowName);
-        return k1 === entry.key || (c1.length >= 4 && c1 === entry.compactKey);
-      }
-
-      function parseBatchEntries(rawText, overrideNumRaw) {
-        const lines = String(rawText || "")
-          .split(/[\r\n|,;]+/)
-          .map(function (s) { return s.trim(); })
-          .filter(Boolean);
-
-        const cleanOverrideNum = String(overrideNumRaw || "").trim().replace(/[^\d]/g, "");
-        const parsed = [];
-
-        lines.forEach(function (line, idx) {
-          const m = line.match(/^\s*(\d{1,2})\s*(?:[\.\)\-–—:]|\s+)\s*(.+)$/);
-          const lineNum = m ? m[1] : null;
-          const rawNamePart = stripTrailingFlags(m ? m[2] : line);
-          const key = normalizeHorseKey(rawNamePart);
-          const cKey = compactHorseKey(rawNamePart);
-
-          if (!key) return;
-          if (!m && /^(pouliches|poulains|males|hongres|femelles|chevaux|lot|partants)$/i.test(rawNamePart)) {
-            return;
-          }
-
-          const finalNum = lineNum || (cleanOverrideNum ? cleanOverrideNum : null);
-          parsed.push({
-            order: idx,
-            num: finalNum,
-            key: key,
-            compactKey: cKey,
-            rawName: rawNamePart
-          });
-        });
-
-        return parsed;
-      }
-
-      function findBatchMetaForRow(rowName) {
-        for (let i = 0; i < batchEntries.length; i++) {
-          if (isHorseMatched(rowName, batchEntries[i])) {
-            return batchEntries[i];
-          }
-        }
-        return null;
-      }
-
-      function applyBatchClassification(showMessage) {
-        horseNumOverride = horseNumInput ? horseNumInput.value.trim() : "";
-        const rawBatch = batchNamesInput ? batchNamesInput.value : "";
-        if (!rawBatch.trim()) {
-          batchEntries = [];
-          manualCmpSort = false;
-          saveState(showMessage ? "تم تفريغ قائمة المشاركين." : undefined);
-          renderUnifiedTable();
-          return;
-        }
-        batchEntries = parseBatchEntries(rawBatch, horseNumOverride);
-        const matchedCount = batchEntries.filter(function (entry) {
-          return rows.some(function (r) { return isHorseMatched(r.name, entry); });
-        }).length;
-        const missingList = batchEntries
-          .filter(function (entry) {
-            return !rows.some(function (r) { return isHorseMatched(r.name, entry); });
-          })
-          .map(function (entry) { return (entry.num ? (entry.num + " ") : "") + entry.rawName; });
-
-        const msg = "تطابق " + matchedCount + " من أصل " + batchEntries.length + " مشارك" +
-          (missingList.length ? (" | غير مضاف في الجدول (" + missingList.length + "): " + missingList.join(", ")) : " (اكتملت جميع المشاركين)");
-        saveState(showMessage ? msg : undefined);
-        if (!showMessage) setStatus(msg);
-        renderUnifiedTable();
       }
 
       function splitAccumulated(val) {
@@ -808,6 +663,12 @@
         const mm = String(p.month).padStart(2, "0");
         const yy = String(p.year).slice(-2);
         return dd + "/" + mm + "/" + yy;
+      }
+
+      function getLatestToken(val) {
+        const parts = splitAccumulated(val);
+        if (!parts.length) return "-";
+        return parts[0];
       }
 
       function extractRaceCode(row) {
@@ -891,12 +752,6 @@
           const nonEmpty = vals.filter(function (v) { return v !== "-"; });
           horseRow[col] = nonEmpty.length ? nonEmpty.join(" / ") : "-";
         });
-      }
-
-      function getLatestToken(val) {
-        const parts = splitAccumulated(val);
-        if (!parts.length) return "-";
-        return parts[0];
       }
 
       function isSameRaceSignature(existingRow, incRow) {
@@ -1114,7 +969,7 @@
         };
       }
 
-      function buildComparisonRow(r, batchMeta) {
+      function buildComparisonRow(r) {
         const sortedRaces = getSortedRaceEntries(r);
         const diffs = [];
         const s600DayRange = [];
@@ -1140,12 +995,6 @@
         });
 
         const cleanHorseName = cleanVal(r.name);
-        const matchedNum = batchMeta && batchMeta.num ? String(batchMeta.num) : null;
-        const plainDisplayName = matchedNum ? (matchedNum + " " + cleanHorseName) : cleanHorseName;
-        const nameSpanClass = batchMeta ? "participant-name-text" : "";
-        const numHtml = matchedNum ? `<span class="horse-num-tag">[${escapeHtml(matchedNum)}]</span>` : "";
-        const htmlDisplayName = `${numHtml}<span class="${nameSpanClass}">${escapeHtml(cleanHorseName)}</span>`;
-
         const latestRace = sortedRaces.length ? sortedRaces[0] : null;
         const latestRawDate = latestRace ? cleanVal(latestRace.date) : "-";
         const latestShortDate = formatShortDate(latestRawDate);
@@ -1209,11 +1058,8 @@
 
         return {
           id: r.id,
-          isParticipant: !!batchMeta,
-          name: plainDisplayName,
-          name_html: htmlDisplayName,
-          batchOrder: batchMeta ? batchMeta.order : 999999,
-          batchNum: matchedNum ? parseInt(matchedNum, 10) : 999999,
+          name: cleanHorseName,
+          name_html: escapeHtml(cleanHorseName),
           date_desc_short: dateDescShort,
           dateScoreVal: dateScoreVal,
           crsNumVal: crsNumVal,
@@ -1547,36 +1393,6 @@
         renderAll();
       }
 
-      function getUnifiedRowsGrouped() {
-        const topParticipants = [];
-        const nonParticipants = [];
-
-        rows.forEach(function (r) {
-          const pMeta = findBatchMetaForRow(r.name);
-          if (pMeta) {
-            topParticipants.push(buildComparisonRow(r, pMeta));
-          } else {
-            nonParticipants.push(buildComparisonRow(r, null));
-          }
-        });
-
-        let sortedTop;
-        if (manualCmpSort) {
-          sortedTop = sortGeneric(topParticipants, cmpSortKey, cmpSortAsc);
-        } else {
-          sortedTop = topParticipants.sort(function (a, b) {
-            if (a.batchNum !== b.batchNum) return a.batchNum - b.batchNum;
-            return a.batchOrder - b.batchOrder;
-          });
-        }
-
-        const sortedNonParticipants = manualCmpSort
-          ? sortGeneric(nonParticipants, cmpSortKey, cmpSortAsc)
-          : sortGeneric(nonParticipants, "name", true);
-
-        return { top: sortedTop, rest: sortedNonParticipants };
-      }
-
       function renderHorseSubLogTable(orig) {
         const sortedEntries = getSortedRaceEntries(orig);
         const bodyRows = sortedEntries.map(function (raceItem) {
@@ -1673,55 +1489,44 @@
         const orig = rows.find(function (x) { return x.id === cr.id; });
         const logDetail = isOpen && orig ? renderHorseSubLogTable(orig) : "";
 
-        const rowClass = cr.isParticipant ? ' class="participant-row"' : "";
-        return `<tr${rowClass}>${cells}</tr>${logDetail}`;
+        return `<tr>${cells}</tr>${logDetail}`;
       }
 
       function renderUnifiedTable() {
         if (!unifiedTableBody) return;
-        const grouped = getUnifiedRowsGrouped();
-        const combinedForHighlight = grouped.top.concat(grouped.rest);
+        let builtRows = rows.map(buildComparisonRow);
+        if (manualCmpSort) {
+          builtRows = sortGeneric(builtRows, cmpSortKey, cmpSortAsc);
+        }
 
-        if (!combinedForHighlight.length) {
+        if (!builtRows.length) {
           unifiedTableBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف السباقات أو استورد نسخة احتياطية.</td></tr>';
-          if (unifiedTableInfo) unifiedTableInfo.textContent = "0 حصان (غير محدود)";
+          if (unifiedTableInfo) unifiedTableInfo.textContent = "إجمالي الخيول في الجدول الموحد: 0";
           return;
         }
 
-        const fastDay100Map = getFast600Map(combinedForHighlight, function (item) {
+        const fastDay100Map = getFast600Map(builtRows, function (item) {
           return parseNum(getLatestToken(item.mey600_day_100));
         });
 
-        const fastAll600Map = getFast600Map(combinedForHighlight, function (item) {
+        const fastAll600Map = getFast600Map(builtRows, function (item) {
           return parseNum(getLatestToken(item.mey_600_all));
         });
 
-        const fastLast600Map = getFast600Map(combinedForHighlight, function (item) {
+        const fastLast600Map = getFast600Map(builtRows, function (item) {
           return item.latest_s600_num;
         });
 
-        const fastAvg600Map = getFast600Map(combinedForHighlight, function (item) {
+        const fastAvg600Map = getFast600Map(builtRows, function (item) {
           return item.avg_600_num;
         });
 
-        let html = "";
-        html += grouped.top.map(function (cr) {
+        unifiedTableBody.innerHTML = builtRows.map(function (cr) {
           return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map, fastAvg600Map);
         }).join("");
-
-        if (grouped.top.length && grouped.rest.length) {
-          html += `<tr class="divider-row"><td colspan="13">─── خط فاصل: الخيول المشاركة في حدث اليوم (${grouped.top.length}) | الخيول غير المشاركة (${grouped.rest.length}) ───</td></tr>`;
-        }
-
-        html += grouped.rest.map(function (cr) {
-          return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map, fastAvg600Map);
-        }).join("");
-
-        unifiedTableBody.innerHTML = html;
 
         if (unifiedTableInfo) {
-          const totalInput = batchEntries.length ? (" / من أصل " + batchEntries.length) : "";
-          unifiedTableInfo.textContent = "الإجمالي: " + combinedForHighlight.length + " (غير محدود) | مشاركو اليوم: " + grouped.top.length + totalInput + " | غير مشاركين: " + grouped.rest.length;
+          unifiedTableInfo.textContent = "إجمالي الخيول في الجدول الموحد: " + builtRows.length;
         }
 
         unifiedTableBody.querySelectorAll("button[data-toggle-id]").forEach(function (btn) {
@@ -1783,18 +1588,6 @@
           groundTypeStr = obj.groundTypeStr;
           groundTypeInput.value = obj.groundTypeStr;
         }
-        if (typeof obj.horseNumOverride === "string" && horseNumInput) {
-          horseNumOverride = obj.horseNumOverride;
-          horseNumInput.value = obj.horseNumOverride;
-        }
-        if (typeof obj.batchNamesText === "string" && batchNamesInput) {
-          batchNamesInput.value = obj.batchNamesText;
-        }
-        if (Array.isArray(obj.batchEntries)) {
-          batchEntries = obj.batchEntries;
-        } else if (typeof obj.batchNamesText === "string" && obj.batchNamesText.trim()) {
-          batchEntries = parseBatchEntries(obj.batchNamesText, horseNumOverride);
-        }
         if (typeof obj.manualCmpSort === "boolean") {
           manualCmpSort = obj.manualCmpSort;
         }
@@ -1825,7 +1618,7 @@
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
               if (allKeys[i] !== STORAGE_KEY) {
-                saveState("تم ترحيل بياناتك تلقائياً من النسخة السابقة وحفظها (" + rows.length + " حصان).");
+                saveState("تم ترحيل بياناتك تلقائياً وحفظها (" + rows.length + " حصان).");
               } else if (backupJsonBox) {
                 backupJsonBox.value = JSON.stringify(buildPayload(), null, 2);
               }
@@ -1851,7 +1644,6 @@
         if (!shouldMerge) {
           rows = [];
           openLogIds = {};
-          batchEntries = [];
           applyParsedObjectToState(parsed);
           saveState("تم استبدال الجدول الموحد بالكامل من النسخة الاحتياطية (" + rows.length + " حصان).");
           renderAll();
@@ -1860,12 +1652,6 @@
 
         if (Array.isArray(parsed.rows)) {
           mergeIncomingRaces(parsed.rows);
-        }
-        if (typeof parsed.batchNamesText === "string" && parsed.batchNamesText.trim()) {
-          if (batchNamesInput && !batchNamesInput.value.trim()) {
-            batchNamesInput.value = parsed.batchNamesText;
-          }
-          batchEntries = parseBatchEntries(batchNamesInput ? batchNamesInput.value : parsed.batchNamesText, horseNumOverride);
         }
         if (typeof parsed.groundTypeStr === "string" && parsed.groundTypeStr.trim() && !groundTypeStr) {
           groundTypeStr = parsed.groundTypeStr;
@@ -1913,13 +1699,11 @@
         if (!parsed.length) return setStatus("لم يتم التعرف على سجلات صالحة في النص المنسوخ.");
         const stats = mergeIncomingRaces(parsed);
         if (clearAfter && pipeTextInput) pipeTextInput.value = "";
-        if (batchNamesInput && batchNamesInput.value.trim()) {
-          batchEntries = parseBatchEntries(batchNamesInput.value, horseNumOverride);
-        }
         saveState(
-          "تم التحديث والحفظ (الإجمالي الآن " + rows.length + " حصان، بلا حد): أضيف " + stats.addedCount + " حصان، وتحدّث " + stats.updatedCount + " حصان" +
-          (stats.skippedDuplicates ? (" (وتم تجاهل " + stats.skippedDuplicates + " سباق مكرر)") : "") +
-          (clearAfter ? " وتم مسح النص." : "")
+          "الإجمالي الآن " + rows.length + " حصان: جديد +" + stats.addedCount +
+          " | سباق مضاف لخيول سابقة " + stats.updatedCount +
+          " | مكرر متجاهل " + stats.skippedDuplicates +
+          (clearAfter ? " | تم مسح النص." : "")
         );
         renderAll();
       }
@@ -1979,41 +1763,6 @@
         groundTypeInput.addEventListener("input", function () {
           groundTypeStr = groundTypeInput.value.trim();
           saveState("تم تحديث نوع التربة وحفظه.");
-        });
-      }
-
-      if (horseNumInput) {
-        horseNumInput.addEventListener("input", function () {
-          horseNumOverride = horseNumInput.value.trim();
-          if (batchEntries.length) {
-            batchEntries = parseBatchEntries(batchNamesInput ? batchNamesInput.value : "", horseNumOverride);
-          }
-          saveState("تم تحديث خانة رقم الحصان وحفظها.");
-          renderUnifiedTable();
-        });
-      }
-
-      if (batchNamesInput) {
-        batchNamesInput.addEventListener("input", function () {
-          applyBatchClassification(false);
-        });
-      }
-
-      if (applyBatchNamesBtn) {
-        applyBatchNamesBtn.addEventListener("click", function () {
-          applyBatchClassification(true);
-        });
-      }
-
-      if (resetBatchNamesBtn) {
-        resetBatchNamesBtn.addEventListener("click", function () {
-          batchEntries = [];
-          horseNumOverride = "";
-          manualCmpSort = false;
-          if (batchNamesInput) batchNamesInput.value = "";
-          if (horseNumInput) horseNumInput.value = "";
-          saveState("تم إلغاء تصنيف المشاركين والعودة لترتيب الجدول الموحد.");
-          renderUnifiedTable();
         });
       }
 
@@ -2122,14 +1871,10 @@
         clearTableBtn.addEventListener("click", function () {
           rows = [];
           openLogIds = {};
-          batchEntries = [];
-          horseNumOverride = "";
           manualCmpSort = false;
           targetDistMeters = null;
           groundTypeStr = "";
           if (pipeTextInput) pipeTextInput.value = "";
-          if (batchNamesInput) batchNamesInput.value = "";
-          if (horseNumInput) horseNumInput.value = "";
           if (targetDistInput) targetDistInput.value = "";
           if (groundTypeInput) groundTypeInput.value = "";
           if (backupJsonBox) backupJsonBox.value = "";
