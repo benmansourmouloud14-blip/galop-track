@@ -263,17 +263,6 @@
       font-weight: 700;
     }
 
-    .divider-row > td {
-      background: #060a14 !important;
-      border-top: 3px solid var(--accent) !important;
-      border-bottom: 3px solid var(--accent) !important;
-      padding: 6px 12px !important;
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 11px;
-      text-align: center;
-    }
-
     .horse-toggle-btn {
       background: transparent;
       border: none;
@@ -292,7 +281,7 @@
     }
 
     .horse-num-tag {
-      color: var(--accent);
+      color: var(--gold);
       font-weight: 700;
       margin-right: 4px;
     }
@@ -372,11 +361,11 @@
           <label class="card-label" for="horseNumInput" style="margin-top:8px;">رقم الحصان (اختياري للأسماء غير المرقّمة):</label>
           <input id="horseNumInput" class="dist-input" type="text" placeholder="مثال: 1 أو اتركه فارغاً لأرقام القائمة" />
 
-          <label class="card-label" for="batchNamesInput" style="margin-top:8px;">نسخ الخيول المشاركة دفعة واحدة (تُصنَّف في الأوائل مع خط فاصل):</label>
+          <label class="card-label" for="batchNamesInput" style="margin-top:8px;">نسخ الخيول المشاركة دفعة واحدة (تُلوّن بالأصفر وتُصنَّف في الأوائل):</label>
           <textarea id="batchNamesInput" class="batch-names-box" placeholder="1 DALIVANA þ&#10;2 QASH OQASH Þ&#10;3 APPEL D'URGENCE Þ"></textarea>
           <div class="btns">
-            <button type="button" id="applyBatchNamesBtn" class="btn ok">تصنيف المشاركين في الأعلى</button>
-            <button type="button" id="resetBatchNamesBtn" class="btn warn">إلغاء تصنيف المشاركين</button>
+            <button type="button" id="applyBatchNamesBtn" class="btn ok">تصنيف المشاركين بالأصفر</button>
+            <button type="button" id="resetBatchNamesBtn" class="btn warn">إلغاء تمييز المشاركين</button>
           </div>
         </div>
       </div>
@@ -399,13 +388,13 @@
         <button type="button" id="clearTableBtn" class="btn danger">مسح جميع البيانات</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: أسماء المشاركين في الأعلى ملوّنة باللون الأصفر.</div>
+      <div class="msg" id="statusBar">جاهز: تم إلغاء الفاصل وإبقاء اللون الأصفر للمشاركين.</div>
     </div>
 
     <div class="box">
       <div class="head">
         <h2>الجدول الموحد (اضغط على اسم أي حصان لإظهار أو إخفاء سجله)</h2>
-        <span class="meta" id="unifiedTableInfo">المشاركون في الأعلى + خط فاصل + باقي الخيول</span>
+        <span class="meta" id="unifiedTableInfo">الخيول المميزة بالأصفر + باقي الخيول في الجدول الموحد</span>
       </div>
 
       <div class="table-wrap">
@@ -435,7 +424,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v5";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v6";
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -509,7 +498,7 @@
           : 0;
         const missingCount = batchEntries.length ? (batchEntries.length - matchedCount) : 0;
         const filterLabel = batchEntries.length
-          ? (" | مشاركون: " + matchedCount + "/" + batchEntries.length + (missingCount ? (" (ناقص: " + missingCount + ")") : ""))
+          ? (" | مشاركون بالأصفر: " + matchedCount + "/" + batchEntries.length + (missingCount ? (" (غير مضاف بعد: " + missingCount + ")") : ""))
           : "";
         if (cmpMeta) {
           cmpMeta.textContent = rows.length + " حصان | تاريخ اليوم: " + todayLabel + " | مسافة اليوم: " + distLabel + " | تربة: " + groundLabel + filterLabel;
@@ -621,8 +610,8 @@
           })
           .map(function (entry) { return (entry.num ? (entry.num + " ") : "") + entry.rawName; });
 
-        const msg = "تطابق " + matchedCount + " من أصل " + batchEntries.length + " مشارك" +
-          (missingList.length ? (" | غير موجود في الموحد (" + missingList.length + "): " + missingList.join(", ")) : " (اكتملت جميع الأسماء الموجودة في الموحد)");
+        const msg = "تم تمييز " + matchedCount + " من أصل " + batchEntries.length + " مشارك باللون الأصفر" +
+          (missingList.length ? (" | لم يُضَف سباقه بعد (" + missingList.length + "): " + missingList.join(", ")) : " (اكتملت جميع الأسماء الموجودة في الموحد)");
         saveState(showMessage ? msg : undefined);
         if (!showMessage) setStatus(msg);
         renderUnifiedTable();
@@ -1194,7 +1183,7 @@
         renderAll();
       }
 
-      function getUnifiedRowsGrouped() {
+      function getUnifiedRowsOrdered() {
         const participantMap = new Map();
         batchEntries.forEach(function (entry) {
           if (!participantMap.has(entry.key)) {
@@ -1202,34 +1191,30 @@
           }
         });
 
-        const topParticipants = [];
-        const restHorses = [];
-
-        rows.forEach(function (r) {
+        const built = rows.map(function (r) {
           const k = normalizeHorseKey(r.name);
-          const pMeta = participantMap.get(k);
-          if (pMeta) {
-            topParticipants.push(buildComparisonRow(r, pMeta));
-          } else {
-            restHorses.push(buildComparisonRow(r, null));
-          }
+          const pMeta = participantMap.get(k) || null;
+          return buildComparisonRow(r, pMeta);
         });
 
-        let sortedTop;
         if (manualCmpSort) {
-          sortedTop = sortGeneric(topParticipants, cmpSortKey, cmpSortAsc);
-        } else {
-          sortedTop = topParticipants.sort(function (a, b) {
+          return sortGeneric(built, cmpSortKey, cmpSortAsc);
+        }
+
+        const topParticipants = built
+          .filter(function (item) { return item.isParticipant; })
+          .sort(function (a, b) {
             if (a.batchNum !== b.batchNum) return a.batchNum - b.batchNum;
             return a.batchOrder - b.batchOrder;
           });
-        }
 
-        const sortedRest = manualCmpSort
-          ? sortGeneric(restHorses, cmpSortKey, cmpSortAsc)
-          : sortGeneric(restHorses, "name", true);
+        const restHorses = sortGeneric(
+          built.filter(function (item) { return !item.isParticipant; }),
+          "name",
+          true
+        );
 
-        return { top: sortedTop, rest: sortedRest };
+        return topParticipants.concat(restHorses);
       }
 
       function renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map) {
@@ -1293,45 +1278,34 @@
 
       function renderUnifiedTable() {
         if (!unifiedTableBody) return;
-        const grouped = getUnifiedRowsGrouped();
-        const combinedForHighlight = grouped.top.concat(grouped.rest);
+        const orderedList = getUnifiedRowsOrdered();
 
-        if (!combinedForHighlight.length) {
+        if (!orderedList.length) {
           unifiedTableBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف السباقات أولاً.</td></tr>';
           if (unifiedTableInfo) unifiedTableInfo.textContent = "0 حصان";
           return;
         }
 
-        const fastDay100Map = getFast600Map(combinedForHighlight, function (item) {
+        const fastDay100Map = getFast600Map(orderedList, function (item) {
           return parseNum(getLatestToken(item.mey600_day_100));
         });
 
-        const fastAll600Map = getFast600Map(combinedForHighlight, function (item) {
+        const fastAll600Map = getFast600Map(orderedList, function (item) {
           return parseNum(getLatestToken(item.mey_600_all));
         });
 
-        const fastLast600Map = getFast600Map(combinedForHighlight, function (item) {
+        const fastLast600Map = getFast600Map(orderedList, function (item) {
           return item.latest_s600_num;
         });
 
-        let html = "";
-        html += grouped.top.map(function (cr) {
+        unifiedTableBody.innerHTML = orderedList.map(function (cr) {
           return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map);
         }).join("");
 
-        if (grouped.top.length && grouped.rest.length) {
-          html += `<tr class="divider-row"><td colspan="13">─── خط فاصل: المشاركون بالأصفر (${grouped.top.length}) | باقي الموحد (${grouped.rest.length}) ───</td></tr>`;
-        }
-
-        html += grouped.rest.map(function (cr) {
-          return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map);
-        }).join("");
-
-        unifiedTableBody.innerHTML = html;
-
+        const participantCount = orderedList.filter(function (x) { return x.isParticipant; }).length;
         if (unifiedTableInfo) {
           const totalInput = batchEntries.length ? (" / من أصل " + batchEntries.length) : "";
-          unifiedTableInfo.textContent = "المشاركون بالأصفر: " + grouped.top.length + totalInput + " | باقي الموحد: " + grouped.rest.length;
+          unifiedTableInfo.textContent = "المميزون بالأصفر: " + participantCount + totalInput + " | إجمالي الجدول: " + orderedList.length;
         }
 
         unifiedTableBody.querySelectorAll("button[data-toggle-id]").forEach(function (btn) {
@@ -1544,7 +1518,7 @@
           manualCmpSort = false;
           if (batchNamesInput) batchNamesInput.value = "";
           if (horseNumInput) horseNumInput.value = "";
-          saveState("تم إلغاء تصنيف المشاركين والعودة لترتيب الجدول الموحد.");
+          saveState("تم إلغاء تمييز المشاركين والعودة لترتيب الجدول الموحد.");
           renderUnifiedTable();
         });
       }
