@@ -405,7 +405,7 @@
         <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر</span>
       </div>
 
-      <textarea id="pipeTextInput" class="textarea" placeholder="الاسم | T4 | T5 | ARR | 600m | Dis | Date | J | Jockey | Pos/Part&#10;VANTA | 1 | 1 | 1 | 38.13 | 2000m | 25/09/26 | STC | L. PLOMMEE | 1/6"></textarea>
+      <textarea id="pipeTextInput" class="textarea" placeholder="الاسم | T4 | T5 | ARR | 600m | Dis | Date | J | Jockey | Pos/Part | Crs&#10;VANTA | 1 | 1 | 1 | 00:37.39 | 2000m | 25/09/26 | SAINT-CLOUD | L. PLOMMEE | 1/6 | C1"></textarea>
 
       <div class="btns">
         <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
@@ -427,7 +427,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: بياناتك محفوظة تلقائياً مع إمكانية تحميل الجدول الموحد واستعادته في أي وقت.</div>
+      <div class="msg" id="statusBar">جاهز: تم تفعيل عمود Crs في الخانة الثانية (تاريخ/CX) وفي السجل التفصيلي.</div>
     </div>
 
     <div class="box">
@@ -463,8 +463,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v8";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v9";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v8",
         "galop_horse_unified_single_table_v7",
         "galop_horse_unified_single_table_v6",
         "galop_horse_unified_single_table_v5",
@@ -508,8 +509,8 @@
       const unifiedTableInfo = document.getElementById("unifiedTableInfo");
       const statusBar = document.getElementById("statusBar");
 
-      const COLS = ["name", "t4", "t5", "arr", "s600", "dis", "date", "j", "jockey", "posPart"];
-      const RACE_COLS = ["t4", "t5", "arr", "s600", "dis", "date", "j", "jockey", "posPart"];
+      const COLS = ["name", "t4", "t5", "arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs"];
+      const RACE_COLS = ["t4", "t5", "arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs"];
 
       let rows = [];
       let openLogIds = {};
@@ -571,7 +572,7 @@
 
       function buildPayload() {
         return {
-          version: "v8",
+          version: "v9",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           todayDateStr: todayDateStr,
@@ -751,6 +752,12 @@
       }
 
       function extractRaceCode(row) {
+        const latestCrs = getLatestToken(row.crs);
+        if (latestCrs && latestCrs !== "-") {
+          const mCrs = String(latestCrs).match(/\b(C\d{1,2})\b/i);
+          if (mCrs && mCrs[1]) return mCrs[1].toUpperCase();
+          return String(latestCrs).trim();
+        }
         const sources = [row.j, row.posPart, row.date];
         for (let i = 0; i < sources.length; i++) {
           const latest = getLatestToken(sources[i]);
@@ -775,6 +782,7 @@
       }
 
       function sortHorseRacesByLatestDate(horseRow) {
+        horseRow.crs = cleanVal(horseRow.crs);
         const arraysByCol = {};
         RACE_COLS.forEach(function (col) {
           arraysByCol[col] = splitAccumulated(horseRow[col]);
@@ -821,19 +829,22 @@
         const exDis = splitAccumulated(existingRow.dis);
         const ex600 = splitAccumulated(existingRow.s600);
         const exPos = splitAccumulated(existingRow.posPart);
+        const exCrs = splitAccumulated(existingRow.crs);
 
         const incD = cleanVal(incRow.date);
         const incM = cleanVal(incRow.dis);
         const incS = cleanVal(incRow.s600);
         const incP = cleanVal(incRow.posPart);
+        const incC = cleanVal(incRow.crs);
 
-        const len = Math.max(exDates.length, exDis.length, ex600.length, exPos.length);
+        const len = Math.max(exDates.length, exDis.length, ex600.length, exPos.length, exCrs.length);
         for (let i = 0; i < len; i++) {
           const sameDate = (exDates[i] || "-") === incD;
           const sameDis = (exDis[i] || "-") === incM;
           const same600 = (ex600[i] || "-") === incS;
           const samePos = (exPos[i] || "-") === incP;
-          if (sameDate && sameDis && same600 && samePos) {
+          const sameCrs = (exCrs[i] || "-") === incC;
+          if (sameDate && sameDis && same600 && samePos && sameCrs) {
             return true;
           }
         }
@@ -1069,7 +1080,7 @@
         const latestShortDate = formatShortDate(getLatestToken(r.date));
         const raceCode = extractRaceCode(r);
         const dateDescShort = latestShortDate === "-"
-          ? "-"
+          ? (raceCode || "-")
           : (raceCode ? (latestShortDate + "/" + raceCode) : latestShortDate);
 
         const avgDiff = diffs.length
@@ -1362,7 +1373,7 @@
 
         const orig = rows.find(function (x) { return x.id === cr.id; });
         const logDetail = isOpen && orig
-          ? `<tr class="log-row"><td colspan="13">سجل <strong>${escapeHtml(orig.name)}</strong> (الأحدث أولاً): T4 [${escapeHtml(orig.t4)}] | T5 [${escapeHtml(orig.t5)}] | ARR [${escapeHtml(orig.arr)}] | 600m [${escapeHtml(orig.s600)}] | Dis [${escapeHtml(orig.dis)}] | Date [${escapeHtml(orig.date)}] | J [${escapeHtml(orig.j)}] | Jockey [${escapeHtml(orig.jockey)}] | Pos/Part [${escapeHtml(orig.posPart)}]</td></tr>`
+          ? `<tr class="log-row"><td colspan="13">سجل <strong>${escapeHtml(orig.name)}</strong> (الأحدث أولاً): T4 [${escapeHtml(orig.t4)}] | T5 [${escapeHtml(orig.t5)}] | ARR [${escapeHtml(orig.arr)}] | 600m [${escapeHtml(orig.s600)}] | Dis [${escapeHtml(orig.dis)}] | Date [${escapeHtml(orig.date)}] | J [${escapeHtml(orig.j)}] | Jockey [${escapeHtml(orig.jockey)}] | Pos/Part [${escapeHtml(orig.posPart)}] | Crs [${escapeHtml(cleanVal(orig.crs))}]</td></tr>`
           : "";
 
         const rowClass = cr.isParticipant ? ' class="participant-row"' : "";
@@ -1488,7 +1499,7 @@
         }
         if (Array.isArray(obj.rows)) {
           rows = obj.rows.map(function (r, idx) {
-            const copy = Object.assign({ id: r.id || ("horse_" + idx), note: cleanVal(r.note) }, r);
+            const copy = Object.assign({ id: r.id || ("horse_" + idx), note: cleanVal(r.note), crs: cleanVal(r.crs) }, r);
             sortHorseRacesByLatestDate(copy);
             return copy;
           });
