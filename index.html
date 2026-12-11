@@ -393,7 +393,7 @@
         <button type="button" id="clearTableBtn" class="btn danger">مسح جميع البيانات</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز: تم إضافة خانة كتابة ونسخ في الجدول الموحد فقط.</div>
+      <div class="msg" id="statusBar">جاهز: مطابقة محسّنة لأسماء الخيول المشاركة مع الجدول الموحد.</div>
     </div>
 
     <div class="box">
@@ -429,7 +429,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v3";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v4";
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -496,7 +496,15 @@
         const distLabel = targetDistMeters !== null ? (targetDistMeters + "m (±100m)") : "-";
         const todayLabel = todayDateStr ? todayDateStr : "-";
         const groundLabel = groundTypeStr ? groundTypeStr : "-";
-        const filterLabel = batchEntries.length ? (" | مشاركون مصنفون: " + batchEntries.length) : "";
+        const matchedCount = batchEntries.length
+          ? batchEntries.filter(function (entry) {
+              return rows.some(function (r) { return normalizeHorseKey(r.name) === entry.key; });
+            }).length
+          : 0;
+        const missingCount = batchEntries.length ? (batchEntries.length - matchedCount) : 0;
+        const filterLabel = batchEntries.length
+          ? (" | مشاركون: " + matchedCount + "/" + batchEntries.length + (missingCount ? (" (ناقص: " + missingCount + ")") : ""))
+          : "";
         if (cmpMeta) {
           cmpMeta.textContent = rows.length + " حصان | تاريخ اليوم: " + todayLabel + " | مسافة اليوم: " + distLabel + " | تربة: " + groundLabel + filterLabel;
         }
@@ -546,7 +554,11 @@
           .replace(/^\s*\d{1,2}\s*(?:[\.\)\-–—:]|\s+(?=[A-Za-zÀ-ÿ\u0600-\u06FF]))\s*/, "");
         const noFlags = stripTrailingFlags(noNum);
         return noFlags
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/['’`\-–—_.,\/()]+/g, " ")
           .replace(/\s+/g, " ")
+          .trim()
           .toLowerCase();
       }
 
@@ -580,6 +592,34 @@
         });
 
         return parsed;
+      }
+
+      function applyBatchClassification(showMessage) {
+        horseNumOverride = horseNumInput ? horseNumInput.value.trim() : "";
+        const rawBatch = batchNamesInput ? batchNamesInput.value : "";
+        if (!rawBatch.trim()) {
+          batchEntries = [];
+          manualCmpSort = false;
+          saveState(showMessage ? "تم تفريغ قائمة المشاركين." : undefined);
+          renderUnifiedTable();
+          return;
+        }
+        batchEntries = parseBatchEntries(rawBatch, horseNumOverride);
+        manualCmpSort = false;
+        const matchedCount = batchEntries.filter(function (entry) {
+          return rows.some(function (r) { return normalizeHorseKey(r.name) === entry.key; });
+        }).length;
+        const missingList = batchEntries
+          .filter(function (entry) {
+            return !rows.some(function (r) { return normalizeHorseKey(r.name) === entry.key; });
+          })
+          .map(function (entry) { return (entry.num ? (entry.num + " ") : "") + entry.rawName; });
+
+        const msg = "تطابق " + matchedCount + " من أصل " + batchEntries.length + " مشارك" +
+          (missingList.length ? (" | غير موجود في الموحد (" + missingList.length + "): " + missingList.join(", ")) : " (اكتملت جميع الأسماء الموجودة في الموحد)");
+        saveState(showMessage ? msg : undefined);
+        if (!showMessage) setStatus(msg);
+        renderUnifiedTable();
       }
 
       function splitAccumulated(val) {
@@ -1284,7 +1324,8 @@
         unifiedTableBody.innerHTML = html;
 
         if (unifiedTableInfo) {
-          unifiedTableInfo.textContent = "المشاركون في الأعلى: " + grouped.top.length + " | باقي الموحد: " + grouped.rest.length;
+          const totalInput = batchEntries.length ? (" / من أصل " + batchEntries.length) : "";
+          unifiedTableInfo.textContent = "المشاركون في الأعلى: " + grouped.top.length + totalInput + " | باقي الموحد: " + grouped.rest.length;
         }
 
         unifiedTableBody.querySelectorAll("button[data-toggle-id]").forEach(function (btn) {
@@ -1398,6 +1439,9 @@
         if (!parsed.length) return setStatus("لا توجد أسطر صالحة مفصولة بـ | للإضافة.");
         const stats = mergeIncomingRaces(parsed);
         if (clearAfter && pipeTextInput) pipeTextInput.value = "";
+        if (batchNamesInput && batchNamesInput.value.trim()) {
+          batchEntries = parseBatchEntries(batchNamesInput.value, horseNumOverride);
+        }
         saveState(
           "تم التحديث والحفظ: أضيف " + stats.addedCount + " حصان، وتحدّث " + stats.updatedCount + " حصان" +
           (stats.skippedDuplicates ? (" (وتم تجاهل " + stats.skippedDuplicates + " سباق مكرر)") : "") +
@@ -1475,16 +1519,15 @@
         });
       }
 
+      if (batchNamesInput) {
+        batchNamesInput.addEventListener("input", function () {
+          applyBatchClassification(false);
+        });
+      }
+
       if (applyBatchNamesBtn) {
         applyBatchNamesBtn.addEventListener("click", function () {
-          horseNumOverride = horseNumInput ? horseNumInput.value.trim() : "";
-          batchEntries = parseBatchEntries(batchNamesInput ? batchNamesInput.value : "", horseNumOverride);
-          manualCmpSort = false;
-          const matchedCount = batchEntries.filter(function (entry) {
-            return rows.some(function (r) { return normalizeHorseKey(r.name) === entry.key; });
-          }).length;
-          saveState("تم تصنيف " + matchedCount + " حصان مشارك في الأوائل مع خط فاصل.");
-          renderUnifiedTable();
+          applyBatchClassification(true);
         });
       }
 
