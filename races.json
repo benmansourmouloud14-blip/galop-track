@@ -488,7 +488,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v29): فصل كل سباق (CX) داخل اليوم مع ترتيب ARR من 1 إلى الأخير.</div>
+      <div class="msg" id="statusBar">جاهز (v31): النجوم تُمنح فقط للفوارق ذات الدلالة (>= 0.5) دون إظهارها على المؤشرات الضعيفة مثل -0.17.</div>
     </div>
 
     <div class="box">
@@ -524,8 +524,10 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v29";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v31";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v30",
+        "galop_horse_unified_single_table_v29",
         "galop_horse_unified_single_table_v28",
         "galop_horse_unified_single_table_v27",
         "galop_horse_unified_single_table_v26",
@@ -644,7 +646,7 @@
 
       function buildPayload() {
         return {
-          version: "v29",
+          version: "v31",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -1105,10 +1107,16 @@
       }
 
       function formatStarsBadge(avgDiff, count) {
-        if (!count) return { raw: "-", html: "-" };
-        const roundedInt = Math.round(avgDiff);
+        if (avgDiff === null || avgDiff === undefined || !count) return { raw: "-", html: "-" };
         const signStr = avgDiff > 0 ? ("+" + avgDiff) : String(avgDiff);
-        const starsCount = Math.min(Math.max(Math.abs(roundedInt), 1), 10);
+        const absVal = Math.abs(avgDiff);
+        if (absVal < 0.5) {
+          return {
+            raw: signStr + "/" + count,
+            html: `${escapeHtml(signStr)} <span class="meta">/${count}</span>`
+          };
+        }
+        const starsCount = Math.min(Math.max(Math.round(absVal), 1), 10);
         const stars = "★".repeat(starsCount);
 
         if (avgDiff < 0) {
@@ -1117,30 +1125,24 @@
             html: `<span class="plus-green">${escapeHtml(signStr)}/${stars}</span> <span class="meta">/${count}</span>`
           };
         }
-        if (avgDiff > 0) {
-          return {
-            raw: signStr + "/" + stars + "/" + count,
-            html: `<span class="plus-red">${escapeHtml(signStr)}/${stars}</span> <span class="meta">/${count}</span>`
-          };
-        }
         return {
-          raw: "0/" + count,
-          html: `0/${count}`
+          raw: signStr + "/" + stars + "/" + count,
+          html: `<span class="plus-red">${escapeHtml(signStr)}/${stars}</span> <span class="meta">/${count}</span>`
         };
       }
 
       function formatMeyX5WithStars(avgDiff, count) {
-        if (avgDiff === null || !count) return { raw: "-", html: "-" };
+        if (avgDiff === null || avgDiff === undefined || !count) return { raw: "-", html: "-" };
         const signStr = avgDiff > 0 ? ("+" + avgDiff) : String(avgDiff);
         const baseLabel = signStr + "/" + count;
-        const roundedInt = Math.round(avgDiff);
-        if (roundedInt === 0) {
+        const absVal = Math.abs(avgDiff);
+        if (absVal < 0.5) {
           return {
             raw: baseLabel,
             html: `<span>${escapeHtml(baseLabel)}</span>`
           };
         }
-        const starsCount = Math.min(Math.max(Math.abs(roundedInt), 1), 10);
+        const starsCount = Math.min(Math.max(Math.round(absVal), 1), 10);
         const stars = "★".repeat(starsCount);
         if (avgDiff < 0) {
           return {
