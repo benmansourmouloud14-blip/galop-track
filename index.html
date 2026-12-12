@@ -231,6 +231,18 @@
       margin-right: 5px;
     }
 
+    .arr-rank-badge {
+      display: inline-block;
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 4px;
+      padding: 0 5px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 5px;
+    }
+
     .unlisted-tag {
       display: inline-block;
       background: rgba(250, 204, 21, 0.12);
@@ -256,6 +268,15 @@
       font-size: 12px;
       text-align: center;
       direction: rtl;
+    }
+
+    tr.thin-race-separator > td {
+      padding: 0 !important;
+      height: 2px !important;
+      line-height: 2px !important;
+      font-size: 0 !important;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.15), rgba(52, 211, 153, 0.85), rgba(250, 204, 21, 0.75), rgba(56, 189, 248, 0.15)) !important;
+      border: none !important;
     }
 
     tr.day-group-row > td {
@@ -523,12 +544,12 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v24): استجابة فورية وخفيفة لزر إظهار/إخفاء سجل الحصان.</div>
+      <div class="msg" id="statusBar">جاهز (v25): خط ملون رقيق بين السباقات وترتيب مراكز الخيول من خط الوصول (ARR).</div>
     </div>
 
     <div class="box">
       <div class="head">
-        <h2>الجدول الموحد (مرتب بالأيام من الأحدث إلى الأقدم — اضغط على اسم أي حصان لسجله)</h2>
+        <h2>الجدول الموحد (مرتب بالأيام ومراكز الوصول ARR داخل كل سباق)</h2>
         <span class="meta" id="unifiedTableInfo">إجمالي الخيول في الجدول الموحد: 0</span>
       </div>
 
@@ -559,8 +580,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v24";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v25";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v24",
         "galop_horse_unified_single_table_v23",
         "galop_horse_unified_single_table_v22",
         "galop_horse_unified_single_table_v21",
@@ -675,7 +697,7 @@
 
       function buildPayload() {
         return {
-          version: "v24",
+          version: "v25",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -1222,6 +1244,9 @@
         const dayGroupKey = dateScoreVal !== null ? String(dateScoreVal) : "nodate";
         const dayGroupLabel = latestShortDate !== "-" ? latestShortDate : "بدون تاريخ";
 
+        const lastArrNum = latestRace ? parsePosNum(latestRace.arr) : null;
+        const raceBucketKey = dayGroupKey + "_" + (raceCode || "NORACE");
+
         const avgDiff = diffs.length
           ? round2(diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length)
           : null;
@@ -1279,6 +1304,8 @@
           date_desc_short: dateDescShort,
           dateScoreVal: dateScoreVal,
           crsNumVal: crsNumVal,
+          lastArrNum: lastArrNum,
+          raceBucketKey: raceBucketKey,
           dayGroupKey: dayGroupKey,
           dayGroupLabel: dayGroupLabel,
           mey_x5: meyX5Info.raw,
@@ -1311,6 +1338,8 @@
           date_desc_short: "-",
           dateScoreVal: -1,
           crsNumVal: 999999,
+          lastArrNum: null,
+          raceBucketKey: "lineup_unlisted",
           dayGroupKey: "lineup_unlisted",
           dayGroupLabel: "مشاركو اليوم",
           mey_x5: "-",
@@ -1667,6 +1696,16 @@
         });
       }
 
+      function sortByArrivalOrder(list) {
+        return [...list].sort(function (a, b) {
+          const aa = a.lastArrNum !== null && a.lastArrNum !== undefined ? a.lastArrNum : 999999;
+          const bb = b.lastArrNum !== null && b.lastArrNum !== undefined ? b.lastArrNum : 999999;
+          if (aa !== bb) return aa - bb;
+          if (a.crsNumVal !== b.crsNumVal) return a.crsNumVal - b.crsNumVal;
+          return String(a.name || "").localeCompare(String(b.name || ""));
+        });
+      }
+
       function sortNewestFirstByDate(list) {
         return [...list].sort(function (a, b) {
           const da = a.dateScoreVal !== null && a.dateScoreVal !== undefined ? a.dateScoreVal : -1;
@@ -1674,6 +1713,41 @@
           if (da !== db) return db - da;
           if (a.crsNumVal !== b.crsNumVal) return a.crsNumVal - b.crsNumVal;
           return String(a.name || "").localeCompare(String(b.name || ""));
+        });
+      }
+
+      function appendRaceSortedItemsWithThinLines(targetList, itemsInDay) {
+        const orderedInDay = manualCmpSort
+          ? sortGeneric(itemsInDay, cmpSortKey, cmpSortAsc)
+          : sortByArrivalOrder(itemsInDay);
+
+        const subRaces = [];
+        const subMap = new Map();
+
+        orderedInDay.forEach(function (rowItem) {
+          const rKey = rowItem.raceBucketKey || "NORACE";
+          if (!subMap.has(rKey)) {
+            const sub = { key: rKey, items: [] };
+            subMap.set(rKey, sub);
+            subRaces.push(sub);
+          }
+          subMap.get(rKey).items.push(rowItem);
+        });
+
+        subRaces.forEach(function (sub, sIdx) {
+          if (sIdx > 0) {
+            targetList.push({
+              id: "__thin_race_sep__" + sub.key + "_" + sIdx,
+              isThinRaceSep: true
+            });
+          }
+          sub.items.forEach(function (rowItem) {
+            const copyRow = Object.assign({}, rowItem);
+            if (copyRow.lastArrNum !== null && copyRow.lastArrNum !== undefined && !copyRow.isUnlisted) {
+              copyRow.name_html = `<span class="arr-rank-badge">#${copyRow.lastArrNum}</span>${copyRow.name_html}`;
+            }
+            targetList.push(copyRow);
+          });
         });
       }
 
@@ -1710,12 +1784,7 @@
           });
 
           if (!isHidden) {
-            const dayItems = manualCmpSort
-              ? sortGeneric(grp.items, cmpSortKey, cmpSortAsc)
-              : grp.items;
-            dayItems.forEach(function (rowItem) {
-              output.push(rowItem);
-            });
+            appendRaceSortedItemsWithThinLines(output, grp.items);
           }
         });
 
@@ -1818,9 +1887,11 @@
             const m = findHorseForLineupItem(item);
             return m && m.id === horseId;
           });
+          const latestArrNum = parsePosNum(getLatestToken(orig.arr));
+          const arrBadge = latestArrNum !== null ? `<span class="arr-rank-badge">#${latestArrNum}</span>` : "";
           const baseNameHtml = lineupMatch
             ? `<span class="runner-num-badge">#${lineupMatch.num}</span>${escapeHtml(cleanVal(orig.name))}`
-            : escapeHtml(cleanVal(orig.name));
+            : `${arrBadge}${escapeHtml(cleanVal(orig.name))}`;
           clickedBtn.innerHTML = buildToggleBtnHtml(horseId, nextOpen, baseNameHtml);
 
           const nextTr = parentTr.nextElementSibling;
@@ -1962,7 +2033,7 @@
           displayRows = buildDayGroupedItems(builtRows);
         }
 
-        const realDataRows = displayRows.filter(function (d) { return !d.isDivider && !d.isDayGroup; });
+        const realDataRows = displayRows.filter(function (d) { return !d.isDivider && !d.isDayGroup && !d.isThinRaceSep; });
         if (!displayRows.length) {
           unifiedTableBody.innerHTML = '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف السباقات أو استورد نسخة احتياطية.</td></tr>';
           if (unifiedTableInfo) unifiedTableInfo.textContent = "إجمالي الخيول في الجدول الموحد: 0";
@@ -1988,6 +2059,9 @@
         unifiedTableBody.innerHTML = displayRows.map(function (cr) {
           if (cr.isDivider) {
             return `<tr class="section-divider-row"><td colspan="13">${escapeHtml(cr.label)}</td></tr>`;
+          }
+          if (cr.isThinRaceSep) {
+            return `<tr class="thin-race-separator"><td colspan="13"></td></tr>`;
           }
           if (cr.isDayGroup) {
             const btnLabel = cr.isHidden ? "إظهار اليوم ▸" : "إخفاء اليوم ▾";
