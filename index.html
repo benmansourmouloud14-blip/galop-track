@@ -466,7 +466,7 @@
         <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر لكل حصان</span>
       </div>
 
-      <textarea id="pipeTextInput" class="textarea" placeholder="يدعم الفواصل (|) أو النصوص المنسوخة مباشرة مثل:&#10;ADORA 9 9 3 36.20 1400m 20/11/26 CHA F.VALLE SKAR 3/14 C3 GAZON"></textarea>
+      <textarea id="pipeTextInput" class="textarea" placeholder="يدعم الفواصل (|) أو النصوص المنسوخة مباشرة مثل:&#10;ALMIRO 5 4 3 35.64 2400m 20/08/26 LDA F.VERON 3/10 C5 LDA"></textarea>
 
       <div class="btns">
         <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
@@ -488,7 +488,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v27): إلحاق جميع سباقات الحصان بدون تكرار أو إلصاق التربة والرتبة.</div>
+      <div class="msg" id="statusBar">جاهز (v28): تفكيك وإلحاق كل سباقات الحصان كاملة دون دمج.</div>
     </div>
 
     <div class="box">
@@ -524,8 +524,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v27";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v28";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v27",
         "galop_horse_unified_single_table_v26",
         "galop_horse_unified_single_table_v25",
         "galop_horse_unified_single_table_v24",
@@ -642,7 +643,7 @@
 
       function buildPayload() {
         return {
-          version: "v27",
+          version: "v28",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -876,11 +877,12 @@
         const t5Key = String(item.t5 || "-").trim();
         const arrKey = String(item.arr || "-").trim();
         const crsKey = String(item.crs || "-").trim().toUpperCase();
+        const jockeyKey = String(item.jockey || "-").trim().toLowerCase().replace(/\s+/g, "");
         const posKey = String(item.posPart || "-").trim().toLowerCase().replace(/\s+/g, "");
         if (dKey) {
-          return [dKey, crsKey, disKey, s600Key, t5Key, arrKey, posKey].join("||");
+          return [dKey, crsKey, disKey, s600Key, t5Key, arrKey, jockeyKey, posKey].join("||");
         }
-        return ["nodate", crsKey, disKey, s600Key, posKey, t5Key, arrKey].join("||");
+        return ["nodate", crsKey, disKey, s600Key, posKey, t5Key, arrKey, jockeyKey].join("||");
       }
 
       function getSortedRaceEntries(horseRow) {
@@ -1446,41 +1448,67 @@
         }
       }
 
-      function splitFreeTextIntoRecords(joinedStr) {
-        const cleanJoined = String(joinedStr || "").replace(/\s+/g, " ").trim();
-        if (!cleanJoined) return [];
+      function splitFreeTextIntoRecords(rawBlockText) {
+        const lines = String(rawBlockText || "")
+          .split(/\r?\n/)
+          .map(function (l) { return l.replace(/\s+/g, " ").trim(); })
+          .filter(Boolean);
 
-        const dateRegex = /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/g;
-        const matches = [];
-        let m;
-        while ((m = dateRegex.exec(cleanJoined)) !== null) {
-          matches.push({ index: m.index, length: m[0].length });
-        }
+        if (!lines.length) return [];
 
-        if (!matches.length) {
-          const single = parseFreeTextRow(cleanJoined);
-          return single ? [single] : [];
-        }
+        const groupedBlocks = [];
+        let current = "";
+
+        lines.forEach(function (line) {
+          const hasDate = /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(line);
+          const startsNewRace = hasDate && /^[A-Za-zÀ-ÿ\u0600-\u06FF]/.test(line);
+
+          if (startsNewRace) {
+            if (current.trim()) groupedBlocks.push(current.trim());
+            current = line;
+          } else if (current && /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(current) && !/\bC\d{1,2}\b/i.test(current)) {
+            current = (current + " " + line).trim();
+          } else {
+            if (current.trim()) groupedBlocks.push(current.trim());
+            current = line;
+          }
+        });
+
+        if (current.trim()) groupedBlocks.push(current.trim());
 
         const records = [];
-        let cursor = 0;
+        groupedBlocks.forEach(function (blk) {
+          const dateRegex = /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/g;
+          const matches = [];
+          let m;
+          while ((m = dateRegex.exec(blk)) !== null) {
+            matches.push({ index: m.index, length: m[0].length });
+          }
 
-        for (let i = 0; i < matches.length; i++) {
-          const cur = matches[i];
-          const nextStart = (i + 1 < matches.length) ? matches[i + 1].index : cleanJoined.length;
-          const dateEnd = cur.index + cur.length;
+          if (matches.length <= 1) {
+            const parsedOne = parseFreeTextRow(blk);
+            if (parsedOne) records.push(parsedOne);
+            return;
+          }
 
-          const startPos = Math.max(cursor, 0);
-          const prefixPart = cleanJoined.slice(startPos, cur.index).trim();
-          const dateStr = cleanJoined.slice(cur.index, dateEnd).trim();
-          const suffixPart = cleanJoined.slice(dateEnd, nextStart).trim();
+          let cursor = 0;
+          for (let i = 0; i < matches.length; i++) {
+            const cur = matches[i];
+            const nextStart = (i + 1 < matches.length) ? matches[i + 1].index : blk.length;
+            const dateEnd = cur.index + cur.length;
 
-          const fullBlock = (prefixPart + " " + dateStr + " " + suffixPart).trim();
-          const parsedItem = parseFreeTextRow(fullBlock);
-          if (parsedItem) records.push(parsedItem);
+            const startPos = Math.max(cursor, 0);
+            const prefixPart = blk.slice(startPos, cur.index).trim();
+            const dateStr = blk.slice(cur.index, dateEnd).trim();
+            const suffixPart = blk.slice(dateEnd, nextStart).trim();
 
-          cursor = nextStart;
-        }
+            const fullBlock = (prefixPart + " " + dateStr + " " + suffixPart).trim();
+            const parsedItem = parseFreeTextRow(fullBlock);
+            if (parsedItem) records.push(parsedItem);
+
+            cursor = nextStart;
+          }
+        });
 
         return records;
       }
@@ -1497,7 +1525,7 @@
 
         function flushFreeTextBuffer() {
           if (!freeTextBuffer.length) return;
-          const joined = freeTextBuffer.join(" ");
+          const joined = freeTextBuffer.join("\n");
           freeTextBuffer.length = 0;
           const items = splitFreeTextIntoRecords(joined);
           items.forEach(function (item) {
@@ -1520,12 +1548,8 @@
               else row[colName] = cleanVal(parts[c]);
             }
             if (row.name !== "-") parsed.push(row);
-          } else if (/\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(line) || /\b\d{3,4}m\b/i.test(line)) {
-            freeTextBuffer.push(line);
           } else {
-            flushFreeTextBuffer();
-            const single = parseFreeTextRow(line);
-            if (single) parsed.push(single);
+            freeTextBuffer.push(line);
           }
         }
 
@@ -2221,7 +2245,7 @@
           }
           renderAll();
           saveState(
-            "تم قراءة " + stats.parsedCount + " سجل من النص | الإجمالي الآن " + rows.length +
+            "تم تفكيك وقراءة " + stats.parsedCount + " سباق من النص | الإجمالي الآن " + rows.length +
             " حصان: جديد +" + stats.addedCount +
             " | سباق مضاف +" + stats.updatedCount +
             " | مكرر مستبعد " + stats.skippedDuplicates +
