@@ -488,7 +488,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v26): إلحاق السباقات كاملة بدون تكرار اسم الحصان أو إلصاق التربة والرتبة.</div>
+      <div class="msg" id="statusBar">جاهز (v27): إلحاق جميع سباقات الحصان بدون تكرار أو إلصاق التربة والرتبة.</div>
     </div>
 
     <div class="box">
@@ -524,8 +524,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v26";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v27";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v26",
         "galop_horse_unified_single_table_v25",
         "galop_horse_unified_single_table_v24",
         "galop_horse_unified_single_table_v23",
@@ -551,7 +552,7 @@
         "galop_horse_unified_single_table_v3"
       ];
 
-      const GROUND_WORDS_REGEX = /\b(?:GAZON|PSF|SOUPLE|TRES SOUPLE|BON SOUPLE|LEGER|BON|COLLANT|LOURD|FIBRE|SABLE|TURF|GRASS)\b/gi;
+      const GROUND_WORDS_REGEX = /\b(?:HERBE|GAZON|PSF|SOUPLE|TRES SOUPLE|BON SOUPLE|LEGER|BON|COLLANT|LOURD|FIBRE|SABLE|TURF|GRASS)\b/gi;
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -641,7 +642,7 @@
 
       function buildPayload() {
         return {
-          version: "v26",
+          version: "v27",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -875,10 +876,10 @@
         const t5Key = String(item.t5 || "-").trim();
         const arrKey = String(item.arr || "-").trim();
         const crsKey = String(item.crs || "-").trim().toUpperCase();
-        if (dKey) {
-          return [dKey, crsKey, disKey, s600Key, t5Key, arrKey].join("||");
-        }
         const posKey = String(item.posPart || "-").trim().toLowerCase().replace(/\s+/g, "");
+        if (dKey) {
+          return [dKey, crsKey, disKey, s600Key, t5Key, arrKey, posKey].join("||");
+        }
         return ["nodate", crsKey, disKey, s600Key, posKey, t5Key, arrKey].join("||");
       }
 
@@ -1474,42 +1475,11 @@
           const dateStr = cleanJoined.slice(cur.index, dateEnd).trim();
           const suffixPart = cleanJoined.slice(dateEnd, nextStart).trim();
 
-          const suffixTokens = suffixPart.split(/\s+/).filter(Boolean);
-          let suffixForCur = suffixTokens;
-          let leftoverTokens = [];
-
-          if (i + 1 < matches.length && suffixTokens.length > 2) {
-            const crsIdx = suffixTokens.findIndex(function (tok) { return /^C\d{1,2}$/i.test(tok); });
-            if (crsIdx !== -1 && crsIdx + 1 < suffixTokens.length) {
-              const afterCrs = suffixTokens.slice(crsIdx + 1);
-              const groundOnlyAfterCrs = afterCrs.every(function (t) {
-                return GROUND_WORDS_REGEX.test(t) || /^(?:GAZON|PSF|SOUPLE|FIBRE|SABLE|TURF|GRASS)$/i.test(t);
-              });
-              if (groundOnlyAfterCrs) {
-                suffixForCur = suffixTokens.slice(0, crsIdx + 1);
-                leftoverTokens = [];
-              } else {
-                suffixForCur = suffixTokens.slice(0, crsIdx + 1);
-                leftoverTokens = afterCrs;
-              }
-            }
-          }
-
-          const fullBlock = (prefixPart + " " + dateStr + " " + suffixForCur.join(" ")).trim();
+          const fullBlock = (prefixPart + " " + dateStr + " " + suffixPart).trim();
           const parsedItem = parseFreeTextRow(fullBlock);
           if (parsedItem) records.push(parsedItem);
 
-          if (i + 1 < matches.length) {
-            if (leftoverTokens.length) {
-              const leftoverStr = leftoverTokens.join(" ");
-              const foundLeftIdx = cleanJoined.lastIndexOf(leftoverStr, nextStart);
-              cursor = foundLeftIdx !== -1 && foundLeftIdx >= dateEnd ? foundLeftIdx : nextStart;
-            } else {
-              cursor = nextStart;
-            }
-          } else {
-            cursor = cleanJoined.length;
-          }
+          cursor = nextStart;
         }
 
         return records;
