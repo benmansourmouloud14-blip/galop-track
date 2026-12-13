@@ -121,6 +121,35 @@
       border-color: #eab308;
     }
 
+    .lite-top3-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #070c18;
+      border: 1px solid #283548;
+      font-family: monospace;
+      font-size: 12px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .lite-top3-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .lite-top3-row:last-child { margin-bottom: 0; }
+
+    .lite-badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
     .textarea, .btn, .lineup-textarea {
       border-radius: 8px;
       font-size: 12px;
@@ -502,12 +531,29 @@
       </div>
 
       <div class="panel-card">
-        <label class="card-label" for="todayLineupInput">مشاركو اليوم قبل المغادرة (الصق الأسماء برقم أو بدون رقم + الفارس كما في الجدول):</label>
-        <textarea id="todayLineupInput" class="lineup-textarea" placeholder="مثال:&#10;1 KILLWINING 62 5 H3 B.LABATE&#10;2 AMERICAN STORM 59 1 H3 M.BRUNELLI"></textarea>
+        <label class="card-label" for="todayLineupInput">مشاركو اليوم قبل المغادرة (الصق الأسماء برقم + الفارس):</label>
+        <textarea id="todayLineupInput" class="lineup-textarea" placeholder="1 KILLWINING      B.LABATE&#10;2 AMERICAN STORM  M.BRUNELLI&#10;3 KOMET CHOP      A.CRASTUS"></textarea>
         <div class="btns" style="align-items:center;">
           <button type="button" id="arrowClassifyBtn" class="arrow-sort-btn" title="تصنيف المشاركين بالنجوم الصفراء / عكس الترتيب">➔</button>
           <button type="button" id="copyLineupShortBtn" class="btn ok">نسخ الخيول (أرقام + فارس مختصر)</button>
           <button type="button" id="clearLineupBtn" class="btn warn">إلغاء تصنيف السباق</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="head" style="margin-bottom:6px;">
+          <label class="card-label" style="margin:0;">مستطيل المسافات والتربة المدمج (أسرع 3 خيول بأرقامهم من المشاركين في 400m):</label>
+          <div class="table-inline-controls">
+            <button type="button" id="toggleCompactFilterBtn" class="btn primary">➔ إخفاء المستطيل</button>
+            <button type="button" id="clearCompactFiltersBtn" class="btn warn">إلغاء التحديد</button>
+          </div>
+        </div>
+        <div id="compactFilterBody">
+          <div class="dist-chips" id="presetDistanceChips"></div>
+          <div class="dist-chips" id="presetTerrainChips"></div>
+          <div id="lineupTop3ResultBox" class="lite-top3-box">
+            <span class="meta">اختر مسافة أو نوع تربة لعرض أسرع 3 خيول بأرقامهم من المشاركين حسب متوسط 400m.</span>
+          </div>
         </div>
       </div>
     </div>
@@ -544,7 +590,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v49): الفارس المختصر ظاهر دائماً في الخانة 3 مع نجمة صفراء ★ عند تطابق J/H.</div>
+      <div class="msg" id="statusBar">جاهز (v50): مستطيل مدمج للمسافات والتربة مع أسرع 3 خيول بأرقامهم من المشاركين في متوسط 400m.</div>
     </div>
 
     <div class="box">
@@ -555,24 +601,6 @@
           <button type="button" id="tableClearStarBtn" class="btn warn" title="إلغاء تمييز النجوم">إلغاء ★</button>
           <span class="meta" id="unifiedTableInfo">إجمالي الخيول في الجدول الموحد: 0</span>
         </div>
-      </div>
-
-      <div class="panel-card">
-        <label class="card-label">إضافة / إلغاء متوسط المسافات داخل الجدول:</label>
-        <div class="btns" style="margin-top:0;">
-          <button type="button" id="toggleDistPanelBtn" class="btn primary">➔ إخفاء المسافات</button>
-          <button type="button" id="clearSelectedDistColsBtn" class="btn warn">إلغاء كل أعمدة المسافات</button>
-        </div>
-        <div class="dist-chips" id="presetDistanceChips"></div>
-      </div>
-
-      <div class="panel-card">
-        <label class="card-label">مستطيل أنواع التربة (كلمات مختصرة — فلترة/تحديد سريع):</label>
-        <div class="btns" style="margin-top:0;">
-          <button type="button" id="toggleTerrainPanelBtn" class="btn primary">➔ إخفاء التربة</button>
-          <button type="button" id="clearSelectedTerrainBtn" class="btn warn">إلغاء تحديد التربة</button>
-        </div>
-        <div class="dist-chips" id="presetTerrainChips"></div>
       </div>
 
       <div class="table-wrap">
@@ -586,8 +614,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v49";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v50";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v49",
         "galop_horse_unified_single_table_v48",
         "galop_horse_unified_single_table_v47",
         "galop_horse_unified_single_table_v46",
@@ -657,11 +686,11 @@
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
       const presetDistanceChips = document.getElementById("presetDistanceChips");
-      const toggleDistPanelBtn = document.getElementById("toggleDistPanelBtn");
-      const clearSelectedDistColsBtn = document.getElementById("clearSelectedDistColsBtn");
       const presetTerrainChips = document.getElementById("presetTerrainChips");
-      const toggleTerrainPanelBtn = document.getElementById("toggleTerrainPanelBtn");
-      const clearSelectedTerrainBtn = document.getElementById("clearSelectedTerrainBtn");
+      const toggleCompactFilterBtn = document.getElementById("toggleCompactFilterBtn");
+      const clearCompactFiltersBtn = document.getElementById("clearCompactFiltersBtn");
+      const compactFilterBody = document.getElementById("compactFilterBody");
+      const lineupTop3ResultBox = document.getElementById("lineupTop3ResultBox");
       const todayLineupInput = document.getElementById("todayLineupInput");
       const arrowClassifyBtn = document.getElementById("arrowClassifyBtn");
       const copyLineupShortBtn = document.getElementById("copyLineupShortBtn");
@@ -702,9 +731,8 @@
       let rows = [];
       let openLogIds = {};
       let hiddenDayKeys = {};
-      let showDistancesPanel = true;
+      let showCompactFilterPanel = true;
       let activeDistColumns = [];
-      let showTerrainPanel = true;
       let activeTerrains = [];
       let todayDateStr = "";
       let lineupTextStr = "";
@@ -763,16 +791,15 @@
 
       function buildPayload() {
         return {
-          version: "v49",
+          version: "v50",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
           lineupReverseOrder: lineupReverseOrder,
           todayDateStr: todayDateStr,
           activeDistColumns: activeDistColumns,
-          showDistancesPanel: showDistancesPanel,
+          showCompactFilterPanel: showCompactFilterPanel,
           activeTerrains: activeTerrains,
-          showTerrainPanel: showTerrainPanel,
           manualCmpSort: manualCmpSort,
           rows: rows,
           openLogIds: openLogIds,
@@ -1382,10 +1409,10 @@
         const idx = activeDistColumns.indexOf(m);
         if (idx >= 0) {
           activeDistColumns.splice(idx, 1);
-          saveState("تم إلغاء عمود المسافة " + m + "m من الجدول.", true);
+          saveState("تم إلغاء المسافة " + m + "m.", true);
         } else {
           activeDistColumns.push(m);
-          saveState("تمت إضافة عمود متوسط المسافة " + m + "m إلى الجدول.", true);
+          saveState("تم تحديد المسافة " + m + "m.", true);
         }
         renderAll();
       }
@@ -1404,13 +1431,6 @@
       function renderDistancePickerChips() {
         const allDists = collectAvailableDistances();
         if (!presetDistanceChips) return;
-
-        if (!showDistancesPanel) {
-          presetDistanceChips.style.display = "none";
-          return;
-        }
-
-        presetDistanceChips.style.display = "flex";
         presetDistanceChips.innerHTML = allDists.map(function (m) {
           const isAdded = activeDistColumns.includes(m);
           const activeCls = isAdded ? "dist-chip active" : "dist-chip";
@@ -1449,19 +1469,13 @@
           saveState("تم تحديد التربة (" + norm + ").", false);
         }
         renderTerrainPickerChips();
+        renderLineupTop3Box();
         renderUnifiedTable();
       }
 
       function renderTerrainPickerChips() {
         const allTerrains = collectAvailableTerrains();
         if (!presetTerrainChips) return;
-
-        if (!showTerrainPanel) {
-          presetTerrainChips.style.display = "none";
-          return;
-        }
-
-        presetTerrainChips.style.display = "flex";
         presetTerrainChips.innerHTML = allTerrains.map(function (t) {
           const isActive = activeTerrains.includes(t);
           const activeCls = isActive ? "dist-chip terrain-chip active" : "dist-chip terrain-chip";
@@ -1474,6 +1488,87 @@
             toggleTerrainChip(btn.getAttribute("data-toggle-terrain"));
           });
         });
+      }
+
+      function computeFilteredHorse400Avg(horseRow, targetMeters, terrainsList) {
+        const sortedRaces = getSortedRaceEntries(horseRow);
+        const secs = [];
+        sortedRaces.forEach(function (raceItem) {
+          const dm = parseMeters(raceItem.dis);
+          const sec = parseNum(raceItem.s600);
+          const trn = String(raceItem.terrain || "").toUpperCase();
+          if (sec === null || sec <= 0) return;
+          if (targetMeters !== null && dm !== targetMeters) return;
+          if (terrainsList.length && !terrainsList.some(function (t) { return trn.includes(t); })) return;
+          secs.push(sec);
+        });
+        if (!secs.length) return null;
+        return round2(secs.reduce(function (a, b) { return a + b; }, 0) / secs.length);
+      }
+
+      function renderTop3ChipsForLabel(labelText, candidates) {
+        if (!candidates.length) {
+          return `<div class="lite-top3-row"><span class="meta">${escapeHtml(labelText)}: لا توجد أوقات 400m للمشاركين.</span></div>`;
+        }
+        candidates.sort(function (a, b) { return a.avg - b.avg; });
+        const uniqueAvgs = [];
+        for (let i = 0; i < candidates.length; i++) {
+          if (!uniqueAvgs.includes(candidates[i].avg)) uniqueAvgs.push(candidates[i].avg);
+          if (uniqueAvgs.length >= 3) break;
+        }
+        const badgeClasses = ["s400-fast1", "s400-fast2", "s400-fast3"];
+        const chipsHtml = candidates.slice(0, 5).map(function (c) {
+          const rankIdx = uniqueAvgs.indexOf(c.avg);
+          const cls = rankIdx >= 0 ? badgeClasses[rankIdx] : "";
+          return `<span class="lite-badge ${cls}">#${c.num} ${escapeHtml(c.name)} (${c.avg})</span>`;
+        }).join(" ");
+
+        return `<div class="lite-top3-row"><span class="meta">${escapeHtml(labelText)}:</span> ${chipsHtml}</div>`;
+      }
+
+      function renderLineupTop3Box() {
+        if (!lineupTop3ResultBox) return;
+        if (!todayLineupItems.length) {
+          lineupTop3ResultBox.innerHTML = `<span class="meta">الصق قائمة المشاركين بأرقامهم ثم اختر مسافة أو نوع تربة لعرض أسرع 3 خيول بأرقامهم في متوسط 400m.</span>`;
+          return;
+        }
+
+        const blocks = [];
+        activeDistColumns.forEach(function (dm) {
+          const list = [];
+          todayLineupItems.forEach(function (item) {
+            const hRow = findHorseForLineupItem(item);
+            if (!hRow) return;
+            const avg = computeFilteredHorse400Avg(hRow, dm, activeTerrains);
+            if (avg !== null) list.push({ num: item.num, name: item.name, avg: avg });
+          });
+          const tSuffix = activeTerrains.length ? (" / " + activeTerrains.join(",")) : "";
+          blocks.push(renderTop3ChipsForLabel(dm + "m" + tSuffix, list));
+        });
+
+        if (!activeDistColumns.length && activeTerrains.length) {
+          const list = [];
+          todayLineupItems.forEach(function (item) {
+            const hRow = findHorseForLineupItem(item);
+            if (!hRow) return;
+            const avg = computeFilteredHorse400Avg(hRow, null, activeTerrains);
+            if (avg !== null) list.push({ num: item.num, name: item.name, avg: avg });
+          });
+          blocks.push(renderTop3ChipsForLabel("تربة " + activeTerrains.join(","), list));
+        }
+
+        if (!blocks.length) {
+          const list = [];
+          todayLineupItems.forEach(function (item) {
+            const hRow = findHorseForLineupItem(item);
+            if (!hRow) return;
+            const avg = computeFilteredHorse400Avg(hRow, null, []);
+            if (avg !== null) list.push({ num: item.num, name: item.name, avg: avg });
+          });
+          blocks.push(renderTop3ChipsForLabel("عام (كل المسافات)", list));
+        }
+
+        lineupTop3ResultBox.innerHTML = blocks.join("");
       }
 
       function computeHorseDistanceAvg(sortedRaces, targetMeters) {
@@ -2304,6 +2399,7 @@
               false
             );
             renderTerrainPickerChips();
+            renderLineupTop3Box();
             renderUnifiedTable();
           });
 
@@ -2585,8 +2681,15 @@
 
       function renderAll() {
         updateMeta();
+        if (compactFilterBody) {
+          compactFilterBody.style.display = showCompactFilterPanel ? "block" : "none";
+        }
+        if (toggleCompactFilterBtn) {
+          toggleCompactFilterBtn.textContent = showCompactFilterPanel ? "➔ إخفاء المستطيل" : "➔ إظهار المستطيل";
+        }
         renderDistancePickerChips();
         renderTerrainPickerChips();
+        renderLineupTop3Box();
         renderUnifiedTable();
       }
 
@@ -2616,14 +2719,13 @@
             activeDistColumns.push(parsedM);
           }
         }
-        if (typeof obj.showDistancesPanel === "boolean") {
-          showDistancesPanel = obj.showDistancesPanel;
+        if (typeof obj.showCompactFilterPanel === "boolean") {
+          showCompactFilterPanel = obj.showCompactFilterPanel;
+        } else if (typeof obj.showDistancesPanel === "boolean") {
+          showCompactFilterPanel = obj.showDistancesPanel;
         }
         if (Array.isArray(obj.activeTerrains)) {
           activeTerrains = obj.activeTerrains.map(function (t) { return String(t || "").trim().toUpperCase(); }).filter(Boolean);
-        }
-        if (typeof obj.showTerrainPanel === "boolean") {
-          showTerrainPanel = obj.showTerrainPanel;
         }
         if (typeof obj.manualCmpSort === "boolean") {
           manualCmpSort = obj.manualCmpSort;
@@ -2691,7 +2793,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v49.", false);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v50.", false);
               return;
             }
           }
@@ -2964,38 +3066,20 @@
         });
       }
 
-      if (toggleDistPanelBtn) {
-        toggleDistPanelBtn.addEventListener("click", function () {
-          showDistancesPanel = !showDistancesPanel;
-          toggleDistPanelBtn.textContent = showDistancesPanel ? "➔ إخفاء المسافات" : "➔ إظهار المسافات";
-          saveState(showDistancesPanel ? "تم إظهار خانات المسافات." : "تم إخفاء خانات المسافات.", false);
-          renderDistancePickerChips();
-        });
-      }
-
-      if (clearSelectedDistColsBtn) {
-        clearSelectedDistColsBtn.addEventListener("click", function () {
-          activeDistColumns = [];
-          saveState("تم إلغاء كل أعمدة المسافات من الجدول.", true);
+      if (toggleCompactFilterBtn) {
+        toggleCompactFilterBtn.addEventListener("click", function () {
+          showCompactFilterPanel = !showCompactFilterPanel;
+          saveState(showCompactFilterPanel ? "تم إظهار المستطيل المدمج." : "تم إخفاء المستطيل المدمج.", false);
           renderAll();
         });
       }
 
-      if (toggleTerrainPanelBtn) {
-        toggleTerrainPanelBtn.addEventListener("click", function () {
-          showTerrainPanel = !showTerrainPanel;
-          toggleTerrainPanelBtn.textContent = showTerrainPanel ? "➔ إخفاء التربة" : "➔ إظهار التربة";
-          saveState(showTerrainPanel ? "تم إظهار مستطيل أنواع التربة." : "تم إخفاء مستطيل أنواع التربة.", false);
-          renderTerrainPickerChips();
-        });
-      }
-
-      if (clearSelectedTerrainBtn) {
-        clearSelectedTerrainBtn.addEventListener("click", function () {
+      if (clearCompactFiltersBtn) {
+        clearCompactFiltersBtn.addEventListener("click", function () {
+          activeDistColumns = [];
           activeTerrains = [];
-          saveState("تم إلغاء تحديد أنواع التربة.", false);
-          renderTerrainPickerChips();
-          renderUnifiedTable();
+          saveState("تم إلغاء تحديد المسافات والتربة.", true);
+          renderAll();
         });
       }
 
@@ -3132,12 +3216,6 @@
       }
 
       loadState();
-      if (toggleDistPanelBtn) {
-        toggleDistPanelBtn.textContent = showDistancesPanel ? "➔ إخفاء المسافات" : "➔ إظهار المسافات";
-      }
-      if (toggleTerrainPanelBtn) {
-        toggleTerrainPanelBtn.textContent = showTerrainPanel ? "➔ إخفاء التربة" : "➔ إظهار التربة";
-      }
       renderAll();
       if (backupJsonBox && rows.length) {
         backupJsonBox.value = buildEasyCopyText();
