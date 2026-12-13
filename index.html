@@ -544,7 +544,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v48): ترتيب الخانة 3 MYE 400 (أخضر/أصفر/أزرق) + نجمة حمراء (>100j) + نجمة صفراء J/H + نسخ أرقام وفارس مختصر.</div>
+      <div class="msg" id="statusBar">جاهز (v49): الفارس المختصر ظاهر دائماً في الخانة 3 مع نجمة صفراء ★ عند تطابق J/H.</div>
     </div>
 
     <div class="box">
@@ -586,8 +586,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v48";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v49";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v48",
         "galop_horse_unified_single_table_v47",
         "galop_horse_unified_single_table_v46",
         "galop_horse_unified_single_table_v45",
@@ -762,7 +763,7 @@
 
       function buildPayload() {
         return {
-          version: "v48",
+          version: "v49",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -1542,6 +1543,7 @@
           lineupMatch.jockeyKey === normalizeJockeyKey(latestJockeyRaw)
         );
         const jhStarHtml = isSameJh ? '<span class="gold-star" title="نفس الفارس J/H">★</span>' : "";
+        const jockeySuffixHtml = shortJ !== "-" ? ` <span class="meta">${jhStarHtml}(${escapeHtml(shortJ)})</span>` : (jhStarHtml ? ` ${jhStarHtml}` : "");
 
         let avg400Num = null;
         let mey400AllRaw = "-";
@@ -1549,9 +1551,9 @@
         if (s400AllNums.length) {
           avg400Num = round2(s400AllNums.reduce(function (a, b) { return a + b; }, 0) / s400AllNums.length);
           mey400AllRaw = avg400Num + "/" + s400AllNums.length;
-          mey400AllHtml = `${jhStarHtml}${avg400Num} <span class="meta">/${s400AllNums.length}</span>${shortJ !== "-" ? ` <span class="meta">(${escapeHtml(shortJ)})</span>` : ""}`;
-        } else if (jhStarHtml) {
-          mey400AllHtml = `${jhStarHtml}-${shortJ !== "-" ? ` <span class="meta">(${escapeHtml(shortJ)})</span>` : ""}`;
+          mey400AllHtml = `${avg400Num} <span class="meta">/${s400AllNums.length}</span>${jockeySuffixHtml}`;
+        } else {
+          mey400AllHtml = `-${jockeySuffixHtml}`;
         }
 
         const latestS400 = latestRace ? format400Display(latestRace.s600) : "-";
@@ -1615,6 +1617,9 @@
           extra["dist_" + dm] = "-";
           extraNums["dist_" + dm] = null;
         });
+        const jShortHtml = item.jockeyShort && item.jockeyShort !== "-"
+          ? ` <span class="meta">(${escapeHtml(item.jockeyShort)})</span>`
+          : "";
         return Object.assign({
           id: "unlisted_" + item.num,
           runnerNum: item.num,
@@ -1631,7 +1636,7 @@
           dayGroupKey: "lineup_unlisted",
           dayGroupLabel: "مشاركو اليوم",
           mey_400_all: "-",
-          mey_400_all_html: "-",
+          mey_400_all_html: `-${jShortHtml}`,
           last_400_dist_j_days: "-",
           latest_s400_num: null,
           avg_400_num: null,
@@ -2686,7 +2691,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v48.", false);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v49.", false);
               return;
             }
           }
