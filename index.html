@@ -182,6 +182,23 @@
       margin-top: 8px;
     }
 
+    .preview-box {
+      margin-top: 10px;
+      background: #070c18;
+      border: 1px solid #283548;
+      border-radius: 8px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 11px;
+      direction: ltr;
+      text-align: left;
+      max-height: 180px;
+      overflow-y: auto;
+      display: none;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+    }
+
     .btns {
       display: flex;
       flex-wrap: wrap;
@@ -423,7 +440,7 @@
       <div class="top-grid">
         <div class="panel-card">
           <label class="card-label" for="todayDateInput">تاريخ اليوم:</label>
-          <input id="todayDateInput" class="dist-input" type="text" placeholder="12/12/2026" />
+          <input id="todayDateInput" class="dist-input" type="text" placeholder="13/12/2026" />
           <div class="btns">
             <button type="button" id="setTodayNowBtn" class="btn">تحديث تاريخ اليوم</button>
           </div>
@@ -471,6 +488,7 @@
       <div class="btns">
         <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
         <button type="button" id="appendKeepTextBtn" class="btn ok">إضافة للجدول مع الإبقاء على النص</button>
+        <button type="button" id="previewParseBtn" class="btn">معاينة تفكيك النص</button>
         <button type="button" id="clearTextOnlyBtn" class="btn warn">مسح خانة النص فقط</button>
         <button type="button" id="copyFullTableBtn" class="btn ok">نسخ السجل كاملاً</button>
         <button type="button" id="downloadBackupBtn" class="btn primary">تحميل الجدول الموحد (JSON)</button>
@@ -478,6 +496,8 @@
         <button type="button" id="savePageNowBtn" class="btn primary">حفظ البيانات الآن</button>
         <button type="button" id="clearTableBtn" class="btn danger">مسح جميع البيانات</button>
       </div>
+
+      <div id="parsePreviewBox" class="preview-box"></div>
 
       <input type="file" id="backupFileInput" accept=".json,application/json,text/plain" style="display:none;" />
 
@@ -488,12 +508,12 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v28): تفكيك وإلحاق كل سباقات الحصان كاملة دون دمج.</div>
+      <div class="msg" id="statusBar">جاهز (v32): حل جذري لفصل سباقات الخيول المختلفة ومنع تداخل الأسطر والأرقام.</div>
     </div>
 
     <div class="box">
       <div class="head">
-        <h2>الجدول الموحد (مرتب بالأيام ومراكز الوصول ARR داخل كل سباق)</h2>
+        <h2>الجدول الموحد (مرتب بالأيام ثم السباقات CX ثم مراكز الوصول ARR)</h2>
         <span class="meta" id="unifiedTableInfo">إجمالي الخيول في الجدول الموحد: 0</span>
       </div>
 
@@ -524,8 +544,12 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v28";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v32";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v31",
+        "galop_horse_unified_single_table_v30",
+        "galop_horse_unified_single_table_v29",
+        "galop_horse_unified_single_table_v28",
         "galop_horse_unified_single_table_v27",
         "galop_horse_unified_single_table_v26",
         "galop_horse_unified_single_table_v25",
@@ -572,6 +596,8 @@
       const pipeTextInput = document.getElementById("pipeTextInput");
       const appendAndClearTextBtn = document.getElementById("appendAndClearTextBtn");
       const appendKeepTextBtn = document.getElementById("appendKeepTextBtn");
+      const previewParseBtn = document.getElementById("previewParseBtn");
+      const parsePreviewBox = document.getElementById("parsePreviewBox");
       const clearTextOnlyBtn = document.getElementById("clearTextOnlyBtn");
       const copyFullTableBtn = document.getElementById("copyFullTableBtn");
       const downloadBackupBtn = document.getElementById("downloadBackupBtn");
@@ -643,7 +669,7 @@
 
       function buildPayload() {
         return {
-          version: "v28",
+          version: "v32",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -1104,10 +1130,16 @@
       }
 
       function formatStarsBadge(avgDiff, count) {
-        if (!count) return { raw: "-", html: "-" };
-        const roundedInt = Math.round(avgDiff);
+        if (avgDiff === null || avgDiff === undefined || !count) return { raw: "-", html: "-" };
         const signStr = avgDiff > 0 ? ("+" + avgDiff) : String(avgDiff);
-        const starsCount = Math.min(Math.max(Math.abs(roundedInt), 1), 10);
+        const absVal = Math.abs(avgDiff);
+        if (absVal < 0.5) {
+          return {
+            raw: signStr + "/" + count,
+            html: `${escapeHtml(signStr)} <span class="meta">/${count}</span>`
+          };
+        }
+        const starsCount = Math.min(Math.max(Math.round(absVal), 1), 10);
         const stars = "★".repeat(starsCount);
 
         if (avgDiff < 0) {
@@ -1116,30 +1148,24 @@
             html: `<span class="plus-green">${escapeHtml(signStr)}/${stars}</span> <span class="meta">/${count}</span>`
           };
         }
-        if (avgDiff > 0) {
-          return {
-            raw: signStr + "/" + stars + "/" + count,
-            html: `<span class="plus-red">${escapeHtml(signStr)}/${stars}</span> <span class="meta">/${count}</span>`
-          };
-        }
         return {
-          raw: "0/" + count,
-          html: `0/${count}`
+          raw: signStr + "/" + stars + "/" + count,
+          html: `<span class="plus-red">${escapeHtml(signStr)}/${stars}</span> <span class="meta">/${count}</span>`
         };
       }
 
       function formatMeyX5WithStars(avgDiff, count) {
-        if (avgDiff === null || !count) return { raw: "-", html: "-" };
+        if (avgDiff === null || avgDiff === undefined || !count) return { raw: "-", html: "-" };
         const signStr = avgDiff > 0 ? ("+" + avgDiff) : String(avgDiff);
         const baseLabel = signStr + "/" + count;
-        const roundedInt = Math.round(avgDiff);
-        if (roundedInt === 0) {
+        const absVal = Math.abs(avgDiff);
+        if (absVal < 0.5) {
           return {
             raw: baseLabel,
             html: `<span>${escapeHtml(baseLabel)}</span>`
           };
         }
-        const starsCount = Math.min(Math.max(Math.abs(roundedInt), 1), 10);
+        const starsCount = Math.min(Math.max(Math.round(absVal), 1), 10);
         const stars = "★".repeat(starsCount);
         if (avgDiff < 0) {
           return {
@@ -1461,17 +1487,39 @@
 
         lines.forEach(function (line) {
           const hasDate = /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(line);
-          const startsNewRace = hasDate && /^[A-Za-zÀ-ÿ\u0600-\u06FF]/.test(line);
+          const currentHasDate = /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(current);
+          const currentHasRaceEnd = /\bC\d{1,2}\b/i.test(current) || /\d{1,2}\s*\/\s*\d{1,2}/.test(current);
+          const startsWithHorseName = /^[A-Za-zÀ-ÿ\u0600-\u06FF]/.test(line) && !/^(?:HERBE|GAZON|PSF|SOUPLE|TRES SOUPLE|BON SOUPLE|LEGER|BON|COLLANT|LOURD|FIBRE|SABLE|TURF|GRASS)\b/i.test(line);
 
-          if (startsNewRace) {
-            if (current.trim()) groupedBlocks.push(current.trim());
+          if (!current) {
             current = line;
-          } else if (current && /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(current) && !/\bC\d{1,2}\b/i.test(current)) {
-            current = (current + " " + line).trim();
-          } else {
-            if (current.trim()) groupedBlocks.push(current.trim());
-            current = line;
+            return;
           }
+
+          if (currentHasDate && currentHasRaceEnd && startsWithHorseName) {
+            groupedBlocks.push(current.trim());
+            current = line;
+            return;
+          }
+
+          if (currentHasDate && hasDate) {
+            groupedBlocks.push(current.trim());
+            current = line;
+            return;
+          }
+
+          if (startsWithHorseName && !currentHasDate && /^[A-Za-zÀ-ÿ\u0600-\u06FF]/.test(current)) {
+            const combinedTest = (current + " " + line).trim();
+            if (/\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(combinedTest)) {
+              current = combinedTest;
+            } else {
+              groupedBlocks.push(current.trim());
+              current = line;
+            }
+            return;
+          }
+
+          current = (current + " " + line).trim();
         });
 
         if (current.trim()) groupedBlocks.push(current.trim());
@@ -1654,7 +1702,6 @@
           const aa = a.lastArrNum !== null && a.lastArrNum !== undefined ? a.lastArrNum : 999999;
           const bb = b.lastArrNum !== null && b.lastArrNum !== undefined ? b.lastArrNum : 999999;
           if (aa !== bb) return aa - bb;
-          if (a.crsNumVal !== b.crsNumVal) return a.crsNumVal - b.crsNumVal;
           return String(a.name || "").localeCompare(String(b.name || ""));
         });
       }
@@ -1670,31 +1717,43 @@
       }
 
       function appendRaceSortedItemsWithThinLines(targetList, itemsInDay) {
-        const orderedInDay = manualCmpSort
-          ? sortGeneric(itemsInDay, cmpSortKey, cmpSortAsc)
-          : sortByArrivalOrder(itemsInDay);
+        if (manualCmpSort) {
+          const sortedManual = sortGeneric(itemsInDay, cmpSortKey, cmpSortAsc);
+          sortedManual.forEach(function (rowItem) { targetList.push(rowItem); });
+          return;
+        }
 
-        const subRaces = [];
-        const subMap = new Map();
+        const raceBuckets = [];
+        const bucketMap = new Map();
 
-        orderedInDay.forEach(function (rowItem) {
+        itemsInDay.forEach(function (rowItem) {
           const rKey = rowItem.raceBucketKey || "NORACE";
-          if (!subMap.has(rKey)) {
-            const sub = { key: rKey, items: [] };
-            subMap.set(rKey, sub);
-            subRaces.push(sub);
+          if (!bucketMap.has(rKey)) {
+            const bkt = {
+              key: rKey,
+              crsNum: rowItem.crsNumVal !== undefined ? rowItem.crsNumVal : 999999,
+              items: []
+            };
+            bucketMap.set(rKey, bkt);
+            raceBuckets.push(bkt);
           }
-          subMap.get(rKey).items.push(rowItem);
+          bucketMap.get(rKey).items.push(rowItem);
         });
 
-        subRaces.forEach(function (sub, sIdx) {
-          if (sIdx > 0) {
+        raceBuckets.sort(function (a, b) {
+          if (a.crsNum !== b.crsNum) return a.crsNum - b.crsNum;
+          return String(a.key).localeCompare(String(b.key));
+        });
+
+        raceBuckets.forEach(function (bkt, bIdx) {
+          if (bIdx > 0) {
             targetList.push({
-              id: "__thin_race_sep__" + sub.key + "_" + sIdx,
+              id: "__thin_race_sep__" + bkt.key + "_" + bIdx,
               isThinRaceSep: true
             });
           }
-          sub.items.forEach(function (rowItem) {
+          const orderedByArr = sortByArrivalOrder(bkt.items);
+          orderedByArr.forEach(function (rowItem) {
             targetList.push(rowItem);
           });
         });
@@ -2257,6 +2316,22 @@
         }
       }
 
+      if (previewParseBtn && parsePreviewBox) {
+        previewParseBtn.addEventListener("click", function () {
+          const rawVal = pipeTextInput ? pipeTextInput.value : "";
+          const parsed = parsePipeLines(rawVal);
+          if (!parsed.length) {
+            parsePreviewBox.style.display = "block";
+            parsePreviewBox.textContent = "لم يتم استخراج أي سجل من النص الحالي.";
+            return;
+          }
+          parsePreviewBox.style.display = "block";
+          parsePreviewBox.textContent = parsed.map(function (p, idx) {
+            return (idx + 1) + ") " + p.name + " | T4:" + p.t4 + " | T5:" + p.t5 + " | ARR:" + p.arr + " | 600:" + p.s600 + " | DIS:" + p.dis + " | DATE:" + p.date + " | CRS:" + p.crs;
+          }).join("\n");
+        });
+      }
+
       if (applyLineupBtn) {
         applyLineupBtn.addEventListener("click", function () {
           lineupTextStr = todayLineupInput ? todayLineupInput.value : "";
@@ -2368,6 +2443,10 @@
       if (clearTextOnlyBtn) {
         clearTextOnlyBtn.addEventListener("click", function () {
           if (pipeTextInput) pipeTextInput.value = "";
+          if (parsePreviewBox) {
+            parsePreviewBox.style.display = "none";
+            parsePreviewBox.textContent = "";
+          }
           saveState("تم مسح خانة النص فقط وحفظ التغيير.", false);
         });
       }
@@ -2459,6 +2538,10 @@
           if (todayLineupInput) todayLineupInput.value = "";
           if (targetDistInput) targetDistInput.value = "";
           if (backupJsonBox) backupJsonBox.value = "";
+          if (parsePreviewBox) {
+            parsePreviewBox.style.display = "none";
+            parsePreviewBox.textContent = "";
+          }
           saveState("تم مسح جميع البيانات وحفظ التغيير.", true);
           renderAll();
         });
