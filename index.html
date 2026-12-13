@@ -115,6 +115,12 @@
       border-color: #10b981;
     }
 
+    .terrain-chip.active {
+      background: #eab308;
+      color: #111827;
+      border-color: #eab308;
+    }
+
     .textarea, .btn, .lineup-textarea {
       border-radius: 8px;
       font-size: 12px;
@@ -316,9 +322,9 @@
       cursor: pointer;
     }
 
-    .editable-note {
+    .editable-note, .editable-subcell {
       display: inline-block;
-      min-width: 72px;
+      min-width: 54px;
       padding: 2px 6px;
       border-radius: 4px;
       outline: none;
@@ -326,7 +332,7 @@
       background: #090f1d;
     }
 
-    .editable-note:focus {
+    .editable-note:focus, .editable-subcell:focus {
       background: #172554;
       border: 1px solid var(--accent);
     }
@@ -521,7 +527,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v46): تنبيه فوري للتكرار عند النسخ + فرز وحذف التكرار بنقرة واحدة.</div>
+      <div class="msg" id="statusBar">جاهز (v47): حفظ وتعديل نوع التربة والمضمار في السجل + مستطيل أنواع التربة مع المسافات.</div>
     </div>
 
     <div class="box">
@@ -543,6 +549,15 @@
         <div class="dist-chips" id="presetDistanceChips"></div>
       </div>
 
+      <div class="panel-card">
+        <label class="card-label">مستطيل أنواع التربة (كلمات مختصرة — فلترة/تحديد سريع):</label>
+        <div class="btns" style="margin-top:0;">
+          <button type="button" id="toggleTerrainPanelBtn" class="btn primary">➔ إخفاء التربة</button>
+          <button type="button" id="clearSelectedTerrainBtn" class="btn warn">إلغاء تحديد التربة</button>
+        </div>
+        <div class="dist-chips" id="presetTerrainChips"></div>
+      </div>
+
       <div class="table-wrap">
         <table class="data-table" id="unifiedCompareTable">
           <thead id="unifiedTableHead"></thead>
@@ -554,8 +569,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v46";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v47";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v46",
         "galop_horse_unified_single_table_v45",
         "galop_horse_unified_single_table_v44",
         "galop_horse_unified_single_table_v43",
@@ -602,6 +618,21 @@
       ];
 
       const PRESET_DISTANCES = [1200, 1300, 1400, 1500, 1600, 1800, 1900, 2000, 2100, 2400, 2800, 3000, 3200];
+      const PRESET_TERRAINS = [
+        "HERBE",
+        "SOUPLE",
+        "BON SOUPLE",
+        "TRES SOUPLE",
+        "LEGER",
+        "BON",
+        "LOURD",
+        "COLLANT",
+        "PSF",
+        "FIBRE",
+        "SABLE",
+        "GAZON",
+        "TURF"
+      ];
       const GROUND_WORDS_REGEX = /\b(?:TRES\s+SOUPLE|BON\s+SOUPLE|SOUPLE\s+LOURD|BON\s+LEGER|TRES\s+LEGER|PSF\s+STANDARD|HERBE|GAZON|PSF|SOUPLE|LEGER|BON|COLLANT|LOURD|FIBRE|SABLE|TURF|GRASS|TT)\b/gi;
 
       const todayDateInput = document.getElementById("todayDateInput");
@@ -609,6 +640,9 @@
       const presetDistanceChips = document.getElementById("presetDistanceChips");
       const toggleDistPanelBtn = document.getElementById("toggleDistPanelBtn");
       const clearSelectedDistColsBtn = document.getElementById("clearSelectedDistColsBtn");
+      const presetTerrainChips = document.getElementById("presetTerrainChips");
+      const toggleTerrainPanelBtn = document.getElementById("toggleTerrainPanelBtn");
+      const clearSelectedTerrainBtn = document.getElementById("clearSelectedTerrainBtn");
       const todayLineupInput = document.getElementById("todayLineupInput");
       const arrowClassifyBtn = document.getElementById("arrowClassifyBtn");
       const clearLineupBtn = document.getElementById("clearLineupBtn");
@@ -642,14 +676,16 @@
       const unifiedTableInfo = document.getElementById("unifiedTableInfo");
       const statusBar = document.getElementById("statusBar");
 
-      const COLS = ["name", "arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs"];
-      const RACE_COLS = ["arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs"];
+      const COLS = ["name", "arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs", "terrain"];
+      const RACE_COLS = ["arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs", "terrain"];
 
       let rows = [];
       let openLogIds = {};
       let hiddenDayKeys = {};
       let showDistancesPanel = true;
       let activeDistColumns = [];
+      let showTerrainPanel = true;
+      let activeTerrains = [];
       let todayDateStr = "";
       let lineupTextStr = "";
       let todayLineupItems = [];
@@ -707,7 +743,7 @@
 
       function buildPayload() {
         return {
-          version: "v46",
+          version: "v47",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -715,6 +751,8 @@
           todayDateStr: todayDateStr,
           activeDistColumns: activeDistColumns,
           showDistancesPanel: showDistancesPanel,
+          activeTerrains: activeTerrains,
+          showTerrainPanel: showTerrainPanel,
           manualCmpSort: manualCmpSort,
           rows: rows,
           openLogIds: openLogIds,
@@ -766,6 +804,12 @@
           .replace(GROUND_WORDS_REGEX, " ")
           .replace(/\s+/g, " ")
           .trim();
+      }
+
+      function extractTerrainCode(str) {
+        const m = String(str ?? "").match(GROUND_WORDS_REGEX);
+        if (!m || !m.length) return "-";
+        return m.map(function (t) { return t.replace(/\s+/g, " ").trim().toUpperCase(); }).join(" ");
       }
 
       function sanitizeHorseName(rawName) {
@@ -918,8 +962,8 @@
       function extractRaceCode(row) {
         const latestCrs = getLatestToken(row.crs);
         if (latestCrs && latestCrs !== "-") {
-          const mCrs = String(latestCrs).match(/\b(C\d{1,2}|C\?)\b/i);
-          if (mCrs && mCrs[1]) return mCrs[1].toUpperCase();
+          const mCrs = String(latestCrs).match(/\b([A-Z]{2,4}\s*C\d{1,2}|C\d{1,2}|[A-Z]{2,4}|C\?)\b/i);
+          if (mCrs && mCrs[1]) return mCrs[1].toUpperCase().replace(/\s+/g, " ").trim();
           return String(latestCrs).trim();
         }
         const sources = [row.j, row.posPart, row.date];
@@ -1021,6 +1065,10 @@
             const rawCell = arraysByCol[col][i] !== undefined ? arraysByCol[col][i] : "-";
             item[col] = col === "s600" ? format400Display(rawCell) : cleanVal(rawCell);
           });
+          if (item.terrain === "-" && item.crs !== "-") {
+            const inferredTerrain = extractTerrainCode(item.crs);
+            if (inferredTerrain !== "-") item.terrain = inferredTerrain;
+          }
           const hasAnyRealData = RACE_COLS.some(function (col) { return item[col] !== "-"; });
           if (!hasAnyRealData) continue;
 
@@ -1077,20 +1125,22 @@
         return inspectHorseRacesAndDupes(horseRow).uniqueEntries;
       }
 
-      function sortHorseRacesByLatestDate(horseRow) {
+      function writeSortedRaceEntriesToHorse(horseRow, entries) {
         horseRow.name = sanitizeHorseName(horseRow.name);
-        horseRow.crs = cleanVal(horseRow.crs);
-        const entries = getSortedRaceEntries(horseRow);
         if (!entries.length) {
           RACE_COLS.forEach(function (col) { horseRow[col] = "-"; });
           return;
         }
-
         RACE_COLS.forEach(function (col) {
-          const vals = entries.map(function (e) { return e[col]; });
+          const vals = entries.map(function (e) { return cleanVal(e[col]); });
           const nonEmpty = vals.filter(function (v) { return v !== "-"; });
           horseRow[col] = nonEmpty.length ? nonEmpty.join(" / ") : "-";
         });
+      }
+
+      function sortHorseRacesByLatestDate(horseRow) {
+        const entries = getSortedRaceEntries(horseRow);
+        writeSortedRaceEntriesToHorse(horseRow, entries);
       }
 
       function auditAllDuplicates() {
@@ -1153,8 +1203,7 @@
             const fresh = {
               id: r.id || ("horse_" + idx),
               name: cleanName,
-              note: cleanVal(r.note),
-              crs: cleanVal(r.crs)
+              note: cleanVal(r.note)
             };
             RACE_COLS.forEach(function (col) {
               const vals = entries.map(function (e) { return e[col]; }).filter(function (v) { return v !== "-"; });
@@ -1316,6 +1365,56 @@
         });
       }
 
+      function collectAvailableTerrains() {
+        const set = new Set(PRESET_TERRAINS);
+        rows.forEach(function (r) {
+          getSortedRaceEntries(r).forEach(function (raceItem) {
+            const t = cleanVal(raceItem.terrain);
+            if (t !== "-") set.add(t.toUpperCase());
+          });
+        });
+        return Array.from(set);
+      }
+
+      function toggleTerrainChip(terrainLabel) {
+        const norm = String(terrainLabel || "").trim().toUpperCase();
+        if (!norm) return;
+        const idx = activeTerrains.indexOf(norm);
+        if (idx >= 0) {
+          activeTerrains.splice(idx, 1);
+          saveState("تم إلغاء تحديد التربة (" + norm + ").", false);
+        } else {
+          activeTerrains.push(norm);
+          saveState("تم تحديد التربة (" + norm + ").", false);
+        }
+        renderTerrainPickerChips();
+        renderUnifiedTable();
+      }
+
+      function renderTerrainPickerChips() {
+        const allTerrains = collectAvailableTerrains();
+        if (!presetTerrainChips) return;
+
+        if (!showTerrainPanel) {
+          presetTerrainChips.style.display = "none";
+          return;
+        }
+
+        presetTerrainChips.style.display = "flex";
+        presetTerrainChips.innerHTML = allTerrains.map(function (t) {
+          const isActive = activeTerrains.includes(t);
+          const activeCls = isActive ? "dist-chip terrain-chip active" : "dist-chip terrain-chip";
+          const sign = isActive ? "✓ " : "";
+          return `<button type="button" class="${activeCls}" data-toggle-terrain="${escapeHtml(t)}">${sign}${escapeHtml(t)}</button>`;
+        }).join("");
+
+        presetTerrainChips.querySelectorAll("button[data-toggle-terrain]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            toggleTerrainChip(btn.getAttribute("data-toggle-terrain"));
+          });
+        });
+      }
+
       function computeHorseDistanceAvg(sortedRaces, targetMeters) {
         const secs = [];
         sortedRaces.forEach(function (raceItem) {
@@ -1361,7 +1460,7 @@
         const latestRawDate = latestRace ? cleanVal(latestRace.date) : "-";
         const latestShortDate = formatShortDate(latestRawDate);
         const raceCode = latestRace && latestRace.crs && latestRace.crs !== "-"
-          ? (String(latestRace.crs).match(/\b(C\d{1,2}|C\?)\b/i)?.[1]?.toUpperCase() || String(latestRace.crs).trim())
+          ? (String(latestRace.crs).match(/\b([A-Z]{2,4}\s*C\d{1,2}|C\d{1,2}|[A-Z]{2,4}|C\?)\b/i)?.[1]?.toUpperCase().replace(/\s+/g, " ").trim() || String(latestRace.crs).trim())
           : extractRaceCode(r);
         const dateDescShort = latestShortDate === "-"
           ? (raceCode || "-")
@@ -1520,6 +1619,8 @@
           const s = String(blockStr || "").replace(/\s+/g, " ").trim();
           if (!s || isPureGroundToken(s)) return null;
 
+          const detectedTerrain = extractTerrainCode(s);
+
           const dateMatch = s.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
           if (!dateMatch) {
             const disOnlyMatch = s.match(/(\d{3,4})\s*m\b/i);
@@ -1568,7 +1669,8 @@
               j: "-",
               jockey: "-",
               posPart: "-",
-              crs: "-"
+              crs: "-",
+              terrain: cleanVal(detectedTerrain)
             };
           }
 
@@ -1576,8 +1678,8 @@
           const beforeDate = s.slice(0, dateMatch.index).trim();
           const afterDate = s.slice(dateMatch.index + dateMatch[0].length).trim();
 
-          const crsMatch = afterDate.match(/\b(C\d{1,2}|C\?)\b/i);
-          const crs = crsMatch ? crsMatch[1].toUpperCase() : "-";
+          const crsMatch = afterDate.match(/\b([A-Z]{2,4}\s*C\d{1,2}|C\d{1,2}|[A-Z]{2,4}|C\?)\b/i);
+          const crs = crsMatch ? crsMatch[1].toUpperCase().replace(/\s+/g, " ").trim() : "-";
           const afterWithoutCrs = crsMatch ? afterDate.slice(crsMatch.index + crsMatch[0].length).trim() : afterDate;
 
           const posMatch = afterWithoutCrs.match(/((?:\d{1,2}|-)\s*\/\s*(?:\d{1,2}|-))/);
@@ -1632,7 +1734,8 @@
             j: cleanVal(j),
             jockey: cleanVal(jockey),
             posPart: cleanVal(posPart),
-            crs: cleanVal(crs)
+            crs: cleanVal(crs),
+            terrain: cleanVal(detectedTerrain)
           };
         } catch (err) {
           return null;
@@ -1775,6 +1878,7 @@
               row.jockey = cleanVal(parts[8]);
               row.posPart = cleanVal(parts[9]);
               row.crs = cleanVal(parts[10]);
+              row.terrain = cleanVal(parts[11] || extractTerrainCode(line));
             } else {
               for (let c = 0; c < COLS.length; c++) {
                 const colName = COLS[c];
@@ -1782,6 +1886,7 @@
                 else if (colName === "s600") row[colName] = format400Display(parts[c]);
                 else row[colName] = cleanVal(parts[c]);
               }
+              if (!row.terrain || row.terrain === "-") row.terrain = extractTerrainCode(line);
             }
             if (row.name !== "-") parsed.push(row);
           } else {
@@ -2068,7 +2173,9 @@
 
       function renderHorseSubLogTable(orig) {
         const sortedEntries = getSortedRaceEntries(orig);
-        const bodyRows = sortedEntries.map(function (raceItem) {
+        const bodyRows = sortedEntries.map(function (raceItem, idx) {
+          const trackVal = cleanVal(raceItem.crs);
+          const terrainVal = cleanVal(raceItem.terrain);
           return `<tr>
             <td>${escapeHtml(cleanVal(raceItem.arr))}</td>
             <td>${escapeHtml(format400Display(raceItem.s600))}</td>
@@ -2077,13 +2184,14 @@
             <td>${escapeHtml(cleanVal(raceItem.j))}</td>
             <td>${escapeHtml(cleanVal(raceItem.jockey))}</td>
             <td>${escapeHtml(cleanVal(raceItem.posPart))}</td>
-            <td>${escapeHtml(cleanVal(raceItem.crs))}</td>
+            <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="crs" title="تعديل المضمار">${escapeHtml(trackVal)}</span></td>
+            <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="terrain" title="تعديل نوع التربة">${escapeHtml(terrainVal)}</span></td>
           </tr>`;
         }).join("");
 
         return `<tr class="log-row"><td colspan="${getUnifiedColspan()}">
           <div class="sub-log-box">
-            <div class="sub-log-title">سجل سباقات ${escapeHtml(sanitizeHorseName(orig.name))} (الأحدث أولاً — ${sortedEntries.length} سباق)</div>
+            <div class="sub-log-title">سجل سباقات ${escapeHtml(sanitizeHorseName(orig.name))} (الأحدث أولاً — ${sortedEntries.length} سباق | تعديل Track و Terrain مباشرة)</div>
             <table class="sub-log-table">
               <thead>
                 <tr>
@@ -2094,7 +2202,8 @@
                   <th>J</th>
                   <th>Jockey</th>
                   <th>Pos/Part</th>
-                  <th>Crs</th>
+                  <th>Track (مضمار)</th>
+                  <th>Terrain (تربة)</th>
                 </tr>
               </thead>
               <tbody>${bodyRows}</tbody>
@@ -2105,6 +2214,47 @@
 
       function buildToggleBtnHtml(isOpen, nameHtml) {
         return `${isOpen ? "▾ " : "▸ "}${nameHtml}`;
+      }
+
+      function bindSubCellEditors(containerEl) {
+        if (!containerEl) return;
+        containerEl.querySelectorAll(".editable-subcell").forEach(function (cell) {
+          cell.addEventListener("blur", function () {
+            const horseId = cell.getAttribute("data-sub-horse");
+            const raceIdx = parseInt(cell.getAttribute("data-sub-idx"), 10);
+            const field = cell.getAttribute("data-sub-field");
+            if (!horseId || !Number.isFinite(raceIdx) || !field) return;
+
+            const horseRec = rows.find(function (x) { return x.id === horseId; });
+            if (!horseRec) return;
+
+            const entries = getSortedRaceEntries(horseRec);
+            if (!entries[raceIdx]) return;
+
+            let newVal = cleanVal(cell.textContent);
+            if (field === "terrain" && newVal !== "-") newVal = newVal.toUpperCase();
+            if (field === "crs" && newVal !== "-") newVal = newVal.toUpperCase();
+
+            entries[raceIdx][field] = newVal;
+            writeSortedRaceEntriesToHorse(horseRec, entries);
+
+            const easyTxt = buildEasyCopyText();
+            if (backupJsonBox) backupJsonBox.value = easyTxt;
+            saveState(
+              "تم تحديث " + (field === "terrain" ? "نوع التربة" : "المضمار") + " لـ (" + horseRec.name + ") إلى (" + newVal + ").",
+              false
+            );
+            renderTerrainPickerChips();
+            renderUnifiedTable();
+          });
+
+          cell.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter") {
+              ev.preventDefault();
+              cell.blur();
+            }
+          });
+        });
       }
 
       function toggleHorseLog(horseId, clickedBtn) {
@@ -2134,6 +2284,7 @@
             const newLogTr = tempBody.firstElementChild;
             if (newLogTr) {
               parentTr.parentNode.insertBefore(newLogTr, parentTr.nextSibling);
+              bindSubCellEditors(newLogTr);
             }
           } else if (!nextOpen && hasLogRow) {
             nextTr.remove();
@@ -2222,17 +2373,34 @@
         return `<tr${rowCls}>${cells}</tr>${logDetail}`;
       }
 
+      function horseMatchesSelectedTerrains(horseRow) {
+        if (!activeTerrains.length) return true;
+        const entries = getSortedRaceEntries(horseRow);
+        return entries.some(function (raceItem) {
+          const t = String(raceItem.terrain || "").toUpperCase();
+          return activeTerrains.some(function (sel) {
+            return t.includes(sel);
+          });
+        });
+      }
+
       function renderUnifiedTable() {
         renderTableHeader();
         updateStarButtonsText();
         if (!unifiedTableBody) return;
+
+        const filteredRows = rows.filter(horseMatchesSelectedTerrains);
 
         let displayRows = [];
         const matchedRowIds = new Set();
 
         if (todayLineupItems.length) {
           let lineupBuilt = todayLineupItems.map(function (item) {
-            const matched = findHorseForLineupItem(item);
+            const matched = filteredRows.find(function (r) {
+              const rk = normalizeHorseKey(r.name);
+              const rc = compactHorseKey(r.name);
+              return rk === item.key || (item.compact.length >= 4 && rc === item.compact);
+            }) || null;
             if (matched) {
               matchedRowIds.add(matched.id);
               const cr = buildComparisonRow(matched);
@@ -2240,8 +2408,8 @@
               cr.isStarred = true;
               return cr;
             }
-            return buildUnlistedRunnerRow(item);
-          });
+            return activeTerrains.length ? null : buildUnlistedRunnerRow(item);
+          }).filter(Boolean);
 
           if (manualCmpSort) {
             lineupBuilt = sortGeneric(lineupBuilt, cmpSortKey, cmpSortAsc);
@@ -2251,7 +2419,7 @@
             });
           }
 
-          const otherBuilt = rows
+          const otherBuilt = filteredRows
             .filter(function (r) { return !matchedRowIds.has(r.id); })
             .map(buildComparisonRow);
 
@@ -2265,14 +2433,14 @@
             }
           ]).concat(otherGrouped);
         } else {
-          const builtRows = rows.map(buildComparisonRow);
+          const builtRows = filteredRows.map(buildComparisonRow);
           displayRows = buildDayGroupedItems(builtRows);
         }
 
         const colspan = getUnifiedColspan();
         const realDataRows = displayRows.filter(function (d) { return !d.isDivider && !d.isDayGroup && !d.isThinRaceSep; });
         if (!displayRows.length) {
-          unifiedTableBody.innerHTML = `<tr><td colspan="${colspan}" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف السباقات أو استورد نسخة احتياطية.</td></tr>`;
+          unifiedTableBody.innerHTML = `<tr><td colspan="${colspan}" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات مطابقة في الجدول الموحد.</td></tr>`;
           if (unifiedTableInfo) unifiedTableInfo.textContent = "إجمالي الخيول في الجدول الموحد: 0";
           return;
         }
@@ -2317,8 +2485,11 @@
         }).join("");
 
         if (unifiedTableInfo) {
-          unifiedTableInfo.textContent = "إجمالي الخيول: " + rows.length + " | ★: " + todayLineupItems.length;
+          const terrainSuffix = activeTerrains.length ? (" | تربة: " + activeTerrains.join(",")) : "";
+          unifiedTableInfo.textContent = "إجمالي الخيول: " + filteredRows.length + "/" + rows.length + " | ★: " + todayLineupItems.length + terrainSuffix;
         }
+
+        bindSubCellEditors(unifiedTableBody);
 
         unifiedTableBody.querySelectorAll("button[data-day-toggle]").forEach(function (btn) {
           btn.addEventListener("click", function () {
@@ -2364,6 +2535,7 @@
       function renderAll() {
         updateMeta();
         renderDistancePickerChips();
+        renderTerrainPickerChips();
         renderUnifiedTable();
       }
 
@@ -2396,6 +2568,12 @@
         if (typeof obj.showDistancesPanel === "boolean") {
           showDistancesPanel = obj.showDistancesPanel;
         }
+        if (Array.isArray(obj.activeTerrains)) {
+          activeTerrains = obj.activeTerrains.map(function (t) { return String(t || "").trim().toUpperCase(); }).filter(Boolean);
+        }
+        if (typeof obj.showTerrainPanel === "boolean") {
+          showTerrainPanel = obj.showTerrainPanel;
+        }
         if (typeof obj.manualCmpSort === "boolean") {
           manualCmpSort = obj.manualCmpSort;
         }
@@ -2417,8 +2595,7 @@
               const fresh = {
                 id: r.id || ("horse_" + idx),
                 name: cleanName,
-                note: cleanVal(r.note),
-                crs: cleanVal(r.crs)
+                note: cleanVal(r.note)
               };
               RACE_COLS.forEach(function (col) {
                 const vals = raceEntries.map(function (e) { return e[col]; }).filter(function (v) { return v !== "-"; });
@@ -2463,7 +2640,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v46.", false);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v47.", false);
               return;
             }
           }
@@ -2488,6 +2665,7 @@
           openLogIds = {};
           hiddenDayKeys = {};
           activeDistColumns = [];
+          activeTerrains = [];
           applyParsedObjectToState(parsed);
           saveState("تم استبدال الجدول الموحد بالكامل من النسخة الاحتياطية (" + rows.length + " حصان).", true);
           renderAll();
@@ -2547,6 +2725,7 @@
             if (cleanVal(raceItem.jockey) !== "-") segs.push(cleanVal(raceItem.jockey));
             if (cleanVal(raceItem.posPart) !== "-") segs.push(cleanVal(raceItem.posPart));
             if (cleanVal(raceItem.crs) !== "-") segs.push(cleanVal(raceItem.crs));
+            if (cleanVal(raceItem.terrain) !== "-") segs.push(cleanVal(raceItem.terrain));
             lines.push(segs.join(" "));
           });
         });
@@ -2666,7 +2845,7 @@
           }
           parsePreviewBox.style.display = "block";
           parsePreviewBox.textContent = parsed.map(function (p, idx) {
-            return (idx + 1) + ") " + p.name + " | ARR:" + p.arr + " | 400:" + p.s600 + " | DIS:" + p.dis + " | DATE:" + p.date + " | CRS:" + p.crs;
+            return (idx + 1) + ") " + p.name + " | ARR:" + p.arr + " | 400:" + p.s600 + " | DIS:" + p.dis + " | DATE:" + p.date + " | CRS:" + p.crs + " | TRN:" + p.terrain;
           }).join("\n");
         });
       }
@@ -2722,6 +2901,24 @@
           activeDistColumns = [];
           saveState("تم إلغاء كل أعمدة المسافات من الجدول.", true);
           renderAll();
+        });
+      }
+
+      if (toggleTerrainPanelBtn) {
+        toggleTerrainPanelBtn.addEventListener("click", function () {
+          showTerrainPanel = !showTerrainPanel;
+          toggleTerrainPanelBtn.textContent = showTerrainPanel ? "➔ إخفاء التربة" : "➔ إظهار التربة";
+          saveState(showTerrainPanel ? "تم إظهار مستطيل أنواع التربة." : "تم إخفاء مستطيل أنواع التربة.", false);
+          renderTerrainPickerChips();
+        });
+      }
+
+      if (clearSelectedTerrainBtn) {
+        clearSelectedTerrainBtn.addEventListener("click", function () {
+          activeTerrains = [];
+          saveState("تم إلغاء تحديد أنواع التربة.", false);
+          renderTerrainPickerChips();
+          renderUnifiedTable();
         });
       }
 
@@ -2839,6 +3036,7 @@
           openLogIds = {};
           hiddenDayKeys = {};
           activeDistColumns = [];
+          activeTerrains = [];
           todayLineupItems = [];
           lineupTextStr = "";
           lineupReverseOrder = false;
@@ -2859,6 +3057,9 @@
       loadState();
       if (toggleDistPanelBtn) {
         toggleDistPanelBtn.textContent = showDistancesPanel ? "➔ إخفاء المسافات" : "➔ إظهار المسافات";
+      }
+      if (toggleTerrainPanelBtn) {
+        toggleTerrainPanelBtn.textContent = showTerrainPanel ? "➔ إخفاء التربة" : "➔ إظهار التربة";
       }
       renderAll();
       if (backupJsonBox && rows.length) {
