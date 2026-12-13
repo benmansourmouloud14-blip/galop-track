@@ -216,6 +216,24 @@
       line-height: 1;
     }
 
+    .table-inline-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gold-star {
+      color: var(--gold);
+      font-weight: 900;
+      margin-right: 4px;
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
+    }
+
+    .star-row-highlight {
+      background: rgba(250, 204, 21, 0.06) !important;
+    }
+
     .mini-copy-btn {
       background: #172554;
       color: #bae6fd;
@@ -461,10 +479,10 @@
       </div>
 
       <div class="panel-card">
-        <label class="card-label" for="todayLineupInput">مشاركو اليوم قبل المغادرة (الصق دفعة واحدة: رقم + اسم، ثم اضغط سهم التصنيف):</label>
-        <textarea id="todayLineupInput" class="lineup-textarea" placeholder="مثال:&#10;1 HUNGRY HEART&#10;2 MAC TYSON&#10;3 CHACUN SA VIE"></textarea>
+        <label class="card-label" for="todayLineupInput">مشاركو اليوم قبل المغادرة (الصق الأسماء برقم أو بدون رقم، ثم اضغط سهم التصنيف):</label>
+        <textarea id="todayLineupInput" class="lineup-textarea" placeholder="مثال:&#10;1 HUNGRY HEART&#10;MAC TYSON&#10;3 CHACUN SA VIE"></textarea>
         <div class="btns" style="align-items:center;">
-          <button type="button" id="arrowClassifyBtn" class="arrow-sort-btn" title="تصنيف المشاركين بالرقم / عكس الترتيب">➔</button>
+          <button type="button" id="arrowClassifyBtn" class="arrow-sort-btn" title="تصنيف المشاركين بالنجوم الصفراء / عكس الترتيب">➔</button>
           <button type="button" id="clearLineupBtn" class="btn warn">إلغاء تصنيف السباق</button>
         </div>
       </div>
@@ -501,13 +519,17 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v43): خانات المسافات مباشرة فوق الجدول الموحد وإلغاء المستطيل السفلي.</div>
+      <div class="msg" id="statusBar">جاهز (v44): تمييز مشاركي اليوم بنجوم صفراء ★ وتصنيف مباشر بسهم داخل الجدول.</div>
     </div>
 
     <div class="box">
       <div class="head">
-        <h2>الجدول الموحد (مرتب بالأيام ثم السباقات CX ثم مراكز الوصول ARR)</h2>
-        <span class="meta" id="unifiedTableInfo">إجمالي الخيول في الجدول الموحد: 0</span>
+        <h2>الجدول الموحد (★ للمشاركين + تصنيف مباشر بسهم الجدول)</h2>
+        <div class="table-inline-controls">
+          <button type="button" id="tableStarSortBtn" class="arrow-sort-btn" title="تصنيف المشاركين بنجوم صفراء ★ داخل الجدول / عكس الترتيب">★ ➔</button>
+          <button type="button" id="tableClearStarBtn" class="btn warn" title="إلغاء تمييز النجوم">إلغاء ★</button>
+          <span class="meta" id="unifiedTableInfo">إجمالي الخيول في الجدول الموحد: 0</span>
+        </div>
       </div>
 
       <div class="panel-card">
@@ -530,8 +552,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v43";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v44";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v43",
         "galop_horse_unified_single_table_v42",
         "galop_horse_unified_single_table_v41",
         "galop_horse_unified_single_table_v40",
@@ -585,6 +608,8 @@
       const todayLineupInput = document.getElementById("todayLineupInput");
       const arrowClassifyBtn = document.getElementById("arrowClassifyBtn");
       const clearLineupBtn = document.getElementById("clearLineupBtn");
+      const tableStarSortBtn = document.getElementById("tableStarSortBtn");
+      const tableClearStarBtn = document.getElementById("tableClearStarBtn");
       const toggleAllLogsBtn = document.getElementById("toggleAllLogsBtn");
       const toggleAllDaysBtn = document.getElementById("toggleAllDaysBtn");
 
@@ -657,6 +682,12 @@
         if (statusBar) statusBar.textContent = msg;
       }
 
+      function updateStarButtonsText() {
+        const arrowIcon = lineupReverseOrder ? "←" : "➔";
+        if (arrowClassifyBtn) arrowClassifyBtn.textContent = arrowIcon;
+        if (tableStarSortBtn) tableStarSortBtn.textContent = "★ " + arrowIcon;
+      }
+
       function updateMeta() {
         const todayLabel = todayDateStr ? todayDateStr : "-";
         if (cmpMeta) {
@@ -669,7 +700,7 @@
 
       function buildPayload() {
         return {
-          version: "v43",
+          version: "v44",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -761,27 +792,58 @@
           .filter(Boolean);
 
         const list = [];
-        const seenNums = new Set();
+        const seenKeys = new Set();
+        let autoNum = 1;
 
         chunks.forEach(function (line) {
-          const matches = line.matchAll(/(?:^|[\s|]+)[*★•#]?\s*(\d{1,2})\s*(?:[\.\)\-–—:]|\s+)\s*([A-Za-zÀ-ÿ\u0600-\u06FF][A-Za-zÀ-ÿ\u0600-\u06FF0-9'’`\-_. ]*?)(?=(?:\s+[*★•#]?\s*\d{1,2}\s*(?:[\.\)\-–—:]|\s+[A-Za-zÀ-ÿ\u0600-\u06FF]))|$)/g);
-          for (const m of matches) {
-            const num = parseInt(m[1], 10);
-            const hName = sanitizeHorseName(m[2]);
-            const key = normalizeHorseKey(hName);
-            if (!Number.isFinite(num) || seenNums.has(num) || hName === "-" || !key) continue;
-            seenNums.add(num);
-            list.push({
-              num: num,
-              name: hName,
-              key: key,
-              compact: key.replace(/\s+/g, "")
+          const numberedMatches = Array.from(
+            line.matchAll(/(?:^|[\s|]+)[*★•#]?\s*(\d{1,2})\s*(?:[\.\)\-–—:]|\s+)\s*([A-Za-zÀ-ÿ\u0600-\u06FF][A-Za-zÀ-ÿ\u0600-\u06FF0-9'’`\-_. ]*?)(?=(?:\s+[*★•#]?\s*\d{1,2}\s*(?:[\.\)\-–—:]|\s+[A-Za-zÀ-ÿ\u0600-\u06FF]))|$)/g)
+          );
+
+          if (numberedMatches.length) {
+            numberedMatches.forEach(function (m) {
+              const num = parseInt(m[1], 10);
+              const hName = sanitizeHorseName(m[2]);
+              const key = normalizeHorseKey(hName);
+              if (!key || seenKeys.has(key)) return;
+              seenKeys.add(key);
+              list.push({
+                num: Number.isFinite(num) ? num : autoNum,
+                name: hName,
+                key: key,
+                compact: key.replace(/\s+/g, "")
+              });
+              autoNum++;
             });
+            return;
           }
+
+          const hName = sanitizeHorseName(line);
+          const key = normalizeHorseKey(hName);
+          if (!key || seenKeys.has(key)) return;
+          seenKeys.add(key);
+          list.push({
+            num: autoNum,
+            name: hName,
+            key: key,
+            compact: key.replace(/\s+/g, "")
+          });
+          autoNum++;
         });
 
-        list.sort(function (a, b) { return a.num - b.num; });
         return list;
+      }
+
+      function findLineupMatchForHorseName(horseName) {
+        if (!todayLineupItems.length) return null;
+        const rk = normalizeHorseKey(horseName);
+        const rc = compactHorseKey(horseName);
+        if (!rk) return null;
+
+        return todayLineupItems.find(function (item) {
+          if (rk === item.key || (item.compact.length >= 4 && rc === item.compact)) return true;
+          return false;
+        }) || null;
       }
 
       function findHorseForLineupItem(item) {
@@ -1166,6 +1228,10 @@
         });
 
         const cleanHorseName = sanitizeHorseName(r.name);
+        const lineupMatch = findLineupMatchForHorseName(cleanHorseName);
+        const isStarred = !!lineupMatch;
+        const starOrder = lineupMatch ? lineupMatch.num : 999999;
+
         const latestRace = sortedRaces.length ? sortedRaces[0] : null;
         const latestRawDate = latestRace ? cleanVal(latestRace.date) : "-";
         const latestShortDate = formatShortDate(latestRawDate);
@@ -1229,8 +1295,10 @@
 
         return Object.assign({
           id: r.id,
+          isStarred: isStarred,
+          starOrder: starOrder,
           name: cleanHorseName,
-          name_html: escapeHtml(cleanHorseName),
+          name_html: `${isStarred ? '<span class="gold-star">★</span>' : ""}${escapeHtml(cleanHorseName)}`,
           date_desc_short: dateDescShort,
           dateScoreVal: dateScoreVal,
           crsNumVal: crsNumVal,
@@ -1267,9 +1335,11 @@
         return Object.assign({
           id: "unlisted_" + item.num,
           runnerNum: item.num,
+          isStarred: true,
+          starOrder: item.num,
           isUnlisted: true,
           name: cleanName,
-          name_html: escapeHtml(cleanName),
+          name_html: `<span class="gold-star">★</span>${escapeHtml(cleanName)}`,
           date_desc_short: "-",
           dateScoreVal: -1,
           crsNumVal: 999999,
@@ -1917,7 +1987,7 @@
         const parentTr = clickedBtn ? clickedBtn.closest("tr") : null;
 
         if (parentTr) {
-          const cleanNameHtml = escapeHtml(sanitizeHorseName(orig.name));
+          const cleanNameHtml = `${findLineupMatchForHorseName(orig.name) ? '<span class="gold-star">★</span>' : ""}${escapeHtml(sanitizeHorseName(orig.name))}`;
           clickedBtn.innerHTML = buildToggleBtnHtml(nextOpen, cleanNameHtml);
 
           const nextTr = parentTr.nextElementSibling;
@@ -2012,12 +2082,14 @@
 
         const orig = cr.isUnlisted ? null : rows.find(function (x) { return x.id === cr.id; });
         const logDetail = isOpen && orig ? renderHorseSubLogTable(orig) : "";
+        const rowCls = cr.isStarred ? ' class="star-row-highlight"' : "";
 
-        return `<tr>${cells}</tr>${logDetail}`;
+        return `<tr${rowCls}>${cells}</tr>${logDetail}`;
       }
 
       function renderUnifiedTable() {
         renderTableHeader();
+        updateStarButtonsText();
         if (!unifiedTableBody) return;
 
         let displayRows = [];
@@ -2030,6 +2102,7 @@
               matchedRowIds.add(matched.id);
               const cr = buildComparisonRow(matched);
               cr.runnerNum = item.num;
+              cr.isStarred = true;
               return cr;
             }
             return buildUnlistedRunnerRow(item);
@@ -2053,7 +2126,7 @@
             {
               id: "__lineup_divider__",
               isDivider: true,
-              label: `▼ مشاركو سباق اليوم (${lineupBuilt.length}) — خط فاصل — الأيام من الأحدث إلى الأقدم (${otherBuilt.length}) ▼`
+              label: `▼ ★ مشاركو سباق اليوم (${lineupBuilt.length}) — خط فاصل — باقي السجلات (${otherBuilt.length}) ▼`
             }
           ]).concat(otherGrouped);
         } else {
@@ -2109,7 +2182,7 @@
         }).join("");
 
         if (unifiedTableInfo) {
-          unifiedTableInfo.textContent = "إجمالي الخيول في الجدول الموحد: " + rows.length;
+          unifiedTableInfo.textContent = "إجمالي الخيول: " + rows.length + " | ★: " + todayLineupItems.length;
         }
 
         unifiedTableBody.querySelectorAll("button[data-day-toggle]").forEach(function (btn) {
@@ -2169,7 +2242,7 @@
         }
         if (typeof obj.lineupReverseOrder === "boolean") {
           lineupReverseOrder = obj.lineupReverseOrder;
-          if (arrowClassifyBtn) arrowClassifyBtn.textContent = lineupReverseOrder ? "←" : "➔";
+          updateStarButtonsText();
         }
         if (typeof obj.todayDateStr === "string" && obj.todayDateStr.trim()) {
           todayDateStr = obj.todayDateStr;
@@ -2255,7 +2328,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v43.", false);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v44.", false);
               return;
             }
           }
@@ -2381,6 +2454,55 @@
         }
       }
 
+      function handleStarArrowTrigger() {
+        const currentTxt = todayLineupInput ? todayLineupInput.value.trim() : "";
+        const parsedList = parseLineupList(currentTxt);
+
+        if (parsedList.length) {
+          const sameList =
+            currentTxt === lineupTextStr.trim() &&
+            parsedList.length === todayLineupItems.length &&
+            parsedList.every(function (p, idx) {
+              return todayLineupItems[idx] && p.key === todayLineupItems[idx].key;
+            });
+
+          lineupTextStr = currentTxt;
+          todayLineupItems = parsedList;
+          manualCmpSort = false;
+          if (sameList) {
+            lineupReverseOrder = !lineupReverseOrder;
+          } else {
+            lineupReverseOrder = false;
+          }
+          updateStarButtonsText();
+          saveState("★ تم تمييز " + todayLineupItems.length + " مشارك وتصنيفهم (" + (lineupReverseOrder ? "←" : "➔") + ").", false);
+          renderAll();
+          return;
+        }
+
+        if (todayLineupItems.length) {
+          lineupReverseOrder = !lineupReverseOrder;
+          manualCmpSort = false;
+          updateStarButtonsText();
+          saveState("★ تم عكس ترتيب المشاركين في الجدول (" + (lineupReverseOrder ? "←" : "➔") + ").", false);
+          renderUnifiedTable();
+          return;
+        }
+
+        setStatus("الصق أسماء المشاركين أولاً (برقم أو بدون رقم) ثم اضغط السهم ★ ➔.");
+      }
+
+      function handleClearLineupStars() {
+        lineupTextStr = "";
+        todayLineupItems = [];
+        lineupReverseOrder = false;
+        manualCmpSort = false;
+        updateStarButtonsText();
+        if (todayLineupInput) todayLineupInput.value = "";
+        saveState("تم إلغاء نجوم ★ وتصنيف مشاركي السباق.", false);
+        renderAll();
+      }
+
       if (previewParseBtn && parsePreviewBox) {
         previewParseBtn.addEventListener("click", function () {
           const rawVal = pipeTextInput ? pipeTextInput.value : "";
@@ -2398,47 +2520,19 @@
       }
 
       if (arrowClassifyBtn) {
-        arrowClassifyBtn.addEventListener("click", function () {
-          const currentTxt = todayLineupInput ? todayLineupInput.value : "";
-          const parsedList = parseLineupList(currentTxt);
-          if (parsedList.length) {
-            const sameList =
-              currentTxt === lineupTextStr &&
-              parsedList.length === todayLineupItems.length &&
-              parsedList.every(function (p, idx) {
-                return todayLineupItems[idx] && p.num === todayLineupItems[idx].num && p.key === todayLineupItems[idx].key;
-              });
+        arrowClassifyBtn.addEventListener("click", handleStarArrowTrigger);
+      }
 
-            lineupTextStr = currentTxt;
-            todayLineupItems = parsedList;
-            manualCmpSort = false;
-            if (sameList) {
-              lineupReverseOrder = !lineupReverseOrder;
-            } else {
-              lineupReverseOrder = false;
-            }
-            arrowClassifyBtn.textContent = lineupReverseOrder ? "←" : "➔";
-            saveState(todayLineupItems.length + " مشارك (" + (lineupReverseOrder ? "تنازلي ←" : "تصاعدي ➔") + ")", false);
-            renderAll();
-          } else {
-            lineupReverseOrder = !lineupReverseOrder;
-            arrowClassifyBtn.textContent = lineupReverseOrder ? "←" : "➔";
-            saveState(lineupReverseOrder ? "اتجاه السهم: ←" : "اتجاه السهم: ➔", false);
-            renderUnifiedTable();
-          }
-        });
+      if (tableStarSortBtn) {
+        tableStarSortBtn.addEventListener("click", handleStarArrowTrigger);
       }
 
       if (clearLineupBtn) {
-        clearLineupBtn.addEventListener("click", function () {
-          lineupTextStr = "";
-          todayLineupItems = [];
-          lineupReverseOrder = false;
-          if (arrowClassifyBtn) arrowClassifyBtn.textContent = "➔";
-          if (todayLineupInput) todayLineupInput.value = "";
-          saveState("تم إلغاء تصنيف مشاركي السباق.", false);
-          renderAll();
-        });
+        clearLineupBtn.addEventListener("click", handleClearLineupStars);
+      }
+
+      if (tableClearStarBtn) {
+        tableClearStarBtn.addEventListener("click", handleClearLineupStars);
       }
 
       if (todayDateInput) {
@@ -2592,7 +2686,7 @@
           todayLineupItems = [];
           lineupTextStr = "";
           lineupReverseOrder = false;
-          if (arrowClassifyBtn) arrowClassifyBtn.textContent = "➔";
+          updateStarButtonsText();
           manualCmpSort = false;
           if (pipeTextInput) pipeTextInput.value = "";
           if (todayLineupInput) todayLineupInput.value = "";
@@ -2618,5 +2712,3 @@
   </script>
 </body>
 </html>
-
-            
