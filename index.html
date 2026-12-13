@@ -407,7 +407,7 @@
     .plus-green { color: #34d399; font-weight: 700; }
     .plus-red { color: #f87171; font-weight: 700; }
 
-    .s600-fast1 {
+    .s400-fast1 {
       color: #34d399;
       font-weight: 700;
       background: rgba(16, 185, 129, 0.16);
@@ -416,7 +416,7 @@
       border: 1px solid rgba(52, 211, 153, 0.45);
     }
 
-    .s600-fast2 {
+    .s400-fast2 {
       color: #38bdf8;
       font-weight: 700;
       background: rgba(56, 189, 248, 0.16);
@@ -457,7 +457,7 @@
         </div>
 
         <div class="panel-card">
-          <label class="card-label">متوسط 600 للمسافات:</label>
+          <label class="card-label">متوسط 400 للمسافات:</label>
           <div class="btns" style="margin-top:0;">
             <button type="button" id="toggleDistPanelBtn" class="btn">إظهار/إخفاء المسافات</button>
             <button type="button" id="toggleAllLogsBtn" class="btn">إظهار/إخفاء كل السجلات</button>
@@ -483,7 +483,7 @@
         <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر لكل حصان</span>
       </div>
 
-      <textarea id="pipeTextInput" class="textarea" placeholder="الصق السباقات مباشرة دون مسح الجدول، وسيتم دمج الجديد وتحديث الموجود تلقائياً:&#10;GRAY DALBION 1 1 1 34.99 1600m 23/11/26 CHA T.PICCONE 1/10 C5 CHA"></textarea>
+      <textarea id="pipeTextInput" class="textarea" placeholder="الصق السباقات مباشرة دون مسح الجدول، وسيتم دمج الجديد وتحديث الموجود تلقائياً:&#10;GRAY DALBION 1 1 24.99 1600m 23/11/26 CHA T.PICCONE 1/10 C5 CHA"></textarea>
 
       <div class="btns">
         <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
@@ -508,7 +508,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v35): تدقيق إضافي لتتبع مراكز الجري (T4 / T5 / ARR) ومنع تداخل الأرقام.</div>
+      <div class="msg" id="statusBar">جاهز (v35): إزالة T4 • الإبقاء على T5 و ARR • استبدال 600 بـ 400.</div>
     </div>
 
     <div class="box">
@@ -525,10 +525,10 @@
               <th data-csort="date_desc_short">تاريخ/CX <span class="sep">|</span> ▲▼</th>
               <th data-csort="mey_x5">MEY X-5/عدد <span class="sep">|</span> ▲▼</th>
               <th data-csort="der_x5_stars">DER X-5 ★ <span class="sep">|</span> ▲▼</th>
-              <th data-csort="mey600_day_100">MYE 600 +/-100/عدد <span class="sep">|</span> ▲▼</th>
-              <th data-csort="mey_600_all">MYE 600/عدد <span class="sep">|</span> ▲▼</th>
-              <th data-csort="last_600_dist_j_days">600/DIS/JCK/أيام <span class="sep">|</span> ▲▼</th>
-              <th data-csort="mye_600m_np">MYE 600 -/+/عدد <span class="sep">|</span> ▲▼</th>
+              <th data-csort="mey400_day_100">MYE 400 +/-100/عدد <span class="sep">|</span> ▲▼</th>
+              <th data-csort="mey_400_all">MYE 400/عدد <span class="sep">|</span> ▲▼</th>
+              <th data-csort="last_400_dist_j_days">400/DIS/JCK/أيام <span class="sep">|</span> ▲▼</th>
+              <th data-csort="mye_400m_np">MYE 400 -/+/عدد <span class="sep">|</span> ▲▼</th>
               <th data-csort="mey_vit">MYE VIT/عدد <span class="sep">|</span> ▲▼</th>
               <th data-csort="mey_gan">MYE GAN/عدد <span class="sep">|</span> ▲▼</th>
               <th data-csort="jh_rate">J/H%/عدد <span class="sep">|</span> ▲▼</th>
@@ -619,8 +619,8 @@
       const unifiedTableInfo = document.getElementById("unifiedTableInfo");
       const statusBar = document.getElementById("statusBar");
 
-      const COLS = ["name", "t4", "t5", "arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs"];
-      const RACE_COLS = ["t4", "t5", "arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs"];
+      const COLS = ["name", "t5", "arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs"];
+      const RACE_COLS = ["t5", "arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs"];
 
       let rows = [];
       let openLogIds = {};
@@ -708,8 +708,8 @@
         return s ? s : "-";
       }
 
-      function format600Display(raw600) {
-        const s = String(raw600 ?? "").trim();
+      function format400Display(raw400) {
+        const s = String(raw400 ?? "").trim();
         if (!s || s === "-") return "-";
         let cleaned = s.replace(/^0+\s*["':]\s*/, "");
         if (/^0+\s*["':]\s*/.test(cleaned)) {
@@ -893,10 +893,10 @@
         return String(disStr || "-").trim().toLowerCase();
       }
 
-      function normalizeSecKey(s600Str) {
-        const n = parseNum(s600Str);
+      function normalizeSecKey(s400Str) {
+        const n = parseNum(s400Str);
         if (n !== null && n > 0) return String(round2(n));
-        return format600Display(s600Str).toLowerCase();
+        return format400Display(s400Str).toLowerCase();
       }
 
       function normalizePosKey(posStr) {
@@ -909,16 +909,15 @@
       function buildRaceUniqueKey(item) {
         const dKey = normalizeDateKey(item.date);
         const disKey = normalizeDistKey(item.dis);
-        const t4Key = normalizePosKey(item.t4);
         const t5Key = normalizePosKey(item.t5);
         const arrKey = normalizePosKey(item.arr);
-        const s600Key = normalizeSecKey(item.s600);
+        const s400Key = normalizeSecKey(item.s600);
         if (dKey) {
-          return [dKey, disKey, t4Key, t5Key, arrKey, s600Key].join("||");
+          return [dKey, disKey, t5Key, arrKey, s400Key].join("||");
         }
         const crsKey = String(item.crs || "-").trim().toUpperCase();
         const posKey = String(item.posPart || "-").trim().toLowerCase().replace(/\s+/g, "");
-        return ["nodate", crsKey, disKey, t4Key, t5Key, arrKey, s600Key, posKey].join("||");
+        return ["nodate", crsKey, disKey, t5Key, arrKey, s400Key, posKey].join("||");
       }
 
       function scoreEntryCompleteness(entry) {
@@ -945,7 +944,7 @@
           const item = { origIdx: i };
           RACE_COLS.forEach(function (col) {
             const rawCell = arraysByCol[col][i] !== undefined ? arraysByCol[col][i] : "-";
-            item[col] = col === "s600" ? format600Display(rawCell) : cleanVal(rawCell);
+            item[col] = col === "s600" ? format400Display(rawCell) : cleanVal(rawCell);
           });
           const hasAnyRealData = RACE_COLS.some(function (col) { return item[col] !== "-"; });
           if (!hasAnyRealData) continue;
@@ -1012,10 +1011,9 @@
 
       function isSameRaceSignature(existingRow, incRow) {
         const incItem = {
-          t4: cleanVal(incRow.t4),
           t5: cleanVal(incRow.t5),
           arr: cleanVal(incRow.arr),
-          s600: format600Display(incRow.s600),
+          s600: format400Display(incRow.s600),
           dis: cleanVal(incRow.dis),
           date: cleanVal(incRow.date),
           j: cleanVal(incRow.j),
@@ -1060,7 +1058,7 @@
       }
 
       function parseNum(tok) {
-        const cleaned = format600Display(String(tok ?? "").trim());
+        const cleaned = format400Display(String(tok ?? "").trim());
         const s = cleaned.replace("%", "").replace("'", ".").replace(",", ".");
         if (!s || s === "-") return null;
         const n = parseFloat(s);
@@ -1124,7 +1122,7 @@
           distancesAveragesBox.style.display = "flex";
 
           if (!availDists.length) {
-            distancesAveragesBox.innerHTML = '<span class="meta">لا توجد بيانات 600m للمسافات بعد</span>';
+            distancesAveragesBox.innerHTML = '<span class="meta">لا توجد بيانات 400m للمسافات بعد</span>';
             return;
           }
 
@@ -1153,7 +1151,7 @@
             };
           });
 
-          const fastDistMap = getFast600Map(
+          const fastDistMap = getFast400Map(
             distSummaries.map(function (d) { return { id: d.dist, sec: d.avg }; }),
             function (x) { return x.sec; }
           );
@@ -1219,8 +1217,8 @@
       function buildComparisonRow(r) {
         const sortedRaces = getSortedRaceEntries(r);
         const diffs = [];
-        const s600DayRange = [];
-        const s600AllNums = [];
+        const s400DayRange = [];
+        const s400AllNums = [];
 
         sortedRaces.forEach(function (raceItem) {
           const p5 = parsePosNum(raceItem.t5);
@@ -1232,11 +1230,11 @@
           const sec = parseNum(raceItem.s600);
           const distM = parseMeters(raceItem.dis);
           if (sec !== null && sec > 0) {
-            s600AllNums.push(sec);
+            s400AllNums.push(sec);
             if (targetDistMeters === null) {
-              s600DayRange.push(sec);
+              s400DayRange.push(sec);
             } else if (distM !== null && Math.abs(distM - targetDistMeters) <= 100) {
-              s600DayRange.push(sec);
+              s400DayRange.push(sec);
             }
           }
         });
@@ -1276,36 +1274,36 @@
           derX5Html = info.html;
         }
 
-        const mey600Day100 = s600DayRange.length
-          ? (round2(s600DayRange.reduce(function (a, b) { return a + b; }, 0) / s600DayRange.length) + "/" + s600DayRange.length)
+        const mey400Day100 = s400DayRange.length
+          ? (round2(s400DayRange.reduce(function (a, b) { return a + b; }, 0) / s400DayRange.length) + "/" + s400DayRange.length)
           : "-";
 
-        const mey600All = s600AllNums.length
-          ? (round2(s600AllNums.reduce(function (a, b) { return a + b; }, 0) / s600AllNums.length) + "/" + s600AllNums.length)
+        const mey400All = s400AllNums.length
+          ? (round2(s400AllNums.reduce(function (a, b) { return a + b; }, 0) / s400AllNums.length) + "/" + s400AllNums.length)
           : "-";
 
-        const latestS600 = latestRace ? format600Display(latestRace.s600) : "-";
+        const latestS400 = latestRace ? format400Display(latestRace.s600) : "-";
         const latestDis = latestRace ? cleanVal(latestRace.dis) : "-";
         const shortJ = latestRace ? shortenJockey(latestRace.jockey) : "-";
         const daysDiff = calcDaysBetween(latestRawDate, todayDateStr);
         const daysLabel = daysDiff !== null ? (daysDiff + "j") : "-";
 
         const lastSegs = [];
-        if (latestS600 !== "-") lastSegs.push(latestS600);
+        if (latestS400 !== "-") lastSegs.push(latestS400);
         if (latestDis !== "-") lastSegs.push(latestDis.replace(/m$/i, ""));
         if (shortJ !== "-") lastSegs.push(shortJ);
         if (daysLabel !== "-") lastSegs.push(daysLabel);
-        const last600DistJDays = lastSegs.length ? lastSegs.join("/") : "-";
+        const last400DistJDays = lastSegs.length ? lastSegs.join("/") : "-";
 
-        let mye600NpRaw = "-";
-        let mye600NpHtml = "-";
-        let avg600Num = null;
-        if (s600AllNums.length) {
-          avg600Num = round2(s600AllNums.reduce(function (a, b) { return a + b; }, 0) / s600AllNums.length);
+        let mye400NpRaw = "-";
+        let mye400NpHtml = "-";
+        let avg400Num = null;
+        if (s400AllNums.length) {
+          avg400Num = round2(s400AllNums.reduce(function (a, b) { return a + b; }, 0) / s400AllNums.length);
           const signTag = avgDiff !== null && avgDiff < 0 ? "-" : (avgDiff !== null && avgDiff > 0 ? "+" : "");
-          mye600NpRaw = avg600Num + (signTag ? (" " + signTag) : "") + "/" + s600AllNums.length;
+          mye400NpRaw = avg400Num + (signTag ? (" " + signTag) : "") + "/" + s400AllNums.length;
           const signCls = signTag === "-" ? "plus-green" : (signTag === "+" ? "plus-red" : "");
-          mye600NpHtml = `${avg600Num}${signTag ? ` <span class="${signCls}">${signTag}</span>` : ""} <span class="meta">/${s600AllNums.length}</span>`;
+          mye400NpHtml = `${avg400Num}${signTag ? ` <span class="${signCls}">${signTag}</span>` : ""} <span class="meta">/${s400AllNums.length}</span>`;
         }
 
         const noteVal = cleanVal(r.note);
@@ -1325,13 +1323,13 @@
           mey_x5_html: meyX5Info.html,
           der_x5_stars: derX5Raw,
           der_x5_stars_html: derX5Html,
-          mey600_day_100: mey600Day100,
-          mey_600_all: mey600All,
-          last_600_dist_j_days: last600DistJDays,
-          latest_s600_num: parseNum(latestS600),
-          avg_600_num: avg600Num,
-          mye_600m_np: mye600NpRaw,
-          mye_600m_np_html: mye600NpHtml,
+          mey400_day_100: mey400Day100,
+          mey_400_all: mey400All,
+          last_400_dist_j_days: last400DistJDays,
+          latest_s400_num: parseNum(latestS400),
+          avg_400_num: avg400Num,
+          mye_400m_np: mye400NpRaw,
+          mye_400m_np_html: mye400NpHtml,
           mey_vit: "-",
           mey_gan: "-",
           jh_rate: "-",
@@ -1360,13 +1358,13 @@
           mey_x5_html: "-",
           der_x5_stars: "-",
           der_x5_stars_html: "-",
-          mey600_day_100: "-",
-          mey_600_all: "-",
-          last_600_dist_j_days: "-",
-          latest_s600_num: null,
-          avg_600_num: null,
-          mye_600m_np: "-",
-          mye_600m_np_html: "-",
+          mey400_day_100: "-",
+          mey_400_all: "-",
+          last_400_dist_j_days: "-",
+          latest_s400_num: null,
+          avg_400_num: null,
+          mye_400m_np: "-",
+          mye_400m_np_html: "-",
           mey_vit: "-",
           mey_gan: "-",
           jh_rate: "-",
@@ -1379,7 +1377,7 @@
         const first = String(parts[0] || "").trim().toLowerCase();
         const second = String(parts[1] || "").trim().toLowerCase();
         return (first === "الاسم" || first === "cheval" || first === "nom" || first === "name") &&
-          (second === "t4" || second === "t5");
+          (second === "t5" || second === "t4");
       }
 
       function isRunningPosToken(tok) {
@@ -1401,33 +1399,31 @@
             const toksOnly = beforeDisOnly.split(/\s+/).filter(Boolean);
             const isSecTok = function (t) { return t === "-" || /^(?:\d{1,2}\s*["':]\s*)?\d{1,3}(?:[.,']\d{1,2})?$/.test(t); };
 
-            let t4o = "-", t5o = "-", arro = "-", s600o = "-", nameToksO = toksOnly;
+            let t5o = "-", arro = "-", s400o = "-", nameToksO = toksOnly;
             if (toksOnly.length >= 5 && isRunningPosToken(toksOnly[toksOnly.length - 4]) && isRunningPosToken(toksOnly[toksOnly.length - 3]) && isRunningPosToken(toksOnly[toksOnly.length - 2]) && isSecTok(toksOnly[toksOnly.length - 1])) {
-              t4o = toksOnly[toksOnly.length - 4];
               t5o = toksOnly[toksOnly.length - 3];
               arro = toksOnly[toksOnly.length - 2];
-              s600o = toksOnly[toksOnly.length - 1] === "-" ? "-" : format600Display(toksOnly[toksOnly.length - 1]);
+              s400o = toksOnly[toksOnly.length - 1] === "-" ? "-" : format400Display(toksOnly[toksOnly.length - 1]);
               nameToksO = toksOnly.slice(0, toksOnly.length - 4);
             } else if (toksOnly.length >= 4 && isRunningPosToken(toksOnly[toksOnly.length - 3]) && isRunningPosToken(toksOnly[toksOnly.length - 2]) && isSecTok(toksOnly[toksOnly.length - 1])) {
               t5o = toksOnly[toksOnly.length - 3];
               arro = toksOnly[toksOnly.length - 2];
-              s600o = toksOnly[toksOnly.length - 1] === "-" ? "-" : format600Display(toksOnly[toksOnly.length - 1]);
+              s400o = toksOnly[toksOnly.length - 1] === "-" ? "-" : format400Display(toksOnly[toksOnly.length - 1]);
               nameToksO = toksOnly.slice(0, toksOnly.length - 3);
             } else if (toksOnly.length >= 3 && isRunningPosToken(toksOnly[toksOnly.length - 2]) && isSecTok(toksOnly[toksOnly.length - 1])) {
               arro = toksOnly[toksOnly.length - 2];
-              s600o = toksOnly[toksOnly.length - 1] === "-" ? "-" : format600Display(toksOnly[toksOnly.length - 1]);
+              s400o = toksOnly[toksOnly.length - 1] === "-" ? "-" : format400Display(toksOnly[toksOnly.length - 1]);
               nameToksO = toksOnly.slice(0, toksOnly.length - 2);
             }
 
             const nOnly = sanitizeHorseName(nameToksO.join(" "));
-            if (nOnly === "-" || (t5o === "-" && arro === "-" && s600o === "-")) return null;
+            if (nOnly === "-" || (t5o === "-" && arro === "-" && s400o === "-")) return null;
 
             return {
               name: nOnly,
-              t4: cleanVal(t4o),
               t5: cleanVal(t5o),
               arr: cleanVal(arro),
-              s600: cleanVal(s600o),
+              s600: cleanVal(s400o),
               dis: cleanVal(disOnlyMatch ? (disOnlyMatch[1] + "m") : "-"),
               date: "-",
               j: "-",
@@ -1459,11 +1455,10 @@
 
           const secMatch = beforeDis.match(/((?:\d{1,2}\s*["':]\s*)?\d{1,3}(?:[.,']\d{1,2})?|-)\s*$/);
           const rawSec = secMatch ? secMatch[1].trim() : "-";
-          const s600 = rawSec === "-" ? "-" : format600Display(rawSec);
+          const s400 = rawSec === "-" ? "-" : format400Display(rawSec);
           const beforeSec = secMatch ? beforeDis.slice(0, secMatch.index).trim() : beforeDis;
 
           const posTokens = beforeSec.split(/\s+/).filter(Boolean);
-          let t4 = "-";
           let t5 = "-";
           let arr = "-";
           let nameTokens = posTokens;
@@ -1473,7 +1468,6 @@
             const c2 = posTokens[posTokens.length - 2];
             const c1 = posTokens[posTokens.length - 3];
             if (isRunningPosToken(c1) && isRunningPosToken(c2) && isRunningPosToken(c3)) {
-              t4 = c1;
               t5 = c2;
               arr = c3;
               nameTokens = posTokens.slice(0, posTokens.length - 3);
@@ -1497,10 +1491,9 @@
 
           return {
             name: name,
-            t4: cleanVal(t4),
             t5: cleanVal(t5),
             arr: cleanVal(arr),
-            s600: cleanVal(s600),
+            s600: cleanVal(s400),
             dis: cleanVal(dis),
             date: cleanVal(date),
             j: cleanVal(j),
@@ -1628,11 +1621,24 @@
             if (isHeaderLine(parts)) continue;
 
             const row = {};
-            for (let c = 0; c < COLS.length; c++) {
-              const colName = COLS[c];
-              if (colName === "name") row[colName] = sanitizeHorseName(parts[c]);
-              else if (colName === "s600") row[colName] = format600Display(parts[c]);
-              else row[colName] = cleanVal(parts[c]);
+            if (parts.length >= 11) {
+              row.name = sanitizeHorseName(parts[0]);
+              row.t5 = cleanVal(parts[2]);
+              row.arr = cleanVal(parts[3]);
+              row.s600 = format400Display(parts[4]);
+              row.dis = cleanVal(parts[5]);
+              row.date = cleanVal(parts[6]);
+              row.j = cleanVal(parts[7]);
+              row.jockey = cleanVal(parts[8]);
+              row.posPart = cleanVal(parts[9]);
+              row.crs = cleanVal(parts[10]);
+            } else {
+              for (let c = 0; c < COLS.length; c++) {
+                const colName = COLS[c];
+                if (colName === "name") row[colName] = sanitizeHorseName(parts[c]);
+                else if (colName === "s600") row[colName] = format400Display(parts[c]);
+                else row[colName] = cleanVal(parts[c]);
+              }
             }
             if (row.name !== "-") parsed.push(row);
           } else {
@@ -1668,7 +1674,7 @@
               note: cleanVal(incRow.note)
             };
             RACE_COLS.forEach(function (col) {
-              fresh[col] = col === "s600" ? format600Display(incRow[col]) : cleanVal(incRow[col]);
+              fresh[col] = col === "s600" ? format400Display(incRow[col]) : cleanVal(incRow[col]);
             });
             sortHorseRacesByLatestDate(fresh);
             rows.push(fresh);
@@ -1681,7 +1687,7 @@
               return;
             }
             RACE_COLS.forEach(function (col) {
-              const valToAdd = col === "s600" ? format600Display(incRow[col]) : incRow[col];
+              const valToAdd = col === "s600" ? format400Display(incRow[col]) : incRow[col];
               existing[col] = accumulateColumnValue(existing[col], valToAdd);
             });
             if (incRow.note && cleanVal(incRow.note) !== "-" && cleanVal(existing.note) === "-") {
@@ -1845,7 +1851,7 @@
           .replace(/>/g, "&gt;");
       }
 
-      function getFast600Map(sortedList, extractorFn) {
+      function getFast400Map(sortedList, extractorFn) {
         const entries = sortedList
           .map(function (r) { return { id: r.id, sec: extractorFn(r) }; })
           .filter(function (x) { return x.sec !== null && x.sec > 0; })
@@ -1863,8 +1869,8 @@
         const secondSec = uniqueSecs.length > 1 ? uniqueSecs[1] : null;
 
         entries.forEach(function (item) {
-          if (firstSec !== null && item.sec === firstSec) map.set(item.id, "s600-fast1");
-          else if (secondSec !== null && item.sec === secondSec) map.set(item.id, "s600-fast2");
+          if (firstSec !== null && item.sec === firstSec) map.set(item.id, "s400-fast1");
+          else if (secondSec !== null && item.sec === secondSec) map.set(item.id, "s400-fast2");
         });
 
         return map;
@@ -1874,10 +1880,9 @@
         const sortedEntries = getSortedRaceEntries(orig);
         const bodyRows = sortedEntries.map(function (raceItem) {
           return `<tr>
-            <td>${escapeHtml(cleanVal(raceItem.t4))}</td>
             <td>${escapeHtml(cleanVal(raceItem.t5))}</td>
             <td>${escapeHtml(cleanVal(raceItem.arr))}</td>
-            <td>${escapeHtml(format600Display(raceItem.s600))}</td>
+            <td>${escapeHtml(format400Display(raceItem.s600))}</td>
             <td>${escapeHtml(cleanVal(raceItem.dis))}</td>
             <td>${escapeHtml(cleanVal(raceItem.date))}</td>
             <td>${escapeHtml(cleanVal(raceItem.j))}</td>
@@ -1893,10 +1898,9 @@
             <table class="sub-log-table">
               <thead>
                 <tr>
-                  <th>T4</th>
                   <th>T5</th>
                   <th>ARR</th>
-                  <th>600m</th>
+                  <th>400m</th>
                   <th>Dis</th>
                   <th>Date</th>
                   <th>J</th>
@@ -1965,16 +1969,16 @@
         renderUnifiedTable();
       }
 
-      function renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map, fastAvg600Map) {
+      function renderRowHtml(cr, fastDay100Map, fastAll400Map, fastLast400Map, fastAvg400Map) {
         const cCols = [
           "name",
           "date_desc_short",
           "mey_x5",
           "der_x5_stars",
-          "mey600_day_100",
-          "mey_600_all",
-          "last_600_dist_j_days",
-          "mye_600m_np",
+          "mey400_day_100",
+          "mey_400_all",
+          "last_400_dist_j_days",
+          "mye_400m_np",
           "mey_vit",
           "mey_gan",
           "jh_rate",
@@ -1997,21 +2001,21 @@
           if (k === "der_x5_stars") {
             return `<td>${cr.der_x5_stars_html} <span class="sep">|</span></td>`;
           }
-          if (k === "mey600_day_100") {
+          if (k === "mey400_day_100") {
             const clsDay = fastDay100Map.get(cr.id);
             return `<td>${clsDay ? `<span class="${clsDay}">${v}</span>` : v} <span class="sep">|</span></td>`;
           }
-          if (k === "mey_600_all") {
-            const clsAll = fastAll600Map.get(cr.id);
+          if (k === "mey_400_all") {
+            const clsAll = fastAll400Map.get(cr.id);
             return `<td>${clsAll ? `<span class="${clsAll}">${v}</span>` : v} <span class="sep">|</span></td>`;
           }
-          if (k === "last_600_dist_j_days") {
-            const clsLast = fastLast600Map.get(cr.id);
+          if (k === "last_400_dist_j_days") {
+            const clsLast = fastLast400Map.get(cr.id);
             return `<td>${clsLast ? `<span class="${clsLast}">${v}</span>` : v} <span class="sep">|</span></td>`;
           }
-          if (k === "mye_600m_np") {
-            const clsAvg = fastAvg600Map.get(cr.id);
-            const innerNp = clsAvg ? `<span class="${clsAvg}">${cr.mye_600m_np_html}</span>` : cr.mye_600m_np_html;
+          if (k === "mye_400m_np") {
+            const clsAvg = fastAvg400Map.get(cr.id);
+            const innerNp = clsAvg ? `<span class="${clsAvg}">${cr.mye_400m_np_html}</span>` : cr.mye_400m_np_html;
             return `<td>${innerNp} <span class="sep">|</span></td>`;
           }
           if (k === "note") {
@@ -2077,20 +2081,20 @@
           return;
         }
 
-        const fastDay100Map = getFast600Map(realDataRows, function (item) {
-          return parseNum(getLatestToken(item.mey600_day_100));
+        const fastDay100Map = getFast400Map(realDataRows, function (item) {
+          return parseNum(getLatestToken(item.mey400_day_100));
         });
 
-        const fastAll600Map = getFast600Map(realDataRows, function (item) {
-          return parseNum(getLatestToken(item.mey_600_all));
+        const fastAll400Map = getFast400Map(realDataRows, function (item) {
+          return parseNum(getLatestToken(item.mey_400_all));
         });
 
-        const fastLast600Map = getFast600Map(realDataRows, function (item) {
-          return item.latest_s600_num;
+        const fastLast400Map = getFast400Map(realDataRows, function (item) {
+          return item.latest_s400_num;
         });
 
-        const fastAvg600Map = getFast600Map(realDataRows, function (item) {
-          return item.avg_600_num;
+        const fastAvg400Map = getFast400Map(realDataRows, function (item) {
+          return item.avg_400_num;
         });
 
         unifiedTableBody.innerHTML = displayRows.map(function (cr) {
@@ -2109,7 +2113,7 @@
               </div>
             </td></tr>`;
           }
-          return renderRowHtml(cr, fastDay100Map, fastAll600Map, fastLast600Map, fastAvg600Map);
+          return renderRowHtml(cr, fastDay100Map, fastAll400Map, fastLast400Map, fastAvg400Map);
         }).join("");
 
         if (unifiedTableInfo) {
@@ -2249,7 +2253,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات وتدقيق مراكز الجري (" + rows.length + " حصان).", true);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — إزالة T4 واستبدال 600 بـ 400.", true);
               return;
             }
           }
@@ -2366,7 +2370,7 @@
           }
           parsePreviewBox.style.display = "block";
           parsePreviewBox.textContent = parsed.map(function (p, idx) {
-            return (idx + 1) + ") " + p.name + " | T4:" + p.t4 + " | T5:" + p.t5 + " | ARR:" + p.arr + " | 600:" + p.s600 + " | DIS:" + p.dis + " | DATE:" + p.date + " | CRS:" + p.crs;
+            return (idx + 1) + ") " + p.name + " | T5:" + p.t5 + " | ARR:" + p.arr + " | 400:" + p.s600 + " | DIS:" + p.dis + " | DATE:" + p.date + " | CRS:" + p.crs;
           }).join("\n");
         });
       }
@@ -2437,7 +2441,7 @@
       if (toggleDistPanelBtn) {
         toggleDistPanelBtn.addEventListener("click", function () {
           showDistancesPanel = !showDistancesPanel;
-          saveState(showDistancesPanel ? "تم إظهار متوسط 600 للمسافات." : "تم إخفاء متوسط 600 للمسافات.", false);
+          saveState(showDistancesPanel ? "تم إظهار متوسط 400 للمسافات." : "تم إخفاء متوسط 400 للمسافات.", false);
           renderDistancePickerAndAverages();
         });
       }
