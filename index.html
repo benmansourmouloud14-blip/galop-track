@@ -508,7 +508,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v33): أضف السباقات مباشرة دون مسح الجدول؛ يتم دمج السباقات وتحديث الخيول تلقائياً.</div>
+      <div class="msg" id="statusBar">جاهز (v34): إزالة تكرار السباقات المتطابقة تلقائياً في سجل كل حصان ومنع تكرارها عند الإضافة.</div>
     </div>
 
     <div class="box">
@@ -544,8 +544,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v33";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v34";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v33",
         "galop_horse_unified_single_table_v32",
         "galop_horse_unified_single_table_v31",
         "galop_horse_unified_single_table_v30",
@@ -670,7 +671,7 @@
 
       function buildPayload() {
         return {
-          version: "v33",
+          version: "v34",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -840,14 +841,14 @@
       function extractRaceCode(row) {
         const latestCrs = getLatestToken(row.crs);
         if (latestCrs && latestCrs !== "-") {
-          const mCrs = String(latestCrs).match(/\b(C\d{1,2})\b/i);
+          const mCrs = String(latestCrs).match(/\b(C\d{1,2}|C\?)\b/i);
           if (mCrs && mCrs[1]) return mCrs[1].toUpperCase();
           return String(latestCrs).trim();
         }
         const sources = [row.j, row.posPart, row.date];
         for (let i = 0; i < sources.length; i++) {
           const latest = getLatestToken(sources[i]);
-          const m = String(latest || "").match(/\b(C\d{1,2})\b/i);
+          const m = String(latest || "").match(/\b(C\d{1,2}|C\?)\b/i);
           if (m && m[1]) return m[1].toUpperCase();
         }
         return null;
@@ -897,19 +898,34 @@
         return format600Display(s600Str).toLowerCase();
       }
 
+      function normalizePosKey(posStr) {
+        const p = parsePosNum(posStr);
+        if (p !== null) return String(p);
+        const s = String(posStr || "-").trim();
+        return (!s || s === "-") ? "-" : s;
+      }
+
       function buildRaceUniqueKey(item) {
         const dKey = normalizeDateKey(item.date);
         const disKey = normalizeDistKey(item.dis);
+        const t4Key = normalizePosKey(item.t4);
+        const t5Key = normalizePosKey(item.t5);
+        const arrKey = normalizePosKey(item.arr);
         const s600Key = normalizeSecKey(item.s600);
-        const t5Key = String(item.t5 || "-").trim();
-        const arrKey = String(item.arr || "-").trim();
-        const crsKey = String(item.crs || "-").trim().toUpperCase();
-        const jockeyKey = String(item.jockey || "-").trim().toLowerCase().replace(/\s+/g, "");
-        const posKey = String(item.posPart || "-").trim().toLowerCase().replace(/\s+/g, "");
         if (dKey) {
-          return [dKey, crsKey, disKey, s600Key, t5Key, arrKey, jockeyKey, posKey].join("||");
+          return [dKey, disKey, t4Key, t5Key, arrKey, s600Key].join("||");
         }
-        return ["nodate", crsKey, disKey, s600Key, posKey, t5Key, arrKey, jockeyKey].join("||");
+        const crsKey = String(item.crs || "-").trim().toUpperCase();
+        const posKey = String(item.posPart || "-").trim().toLowerCase().replace(/\s+/g, "");
+        return ["nodate", crsKey, disKey, t4Key, t5Key, arrKey, s600Key, posKey].join("||");
+      }
+
+      function scoreEntryCompleteness(entry) {
+        let score = 0;
+        RACE_COLS.forEach(function (col) {
+          if (entry[col] && entry[col] !== "-") score++;
+        });
+        return score;
       }
 
       function getSortedRaceEntries(horseRow) {
@@ -939,14 +955,33 @@
           rawEntries.push(item);
         }
 
-        const seenRaceKeys = new Set();
+        const indexByKey = new Map();
         const uniqueEntries = [];
 
         rawEntries.forEach(function (entry) {
           const fullKey = buildRaceUniqueKey(entry);
-          if (seenRaceKeys.has(fullKey)) return;
-          seenRaceKeys.add(fullKey);
-          uniqueEntries.push(entry);
+          if (!indexByKey.has(fullKey)) {
+            indexByKey.set(fullKey, uniqueEntries.length);
+            uniqueEntries.push(entry);
+          } else {
+            const existingIdx = indexByKey.get(fullKey);
+            const existingEntry = uniqueEntries[existingIdx];
+            if (scoreEntryCompleteness(entry) > scoreEntryCompleteness(existingEntry)) {
+              const merged = Object.assign({}, existingEntry);
+              RACE_COLS.forEach(function (col) {
+                if (entry[col] && entry[col] !== "-") merged[col] = entry[col];
+              });
+              merged.dateScore = entry.dateScore;
+              merged.crsNum = entry.crsNum;
+              uniqueEntries[existingIdx] = merged;
+            } else {
+              RACE_COLS.forEach(function (col) {
+                if ((!existingEntry[col] || existingEntry[col] === "-") && entry[col] && entry[col] !== "-") {
+                  existingEntry[col] = entry[col];
+                }
+              });
+            }
+          }
         });
 
         uniqueEntries.sort(function (a, b) {
@@ -1210,7 +1245,7 @@
         const latestRawDate = latestRace ? cleanVal(latestRace.date) : "-";
         const latestShortDate = formatShortDate(latestRawDate);
         const raceCode = latestRace && latestRace.crs && latestRace.crs !== "-"
-          ? (String(latestRace.crs).match(/\b(C\d{1,2})\b/i)?.[1]?.toUpperCase() || String(latestRace.crs).trim())
+          ? (String(latestRace.crs).match(/\b(C\d{1,2}|C\?)\b/i)?.[1]?.toUpperCase() || String(latestRace.crs).trim())
           : extractRaceCode(r);
         const dateDescShort = latestShortDate === "-"
           ? (raceCode || "-")
@@ -2211,7 +2246,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات وتنقيتها وحفظها (" + rows.length + " حصان).", true);
+              saveState("تم تحميل السجلات وتنقية التكرار تلقائياً (" + rows.length + " حصان).", true);
               return;
             }
           }
