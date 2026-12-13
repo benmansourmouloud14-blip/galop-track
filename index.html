@@ -494,7 +494,7 @@
         <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر لكل حصان</span>
       </div>
 
-      <textarea id="pipeTextInput" class="textarea" placeholder="الصق السباقات مباشرة:&#10;HUNGRY HEART 9 2 00:22.95 2000m 18/05/26 MRS M.VELON 2/16 C8 HERBE"></textarea>
+      <textarea id="pipeTextInput" class="textarea" placeholder="الصق السباقات مباشرة:&#10;MON FLAMANT 1 00:24.50 2000m 31/05/26 CHA C.SOUMILLON 1/18 HERBE"></textarea>
 
       <div class="btns">
         <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
@@ -519,7 +519,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v44): تمييز مشاركي اليوم بنجوم صفراء ★ وتصنيف مباشر بسهم داخل الجدول.</div>
+      <div class="msg" id="statusBar">جاهز (v45): معالجة شاملة لأنواع التربة (المفردة والمركّبة) دون التأثير على التفكيك.</div>
     </div>
 
     <div class="box">
@@ -552,8 +552,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v44";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v45";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v44",
         "galop_horse_unified_single_table_v43",
         "galop_horse_unified_single_table_v42",
         "galop_horse_unified_single_table_v41",
@@ -598,7 +599,7 @@
       ];
 
       const PRESET_DISTANCES = [1200, 1300, 1400, 1500, 1600, 1800, 1900, 2000, 2100, 2400, 2800, 3000, 3200];
-      const GROUND_WORDS_REGEX = /\b(?:HERBE|GAZON|PSF|SOUPLE|TRES SOUPLE|BON SOUPLE|LEGER|BON|COLLANT|LOURD|FIBRE|SABLE|TURF|GRASS)\b/gi;
+      const GROUND_WORDS_REGEX = /\b(?:TRES\s+SOUPLE|BON\s+SOUPLE|SOUPLE\s+LOURD|BON\s+LEGER|TRES\s+LEGER|PSF\s+STANDARD|HERBE|GAZON|PSF|SOUPLE|LEGER|BON|COLLANT|LOURD|FIBRE|SABLE|TURF|GRASS|TT)\b/gi;
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -700,7 +701,7 @@
 
       function buildPayload() {
         return {
-          version: "v44",
+          version: "v45",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -754,14 +755,19 @@
           .trim();
       }
 
-      function sanitizeHorseName(rawName) {
-        const s = String(rawName ?? "").trim();
-        if (!s || s === "-") return "-";
-        const stripped = s
-          .replace(/^\s*[*★•#]?\s*\d{1,2}\s*(?:[\.\)\-–—:]|\s+(?=[A-Za-zÀ-ÿ\u0600-\u06FF]))\s*/, "")
+      function stripGroundWords(str) {
+        return String(str ?? "")
           .replace(GROUND_WORDS_REGEX, " ")
           .replace(/\s+/g, " ")
           .trim();
+      }
+
+      function sanitizeHorseName(rawName) {
+        const s = String(rawName ?? "").trim();
+        if (!s || s === "-") return "-";
+        const stripped = stripGroundWords(
+          s.replace(/^\s*[*★•#]?\s*\d{1,2}\s*(?:[\.\)\-–—:]|\s+(?=[A-Za-zÀ-ÿ\u0600-\u06FF]))\s*/, "")
+        );
         const finalName = stripTrailingFlags(stripped);
         return finalName || "-";
       }
@@ -1134,7 +1140,7 @@
       function shortenJockey(jockeyRaw) {
         const latest = getLatestToken(jockeyRaw);
         if (!latest || latest === "-") return "-";
-        const clean = latest.replace(/^(?:Mme|M\.|M)\s+/i, "").trim();
+        const clean = stripGroundWords(latest.replace(/^(?:Mme|M\.|M)\s+/i, ""));
         const parts = clean.split(/\s+/).filter(Boolean);
         if (!parts.length) return "-";
         if (parts.length === 1) return parts[0].slice(0, 8);
@@ -1385,10 +1391,15 @@
         return /^[+-]?\d+(?:[.,]\d+)?m$/i.test(s) || /^(?:CTE|ENC|TETE|NEZ|LOIN|L)$/i.test(s);
       }
 
+      function isPureGroundToken(str) {
+        const cleaned = stripGroundWords(String(str || "").trim());
+        return cleaned.length === 0;
+      }
+
       function parseFreeTextRow(blockStr) {
         try {
           const s = String(blockStr || "").replace(/\s+/g, " ").trim();
-          if (!s) return null;
+          if (!s || isPureGroundToken(s)) return null;
 
           const dateMatch = s.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
           if (!dateMatch) {
@@ -1397,8 +1408,8 @@
             const beforeDisOnly = disOnlyMatch ? s.slice(0, disOnlyMatch.index).trim() : s;
             const afterDisOnly = disOnlyMatch ? s.slice(disOnlyMatch.index + disOnlyMatch[0].length).trim() : "";
 
-            const toksBefore = beforeDisOnly.split(/\s+/).filter(Boolean);
-            const toksAfter = afterDisOnly.split(/\s+/).filter(Boolean);
+            const toksBefore = stripGroundWords(beforeDisOnly).split(/\s+/).filter(Boolean);
+            const toksAfter = stripGroundWords(afterDisOnly).split(/\s+/).filter(Boolean);
             const allToks = toksBefore.concat(toksAfter);
 
             const isSecTok = function (t) { return t === "-" || /^(?:\d{1,2}\s*["':]\s*)?\d{1,3}(?:[.,']\d{1,2})?$/.test(t); };
@@ -1453,16 +1464,16 @@
           const posMatch = afterWithoutCrs.match(/((?:\d{1,2}|-)\s*\/\s*(?:\d{1,2}|-))/);
           const posPart = posMatch ? posMatch[1].replace(/\s+/g, "") : "-";
 
-          const afterCleanGround = afterWithoutCrs.replace(GROUND_WORDS_REGEX, " ").replace(/\s+/g, " ").trim();
+          const afterCleanGround = stripGroundWords(afterWithoutCrs);
           const afterTokens = afterCleanGround.split(/\s+/).filter(Boolean);
           const j = afterTokens.length ? afterTokens[0] : "-";
-          const jockey = afterTokens.length > 1 ? afterTokens.slice(1).join(" ") : "-";
+          const jockey = afterTokens.length > 1 ? stripGroundWords(afterTokens.slice(1).join(" ")) : "-";
 
           const disMatch = beforeDate.match(/(\d{3,4})\s*m?\b/i);
           const dis = disMatch ? (disMatch[1] + "m") : "-";
           const beforeDis = disMatch ? beforeDate.slice(0, disMatch.index).trim() : beforeDate;
 
-          const tokensBeforeDis = beforeDis.split(/\s+/).filter(Boolean);
+          const tokensBeforeDis = stripGroundWords(beforeDis).split(/\s+/).filter(Boolean);
           const isSecTok = function (t) { return t === "-" || /^(?:\d{1,2}\s*["':]\s*)?\d{1,3}(?:[.,']\d{1,2})?$/.test(t); };
 
           let cursor = tokensBeforeDis.length;
@@ -1521,10 +1532,15 @@
         let current = "";
 
         lines.forEach(function (line) {
+          if (isPureGroundToken(line)) {
+            if (current) current = (current + " " + line).trim();
+            return;
+          }
+
           const hasDate = /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(line);
           const currentHasDate = /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(current);
           const currentHasRaceEnd = /\b(?:C\d{1,2}|C\?)\b/i.test(current) || /\d{1,2}\s*\/\s*\d{1,2}/.test(current);
-          const startsWithHorseName = /^[A-Za-zÀ-ÿ\u0600-\u06FF]/.test(line) && !/^(?:HERBE|GAZON|PSF|SOUPLE|TRES SOUPLE|BON SOUPLE|LEGER|BON|COLLANT|LOURD|FIBRE|SABLE|TURF|GRASS)\b/i.test(line);
+          const startsWithHorseName = /^[A-Za-zÀ-ÿ\u0600-\u06FF]/.test(line);
 
           if (!current) {
             current = line;
@@ -2328,7 +2344,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v44.", false);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v45.", false);
               return;
             }
           }
