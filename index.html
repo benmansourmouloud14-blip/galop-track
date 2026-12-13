@@ -16,6 +16,7 @@
       --ok: #34d399;
       --danger: #f87171;
       --gold: #facc15;
+      --deep-gold: #eab308;
     }
 
     * { box-sizing: border-box; }
@@ -29,7 +30,7 @@
       font-size: 14px;
     }
 
-    .wrap { max-width: 1760px; margin: 0 auto; }
+    .wrap { max-width: 1860px; margin: 0 auto; }
 
     .box {
       background: var(--panel);
@@ -119,6 +120,35 @@
       background: #eab308;
       color: #111827;
       border-color: #eab308;
+    }
+
+    .classified-summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: #090f1d;
+      border: 1px solid #283548;
+      font-family: monospace;
+      font-size: 11px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .classified-pill {
+      background: #131c31;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-weight: 700;
+    }
+
+    .classified-pill.same-jh {
+      border-color: var(--deep-gold);
+      color: #fde047;
     }
 
     .lite-top3-box {
@@ -263,6 +293,13 @@
       font-weight: 900;
       margin: 0 3px;
       text-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
+    }
+
+    .deep-gold-star {
+      color: var(--deep-gold);
+      font-weight: 900;
+      margin: 0 3px;
+      text-shadow: 0 0 8px rgba(234, 179, 8, 0.65);
     }
 
     .red-star {
@@ -549,6 +586,9 @@
           </div>
         </div>
         <div id="compactFilterBody">
+          <div id="classifiedHorsesSummaryStrip" class="classified-summary-strip">
+            <span class="meta">الخيول المصنّفة (رقم الحصان/عدد السباقات): لا يوجد تصنيف حالياً.</span>
+          </div>
           <div class="dist-chips" id="presetDistanceChips"></div>
           <div class="dist-chips" id="presetTerrainChips"></div>
           <div id="lineupTop3ResultBox" class="lite-top3-box">
@@ -590,7 +630,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v50): مستطيل مدمج للمسافات والتربة مع أسرع 3 خيول بأرقامهم من المشاركين في متوسط 400m.</div>
+      <div class="msg" id="statusBar">جاهز (v51): عمود الفارس بجانب الاسم + خانة فارس مرادف آخر سباق مع نجمة صفراء مغلوق + رقم الحصان/عدد السباقات قبل المسافات والتربة.</div>
     </div>
 
     <div class="box">
@@ -614,8 +654,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v50";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v51";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v50",
         "galop_horse_unified_single_table_v49",
         "galop_horse_unified_single_table_v48",
         "galop_horse_unified_single_table_v47",
@@ -685,6 +726,7 @@
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
+      const classifiedHorsesSummaryStrip = document.getElementById("classifiedHorsesSummaryStrip");
       const presetDistanceChips = document.getElementById("presetDistanceChips");
       const presetTerrainChips = document.getElementById("presetTerrainChips");
       const toggleCompactFilterBtn = document.getElementById("toggleCompactFilterBtn");
@@ -743,7 +785,7 @@
       let cmpSortAsc = true;
 
       function getUnifiedColspan() {
-        return 9 + activeDistColumns.length;
+        return 11 + activeDistColumns.length;
       }
 
       function getCurrentFormattedDate() {
@@ -791,7 +833,7 @@
 
       function buildPayload() {
         return {
-          version: "v50",
+          version: "v51",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -1490,6 +1532,30 @@
         });
       }
 
+      function renderClassifiedHorsesSummary() {
+        if (!classifiedHorsesSummaryStrip) return;
+        if (!todayLineupItems.length) {
+          classifiedHorsesSummaryStrip.innerHTML = `<span class="meta">الخيول المصنّفة (رقم الحصان/عدد السباقات): لا يوجد تصنيف حالياً.</span>`;
+          return;
+        }
+
+        const pills = todayLineupItems.map(function (item) {
+          const matchedHorse = findHorseForLineupItem(item);
+          const totalRaces = matchedHorse ? getSortedRaceEntries(matchedHorse).length : 0;
+          const latestRace = matchedHorse ? getSortedRaceEntries(matchedHorse)[0] : null;
+          const latestJockeyRaw = latestRace ? cleanVal(latestRace.jockey) : "-";
+          const isSameJh = !!(
+            item.jockeyKey &&
+            normalizeJockeyKey(latestJockeyRaw) &&
+            item.jockeyKey === normalizeJockeyKey(latestJockeyRaw)
+          );
+          const starMark = isSameJh ? `<span class="deep-gold-star">★</span>` : "";
+          return `<span class="classified-pill ${isSameJh ? "same-jh" : ""}">${starMark}#${item.num}/${totalRaces} ${escapeHtml(item.name)}</span>`;
+        }).join(" ");
+
+        classifiedHorsesSummaryStrip.innerHTML = `<span class="meta">رقم الحصان/عدد السباقات:</span> ${pills}`;
+      }
+
       function computeFilteredHorse400Avg(horseRow, targetMeters, terrainsList) {
         const sortedRaces = getSortedRaceEntries(horseRow);
         const secs = [];
@@ -1631,14 +1697,29 @@
 
         const latestJockeyRaw = latestRace ? cleanVal(latestRace.jockey) : "-";
         const shortJ = latestRace ? shortenJockey(latestJockeyRaw) : "-";
+        const currentLineupJockey = lineupMatch && lineupMatch.jockeyShort && lineupMatch.jockeyShort !== "-"
+          ? lineupMatch.jockeyShort
+          : "-";
+
         const isSameJh = !!(
           lineupMatch &&
           lineupMatch.jockeyKey &&
           normalizeJockeyKey(latestJockeyRaw) &&
           lineupMatch.jockeyKey === normalizeJockeyKey(latestJockeyRaw)
         );
-        const jhStarHtml = isSameJh ? '<span class="gold-star" title="نفس الفارس J/H">★</span>' : "";
-        const jockeySuffixHtml = shortJ !== "-" ? ` <span class="meta">${jhStarHtml}(${escapeHtml(shortJ)})</span>` : (jhStarHtml ? ` ${jhStarHtml}` : "");
+        const deepGoldStarHtml = isSameJh ? '<span class="deep-gold-star" title="نفس الفارس الحالي في السباق الأخير">★</span>' : "";
+
+        const jockeyColRaw = currentLineupJockey !== "-" && shortJ !== "-" && currentLineupJockey !== shortJ
+          ? (currentLineupJockey + " / " + shortJ)
+          : (currentLineupJockey !== "-" ? currentLineupJockey : shortJ);
+        const jockeyColHtml = `${deepGoldStarHtml}${escapeHtml(jockeyColRaw)}`;
+
+        const jhSynonymRaw = isSameJh
+          ? ("★ " + (currentLineupJockey !== "-" ? currentLineupJockey : shortJ))
+          : "-";
+        const jhSynonymHtml = isSameJh
+          ? `${deepGoldStarHtml}<span>${escapeHtml(currentLineupJockey !== "-" ? currentLineupJockey : shortJ)}</span>`
+          : "-";
 
         let avg400Num = null;
         let mey400AllRaw = "-";
@@ -1646,9 +1727,7 @@
         if (s400AllNums.length) {
           avg400Num = round2(s400AllNums.reduce(function (a, b) { return a + b; }, 0) / s400AllNums.length);
           mey400AllRaw = avg400Num + "/" + s400AllNums.length;
-          mey400AllHtml = `${avg400Num} <span class="meta">/${s400AllNums.length}</span>${jockeySuffixHtml}`;
-        } else {
-          mey400AllHtml = `-${jockeySuffixHtml}`;
+          mey400AllHtml = `${avg400Num} <span class="meta">/${s400AllNums.length}</span>`;
         }
 
         const latestS400 = latestRace ? format400Display(latestRace.s600) : "-";
@@ -1683,6 +1762,10 @@
           starOrder: starOrder,
           name: cleanHorseName,
           name_html: `${goldStarHtml}${redStarHtml}${escapeHtml(cleanHorseName)}`,
+          jockey_col: jockeyColRaw,
+          jockey_col_html: jockeyColHtml,
+          jh_synonym: jhSynonymRaw,
+          jh_synonym_html: jhSynonymHtml,
           date_desc_short: dateDescShort,
           dateScoreVal: dateScoreVal,
           crsNumVal: crsNumVal,
@@ -1712,9 +1795,7 @@
           extra["dist_" + dm] = "-";
           extraNums["dist_" + dm] = null;
         });
-        const jShortHtml = item.jockeyShort && item.jockeyShort !== "-"
-          ? ` <span class="meta">(${escapeHtml(item.jockeyShort)})</span>`
-          : "";
+        const jShort = item.jockeyShort && item.jockeyShort !== "-" ? item.jockeyShort : "-";
         return Object.assign({
           id: "unlisted_" + item.num,
           runnerNum: item.num,
@@ -1723,6 +1804,10 @@
           isUnlisted: true,
           name: cleanName,
           name_html: `<span class="gold-star">★</span>${escapeHtml(cleanName)}`,
+          jockey_col: jShort,
+          jockey_col_html: escapeHtml(jShort),
+          jh_synonym: "-",
+          jh_synonym_html: "-",
           date_desc_short: "-",
           dateScoreVal: -1,
           crsNumVal: 999999,
@@ -1731,7 +1816,7 @@
           dayGroupKey: "lineup_unlisted",
           dayGroupLabel: "مشاركو اليوم",
           mey_400_all: "-",
-          mey_400_all_html: `-${jShortHtml}`,
+          mey_400_all_html: "-",
           last_400_dist_j_days: "-",
           latest_s400_num: null,
           avg_400_num: null,
@@ -2290,6 +2375,8 @@
 
         unifiedTableHead.innerHTML = `<tr>
           <th data-csort="name">الاسم <span class="sep">|</span> ▲▼</th>
+          <th data-csort="jockey_col">الفارس <span class="sep">|</span> ▲▼</th>
+          <th data-csort="jh_synonym">فارس مرادف (J/H) <span class="sep">|</span> ▲▼</th>
           <th data-csort="date_desc_short">تاريخ/CX <span class="sep">|</span> ▲▼</th>
           <th data-csort="mey_400_all">MYE 400 <span class="sep">|</span> ▲▼</th>
           ${distHeaders}
@@ -2467,6 +2554,8 @@
         const distKeys = activeDistColumns.map(function (dm) { return "dist_" + dm; });
         const cCols = [
           "name",
+          "jockey_col",
+          "jh_synonym",
           "date_desc_short",
           "mey_400_all"
         ].concat(distKeys).concat([
@@ -2486,6 +2575,12 @@
               return `<td>${cr.name_html} <span class="sep">|</span></td>`;
             }
             return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}">${buildToggleBtnHtml(isOpen, cr.name_html)}</button> <span class="sep">|</span></td>`;
+          }
+          if (k === "jockey_col") {
+            return `<td>${cr.jockey_col_html} <span class="sep">|</span></td>`;
+          }
+          if (k === "jh_synonym") {
+            return `<td>${cr.jh_synonym_html} <span class="sep">|</span></td>`;
           }
           if (k === "mey_400_all") {
             const cls3 = fastCol3Map.get(cr.id);
@@ -2687,6 +2782,7 @@
         if (toggleCompactFilterBtn) {
           toggleCompactFilterBtn.textContent = showCompactFilterPanel ? "➔ إخفاء المستطيل" : "➔ إظهار المستطيل";
         }
+        renderClassifiedHorsesSummary();
         renderDistancePickerChips();
         renderTerrainPickerChips();
         renderLineupTop3Box();
@@ -2793,7 +2889,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v50.", false);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v51.", false);
               return;
             }
           }
