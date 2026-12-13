@@ -483,7 +483,7 @@
         <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر لكل حصان</span>
       </div>
 
-      <textarea id="pipeTextInput" class="textarea" placeholder="يدعم الفواصل (|) أو النصوص المنسوخة مباشرة مثل:&#10;ALMIRO 5 4 3 35.64 2400m 20/08/26 LDA F.VERON 3/10 C5 LDA"></textarea>
+      <textarea id="pipeTextInput" class="textarea" placeholder="الصق السباقات مباشرة دون مسح الجدول، وسيتم دمج الجديد وتحديث الموجود تلقائياً:&#10;GRAY DALBION 1 1 1 34.99 1600m 23/11/26 CHA T.PICCONE 1/10 C5 CHA"></textarea>
 
       <div class="btns">
         <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
@@ -508,7 +508,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v32): حل جذري لفصل سباقات الخيول المختلفة ومنع تداخل الأسطر والأرقام.</div>
+      <div class="msg" id="statusBar">جاهز (v33): أضف السباقات مباشرة دون مسح الجدول؛ يتم دمج السباقات وتحديث الخيول تلقائياً.</div>
     </div>
 
     <div class="box">
@@ -544,8 +544,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v32";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v33";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v32",
         "galop_horse_unified_single_table_v31",
         "galop_horse_unified_single_table_v30",
         "galop_horse_unified_single_table_v29",
@@ -669,7 +670,7 @@
 
       function buildPayload() {
         return {
-          version: "v32",
+          version: "v33",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -1398,7 +1399,7 @@
           const beforeDate = s.slice(0, dateMatch.index).trim();
           const afterDate = s.slice(dateMatch.index + dateMatch[0].length).trim();
 
-          const crsMatch = afterDate.match(/\b(C\d{1,2})\b/i);
+          const crsMatch = afterDate.match(/\b(C\d{1,2}|C\?)\b/i);
           const crs = crsMatch ? crsMatch[1].toUpperCase() : "-";
           const afterWithoutCrs = crsMatch ? afterDate.slice(crsMatch.index + crsMatch[0].length).trim() : afterDate;
 
@@ -1488,7 +1489,7 @@
         lines.forEach(function (line) {
           const hasDate = /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(line);
           const currentHasDate = /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(current);
-          const currentHasRaceEnd = /\bC\d{1,2}\b/i.test(current) || /\d{1,2}\s*\/\s*\d{1,2}/.test(current);
+          const currentHasRaceEnd = /\b(?:C\d{1,2}|C\?)\b/i.test(current) || /\d{1,2}\s*\/\s*\d{1,2}/.test(current);
           const startsWithHorseName = /^[A-Za-zÀ-ÿ\u0600-\u06FF]/.test(line) && !/^(?:HERBE|GAZON|PSF|SOUPLE|TRES SOUPLE|BON SOUPLE|LEGER|BON|COLLANT|LOURD|FIBRE|SABLE|TURF|GRASS)\b/i.test(line);
 
           if (!current) {
