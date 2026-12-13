@@ -450,6 +450,7 @@
 
     .sep { color: var(--accent); font-weight: 700; margin: 0 3px; }
     .msg { margin-top: 8px; font-size: 12px; color: var(--ok); }
+    .msg.warn-alert { color: var(--gold); font-weight: 700; }
   </style>
 </head>
 <body>
@@ -502,6 +503,7 @@
         <button type="button" id="previewParseBtn" class="btn">معاينة تفكيك النص</button>
         <button type="button" id="clearTextOnlyBtn" class="btn warn">مسح خانة النص فقط</button>
         <button type="button" id="copyFullTableBtn" class="btn ok">نسخ السجل كاملاً</button>
+        <button type="button" id="sortAndPurgeDupesBtn" class="btn warn">فرز وحذف التكرار فوراً</button>
         <button type="button" id="downloadBackupBtn" class="btn primary">تحميل الجدول الموحد (JSON)</button>
         <button type="button" id="uploadBackupBtn" class="btn warn">استيراد ملف نسخة احتياطية</button>
         <button type="button" id="savePageNowBtn" class="btn primary">حفظ البيانات الآن</button>
@@ -519,7 +521,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v45): معالجة شاملة لأنواع التربة (المفردة والمركّبة) دون التأثير على التفكيك.</div>
+      <div class="msg" id="statusBar">جاهز (v46): تنبيه فوري للتكرار عند النسخ + فرز وحذف التكرار بنقرة واحدة.</div>
     </div>
 
     <div class="box">
@@ -552,8 +554,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v45";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v46";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v45",
         "galop_horse_unified_single_table_v44",
         "galop_horse_unified_single_table_v43",
         "galop_horse_unified_single_table_v42",
@@ -621,6 +624,7 @@
       const parsePreviewBox = document.getElementById("parsePreviewBox");
       const clearTextOnlyBtn = document.getElementById("clearTextOnlyBtn");
       const copyFullTableBtn = document.getElementById("copyFullTableBtn");
+      const sortAndPurgeDupesBtn = document.getElementById("sortAndPurgeDupesBtn");
       const downloadBackupBtn = document.getElementById("downloadBackupBtn");
       const uploadBackupBtn = document.getElementById("uploadBackupBtn");
       const backupFileInput = document.getElementById("backupFileInput");
@@ -679,8 +683,10 @@
         return now.toTimeString().slice(0, 8);
       }
 
-      function setStatus(msg) {
-        if (statusBar) statusBar.textContent = msg;
+      function setStatus(msg, isAlert) {
+        if (!statusBar) return;
+        statusBar.textContent = msg;
+        statusBar.className = isAlert ? "msg warn-alert" : "msg";
       }
 
       function updateStarButtonsText() {
@@ -701,7 +707,7 @@
 
       function buildPayload() {
         return {
-          version: "v45",
+          version: "v46",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -718,7 +724,7 @@
         };
       }
 
-      function saveState(reasonMsg, syncJsonBox) {
+      function saveState(reasonMsg, syncJsonBox, isAlert) {
         try {
           const payload = buildPayload();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -726,10 +732,10 @@
             backupJsonBox.value = JSON.stringify(payload, null, 2);
           }
           updateMeta();
-          if (reasonMsg) setStatus(reasonMsg);
+          if (reasonMsg) setStatus(reasonMsg, !!isAlert);
         } catch (e) {
           updateMeta();
-          if (reasonMsg) setStatus(reasonMsg);
+          if (reasonMsg) setStatus(reasonMsg, !!isAlert);
         }
       }
 
@@ -997,7 +1003,7 @@
         return score;
       }
 
-      function getSortedRaceEntries(horseRow) {
+      function inspectHorseRacesAndDupes(horseRow) {
         const arraysByCol = {};
         RACE_COLS.forEach(function (col) {
           arraysByCol[col] = splitAccumulated(horseRow[col]);
@@ -1026,6 +1032,7 @@
 
         const indexByKey = new Map();
         const uniqueEntries = [];
+        const duplicateEntries = [];
 
         rawEntries.forEach(function (entry) {
           const fullKey = buildRaceUniqueKey(entry);
@@ -1033,6 +1040,7 @@
             indexByKey.set(fullKey, uniqueEntries.length);
             uniqueEntries.push(entry);
           } else {
+            duplicateEntries.push(entry);
             const existingIdx = indexByKey.get(fullKey);
             const existingEntry = uniqueEntries[existingIdx];
             if (scoreEntryCompleteness(entry) > scoreEntryCompleteness(existingEntry)) {
@@ -1059,7 +1067,14 @@
           return b.origIdx - a.origIdx;
         });
 
-        return uniqueEntries;
+        return {
+          uniqueEntries: uniqueEntries,
+          duplicateEntries: duplicateEntries
+        };
+      }
+
+      function getSortedRaceEntries(horseRow) {
+        return inspectHorseRacesAndDupes(horseRow).uniqueEntries;
       }
 
       function sortHorseRacesByLatestDate(horseRow) {
@@ -1076,6 +1091,110 @@
           const nonEmpty = vals.filter(function (v) { return v !== "-"; });
           horseRow[col] = nonEmpty.length ? nonEmpty.join(" / ") : "-";
         });
+      }
+
+      function auditAllDuplicates() {
+        const dupeLines = [];
+        let dupeRaceCount = 0;
+        const seenHorseKeys = new Map();
+        let dupeHorseCount = 0;
+
+        rows.forEach(function (r) {
+          const hName = sanitizeHorseName(r.name);
+          const hKey = normalizeHorseKey(hName) || compactHorseKey(hName);
+          if (hKey) {
+            if (seenHorseKeys.has(hKey)) {
+              dupeHorseCount++;
+              dupeLines.push("[حصان مكرر] " + hName + " (مكرر مع " + seenHorseKeys.get(hKey) + ")");
+            } else {
+              seenHorseKeys.set(hKey, hName);
+            }
+          }
+
+          const insp = inspectHorseRacesAndDupes(r);
+          insp.duplicateEntries.forEach(function (dItem) {
+            dupeRaceCount++;
+            dupeLines.push(
+              "[سباق مكرر] " + hName +
+              " | ARR:" + dItem.arr +
+              " | 400:" + dItem.s600 +
+              " | DIS:" + dItem.dis +
+              " | DATE:" + dItem.date +
+              " | CRS:" + dItem.crs
+            );
+          });
+        });
+
+        return {
+          totalDupes: dupeRaceCount + dupeHorseCount,
+          dupeRaceCount: dupeRaceCount,
+          dupeHorseCount: dupeHorseCount,
+          dupeLines: dupeLines
+        };
+      }
+
+      function purgeAllDuplicatesNow() {
+        const auditBefore = auditAllDuplicates();
+        const dedupedHorses = [];
+
+        rows.forEach(function (r, idx) {
+          const cleanName = sanitizeHorseName(r.name);
+          if (cleanName === "-") return;
+          const incKey = normalizeHorseKey(cleanName);
+          const incCompact = compactHorseKey(cleanName);
+          const existing = dedupedHorses.find(function (m) {
+            const mk = normalizeHorseKey(m.name);
+            const mc = compactHorseKey(m.name);
+            return mk === incKey || (incCompact.length >= 4 && mc === incCompact);
+          });
+
+          const entries = getSortedRaceEntries(r);
+          if (!existing) {
+            const fresh = {
+              id: r.id || ("horse_" + idx),
+              name: cleanName,
+              note: cleanVal(r.note),
+              crs: cleanVal(r.crs)
+            };
+            RACE_COLS.forEach(function (col) {
+              const vals = entries.map(function (e) { return e[col]; }).filter(function (v) { return v !== "-"; });
+              fresh[col] = vals.length ? vals.join(" / ") : "-";
+            });
+            sortHorseRacesByLatestDate(fresh);
+            dedupedHorses.push(fresh);
+          } else {
+            entries.forEach(function (entry) {
+              if (isSameRaceSignature(existing, entry)) return;
+              RACE_COLS.forEach(function (col) {
+                existing[col] = accumulateColumnValue(existing[col], entry[col]);
+              });
+            });
+            if (r.note && cleanVal(r.note) !== "-" && cleanVal(existing.note) === "-") {
+              existing.note = cleanVal(r.note);
+            }
+            sortHorseRacesByLatestDate(existing);
+          }
+        });
+
+        rows = dedupedHorses;
+
+        if (parsePreviewBox) {
+          parsePreviewBox.style.display = "block";
+          parsePreviewBox.textContent = auditBefore.dupeLines.length
+            ? ("تم فرز وحذف " + auditBefore.totalDupes + " تكرار:\n" + auditBefore.dupeLines.join("\n"))
+            : "لا توجد تكرارات في السجلات الحالية.";
+        }
+
+        const easyTxt = buildEasyCopyText();
+        if (backupJsonBox) backupJsonBox.value = easyTxt;
+        renderAll();
+        saveState(
+          auditBefore.totalDupes > 0
+            ? ("تم فرز وحذف " + auditBefore.totalDupes + " تكرار (سباقات: " + auditBefore.dupeRaceCount + " | خيول: " + auditBefore.dupeHorseCount + ") وتحديث النسخ.")
+            : "السجلات نظيفة بالفعل — لا يوجد تكرار.",
+          false,
+          false
+        );
       }
 
       function isSameRaceSignature(existingRow, incRow) {
@@ -2344,7 +2463,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v45.", false);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v46.", false);
               return;
             }
           }
@@ -2434,13 +2553,30 @@
         return lines.join("\n");
       }
 
-      function copyToClipboard(txt, doneMsg) {
+      function copyToClipboard(txt, doneMsg, isAlert) {
         if (!txt) return setStatus("لا يوجد محتوى للنسخ.");
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(function () { setStatus(doneMsg); });
+          navigator.clipboard.writeText(txt).then(function () { setStatus(doneMsg, !!isAlert); });
         } else {
-          setStatus(doneMsg);
+          setStatus(doneMsg, !!isAlert);
         }
+      }
+
+      function copyWithDupeAlert(txt, baseMsg) {
+        const audit = auditAllDuplicates();
+        if (audit.totalDupes > 0) {
+          if (parsePreviewBox) {
+            parsePreviewBox.style.display = "block";
+            parsePreviewBox.textContent = "تنبيه — تم رصد " + audit.totalDupes + " تكرار:\n" + audit.dupeLines.join("\n");
+          }
+          copyToClipboard(
+            txt,
+            baseMsg + " | تنبيه: يوجد " + audit.totalDupes + " تكرار (سباقات: " + audit.dupeRaceCount + " | خيول: " + audit.dupeHorseCount + ") — اضغط «فرز وحذف التكرار فوراً» لتنظيفها.",
+            true
+          );
+          return;
+        }
+        copyToClipboard(txt, baseMsg + " | لا يوجد تكرار.", false);
       }
 
       function handleAppend(clearAfter) {
@@ -2533,6 +2669,10 @@
             return (idx + 1) + ") " + p.name + " | ARR:" + p.arr + " | 400:" + p.s600 + " | DIS:" + p.dis + " | DATE:" + p.date + " | CRS:" + p.crs;
           }).join("\n");
         });
+      }
+
+      if (sortAndPurgeDupesBtn) {
+        sortAndPurgeDupesBtn.addEventListener("click", purgeAllDuplicatesNow);
       }
 
       if (arrowClassifyBtn) {
@@ -2672,7 +2812,7 @@
         copyBackupJsonBtn.addEventListener("click", function () {
           const jsonStr = JSON.stringify(buildPayload(), null, 2);
           if (backupJsonBox) backupJsonBox.value = jsonStr;
-          copyToClipboard(jsonStr, "تم نسخ نص النسخة الاحتياطية JSON بالكامل.");
+          copyWithDupeAlert(jsonStr, "تم نسخ نص النسخة الاحتياطية JSON بالكامل");
         });
       }
 
@@ -2689,7 +2829,7 @@
         copyFullTableBtn.addEventListener("click", function () {
           const text = buildEasyCopyText();
           if (backupJsonBox) backupJsonBox.value = text;
-          copyToClipboard(text, "تم نسخ السجل المنسق (" + rows.length + " حصان).");
+          copyWithDupeAlert(text, "تم نسخ السجل المنسق (" + rows.length + " حصان)");
         });
       }
 
