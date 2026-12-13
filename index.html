@@ -220,6 +220,25 @@
     .btn.warn { background: #1e293b; color: #fde68a; border-color: #eab308; }
     .btn.danger { background: rgba(248, 113, 113, 0.15); color: #fca5a5; border-color: #ef4444; }
 
+    .arrow-sort-btn {
+      background: var(--accent);
+      color: #041824;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .runner-star-badge {
+      color: var(--gold);
+      font-weight: 900;
+      margin-right: 4px;
+    }
+
     .mini-copy-btn {
       background: #172554;
       color: #bae6fd;
@@ -468,10 +487,10 @@
       </div>
 
       <div class="panel-card">
-        <label class="card-label" for="todayLineupInput">مشاركو سباق اليوم قبل المغادرة (أرقام وأسماء المشاركين لتصنيفهم فوق الخط الفاصل في الجدول الموحد):</label>
+        <label class="card-label" for="todayLineupInput">مشاركو اليوم قبل المغادرة (الصق دفعة واحدة: رقم + اسم، ثم اضغط سهم التصنيف):</label>
         <textarea id="todayLineupInput" class="lineup-textarea" placeholder="مثال:&#10;1 SVEREVA&#10;2 MAC TYSON&#10;3 CHACUN SA VIE"></textarea>
-        <div class="btns">
-          <button type="button" id="applyLineupBtn" class="btn primary">تصنيف المشاركين في الجدول</button>
+        <div class="btns" style="align-items:center;">
+          <button type="button" id="arrowClassifyBtn" class="arrow-sort-btn" title="تصنيف المشاركين بالرقم / عكس الترتيب">➔</button>
           <button type="button" id="clearLineupBtn" class="btn warn">إلغاء تصنيف السباق</button>
         </div>
       </div>
@@ -508,7 +527,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v35): إزالة T4 • الإبقاء على T5 و ARR • استبدال 600 بـ 400.</div>
+      <div class="msg" id="statusBar">جاهز (v36): نجمة + رقم المشارك في بداية الاسم • سهم تصنيف سريع.</div>
     </div>
 
     <div class="box">
@@ -521,7 +540,7 @@
         <table class="data-table" id="unifiedCompareTable">
           <thead>
             <tr>
-              <th data-csort="name">الاسم <span class="sep">|</span> ▲▼</th>
+              <th data-csort="name">★/الاسم <span class="sep">|</span> ▲▼</th>
               <th data-csort="date_desc_short">تاريخ/CX <span class="sep">|</span> ▲▼</th>
               <th data-csort="mey_x5">MEY X-5/عدد <span class="sep">|</span> ▲▼</th>
               <th data-csort="der_x5_stars">DER X-5 ★ <span class="sep">|</span> ▲▼</th>
@@ -544,8 +563,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v35";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v36";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v35",
         "galop_horse_unified_single_table_v34",
         "galop_horse_unified_single_table_v33",
         "galop_horse_unified_single_table_v32",
@@ -591,7 +611,7 @@
       const toggleDistPanelBtn = document.getElementById("toggleDistPanelBtn");
       const distancesAveragesBox = document.getElementById("distancesAveragesBox");
       const todayLineupInput = document.getElementById("todayLineupInput");
-      const applyLineupBtn = document.getElementById("applyLineupBtn");
+      const arrowClassifyBtn = document.getElementById("arrowClassifyBtn");
       const clearLineupBtn = document.getElementById("clearLineupBtn");
       const toggleAllLogsBtn = document.getElementById("toggleAllLogsBtn");
       const toggleAllDaysBtn = document.getElementById("toggleAllDaysBtn");
@@ -630,6 +650,7 @@
       let todayDateStr = "";
       let lineupTextStr = "";
       let todayLineupItems = [];
+      let lineupReverseOrder = false;
       let manualCmpSort = false;
       let cmpSortKey = "name";
       let cmpSortAsc = true;
@@ -672,10 +693,11 @@
 
       function buildPayload() {
         return {
-          version: "v35",
+          version: "v36",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
+          lineupReverseOrder: lineupReverseOrder,
           todayDateStr: todayDateStr,
           targetDist: targetDistInput ? targetDistInput.value : "",
           showDistancesPanel: showDistancesPanel,
@@ -729,7 +751,7 @@
         const s = String(rawName ?? "").trim();
         if (!s || s === "-") return "-";
         const stripped = s
-          .replace(/^\s*#?\s*\d{1,2}\s*(?:[\.\)\-–—:]|\s+(?=[A-Za-zÀ-ÿ\u0600-\u06FF]))\s*/, "")
+          .replace(/^\s*[*★•#]?\s*\d{1,2}\s*(?:[\.\)\-–—:]|\s+(?=[A-Za-zÀ-ÿ\u0600-\u06FF]))\s*/, "")
           .replace(GROUND_WORDS_REGEX, " ")
           .replace(/\s+/g, " ")
           .trim();
@@ -754,28 +776,32 @@
       }
 
       function parseLineupList(rawText) {
-        const lines = String(rawText || "")
-          .split(/\r?\n/)
+        const rawStr = String(rawText || "").trim();
+        if (!rawStr) return [];
+
+        const chunks = rawStr
+          .split(/\r?\n|;+/)
           .map(function (l) { return l.trim(); })
           .filter(Boolean);
 
         const list = [];
         const seenNums = new Set();
 
-        lines.forEach(function (line) {
-          const m = line.match(/^\s*(\d{1,2})\s*(?:[\.\)\-–—:]|\s+)\s*(.+)$/);
-          if (!m) return;
-          const num = parseInt(m[1], 10);
-          const hName = sanitizeHorseName(m[2]);
-          const key = normalizeHorseKey(hName);
-          if (!Number.isFinite(num) || seenNums.has(num) || hName === "-" || !key) return;
-          seenNums.add(num);
-          list.push({
-            num: num,
-            name: hName,
-            key: key,
-            compact: key.replace(/\s+/g, "")
-          });
+        chunks.forEach(function (line) {
+          const matches = line.matchAll(/(?:^|[\s|]+)[*★•#]?\s*(\d{1,2})\s*(?:[\.\)\-–—:]|\s+)\s*([A-Za-zÀ-ÿ\u0600-\u06FF][A-Za-zÀ-ÿ\u0600-\u06FF0-9'’`\-_. ]*?)(?=(?:\s+[*★•#]?\s*\d{1,2}\s*(?:[\.\)\-–—:]|\s+[A-Za-zÀ-ÿ\u0600-\u06FF]))|$)/g);
+          for (const m of matches) {
+            const num = parseInt(m[1], 10);
+            const hName = sanitizeHorseName(m[2]);
+            const key = normalizeHorseKey(hName);
+            if (!Number.isFinite(num) || seenNums.has(num) || hName === "-" || !key) continue;
+            seenNums.add(num);
+            list.push({
+              num: num,
+              name: hName,
+              key: key,
+              compact: key.replace(/\s+/g, "")
+            });
+          }
         });
 
         list.sort(function (a, b) { return a.num - b.num; });
@@ -790,6 +816,11 @@
           if (rk === item.key || (item.compact.length >= 4 && rc === item.compact)) return true;
           return false;
         }) || null;
+      }
+
+      function formatStarNameHtml(nameHtml, runnerNum, isTodayRunner) {
+        if (!isTodayRunner || !runnerNum) return nameHtml;
+        return `<span class="runner-star-badge">★ ${escapeHtml(String(runnerNum))}</span> ${nameHtml}`;
       }
 
       function splitAccumulated(val) {
@@ -1915,8 +1946,9 @@
         </td></tr>`;
       }
 
-      function buildToggleBtnHtml(isOpen, nameHtml) {
-        return `${isOpen ? "▾ " : "▸ "}${nameHtml}`;
+      function buildToggleBtnHtml(isOpen, nameHtml, runnerNum, isTodayRunner) {
+        const starPrefix = isTodayRunner && runnerNum ? `<span class="runner-star-badge">★ ${escapeHtml(String(runnerNum))}</span>` : "";
+        return `${starPrefix}${isOpen ? "▾ " : "▸ "}${nameHtml}`;
       }
 
       function toggleHorseLog(horseId, clickedBtn) {
@@ -1935,7 +1967,9 @@
 
         if (parentTr) {
           const cleanNameHtml = escapeHtml(sanitizeHorseName(orig.name));
-          clickedBtn.innerHTML = buildToggleBtnHtml(nextOpen, cleanNameHtml);
+          const runnerNum = parseInt(clickedBtn.getAttribute("data-runner-num") || "0", 10) || null;
+          const isTodayRunner = clickedBtn.getAttribute("data-today-runner") === "1";
+          clickedBtn.innerHTML = buildToggleBtnHtml(nextOpen, cleanNameHtml, runnerNum, isTodayRunner);
 
           const nextTr = parentTr.nextElementSibling;
           const hasLogRow = nextTr && nextTr.classList.contains("log-row");
@@ -1991,9 +2025,9 @@
           const v = escapeHtml(cr[k]);
           if (k === "name") {
             if (cr.isUnlisted) {
-              return `<td>${cr.name_html} <span class="sep">|</span></td>`;
+              return `<td>${formatStarNameHtml(cr.name_html, cr.runnerNum, cr.isTodayRunner)} <span class="sep">|</span></td>`;
             }
-            return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}">${buildToggleBtnHtml(isOpen, cr.name_html)}</button> <span class="sep">|</span></td>`;
+            return `<td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}" data-runner-num="${cr.runnerNum || ""}" data-today-runner="${cr.isTodayRunner ? "1" : "0"}">${buildToggleBtnHtml(isOpen, cr.name_html, cr.runnerNum, cr.isTodayRunner)}</button> <span class="sep">|</span></td>`;
           }
           if (k === "mey_x5") {
             return `<td>${cr.mey_x5_html} <span class="sep">|</span></td>`;
@@ -2053,7 +2087,9 @@
           if (manualCmpSort) {
             lineupBuilt = sortGeneric(lineupBuilt, cmpSortKey, cmpSortAsc);
           } else {
-            lineupBuilt.sort(function (a, b) { return a.runnerNum - b.runnerNum; });
+            lineupBuilt.sort(function (a, b) {
+              return lineupReverseOrder ? (b.runnerNum - a.runnerNum) : (a.runnerNum - b.runnerNum);
+            });
           }
 
           const otherBuilt = rows
@@ -2066,7 +2102,7 @@
             {
               id: "__lineup_divider__",
               isDivider: true,
-              label: `▼ مشاركو سباق اليوم (${lineupBuilt.length}) — خط فاصل — الأيام من الأحدث إلى الأقدم (${otherBuilt.length}) ▼`
+              label: `▼ ★ مشاركو سباق اليوم (${lineupBuilt.length}) — خط فاصل — الأيام من الأحدث إلى الأقدم (${otherBuilt.length}) ▼`
             }
           ]).concat(otherGrouped);
         } else {
@@ -2175,6 +2211,10 @@
           if (todayLineupInput) todayLineupInput.value = lineupTextStr;
           todayLineupItems = parseLineupList(lineupTextStr);
         }
+        if (typeof obj.lineupReverseOrder === "boolean") {
+          lineupReverseOrder = obj.lineupReverseOrder;
+          if (arrowClassifyBtn) arrowClassifyBtn.textContent = lineupReverseOrder ? "←" : "➔";
+        }
         if (typeof obj.todayDateStr === "string" && obj.todayDateStr.trim()) {
           todayDateStr = obj.todayDateStr;
           if (todayDateInput) todayDateInput.value = todayDateStr;
@@ -2253,7 +2293,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان) — إزالة T4 واستبدال 600 بـ 400.", true);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — نجمة ورقم المشارك + سهم التصنيف.", true);
               return;
             }
           }
@@ -2375,13 +2415,35 @@
         });
       }
 
-      if (applyLineupBtn) {
-        applyLineupBtn.addEventListener("click", function () {
-          lineupTextStr = todayLineupInput ? todayLineupInput.value : "";
-          todayLineupItems = parseLineupList(lineupTextStr);
-          manualCmpSort = false;
-          saveState("تم تصنيف " + todayLineupItems.length + " مشارك فوق الخط الفاصل.", true);
-          renderAll();
+      if (arrowClassifyBtn) {
+        arrowClassifyBtn.addEventListener("click", function () {
+          const currentTxt = todayLineupInput ? todayLineupInput.value : "";
+          const parsedList = parseLineupList(currentTxt);
+          if (parsedList.length) {
+            const sameList =
+              currentTxt === lineupTextStr &&
+              parsedList.length === todayLineupItems.length &&
+              parsedList.every(function (p, idx) {
+                return todayLineupItems[idx] && p.num === todayLineupItems[idx].num && p.key === todayLineupItems[idx].key;
+              });
+
+            lineupTextStr = currentTxt;
+            todayLineupItems = parsedList;
+            manualCmpSort = false;
+            if (sameList) {
+              lineupReverseOrder = !lineupReverseOrder;
+            } else {
+              lineupReverseOrder = false;
+            }
+            arrowClassifyBtn.textContent = lineupReverseOrder ? "←" : "➔";
+            saveState("★ " + todayLineupItems.length + " مشارك (" + (lineupReverseOrder ? "تنازلي ←" : "تصاعدي ➔") + ")", true);
+            renderAll();
+          } else {
+            lineupReverseOrder = !lineupReverseOrder;
+            arrowClassifyBtn.textContent = lineupReverseOrder ? "←" : "➔";
+            saveState(lineupReverseOrder ? "اتجاه السهم: ←" : "اتجاه السهم: ➔", false);
+            renderUnifiedTable();
+          }
         });
       }
 
@@ -2389,6 +2451,8 @@
         clearLineupBtn.addEventListener("click", function () {
           lineupTextStr = "";
           todayLineupItems = [];
+          lineupReverseOrder = false;
+          if (arrowClassifyBtn) arrowClassifyBtn.textContent = "➔";
           if (todayLineupInput) todayLineupInput.value = "";
           saveState("تم إلغاء تصنيف مشاركي السباق.", true);
           renderAll();
@@ -2575,6 +2639,8 @@
           hiddenDayKeys = {};
           todayLineupItems = [];
           lineupTextStr = "";
+          lineupReverseOrder = false;
+          if (arrowClassifyBtn) arrowClassifyBtn.textContent = "➔";
           manualCmpSort = false;
           targetDistMeters = null;
           if (pipeTextInput) pipeTextInput.value = "";
