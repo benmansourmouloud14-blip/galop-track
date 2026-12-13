@@ -3,426 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>الجدول الاحترافي لتحليل سباقات الخيل — مع T5 ومع 400M</title>
+<title>الجدول الموحد لتحليل سباقات الخيل — النسخة الزرقاء (400M + T5)</title>
 <style>
   :root {
-    --bg: #f1f5f9;
-    --surface: #ffffff;
-    --surface-2: #f8fafc;
-    --border: #cbd5e1;
-    --border-light: #e2e8f0;
-    --text: #0f172a;
-    --muted: #475569;
-    --primary: #0f4c3a;
-    --primary-hover: #0a3629;
-    --primary-soft: #ecfdf5;
-    --gold: #b45309;
-    --good-bg: #dcfce7;
-    --good-txt: #166534;
-    --bad-bg: #fee2e2;
-    --bad-txt: #991b1b;
+    --bg: #071326;
+    --surface: #0d1f3c;
+    --surface-2: #132b52;
+    --border: #1e4278;
+    --border-soft: #16315c;
+    --text: #f0f9ff;
+    --muted: #93c5fd;
     --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
-
   * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-sans);
-    font-size: 13.5px;
-    line-height: 1.45;
-  }
-
-  header {
-    background: linear-gradient(135deg, #092e23 0%, var(--primary) 100%);
-    color: #fff;
-    padding: 14px 16px;
-    border-bottom: 3px solid #d97706;
-  }
-
-  .wrap {
-    max-width: 1440px;
-    margin: 0 auto;
-  }
-
-  .header-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-  }
-
-  header h1 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 800;
-  }
-
-  header p {
-    margin: 2px 0 0;
-    font-size: 12px;
-    color: #d1fae5;
-  }
-
-  .badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .badge {
-    background: rgba(255,255,255,0.14);
-    border: 1px solid rgba(255,255,255,0.28);
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  main {
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-  }
-
-  .panel-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding-bottom: 8px;
-    margin-bottom: 10px;
-    border-bottom: 1px solid var(--border-light);
-  }
-
-  .panel-title {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--primary);
-  }
-
-  .meta-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .field label {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--muted);
-  }
-
-  input[type="text"],
-  input[type="date"],
-  select,
-  textarea {
-    width: 100%;
-    padding: 7px 9px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    font-family: inherit;
-    font-size: 13px;
-    color: var(--text);
-    background: #fff;
-  }
-
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px rgba(15, 76, 58, 0.14);
-  }
-
-  .auto-zone {
-    background: var(--primary-soft);
-    border: 1.5px solid var(--primary);
-    border-radius: 9px;
-    padding: 10px;
-  }
-
-  .auto-zone textarea {
-    min-height: 125px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    direction: ltr;
-    text-align: left;
-    resize: vertical;
-  }
-
-  .btn-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 7px;
-    margin-top: 8px;
-  }
-
-  button {
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--text);
-    padding: 6px 11px;
-    border-radius: 7px;
-    font-family: inherit;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: 0.15s;
-  }
-
-  button:hover { background: #f1f5f9; }
-  button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-  button.primary:hover { background: var(--primary-hover); }
-  button.danger { background: #fff5f5; border-color: #fecaca; color: var(--bad-txt); }
-  button.danger:hover { background: var(--bad-bg); }
-
-  .status {
-    margin-top: 6px;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--primary);
-    min-height: 18px;
-  }
-
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .toolbar-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .stats-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 12px;
-  }
-
-  .stat-chip {
-    background: var(--surface-2);
-    border: 1px solid var(--border-light);
-    padding: 4px 9px;
-    border-radius: 6px;
-    font-weight: 700;
-  }
-
-  .table-container {
-    width: 100%;
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    background: #fff;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    font-size: 12.5px;
-    white-space: nowrap;
-  }
-
-  thead th {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    background: #0f172a;
-    color: #f8fafc;
-    font-weight: 700;
-    padding: 9px 10px;
-    border-bottom: 2px solid #334155;
-    border-left: 1px solid #1e293b;
-    text-align: center;
-    cursor: pointer;
-    user-select: none;
-  }
-
-  thead th:hover {
-    background: #1e293b;
-  }
-
-  thead th.sorted-asc::after { content: " ▲"; font-size: 10px; color: #fbbf24; }
-  thead th.sorted-desc::after { content: " ▼"; font-size: 10px; color: #fbbf24; }
-
-  th.sticky-num, td.sticky-num {
-    position: sticky;
-    right: 0;
-    z-index: 2;
-    min-width: 44px;
-    max-width: 44px;
-    text-align: center;
-  }
-
-  th.sticky-horse, td.sticky-horse {
-    position: sticky;
-    right: 44px;
-    z-index: 2;
-    text-align: right;
-    min-width: 155px;
-    border-left: 2px solid var(--border);
-  }
-
-  thead th.sticky-num, thead th.sticky-horse {
-    z-index: 4;
-    background: #092e23;
-  }
-
-  tbody tr.main-row:nth-child(4n+1) td { background: #ffffff; }
-  tbody tr.main-row:nth-child(4n+3) td { background: #f8fafc; }
-  tbody tr.main-row:hover td { background: #ecfdf5 !important; }
-
-  tbody td {
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--border-light);
-    border-left: 1px solid var(--border-light);
-    text-align: center;
-    vertical-align: middle;
-  }
-
-  .num-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    background: #e2e8f0;
-    color: #0f172a;
-    font-family: var(--font-mono);
-    font-weight: 800;
-    font-size: 12px;
-  }
-
-  .horse-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    font-size: 13px;
-    font-weight: 800;
-    color: #092e23;
-    cursor: pointer;
-    text-align: right;
-  }
-
-  .horse-btn:hover { text-decoration: underline; color: var(--gold); }
-
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5; }
+  header { background: linear-gradient(135deg, #0a2558 0%, #1d4ed8 100%); border-bottom: 3px solid #38bdf8; padding: 14px 16px; }
+  .wrap { max-width: 1460px; margin: 0 auto; }
+  .head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
+  header p { margin: 2px 0 0; font-size: 12px; color: #dbeafe; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill-tag { background: rgba(15, 23, 42, 0.35); border: 1px solid rgba(147, 197, 253, 0.45); color: #e0f2fe; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+  main { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; box-shadow: 0 6px 18px rgba(2, 6, 23, 0.45); }
+  .panel-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--border-soft); }
+  .panel-title { margin: 0; font-size: 15px; font-weight: 800; color: #93c5fd; }
+  .save-pill { font-size: 11.5px; color: #bae6fd; background: rgba(2, 132, 199, 0.22); border: 1px solid rgba(56, 189, 248, 0.4); padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+  .meta-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  input[type="text"], input[type="date"], select, textarea { width: 100%; padding: 8px 10px; background: #061021; color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 13px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22); }
+  textarea.race-box { min-height: 155px; font-family: var(--font-mono); font-size: 12px; direction: ltr; text-align: left; resize: vertical; }
+  textarea.json-box { min-height: 125px; font-family: var(--font-mono); font-size: 11.5px; direction: ltr; text-align: left; margin-top: 10px; resize: vertical; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  button { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 7px 12px; border-radius: 8px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  button:hover { background: #1d3f75; }
+  .b-cyan { background: #0284c7; border-color: #0369a1; color: #fff; }
+  .b-cyan:hover { background: #0369a1; }
+  .b-green { background: #059669; border-color: #047857; color: #fff; }
+  .b-green:hover { background: #047857; }
+  .b-amber { background: #d97706; border-color: #b45309; color: #fff; }
+  .b-amber:hover { background: #b45309; }
+  .b-red { background: #b91c1c; border-color: #991b1b; color: #fee2e2; }
+  .b-red:hover { background: #991b1b; }
+  .status-txt { margin-top: 8px; font-size: 12px; font-weight: 700; color: #7dd3fc; min-height: 18px; }
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .toolbar-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #061021; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; white-space: nowrap; }
+  thead th { position: sticky; top: 0; z-index: 3; background: #173566; color: #f0f9ff; font-weight: 800; padding: 9px 10px; border-bottom: 2px solid #2563eb; border-left: 1px solid #0d1f3c; text-align: center; cursor: pointer; user-select: none; }
+  thead th:hover { background: #1e4585; }
+  th.sticky-num, td.sticky-num { position: sticky; right: 0; z-index: 2; min-width: 44px; text-align: center; }
+  th.sticky-horse, td.sticky-horse { position: sticky; right: 44px; z-index: 2; min-width: 155px; text-align: right; border-left: 2px solid var(--border); }
+  thead th.sticky-num, thead th.sticky-horse { z-index: 4; background: #0c2b66; }
+  tbody tr.main-r:nth-child(4n+1) td { background: #0a1933; }
+  tbody tr.main-r:nth-child(4n+3) td { background: #0f2345; }
+  tbody tr.main-r:hover td { background: #173463 !important; }
+  tbody td { padding: 8px 10px; border-bottom: 1px solid #16315c; border-left: 1px solid #16315c; text-align: center; vertical-align: middle; }
+  .num-box { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background: #1e4278; color: #fff; font-family: var(--font-mono); font-weight: 800; font-size: 12px; }
+  .horse-link { background: none; border: none; padding: 0; font-size: 13px; font-weight: 800; color: #7dd3fc; cursor: pointer; text-align: right; }
+  .horse-link:hover { text-decoration: underline; color: #fde68a; }
   .mono { font-family: var(--font-mono); font-size: 12px; }
-  .na { color: #94a3b8; font-size: 11.5px; font-style: italic; }
-
-  .pill {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 800;
-    font-family: var(--font-mono);
-  }
-
-  .pill-score { background: #dcfce7; color: #166534; }
-  .pill-bap { background: #e0f2fe; color: #075985; }
-
-  .trainer-box {
-    max-width: 240px;
-    white-space: normal;
-    text-align: right;
-    font-size: 11.5px;
-    line-height: 1.35;
-  }
-
-  .detail-row { display: none; }
-  .detail-row.open { display: table-row; }
-  .detail-cell {
-    background: #f1f5f9 !important;
-    padding: 10px 14px !important;
-    text-align: right !important;
-  }
-
-  .detail-card {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px;
-  }
-
-  .mini-del {
-    padding: 2px 7px;
-    font-size: 11px;
-    color: var(--bad-txt);
-    border-color: #fecaca;
-    background: #fff5f5;
-  }
+  .na { color: #64748b; font-size: 11.5px; font-style: italic; }
+  .badge-pts { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); padding: 2px 8px; border-radius: 999px; font-family: var(--font-mono); font-weight: 800; font-size: 11.5px; }
+  .badge-bap { background: rgba(56, 189, 248, 0.2); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.4); padding: 2px 8px; border-radius: 999px; font-family: var(--font-mono); font-weight: 800; font-size: 11.5px; }
+  .trainer-col { max-width: 240px; white-space: normal; text-align: right; font-size: 11.5px; color: #e0f2fe; }
+  .det-r { display: none; }
+  .det-r.open { display: table-row; }
+  .det-td { background: #061021 !important; padding: 10px 14px !important; text-align: right !important; }
+  .det-box { background: #0d1f3c; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12px; }
+  .del-mini { padding: 3px 8px; font-size: 11px; background: rgba(220, 38, 38, 0.18); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="wrap header-row">
+  <div class="wrap head-row">
     <div>
-      <h1>جدول تحليل سباقات الخيل الاحترافي</h1>
-      <p>الإبقاء على T5 واستبدال 600M بـ 400M • لصق تلقائي سريع • التزام صارم بصفر تخمين</p>
+      <h1>الجدول الموحد لتحليل سباقات الخيل — النسخة الزرقاء (v27)</h1>
+      <p>إلغاء T4 • الإبقاء على T5 و ARR • استبدال 600M بـ 400M • حفظ تلقائي و JSON • صفر تخمين</p>
     </div>
-    <div class="badges">
-      <span class="badge">صفر تخمين</span>
-      <span class="badge">غير متوفر للحقول الناقصة</span>
-      <span class="badge">استثناء DAI / NP / ≤7</span>
+    <div class="pills">
+      <span class="pill-tag">صفر تخمين</span>
+      <span class="pill-tag">غير متوفر للحقول الناقصة</span>
+      <span class="pill-tag">استثناء DAI / NP / ≤7</span>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <section class="panel">
-    <div class="panel-head">
-      <h2 class="panel-title">مربع الإدخال التلقائي (الصق قائمة الخيول أو السجلات دفعة واحدة)</h2>
-      <span id="raceTitleBadge" style="font-size:12px; font-weight:700; color:#475569;"></span>
+    <div class="panel-top">
+      <h2 class="panel-title">إضافة السباقات والنسخة الاحتياطية للجدول الموحد</h2>
+      <span class="save-pill" id="saveIndicator">0 حصان | محفوظ تلقائياً</span>
     </div>
 
-    <div class="meta-grid">
+    <div class="meta-row">
       <div class="field">
-        <label for="inDate">التاريخ (Date)</label>
-        <input type="date" id="inDate" value="2026-12-13">
+        <label for="fDate">تاريخ السباق</label>
+        <input type="date" id="fDate" value="2026-12-13">
       </div>
       <div class="field">
-        <label for="inRace">السباق (C)</label>
-        <input type="text" id="inRace" value="C1">
+        <label for="fRace">السباق (C)</label>
+        <input type="text" id="fRace" value="C1">
       </div>
       <div class="field">
-        <label for="inDis">المسافة (Dis)</label>
-        <input type="text" id="inDis" value="غير متوفر">
+        <label for="fDis">المسافة (Dis)</label>
+        <input type="text" id="fDis" value="غير متوفر">
       </div>
       <div class="field">
-        <label for="inClasse">الفئة (Classe)</label>
-        <select id="inClasse">
+        <label for="fClass">الفئة (Classe)</label>
+        <select id="fClass">
           <option value="غير متوفر">غير متوفر</option>
           <option value="G1">G1</option><option value="G2">G2</option><option value="G3">G3</option>
           <option value="L">L</option><option value="A">A</option><option value="B">B</option>
@@ -432,55 +125,67 @@
       </div>
     </div>
 
-    <div class="auto-zone">
-      <textarea id="bulkBox" placeholder="الصق هنا مباشرة (يتم الإدراج في الجدول تلقائياً):
+    <textarea id="raceInput" class="race-box" placeholder="الصق بيانات السباق أو تتبع السرعة هنا (مثال):
+ALMIRO 5 4 3 35.64 2400m 20/08/26 LDA F.VERON 3/10 C5 LDA
+أو قائمة خيول:
 1 | ALMIRO
-2 | HUNGRY HEART
-أو الصق سجلات تتبع السرعة وأقوال المدربين:
-Cheval: ALMIRO | T5: 01:49.94 | ARR: 02:02.10 | 400m: 00:24.99 | Jockey: M.GRANDIN | Pos/Part: 1/11 | المدرب: جاهز للمنافسة"></textarea>
+2 | HUNGRY HEART"></textarea>
 
-      <div class="btn-bar">
-        <button type="button" class="primary" id="btnApply">إدراج في الجدول الآن</button>
-        <button type="button" id="btnExport">نسخ الجدول نصياً</button>
-        <button type="button" id="btnClearBox">تفريغ المربع</button>
-        <button type="button" class="danger" id="btnResetAll">مسح كل الجدول</button>
-      </div>
+    <div class="btns">
+      <button type="button" class="b-cyan" id="btnAddClear">إضافة للجدول ومسح النص (للسباق التالي)</button>
+      <button type="button" class="b-green" id="btnAddKeep">إضافة للجدول مع الإبقاء على النص</button>
+      <button type="button" class="b-amber" id="btnClearText">مسح خانة النص فقط</button>
+      <button type="button" class="b-green" id="btnCopyLog">نسخ السجل كاملاً</button>
+      <button type="button" class="b-cyan" id="btnDownloadJson">تحميل الجدول الموحد (JSON)</button>
+      <button type="button" class="b-amber" id="btnImportFile">استيراد ملف نسخة احتياطية</button>
+      <button type="button" class="b-cyan" id="btnSaveNow">حفظ البيانات الآن</button>
+      <button type="button" class="b-red" id="btnClearAll">مسح جميع البيانات</button>
+      <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;">
     </div>
-    <div class="status" id="statusBar"></div>
+
+    <textarea id="jsonBox" class="json-box" placeholder='{"version":"v27","horses":[]}'></textarea>
+
+    <div class="btns">
+      <button type="button" class="b-green" id="btnMergeJson">دمج نص JSON مع الموجود</button>
+      <button type="button" class="b-amber" id="btnReplaceJson">استبدال الجدول بنص JSON</button>
+      <button type="button" class="b-cyan" id="btnCopyJson">نسخ نص JSON</button>
+    </div>
+
+    <div class="status-txt" id="statusBar"></div>
   </section>
 
   <section class="panel">
     <div class="toolbar">
-      <div class="toolbar-group">
-        <input type="text" id="searchInput" placeholder="بحث بالرقم أو الحصان أو الفارس..." style="width:230px;">
+      <div class="toolbar-left">
+        <input type="text" id="searchBox" placeholder="بحث بالرقم أو اسم الحصان أو الفارس..." style="width:240px;">
         <label style="font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px; cursor:pointer;">
           <input type="checkbox" id="chkOutliers" checked>
           استبعاد DAI / NP / عدد مشاركين ≤ 7
         </label>
       </div>
-      <div class="stats-strip" id="statsStrip"></div>
+      <div id="summaryBar" style="font-size:12px; font-weight:700; color:#93c5fd;"></div>
     </div>
 
-    <div class="table-container">
-      <table id="raceTable">
+    <div class="table-wrap">
+      <table id="blueRaceTable">
         <thead>
           <tr>
-            <th class="sticky-num" data-key="num">N°</th>
-            <th class="sticky-horse" data-key="name">Cheval</th>
-            <th data-key="score">نقاط الفئة</th>
-            <th data-key="bap">BAP%</th>
-            <th data-key="t5">T5</th>
-            <th data-key="arr">ARR</th>
-            <th data-key="m400">MOY 400M</th>
-            <th data-key="vts">MOY VTS</th>
-            <th data-key="gain">MOY G.</th>
-            <th data-key="jh">J/H</th>
-            <th data-key="trainer">أقوال المدربين</th>
-            <th data-key="dis">Dis</th>
-            <th data-key="date">Date</th>
-            <th data-key="jockey">Jockey</th>
-            <th data-key="pospart">Pos/Part</th>
-            <th data-key="c">C</th>
+            <th class="sticky-num" data-sort="num">N°</th>
+            <th class="sticky-horse" data-sort="name">Cheval</th>
+            <th data-sort="score">نقاط الفئة</th>
+            <th data-sort="bap">BAP%</th>
+            <th data-sort="t5">T5</th>
+            <th data-sort="arr">ARR</th>
+            <th data-sort="m400">MOY 400M</th>
+            <th data-sort="vts">MOY VTS</th>
+            <th data-sort="gain">MOY G.</th>
+            <th data-sort="jh">J/H</th>
+            <th data-sort="trainer">أقوال المدربين</th>
+            <th data-sort="dis">Dis</th>
+            <th data-sort="date">Date</th>
+            <th data-sort="jockey">Jockey</th>
+            <th data-sort="pospart">Pos/Part</th>
+            <th data-sort="c">C</th>
             <th>إجراء</th>
           </tr>
         </thead>
@@ -492,10 +197,11 @@ Cheval: ALMIRO | T5: 01:49.94 | ARR: 02:02.10 | 400m: 00:24.99 | Jockey: M.GRAND
 
 <script>
 (function () {
-  const KEY = "pro_race_table_with_t5_400m_v3";
-  const CLASS_WEIGHTS = { G1: 100, G2: 85, G3: 70, L: 55, A: 45, B: 38, C: 30, D: 24, E: 18, F: 12, G: 8 };
+  const STORE_KEY = "blue_unified_race_v27_no_t4_400m_t5";
+  const CLASS_PTS = { G1: 100, G2: 85, G3: 70, L: 55, A: 45, B: 38, C: 30, D: 24, E: 18, F: 12, G: 8 };
 
   let state = {
+    version: "v27",
     date: "2026-12-13",
     race: "C1",
     dis: "غير متوفر",
@@ -508,103 +214,121 @@ Cheval: ALMIRO | T5: 01:49.94 | ARR: 02:02.10 | 400m: 00:24.99 | Jockey: M.GRAND
 
   const $ = id => document.getElementById(id);
   const els = {
-    inDate: $("inDate"),
-    inRace: $("inRace"),
-    inDis: $("inDis"),
-    inClasse: $("inClasse"),
-    bulkBox: $("bulkBox"),
-    btnApply: $("btnApply"),
-    btnExport: $("btnExport"),
-    btnClearBox: $("btnClearBox"),
-    btnResetAll: $("btnResetAll"),
-    searchInput: $("searchInput"),
+    fDate: $("fDate"),
+    fRace: $("fRace"),
+    fDis: $("fDis"),
+    fClass: $("fClass"),
+    raceInput: $("raceInput"),
+    jsonBox: $("jsonBox"),
+    jsonFileInput: $("jsonFileInput"),
+    searchBox: $("searchBox"),
     chkOutliers: $("chkOutliers"),
     tableBody: $("tableBody"),
     statusBar: $("statusBar"),
-    statsStrip: $("statsStrip"),
-    raceTitleBadge: $("raceTitleBadge")
+    saveIndicator: $("saveIndicator"),
+    summaryBar: $("summaryBar")
   };
 
-  function msg(t) { els.statusBar.textContent = t; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-  function load() {
+  function nowClock() { return new Date().toTimeString().slice(0, 8); }
+  function notify(txt) { els.statusBar.textContent = txt; }
+
+  function refreshJsonView() {
+    const data = {
+      version: "v27",
+      savedAt: new Date().toISOString(),
+      date: state.date,
+      race: state.race,
+      dis: state.dis,
+      classe: state.classe,
+      horses: state.horses
+    };
+    els.jsonBox.value = JSON.stringify(data, null, 2);
+    els.saveIndicator.textContent = `${state.horses.length} حصان | محفوظ (${nowClock()})`;
+  }
+
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    refreshJsonView();
+  }
+
+  function restore() {
     try {
-      const s = localStorage.getItem(KEY);
-      if (s) state = Object.assign({}, state, JSON.parse(s));
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) state = Object.assign({}, state, JSON.parse(raw));
     } catch (e) {}
   }
 
-  function validRecord(rec, filterOn) {
-    if (!filterOn) return true;
+  function validRec(rec, filterActive) {
+    if (!filterActive) return true;
     const st = String(rec.status || "").toUpperCase();
     const ps = String(rec.pos || "").toUpperCase();
     if (st.includes("DAI") || st.includes("NP") || ps.includes("DAI") || ps.includes("NP")) return false;
-    const p = parseFloat(rec.part);
-    if (!Number.isNaN(p) && p <= 7) return false;
-    const m = String(rec.posPart || "").match(/(\d+)\s*\/\s*(\d+)/);
-    if (m && parseInt(m[2], 10) <= 7) return false;
+    const partVal = parseFloat(rec.part);
+    if (!Number.isNaN(partVal) && partVal <= 7) return false;
+    const pm = String(rec.posPart || "").match(/(\d+)\s*\/\s*(\d+)/);
+    if (pm && parseInt(pm[2], 10) <= 7) return false;
     return true;
   }
 
-  function toSec(val) {
-    if (!val || val === "غير متوفر") return null;
-    const s = String(val).trim();
+  function parseSec(v) {
+    if (!v || v === "غير متوفر") return null;
+    const s = String(v).trim();
     if (s.includes(":")) {
-      const a = s.split(":").map(Number);
-      if (a.length === 2 && !a.some(Number.isNaN)) return a[0] * 60 + a[1];
+      const p = s.split(":").map(Number);
+      if (p.length === 2 && !p.some(Number.isNaN)) return p[0] * 60 + p[1];
     }
     const n = parseFloat(s.replace(",", "."));
     return Number.isNaN(n) ? null : n;
   }
 
-  function toNum(val) {
-    if (val === null || val === undefined || val === "" || val === "غير متوفر") return null;
-    const n = parseFloat(String(val).trim().replace(",", "."));
+  function parseNum(v) {
+    if (v === null || v === undefined || v === "" || v === "غير متوفر") return null;
+    const n = parseFloat(String(v).trim().replace(",", "."));
     return Number.isNaN(n) ? null : n;
   }
 
-  function calcHorse(h) {
-    const valid = (h.history || []).filter(r => validRecord(r, state.excludeOutliers));
+  function calcMetrics(h) {
+    const valid = (h.history || []).filter(r => validRec(r, state.excludeOutliers));
 
-    let score = 0, hasScore = false;
+    let pts = 0, hasPts = false;
     valid.forEach(r => {
       const c = String(r.classe || "").trim().toUpperCase();
-      if (CLASS_WEIGHTS[c] !== undefined) { score += CLASS_WEIGHTS[c]; hasScore = true; }
+      if (CLASS_PTS[c] !== undefined) { pts += CLASS_PTS[c]; hasPts = true; }
     });
 
     let top3 = 0, ranked = 0;
     valid.forEach(r => {
-      const p = toNum(r.pos);
+      const p = parseNum(r.pos);
       if (p !== null && p > 0) { ranked++; if (p <= 3) top3++; }
     });
     const bap = ranked > 0 ? (top3 / ranked) * 100 : null;
 
-    const s400 = valid.map(r => toSec(r.m400 !== undefined ? r.m400 : r.m600)).filter(v => v !== null);
-    const moy400 = s400.length ? s400.reduce((a, b) => a + b, 0) / s400.length : null;
+    const list400 = valid.map(r => parseSec(r.m400 !== undefined ? r.m400 : r.m600)).filter(x => x !== null);
+    const moy400 = list400.length ? list400.reduce((a, b) => a + b, 0) / list400.length : null;
 
-    const svts = valid.map(r => toNum(r.vts)).filter(v => v !== null);
-    const moyVts = svts.length ? svts.reduce((a, b) => a + b, 0) / svts.length : null;
+    const listVts = valid.map(r => parseNum(r.vts)).filter(x => x !== null);
+    const moyVts = listVts.length ? listVts.reduce((a, b) => a + b, 0) / listVts.length : null;
 
-    const sgain = valid.map(r => toNum(r.gain)).filter(v => v !== null);
-    const moyGain = sgain.length ? sgain.reduce((a, b) => a + b, 0) / sgain.length : null;
+    const listGain = valid.map(r => parseNum(r.gain)).filter(x => x !== null);
+    const moyGain = listGain.length ? listGain.reduce((a, b) => a + b, 0) / listGain.length : null;
 
-    const jMap = {};
+    const jCounter = {};
     valid.forEach(r => {
       const j = (r.jockey || "").trim();
-      if (j && j !== "غير متوفر") jMap[j] = (jMap[j] || 0) + 1;
+      if (j && j !== "غير متوفر") jCounter[j] = (jCounter[j] || 0) + 1;
     });
-    let bestJ = null, bestCnt = 0;
-    Object.entries(jMap).forEach(([j, c]) => { if (c > bestCnt) { bestJ = j; bestCnt = c; } });
-    const jh = bestJ && ranked > 0 ? `${bestJ} (${bestCnt}/${ranked})` : (bestJ || "غير متوفر");
+    let bestJ = null, bestN = 0;
+    Object.entries(jCounter).forEach(([j, n]) => { if (n > bestN) { bestJ = j; bestN = n; } });
+    const jh = bestJ && ranked > 0 ? `${bestJ} (${bestN}/${ranked})` : (bestJ || "غير متوفر");
 
-    const last = valid.length ? valid[valid.length - 1] : (h.history.length ? h.history[h.history.length - 1] : {});
+    const last = valid.length ? valid[valid.length - 1] : (h.history && h.history.length ? h.history[h.history.length - 1] : {});
 
     return {
       num: h.num !== null && h.num !== undefined ? Number(h.num) : null,
       name: h.name,
-      t5: last.t5 || "غير متوفر",
-      score: hasScore ? score : null,
+      score: hasPts ? pts : null,
       bap,
+      t5: last.t5 || "غير متوفر",
       arr: last.arr || "غير متوفر",
       m400: moy400,
       vts: moyVts,
@@ -615,37 +339,36 @@ Cheval: ALMIRO | T5: 01:49.94 | ARR: 02:02.10 | 400m: 00:24.99 | Jockey: M.GRAND
       date: last.date || state.date || "غير متوفر",
       jockey: last.jockey || "غير متوفر",
       pospart: last.posPart || "غير متوفر",
-      c: last.c || "غير متوفر",
+      c: last.c || state.race || "غير متوفر",
       validCount: valid.length
     };
   }
 
-  function cell(v, suf = "") {
+  function cellHtml(v, unit = "") {
     if (v === null || v === undefined || v === "" || v === "غير متوفر") {
       return `<span class="na">غير متوفر</span>`;
     }
-    return `<span class="mono">${v}${suf}</span>`;
+    return `<span class="mono">${v}${unit}</span>`;
   }
 
   function render() {
-    els.inDate.value = state.date;
-    els.inRace.value = state.race;
-    els.inDis.value = state.dis;
-    els.inClasse.value = state.classe;
+    els.fDate.value = state.date;
+    els.fRace.value = state.race;
+    els.fDis.value = state.dis;
+    els.fClass.value = state.classe;
     els.chkOutliers.checked = state.excludeOutliers;
-    els.raceTitleBadge.textContent = `${state.date} | ${state.race}`;
 
-    const q = (els.searchInput.value || "").trim().toLowerCase();
-    const list = state.horses
-      .map(h => ({ h, m: calcHorse(h) }))
-      .filter(x => {
+    const q = (els.searchBox.value || "").trim().toLowerCase();
+    const rows = state.horses
+      .map(h => ({ h, m: calcMetrics(h) }))
+      .filter(item => {
         if (!q) return true;
-        return String(x.m.num || "").includes(q) ||
-          x.m.name.toLowerCase().includes(q) ||
-          String(x.m.jockey || "").toLowerCase().includes(q);
+        return String(item.m.num || "").includes(q) ||
+          item.m.name.toLowerCase().includes(q) ||
+          String(item.m.jockey || "").toLowerCase().includes(q);
       });
 
-    list.sort((a, b) => {
+    rows.sort((a, b) => {
       const k = state.sortKey;
       let va = a.m[k], vb = b.m[k];
       if (va === null || va === undefined || va === "غير متوفر") va = state.sortAsc ? Infinity : -Infinity;
@@ -656,62 +379,52 @@ Cheval: ALMIRO | T5: 01:49.94 | ARR: 02:02.10 | 400m: 00:24.99 | Jockey: M.GRAND
       return state.sortAsc ? (va - vb) : (vb - va);
     });
 
-    document.querySelectorAll("#raceTable thead th[data-key]").forEach(th => {
-      th.classList.remove("sorted-asc", "sorted-desc");
-      if (th.dataset.key === state.sortKey) {
-        th.classList.add(state.sortAsc ? "sorted-asc" : "sorted-desc");
-      }
-    });
-
-    els.statsStrip.innerHTML = `
-      <span class="stat-chip">الخيول: ${state.horses.length}</span>
-      <span class="stat-chip">المعروض: ${list.length}</span>
-    `;
-
+    els.summaryBar.textContent = `الخيول: ${state.horses.length} | المعروض: ${rows.length}`;
     els.tableBody.innerHTML = "";
-    if (!list.length) {
-      els.tableBody.innerHTML = `<tr><td colspan="17" style="padding:20px; color:#64748b;">لا توجد خيول في الجدول بعد — الصق القائمة في المربع أعلاه.</td></tr>`;
+
+    if (!rows.length) {
+      els.tableBody.innerHTML = `<tr><td colspan="17" style="padding:20px; color:#93c5fd;">لا توجد خيول في الجدول بعد — الصق البيانات في المربع أعلاه.</td></tr>`;
       return;
     }
 
-    list.forEach(({ h, m }, idx) => {
+    rows.forEach(({ h, m }, idx) => {
       const tr = document.createElement("tr");
-      tr.className = "main-row";
+      tr.className = "main-r";
 
-      const numHtml = m.num !== null ? `<span class="num-badge">${m.num}</span>` : `<span class="na">-</span>`;
-      const scoreHtml = m.score !== null ? `<span class="pill pill-score">${m.score}</span>` : `<span class="na">غير متوفر</span>`;
-      const bapHtml = m.bap !== null ? `<span class="pill pill-bap">${m.bap.toFixed(1)}%</span>` : `<span class="na">غير متوفر</span>`;
-      const trnHtml = m.trainer !== "غير متوفر" ? `<div class="trainer-box">${m.trainer}</div>` : `<span class="na">غير متوفر</span>`;
+      const numBadge = m.num !== null ? `<span class="num-box">${m.num}</span>` : `<span class="na">-</span>`;
+      const ptsBadge = m.score !== null ? `<span class="badge-pts">${m.score}</span>` : `<span class="na">غير متوفر</span>`;
+      const bapBadge = m.bap !== null ? `<span class="badge-bap">${m.bap.toFixed(1)}%</span>` : `<span class="na">غير متوفر</span>`;
+      const trnText = m.trainer !== "غير متوفر" ? `<div class="trainer-col">${m.trainer}</div>` : `<span class="na">غير متوفر</span>`;
 
       tr.innerHTML = `
-        <td class="sticky-num">${numHtml}</td>
+        <td class="sticky-num">${numBadge}</td>
         <td class="sticky-horse">
-          <button type="button" class="horse-btn" data-open="${idx}">${m.name}</button>
-          <div style="font-size:10.5px; color:#64748b;">${m.validCount} سجل</div>
+          <button type="button" class="horse-link" data-det="${idx}">${m.name}</button>
+          <div style="font-size:10.5px; color:#93c5fd;">${m.validCount} سجل</div>
         </td>
-        <td>${scoreHtml}</td>
-        <td>${bapHtml}</td>
-        <td>${cell(m.t5)}</td>
-        <td>${cell(m.arr)}</td>
-        <td>${cell(m.m400 !== null ? m.m400.toFixed(2) : null, "s")}</td>
-        <td>${cell(m.vts !== null ? m.vts.toFixed(2) : null)}</td>
-        <td>${cell(m.gain !== null ? m.gain.toFixed(0) : null)}</td>
+        <td>${ptsBadge}</td>
+        <td>${bapBadge}</td>
+        <td>${cellHtml(m.t5)}</td>
+        <td>${cellHtml(m.arr)}</td>
+        <td>${cellHtml(m.m400 !== null ? m.m400.toFixed(2) : null, "s")}</td>
+        <td>${cellHtml(m.vts !== null ? m.vts.toFixed(2) : null)}</td>
+        <td>${cellHtml(m.gain !== null ? m.gain.toFixed(0) : null)}</td>
         <td>${m.jh === "غير متوفر" ? `<span class="na">غير متوفر</span>` : m.jh}</td>
-        <td>${trnHtml}</td>
-        <td>${cell(m.dis)}</td>
-        <td>${cell(m.date)}</td>
-        <td>${cell(m.jockey)}</td>
-        <td>${cell(m.pospart)}</td>
-        <td>${cell(m.c)}</td>
-        <td><button type="button" class="mini-del" data-del="${h.name}">حذف</button></td>
+        <td>${trnText}</td>
+        <td>${cellHtml(m.dis)}</td>
+        <td>${cellHtml(m.date)}</td>
+        <td>${cellHtml(m.jockey)}</td>
+        <td>${cellHtml(m.pospart)}</td>
+        <td>${cellHtml(m.c)}</td>
+        <td><button type="button" class="del-mini" data-remove="${h.name}">حذف</button></td>
       `;
 
       const dtr = document.createElement("tr");
-      dtr.className = "detail-row";
+      dtr.className = "det-r";
       dtr.id = `det-${idx}`;
-      const histHtml = h.history.length
+      const hList = (h.history && h.history.length)
         ? h.history.map((r, i) => `
-            <div style="padding:4px 0; border-bottom:1px dashed #e2e8f0; font-size:12px;">
+            <div style="padding:4px 0; border-bottom:1px dashed #1e4278;">
               <strong>#${i + 1}</strong> | Date: <span class="mono">${r.date || "غير متوفر"}</span> |
               C: <span class="mono">${r.c || "غير متوفر"}</span> | Dis: <span class="mono">${r.dis || "غير متوفر"}</span> |
               T5: <span class="mono">${r.t5 || "غير متوفر"}</span> | ARR: <span class="mono">${r.arr || "غير متوفر"}</span> |
@@ -720,29 +433,30 @@ Cheval: ALMIRO | T5: 01:49.94 | ARR: 02:02.10 | 400m: 00:24.99 | Jockey: M.GRAND
             </div>`).join("")
         : `<span class="na">لا توجد سجلات تفصيلية إضافية.</span>`;
 
-      dtr.innerHTML = `<td colspan="17" class="detail-cell"><div class="detail-card"><strong>سجل ${m.name}:</strong>${histHtml}</div></td>`;
+      dtr.innerHTML = `<td colspan="17" class="det-td"><div class="det-box"><strong>سجل ${m.name}:</strong>${hList}</div></td>`;
 
       els.tableBody.appendChild(tr);
       els.tableBody.appendChild(dtr);
     });
 
-    document.querySelectorAll("[data-open]").forEach(b => {
-      b.addEventListener("click", () => {
-        const el = $(`det-${b.dataset.open}`);
-        if (el) el.classList.toggle("open");
+    document.querySelectorAll("[data-det]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = $(`det-${btn.dataset.det}`);
+        if (target) target.classList.toggle("open");
       });
     });
 
-    document.querySelectorAll("[data-del]").forEach(b => {
-      b.addEventListener("click", () => {
-        state.horses = state.horses.filter(x => x.name !== b.dataset.del);
-        save(); render();
-        msg(`تم حذف ${b.dataset.del} من الجدول.`);
+    document.querySelectorAll("[data-remove]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.horses = state.horses.filter(x => x.name !== btn.dataset.remove);
+        persist();
+        render();
+        notify(`تم حذف ${btn.dataset.remove} من الجدول.`);
       });
     });
   }
 
-  function upsertHorse(name, num = null) {
+  function upsert(name, num = null) {
     const clean = String(name || "").trim();
     if (!clean) return null;
     let h = state.horses.find(x => x.name.toLowerCase() === clean.toLowerCase());
@@ -755,7 +469,7 @@ Cheval: ALMIRO | T5: 01:49.94 | ARR: 02:02.10 | 400m: 00:24.99 | Jockey: M.GRAND
     return h;
   }
 
-  function grab(line, keys) {
+  function extractField(line, keys) {
     for (const k of keys) {
       const re = new RegExp(`(?:^|[|\\s,،;]+)${k}\\s*[:=]\\s*([^|\\r\\n]+)`, "i");
       const m = line.match(re);
@@ -764,117 +478,231 @@ Cheval: ALMIRO | T5: 01:49.94 | ARR: 02:02.10 | 400m: 00:24.99 | Jockey: M.GRAND
     return null;
   }
 
-  function ingestText() {
-    const lines = (els.bulkBox.value || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    if (!lines.length) { msg("المربع فارغ — الصق قائمة الخيول أو السجلات أولاً."); return; }
+  function ingest(rawText) {
+    const lines = String(rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return 0;
 
-    let count = 0;
+    const joined = [];
     lines.forEach(line => {
+      const isCont =
+        !/^(?:Cheval|Horse|Nom)\s*[:=]/i.test(line) &&
+        !/^\d{1,2}\s*[|.\-–]\s*[A-Za-zÀ-ÿ]/.test(line) &&
+        !/^[A-ZÀ-Ÿ][A-ZÀ-Ÿ'\-]+\s+\d+/.test(line) &&
+        joined.length > 0 &&
+        (/^[A-Z]\.\s*[A-ZÀ-Ÿ\-']+/i.test(line) || /\b\d+\s*\/\s*\d+\b/.test(line) || /\bC\d+\b/i.test(line));
+
+      if (isCont) {
+        joined[joined.length - 1] += " " + line;
+      } else {
+        joined.push(line);
+      }
+    });
+
+    let processed = 0;
+    joined.forEach(line => {
       let num = null;
-      let name = grab(line, ["Cheval", "Horse", "Nom"]);
+      let name = extractField(line, ["Cheval", "Horse", "Nom"]);
 
       if (!name) {
-        const numNameMatch = line.match(/^(\d{1,2})\s*[|\.\-–]\s*([^|:]+)$/);
-        if (numNameMatch) {
-          num = parseInt(numNameMatch[1], 10);
-          name = numNameMatch[2].trim();
+        const m = line.match(/^(\d{1,2})\s*[|.\-–]\s*([^|:]+)$/);
+        if (m) {
+          num = parseInt(m[1], 10);
+          name = m[2].trim();
         }
       }
 
       if (!name) {
-        const firstSeg = line.split("|")[0].trim();
-        if (firstSeg && !firstSeg.includes(":")) {
-          const m = firstSeg.match(/^(\d{1,2})\s*[.\-–]?\s*(.+)$/);
-          if (m && /^[A-Za-zÀ-ÿ]/.test(m[2])) {
-            num = parseInt(m[1], 10);
-            name = m[2].trim();
-          } else {
-            name = firstSeg;
-          }
+        const firstTok = line.split(/\s+/)[0];
+        if (firstTok && /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'\-]*$/.test(firstTok) && !/^(?:T5|ARR|400M|600M|DIS|DATE|JOCKEY)$/i.test(firstTok)) {
+          name = firstTok.toUpperCase();
         }
       }
 
       if (!name) return;
-      const h = upsertHorse(name, num);
+      const h = upsert(name, num);
       if (!h) return;
 
-      const trn = grab(line, ["المدرب", "Trainer", "Quote"]);
+      const trn = extractField(line, ["المدرب", "Trainer", "Quote"]);
       if (trn) h.trainer = trn;
 
-      const t5 = grab(line, ["T5"]);
-      const arr = grab(line, ["ARR", "Arr"]);
-      const m400 = grab(line, ["400m", "400M", "600m", "600M"]);
-      const jockey = grab(line, ["Jockey", "J"]);
-      const posPart = grab(line, ["Pos/Part", "Pos"]);
-      const dis = grab(line, ["Dis"]);
-      const date = grab(line, ["Date"]);
-      const c = grab(line, ["C"]);
-      const classe = grab(line, ["Classe", "Class"]);
-      const vts = grab(line, ["VTS"]);
-      const gain = grab(line, ["Gain"]);
+      const t5 = extractField(line, ["T5"]);
+      const arr = extractField(line, ["ARR", "Arr"]);
+      const m400 = extractField(line, ["400m", "400M", "600m", "600M"]);
+      const jockey = extractField(line, ["Jockey", "J"]);
+      const posPart = extractField(line, ["Pos/Part", "Pos"]);
+      const dis = extractField(line, ["Dis"]);
+      const date = extractField(line, ["Date"]);
+      const c = extractField(line, ["C"]);
+      const classe = extractField(line, ["Classe", "Class"]);
+      const vts = extractField(line, ["VTS"]);
+      const gain = extractField(line, ["Gain"]);
 
-      const hasMetrics = Boolean(t5 || arr || m400 || jockey || posPart || vts || gain);
-      if (hasMetrics) {
+      const timeTok = m400 || ((line.match(/\b\d{2}[.,]\d{2}\b/) || [])[0] || null);
+      const disTok = dis || ((line.match(/\b\d{3,4}m\b/i) || [])[0] || null);
+      const dateTok = date || ((line.match(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/) || [])[0] || null);
+      const jockeyTok = jockey || ((line.match(/\b[A-Z]\.[A-ZÀ-Ÿ'\-]+\b/) || [])[0] || null);
+      const posPartTok = posPart || ((line.match(/\b\d{1,2}\s*\/\s*\d{1,2}\b/) || [])[0] || null);
+      const cTok = c || ((line.match(/\bC\d+\b/i) || [])[0] || null);
+
+      const hasRec = Boolean(t5 || arr || timeTok || jockeyTok || posPartTok || disTok || dateTok || cTok || vts || gain);
+      if (hasRec) {
         let pos = null, part = null;
-        const ppm = String(posPart || "").match(/(\d+)\s*\/\s*(\d+)/);
-        if (ppm) { pos = parseInt(ppm[1], 10); part = parseInt(ppm[2], 10); }
-
+        if (posPartTok) {
+          const pm = posPartTok.match(/(\d+)\s*\/\s*(\d+)/);
+          if (pm) { pos = parseInt(pm[1], 10); part = parseInt(pm[2], 10); }
+        }
         h.history.push({
-          date: date || state.date || "غير متوفر",
-          c: c || state.race || "غير متوفر",
-          dis: dis || state.dis || "غير متوفر",
+          date: dateTok || state.date || "غير متوفر",
+          c: cTok ? cTok.toUpperCase() : (state.race || "غير متوفر"),
+          dis: disTok || state.dis || "غير متوفر",
           classe: classe || state.classe || "غير متوفر",
-          jockey: jockey || "غير متوفر",
+          jockey: jockeyTok ? jockeyTok.toUpperCase() : "غير متوفر",
           t5: t5 || "غير متوفر",
           arr: arr || "غير متوفر",
-          m400: m400 || "غير متوفر",
+          m400: timeTok ? timeTok.replace(",", ".") : "غير متوفر",
           vts: vts || "غير متوفر",
           gain: gain || "غير متوفر",
-          posPart: posPart || "غير متوفر",
+          posPart: posPartTok ? posPartTok.replace(/\s+/g, "") : "غير متوفر",
           pos, part,
-          status: grab(line, ["Statut", "Status"]) || ""
+          status: /\b(?:DAI|NP)\b/i.test(line) ? ((line.match(/\b(?:DAI|NP)\b/i) || [])[0] || "").toUpperCase() : ""
         });
       }
-      count++;
+      processed++;
     });
 
-    save(); render();
-    msg(`تم إدراج/تحديث ${count} سطر في الجدول فوراً (صفر تخمين).`);
+    persist();
+    render();
+    return processed;
   }
 
-  els.bulkBox.addEventListener("paste", () => setTimeout(ingestText, 60));
-  els.btnApply.addEventListener("click", ingestText);
-  els.btnClearBox.addEventListener("click", () => { els.bulkBox.value = ""; msg("تم تفريغ المربع."); });
-  els.btnResetAll.addEventListener("click", () => { state.horses = []; save(); render(); msg("تم مسح الجدول بالكامل."); });
+  function exportText() {
+    return state.horses.map(h => {
+      const m = calcMetrics(h);
+      return `${m.num ?? "-"} | ${m.name} | Score: ${m.score ?? "غير متوفر"} | BAP: ${m.bap !== null ? m.bap.toFixed(1) + "%" : "غير متوفر"} | T5: ${m.t5} | ARR: ${m.arr} | 400m: ${m.m400 !== null ? m.m400.toFixed(2) : "غير متوفر"} | Jockey: ${m.jockey} | Pos/Part: ${m.pospart} | C: ${m.c}`;
+    }).join("\n");
+  }
 
-  els.btnExport.addEventListener("click", () => {
-    const rows = state.horses.map(h => {
-      const m = calcHorse(h);
-      return `${m.num ?? "-"} | ${m.name} | Score: ${m.score ?? "غير متوفر"} | BAP: ${m.bap !== null ? m.bap.toFixed(1) + "%" : "غير متوفر"} | T5: ${m.t5} | ARR: ${m.arr} | 400m: ${m.m400 !== null ? m.m400.toFixed(2) : "غير متوفر"} | Jockey: ${m.jockey}`;
-    });
-    if (!rows.length) { msg("الجدول فارغ."); return; }
-    navigator.clipboard?.writeText(rows.join("\n"));
-    msg("تم نسخ بيانات الجدول كنص عادي إلى الحافظة.");
+  $("btnAddClear").addEventListener("click", () => {
+    const n = ingest(els.raceInput.value);
+    if (!n) { notify("لا يوجد نص صالح للإضافة."); return; }
+    els.raceInput.value = "";
+    notify(`تمت إضافة ${n} سطر للجدول ومسح النص للسباق التالي.`);
   });
 
-  els.inDate.addEventListener("change", () => { state.date = els.inDate.value; save(); render(); });
-  els.inRace.addEventListener("input", () => { state.race = els.inRace.value; save(); render(); });
-  els.inDis.addEventListener("input", () => { state.dis = els.inDis.value; save(); render(); });
-  els.inClasse.addEventListener("change", () => { state.classe = els.inClasse.value; save(); render(); });
-  els.chkOutliers.addEventListener("change", () => { state.excludeOutliers = els.chkOutliers.checked; save(); render(); });
-  els.searchInput.addEventListener("input", render);
+  $("btnAddKeep").addEventListener("click", () => {
+    const n = ingest(els.raceInput.value);
+    if (!n) { notify("لا يوجد نص صالح للإضافة."); return; }
+    notify(`تمت إضافة ${n} سطر للجدول مع الإبقاء على النص.`);
+  });
 
-  document.querySelectorAll("#raceTable thead th[data-key]").forEach(th => {
+  $("btnClearText").addEventListener("click", () => {
+    els.raceInput.value = "";
+    notify("تم مسح خانة النص فقط.");
+  });
+
+  $("btnCopyLog").addEventListener("click", () => {
+    const txt = exportText();
+    if (!txt) { notify("الجدول فارغ."); return; }
+    navigator.clipboard?.writeText(txt);
+    notify("تم نسخ السجل كاملاً إلى الحافظة.");
+  });
+
+  $("btnDownloadJson").addEventListener("click", () => {
+    refreshJsonView();
+    const blob = new Blob([els.jsonBox.value], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `blue_unified_v27_${state.date || "backup"}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify("تم تحميل ملف النسخة الاحتياطية JSON.");
+  });
+
+  $("btnImportFile").addEventListener("click", () => els.jsonFileInput.click());
+  els.jsonFileInput.addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      els.jsonBox.value = String(reader.result || "");
+      notify(`تم تحميل ${file.name} — اختر دمج أو استبدال.`);
+    };
+    reader.readAsText(file, "utf-8");
+  });
+
+  $("btnSaveNow").addEventListener("click", () => {
+    persist();
+    notify(`تم حفظ جميع البيانات (${state.horses.length} حصان).`);
+  });
+
+  $("btnClearAll").addEventListener("click", () => {
+    state.horses = [];
+    persist();
+    render();
+    notify("تم مسح جميع البيانات.");
+  });
+
+  $("btnMergeJson").addEventListener("click", () => {
+    try {
+      const inc = JSON.parse(els.jsonBox.value || "{}");
+      const list = Array.isArray(inc.horses) ? inc.horses : [];
+      list.forEach(item => {
+        if (!item || !item.name) return;
+        const target = upsert(item.name, item.num ?? null);
+        if (item.trainer && item.trainer !== "غير متوفر") target.trainer = item.trainer;
+        if (Array.isArray(item.history)) target.history.push(...item.history);
+      });
+      persist();
+      render();
+      notify(`تم دمج ${list.length} حصان من JSON.`);
+    } catch (err) {
+      notify("نص JSON غير صالح.");
+    }
+  });
+
+  $("btnReplaceJson").addEventListener("click", () => {
+    try {
+      const inc = JSON.parse(els.jsonBox.value || "{}");
+      if (!Array.isArray(inc.horses)) { notify("تنسيق JSON لا يحتوي على horses."); return; }
+      state.horses = inc.horses;
+      if (inc.date) state.date = inc.date;
+      if (inc.race) state.race = inc.race;
+      if (inc.dis) state.dis = inc.dis;
+      if (inc.classe) state.classe = inc.classe;
+      persist();
+      render();
+      notify(`تم استبدال الجدول بـ ${state.horses.length} حصان.`);
+    } catch (err) {
+      notify("نص JSON غير صالح.");
+    }
+  });
+
+  $("btnCopyJson").addEventListener("click", () => {
+    refreshJsonView();
+    navigator.clipboard?.writeText(els.jsonBox.value);
+    notify("تم نسخ نص JSON إلى الحافظة.");
+  });
+
+  els.fDate.addEventListener("change", () => { state.date = els.fDate.value; persist(); render(); });
+  els.fRace.addEventListener("input", () => { state.race = els.fRace.value; persist(); render(); });
+  els.fDis.addEventListener("input", () => { state.dis = els.fDis.value; persist(); render(); });
+  els.fClass.addEventListener("change", () => { state.classe = els.fClass.value; persist(); render(); });
+  els.chkOutliers.addEventListener("change", () => { state.excludeOutliers = els.chkOutliers.checked; persist(); render(); });
+  els.searchBox.addEventListener("input", render);
+
+  document.querySelectorAll("#blueRaceTable thead th[data-sort]").forEach(th => {
     th.addEventListener("click", () => {
-      const k = th.dataset.key;
+      const k = th.dataset.sort;
       state.sortAsc = state.sortKey === k ? !state.sortAsc : (k === "num" || k === "name");
       state.sortKey = k;
       render();
     });
   });
 
-  load();
+  restore();
   render();
+  refreshJsonView();
 })();
 </script>
 </body>
