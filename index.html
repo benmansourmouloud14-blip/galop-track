@@ -115,23 +115,6 @@
       border-color: #10b981;
     }
 
-    .dist-avg-list {
-      margin-top: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      direction: ltr;
-      font-family: monospace;
-      font-size: 11px;
-    }
-
-    .dist-avg-item {
-      background: #090f1d;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 4px 8px;
-    }
-
     .textarea, .btn, .lineup-textarea {
       border-radius: 8px;
       font-size: 12px;
@@ -456,7 +439,7 @@
     <div class="box">
       <div class="head">
         <h1>الجدول الموحد — بيانات كل حصان وسجل سباقاته</h1>
-        <span class="meta" id="cmpMeta">0 حصان | تاريخ اليوم: - | أعمدة المسافات: 0</span>
+        <span class="meta" id="cmpMeta">0 حصان | تاريخ اليوم: - | مسافات الجدول: 0</span>
       </div>
 
       <div class="top-grid">
@@ -469,21 +452,11 @@
         </div>
 
         <div class="panel-card">
-          <label class="card-label">إضافة / إلغاء متوسط المسافات داخل الجدول:</label>
-          <div class="btns" style="margin-top:0;">
-            <button type="button" id="toggleDistPanelBtn" class="btn primary">➔ إخفاء / إظهار المسافات</button>
-            <button type="button" id="clearSelectedDistColsBtn" class="btn warn">إلغاء كل أعمدة المسافات</button>
-          </div>
-          <div class="dist-chips" id="presetDistanceChips"></div>
-        </div>
-
-        <div class="panel-card">
-          <label class="card-label">متوسط 400 للمسافات المسجلة:</label>
+          <label class="card-label">عرض السجلات والأيام:</label>
           <div class="btns" style="margin-top:0;">
             <button type="button" id="toggleAllLogsBtn" class="btn">إظهار/إخفاء كل السجلات</button>
             <button type="button" id="toggleAllDaysBtn" class="btn warn">طي/فتح كل الأيام</button>
           </div>
-          <div id="distancesAveragesBox" class="dist-avg-list"></div>
         </div>
       </div>
 
@@ -528,13 +501,22 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v42): إضافة وإلغاء أعمدة متوسط المسافات (1200-3200) داخل الجدول مع إخفاء/إظهار.</div>
+      <div class="msg" id="statusBar">جاهز (v43): خانات المسافات مباشرة فوق الجدول الموحد وإلغاء المستطيل السفلي.</div>
     </div>
 
     <div class="box">
       <div class="head">
         <h2>الجدول الموحد (مرتب بالأيام ثم السباقات CX ثم مراكز الوصول ARR)</h2>
         <span class="meta" id="unifiedTableInfo">إجمالي الخيول في الجدول الموحد: 0</span>
+      </div>
+
+      <div class="panel-card">
+        <label class="card-label">إضافة / إلغاء متوسط المسافات داخل الجدول:</label>
+        <div class="btns" style="margin-top:0;">
+          <button type="button" id="toggleDistPanelBtn" class="btn primary">➔ إخفاء المسافات</button>
+          <button type="button" id="clearSelectedDistColsBtn" class="btn warn">إلغاء كل أعمدة المسافات</button>
+        </div>
+        <div class="dist-chips" id="presetDistanceChips"></div>
       </div>
 
       <div class="table-wrap">
@@ -548,8 +530,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v42";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v43";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v42",
         "galop_horse_unified_single_table_v41",
         "galop_horse_unified_single_table_v40",
         "galop_horse_unified_single_table_v39",
@@ -599,7 +582,6 @@
       const presetDistanceChips = document.getElementById("presetDistanceChips");
       const toggleDistPanelBtn = document.getElementById("toggleDistPanelBtn");
       const clearSelectedDistColsBtn = document.getElementById("clearSelectedDistColsBtn");
-      const distancesAveragesBox = document.getElementById("distancesAveragesBox");
       const todayLineupInput = document.getElementById("todayLineupInput");
       const arrowClassifyBtn = document.getElementById("arrowClassifyBtn");
       const clearLineupBtn = document.getElementById("clearLineupBtn");
@@ -687,7 +669,7 @@
 
       function buildPayload() {
         return {
-          version: "v42",
+          version: "v43",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -1122,83 +1104,29 @@
         return Array.from(set).sort(function (a, b) { return a - b; });
       }
 
-      function renderDistancePickerAndAverages() {
+      function renderDistancePickerChips() {
         const allDists = collectAvailableDistances();
+        if (!presetDistanceChips) return;
 
-        if (presetDistanceChips) {
-          if (!showDistancesPanel) {
-            presetDistanceChips.style.display = "none";
-          } else {
-            presetDistanceChips.style.display = "flex";
-            presetDistanceChips.innerHTML = allDists.map(function (m) {
-              const isAdded = activeDistColumns.includes(m);
-              const activeCls = isAdded ? "dist-chip active" : "dist-chip";
-              const sign = isAdded ? "✓ " : "+ ";
-              return `<button type="button" class="${activeCls}" data-toggle-dist-col="${m}">${sign}${m}m</button>`;
-            }).join("");
-
-            presetDistanceChips.querySelectorAll("button[data-toggle-dist-col]").forEach(function (btn) {
-              btn.addEventListener("click", function () {
-                const picked = parseInt(btn.getAttribute("data-toggle-dist-col"), 10);
-                toggleDistanceColumnInTable(picked);
-              });
-            });
-          }
+        if (!showDistancesPanel) {
+          presetDistanceChips.style.display = "none";
+          return;
         }
 
-        if (distancesAveragesBox) {
-          if (!showDistancesPanel) {
-            distancesAveragesBox.style.display = "none";
-            return;
-          }
-          distancesAveragesBox.style.display = "flex";
+        presetDistanceChips.style.display = "flex";
+        presetDistanceChips.innerHTML = allDists.map(function (m) {
+          const isAdded = activeDistColumns.includes(m);
+          const activeCls = isAdded ? "dist-chip active" : "dist-chip";
+          const sign = isAdded ? "✓ " : "+ ";
+          return `<button type="button" class="${activeCls}" data-toggle-dist-col="${m}">${sign}${m}m</button>`;
+        }).join("");
 
-          const usedDists = Array.from(new Set(
-            rows.flatMap(function (r) {
-              return getSortedRaceEntries(r).map(function (item) { return parseMeters(item.dis); }).filter(function (v) { return v !== null; });
-            })
-          )).sort(function (a, b) { return a - b; });
-
-          if (!usedDists.length) {
-            distancesAveragesBox.innerHTML = '<span class="meta">لا توجد بيانات 400m للمسافات بعد</span>';
-            return;
-          }
-
-          const distSummaries = usedDists.map(function (m) {
-            const secs = [];
-            rows.forEach(function (r) {
-              getSortedRaceEntries(r).forEach(function (raceItem) {
-                const dm = parseMeters(raceItem.dis);
-                const sec = parseNum(raceItem.s600);
-                if (dm === m && sec !== null && sec > 0) {
-                  secs.push(sec);
-                }
-              });
-            });
-
-            const avgVal = secs.length
-              ? round2(secs.reduce(function (a, b) { return a + b; }, 0) / secs.length)
-              : null;
-
-            return {
-              dist: m,
-              avg: avgVal,
-              count: secs.length,
-              label: avgVal !== null ? (m + "m: " + avgVal + "/" + secs.length) : (m + "m: -")
-            };
+        presetDistanceChips.querySelectorAll("button[data-toggle-dist-col]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const picked = parseInt(btn.getAttribute("data-toggle-dist-col"), 10);
+            toggleDistanceColumnInTable(picked);
           });
-
-          const fastDistMap = getFast400Map(
-            distSummaries.map(function (d) { return { id: d.dist, sec: d.avg }; }),
-            function (x) { return x.sec; }
-          );
-
-          distancesAveragesBox.innerHTML = distSummaries.map(function (item) {
-            const cls = fastDistMap.get(item.dist);
-            const inner = cls ? `<span class="${cls}">${escapeHtml(item.label)}</span>` : escapeHtml(item.label);
-            return `<span class="dist-avg-item">${inner}</span>`;
-          }).join("");
-        }
+        });
       }
 
       function computeHorseDistanceAvg(sortedRaces, targetMeters) {
@@ -2227,7 +2155,7 @@
 
       function renderAll() {
         updateMeta();
-        renderDistancePickerAndAverages();
+        renderDistancePickerChips();
         renderUnifiedTable();
       }
 
@@ -2327,7 +2255,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v42.", false);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v43.", false);
               return;
             }
           }
@@ -2535,7 +2463,7 @@
           showDistancesPanel = !showDistancesPanel;
           toggleDistPanelBtn.textContent = showDistancesPanel ? "➔ إخفاء المسافات" : "➔ إظهار المسافات";
           saveState(showDistancesPanel ? "تم إظهار خانات المسافات." : "تم إخفاء خانات المسافات.", false);
-          renderDistancePickerAndAverages();
+          renderDistancePickerChips();
         });
       }
 
@@ -2690,3 +2618,5 @@
   </script>
 </body>
 </html>
+
+            
