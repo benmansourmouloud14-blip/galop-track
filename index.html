@@ -580,7 +580,7 @@
       <div class="top-grid">
         <div class="panel-card">
           <label class="card-label" for="todayDateInput">تاريخ اليوم (قبل المغادرة):</label>
-          <input id="todayDateInput" class="dist-input" type="text" placeholder="13/12/2026" />
+          <input id="todayDateInput" class="dist-input" type="text" placeholder="14/12/2026" />
           <div class="btns">
             <button type="button" id="setTodayNowBtn" class="btn">تحديث تاريخ اليوم</button>
           </div>
@@ -632,7 +632,7 @@
         <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر لكل حصان</span>
       </div>
 
-      <textarea id="pipeTextInput" class="textarea" placeholder="الصق السباقات مباشرة:&#10;MAI DIRE MAI 00:24.27 1200m 29/11/26 T.BACHELOT HERBE +00:03.65"></textarea>
+      <textarea id="pipeTextInput" class="textarea" placeholder="الصق السباقات مباشرة:&#10;MAI DIRE MAI 00:24.27 1200m 29/11/26 14h30 T.BACHELOT HERBE +00:03.65"></textarea>
 
       <div class="btns">
         <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
@@ -658,7 +658,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v53): إصلاح عناوين الجدول وأزرار النسخ + تلوين MEYN DIF (أخضر للسالب / أحمر للموجب).</div>
+      <div class="msg" id="statusBar">جاهز (v54): تفعيل خانة الفارس (Jockey) + إضافة خانة توقيت مغادرة السباق (Départ) في سجلات الخيول.</div>
     </div>
 
     <div class="box">
@@ -682,8 +682,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v53";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v54";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v53",
         "galop_horse_unified_single_table_v52",
         "galop_horse_unified_single_table_v51",
         "galop_horse_unified_single_table_v50",
@@ -754,6 +755,7 @@
       ];
       const GROUND_WORDS_REGEX = /\b(?:TRES\s+SOUPLE|BON\s+SOUPLE|SOUPLE\s+LOURD|BON\s+LEGER|TRES\s+LEGER|PSF\s+STANDARD|HERBE|GAZON|PSF|SOUPLE|LEGER|BON|COLLANT|LOURD|FIBRE|SABLE|TURF|GRASS|TT)\b/gi;
       const DIFF_TIME_REGEX = /([+-]\s*\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,2})?|\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,2})?\s*-)/;
+      const DEPART_TIME_REGEX = /(?:^|[\s|])((?:[01]\d|2[0-3])\s*(?:h|:)\s*[0-5]\d(?:\s*(?:m|:)\s*[0-5]\d)?)(?=$|[\s|])/i;
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
@@ -798,8 +800,8 @@
       const unifiedTableInfo = document.getElementById("unifiedTableInfo");
       const statusBar = document.getElementById("statusBar");
 
-      const COLS = ["name", "arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs", "terrain", "diffMoy"];
-      const RACE_COLS = ["arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs", "terrain", "diffMoy"];
+      const COLS = ["name", "arr", "s600", "dis", "date", "departTime", "j", "jockey", "posPart", "crs", "terrain", "diffMoy"];
+      const RACE_COLS = ["arr", "s600", "dis", "date", "departTime", "j", "jockey", "posPart", "crs", "terrain", "diffMoy"];
 
       let rows = [];
       let openLogIds = {};
@@ -864,7 +866,7 @@
 
       function buildPayload() {
         return {
-          version: "v53",
+          version: "v54",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -900,6 +902,35 @@
       function cleanVal(v) {
         const s = String(v ?? "").trim();
         return s ? s : "-";
+      }
+
+      function formatDepartTimeToken(rawStr) {
+        const s = String(rawStr ?? "").trim();
+        if (!s || s === "-") return "-";
+        const m = s.match(/((?:[01]\d|2[0-3])\s*(?:h|:)\s*[0-5]\d(?:\s*(?:m|:)\s*[0-5]\d)?)/i);
+        if (!m || !m[1]) return s;
+        const norm = m[1].replace(/\s+/g, "").replace(/:/g, "h").replace(/m$/i, "");
+        const parts = norm.split("h");
+        if (parts.length === 2) {
+          return parts[0].padStart(2, "0") + "h" + parts[1].padStart(2, "0");
+        }
+        if (parts.length === 3) {
+          return parts[0].padStart(2, "0") + "h" + parts[1].padStart(2, "0") + ":" + parts[2].padStart(2, "0");
+        }
+        return m[1].trim();
+      }
+
+      function extractDepartTimeToken(str) {
+        const m = String(str ?? "").match(DEPART_TIME_REGEX);
+        if (!m || !m[1]) return "-";
+        return formatDepartTimeToken(m[1]);
+      }
+
+      function stripDepartTimeTokens(str) {
+        return String(str ?? "")
+          .replace(DEPART_TIME_REGEX, " ")
+          .replace(/\s+/g, " ")
+          .trim();
       }
 
       function extractDiffTimeToken(str) {
@@ -1302,6 +1333,7 @@
             const rawCell = arraysByCol[col][i] !== undefined ? arraysByCol[col][i] : "-";
             if (col === "s600") item[col] = format400Display(rawCell);
             else if (col === "diffMoy") item[col] = formatDiffTimeDisplay(rawCell);
+            else if (col === "departTime") item[col] = formatDepartTimeToken(cleanVal(rawCell));
             else item[col] = cleanVal(rawCell);
           });
           if (item.terrain === "-" && item.crs !== "-") {
@@ -1997,14 +2029,15 @@
 
           const detectedTerrain = extractTerrainCode(s);
           const detectedDiffMoy = extractDiffTimeToken(s);
-          const sWithoutDiff = stripDiffTimeTokens(s);
+          const detectedDepartTime = extractDepartTimeToken(s);
+          const sCleanTokens = stripDepartTimeTokens(stripDiffTimeTokens(s));
 
-          const dateMatch = sWithoutDiff.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
+          const dateMatch = sCleanTokens.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
           if (!dateMatch) {
-            const disOnlyMatch = sWithoutDiff.match(/(\d{3,4})\s*m\b/i);
+            const disOnlyMatch = sCleanTokens.match(/(\d{3,4})\s*m\b/i);
             const disVal = disOnlyMatch ? (disOnlyMatch[1] + "m") : "-";
-            const beforeDisOnly = disOnlyMatch ? sWithoutDiff.slice(0, disOnlyMatch.index).trim() : sWithoutDiff;
-            const afterDisOnly = disOnlyMatch ? sWithoutDiff.slice(disOnlyMatch.index + disOnlyMatch[0].length).trim() : "";
+            const beforeDisOnly = disOnlyMatch ? sCleanTokens.slice(0, disOnlyMatch.index).trim() : sCleanTokens;
+            const afterDisOnly = disOnlyMatch ? sCleanTokens.slice(disOnlyMatch.index + disOnlyMatch[0].length).trim() : "";
 
             const toksBefore = stripGroundWords(beforeDisOnly).split(/\s+/).filter(Boolean);
             const toksAfter = stripGroundWords(afterDisOnly).split(/\s+/).filter(Boolean);
@@ -2036,7 +2069,7 @@
             nameToksO = allToks.slice(0, idxEnd);
 
             const nOnly = sanitizeHorseName(nameToksO.join(" "));
-            if (nOnly === "-" || (arro === "-" && s400o === "-" && detectedDiffMoy === "-")) return null;
+            if (nOnly === "-" || (arro === "-" && s400o === "-" && detectedDiffMoy === "-" && detectedDepartTime === "-")) return null;
 
             return {
               name: nOnly,
@@ -2044,6 +2077,7 @@
               s600: cleanVal(s400o),
               dis: cleanVal(disVal),
               date: "-",
+              departTime: cleanVal(detectedDepartTime),
               j: "-",
               jockey: "-",
               posPart: "-",
@@ -2054,8 +2088,8 @@
           }
 
           const date = dateMatch[1];
-          const beforeDate = sWithoutDiff.slice(0, dateMatch.index).trim();
-          const afterDate = sWithoutDiff.slice(dateMatch.index + dateMatch[0].length).trim();
+          const beforeDate = sCleanTokens.slice(0, dateMatch.index).trim();
+          const afterDate = sCleanTokens.slice(dateMatch.index + dateMatch[0].length).trim();
 
           const crsMatch = afterDate.match(/\b([A-Z]{2,4}\s*C\d{1,2}|C\d{1,2}|[A-Z]{2,4}|C\?)\b/i);
           const crs = crsMatch ? crsMatch[1].toUpperCase().replace(/\s+/g, " ").trim() : "-";
@@ -2110,6 +2144,7 @@
             s600: cleanVal(s400),
             dis: cleanVal(dis),
             date: cleanVal(date),
+            departTime: cleanVal(detectedDepartTime),
             j: cleanVal(j),
             jockey: cleanVal(jockey),
             posPart: cleanVal(posPart),
@@ -2254,20 +2289,23 @@
               row.s600 = format400Display(parts[4]);
               row.dis = cleanVal(parts[5]);
               row.date = cleanVal(parts[6]);
-              row.j = cleanVal(parts[7]);
-              row.jockey = cleanVal(parts[8]);
-              row.posPart = cleanVal(parts[9]);
-              row.crs = cleanVal(parts[10]);
-              row.terrain = cleanVal(parts[11] || extractTerrainCode(line));
-              row.diffMoy = formatDiffTimeDisplay(cleanVal(parts[12] || extractDiffTimeToken(line)));
+              row.departTime = formatDepartTimeToken(cleanVal(parts[7] || extractDepartTimeToken(line)));
+              row.j = cleanVal(parts[8]);
+              row.jockey = cleanVal(parts[9]);
+              row.posPart = cleanVal(parts[10]);
+              row.crs = cleanVal(parts[11]);
+              row.terrain = cleanVal(parts[12] || extractTerrainCode(line));
+              row.diffMoy = formatDiffTimeDisplay(cleanVal(parts[13] || extractDiffTimeToken(line)));
             } else {
               for (let c = 0; c < COLS.length; c++) {
                 const colName = COLS[c];
                 if (colName === "name") row[colName] = sanitizeHorseName(parts[c]);
                 else if (colName === "s600") row[colName] = format400Display(parts[c]);
                 else if (colName === "diffMoy") row[colName] = formatDiffTimeDisplay(cleanVal(parts[c]));
+                else if (colName === "departTime") row[colName] = formatDepartTimeToken(cleanVal(parts[c]));
                 else row[colName] = cleanVal(parts[c]);
               }
+              if (!row.departTime || row.departTime === "-") row.departTime = extractDepartTimeToken(line);
               if (!row.terrain || row.terrain === "-") row.terrain = extractTerrainCode(line);
               if (!row.diffMoy || row.diffMoy === "-") row.diffMoy = extractDiffTimeToken(line);
             }
@@ -2307,6 +2345,7 @@
             RACE_COLS.forEach(function (col) {
               if (col === "s600") fresh[col] = format400Display(incRow[col]);
               else if (col === "diffMoy") fresh[col] = formatDiffTimeDisplay(cleanVal(incRow[col]));
+              else if (col === "departTime") fresh[col] = formatDepartTimeToken(cleanVal(incRow[col]));
               else fresh[col] = cleanVal(incRow[col]);
             });
             sortHorseRacesByLatestDate(fresh);
@@ -2323,6 +2362,7 @@
               let valToAdd = incRow[col];
               if (col === "s600") valToAdd = format400Display(incRow[col]);
               else if (col === "diffMoy") valToAdd = formatDiffTimeDisplay(cleanVal(incRow[col]));
+              else if (col === "departTime") valToAdd = formatDepartTimeToken(cleanVal(incRow[col]));
               existing[col] = accumulateColumnValue(existing[col], valToAdd);
             });
             if (incRow.note && cleanVal(incRow.note) !== "-" && cleanVal(existing.note) === "-") {
@@ -2563,6 +2603,8 @@
       function renderHorseSubLogTable(orig) {
         const sortedEntries = getSortedRaceEntries(orig);
         const bodyRows = sortedEntries.map(function (raceItem, idx) {
+          const departVal = formatDepartTimeToken(cleanVal(raceItem.departTime));
+          const jockeyVal = cleanVal(raceItem.jockey);
           const trackVal = cleanVal(raceItem.crs);
           const terrainVal = cleanVal(raceItem.terrain);
           const diffMoyVal = formatDiffTimeDisplay(cleanVal(raceItem.diffMoy));
@@ -2576,8 +2618,9 @@
             <td>${escapeHtml(format400Display(raceItem.s600))}</td>
             <td>${escapeHtml(cleanVal(raceItem.dis))}</td>
             <td>${escapeHtml(cleanVal(raceItem.date))}</td>
+            <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="departTime" title="تعديل توقيت مغادرة السباق">${escapeHtml(departVal)}</span></td>
             <td>${escapeHtml(cleanVal(raceItem.j))}</td>
-            <td>${escapeHtml(cleanVal(raceItem.jockey))}</td>
+            <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="jockey" title="تعديل اسم الفارس">${escapeHtml(jockeyVal)}</span></td>
             <td>${escapeHtml(cleanVal(raceItem.posPart))}</td>
             <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="crs" title="تعديل المضمار">${escapeHtml(trackVal)}</span></td>
             <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="terrain" title="تعديل نوع التربة">${escapeHtml(terrainVal)}</span></td>
@@ -2587,7 +2630,7 @@
 
         return `<tr class="log-row"><td colspan="${getUnifiedColspan()}">
           <div class="sub-log-box">
-            <div class="sub-log-title">سجل سباقات ${escapeHtml(sanitizeHorseName(orig.name))} (الأحدث أولاً — ${sortedEntries.length} سباق | تعديل Track و Terrain و Diff Moy مباشرة)</div>
+            <div class="sub-log-title">سجل سباقات ${escapeHtml(sanitizeHorseName(orig.name))} (الأحدث أولاً — ${sortedEntries.length} سباق | تعديل Départ و Jockey و Track و Terrain و Diff Moy مباشرة)</div>
             <table class="sub-log-table">
               <thead>
                 <tr>
@@ -2595,8 +2638,9 @@
                   <th>400m</th>
                   <th>Dis</th>
                   <th>Date</th>
+                  <th>Départ (توقيت المغادرة)</th>
                   <th>J</th>
-                  <th>Jockey</th>
+                  <th>Jockey (الفارس)</th>
                   <th>Pos/Part</th>
                   <th>Track (مضمار)</th>
                   <th>Terrain (تربة)</th>
@@ -2631,6 +2675,8 @@
             let newVal = cleanVal(cell.textContent);
             if (field === "terrain" && newVal !== "-") newVal = newVal.toUpperCase();
             if (field === "crs" && newVal !== "-") newVal = newVal.toUpperCase();
+            if (field === "jockey" && newVal !== "-") newVal = stripGroundWords(newVal) || "-";
+            if (field === "departTime" && newVal !== "-") newVal = formatDepartTimeToken(newVal);
             if (field === "diffMoy" && newVal !== "-") {
               const extracted = extractDiffTimeToken(newVal);
               newVal = formatDiffTimeDisplay(extracted !== "-" ? extracted : newVal);
@@ -2645,6 +2691,7 @@
               "تم تحديث السجل لـ (" + horseRec.name + ") إلى (" + newVal + ").",
               false
             );
+            renderClassifiedHorsesSummary();
             renderTerrainPickerChips();
             renderLineupTop3Box();
             renderUnifiedTable();
@@ -3055,7 +3102,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v53.", false);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v54.", false);
               return;
             }
           }
@@ -3136,6 +3183,7 @@
             if (format400Display(raceItem.s600) !== "-") segs.push(format400Display(raceItem.s600));
             if (cleanVal(raceItem.dis) !== "-") segs.push(cleanVal(raceItem.dis));
             if (cleanVal(raceItem.date) !== "-") segs.push(cleanVal(raceItem.date));
+            if (formatDepartTimeToken(cleanVal(raceItem.departTime)) !== "-") segs.push(formatDepartTimeToken(cleanVal(raceItem.departTime)));
             if (cleanVal(raceItem.j) !== "-") segs.push(cleanVal(raceItem.j));
             if (cleanVal(raceItem.jockey) !== "-") segs.push(cleanVal(raceItem.jockey));
             if (cleanVal(raceItem.posPart) !== "-") segs.push(cleanVal(raceItem.posPart));
@@ -3317,7 +3365,7 @@
           }
           parsePreviewBox.style.display = "block";
           parsePreviewBox.textContent = parsed.map(function (p, idx) {
-            return (idx + 1) + ") " + p.name + " | ARR:" + p.arr + " | 400:" + p.s600 + " | DIS:" + p.dis + " | DATE:" + p.date + " | CRS:" + p.crs + " | TRN:" + p.terrain + " | DIFF:" + p.diffMoy;
+            return (idx + 1) + ") " + p.name + " | ARR:" + p.arr + " | 400:" + p.s600 + " | DIS:" + p.dis + " | DATE:" + p.date + " | DEP:" + p.departTime + " | JCK:" + p.jockey + " | CRS:" + p.crs + " | TRN:" + p.terrain + " | DIFF:" + p.diffMoy;
           }).join("\n");
         });
       }
