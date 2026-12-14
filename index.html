@@ -90,38 +90,6 @@
       outline: none;
     }
 
-    .dist-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-      direction: ltr;
-    }
-
-    .dist-chip {
-      background: #090f1d;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 5px 9px;
-      font-family: monospace;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .dist-chip.active {
-      background: #10b981;
-      color: #041b12;
-      border-color: #10b981;
-    }
-
-    .terrain-chip.active {
-      background: #eab308;
-      color: #111827;
-      border-color: #eab308;
-    }
-
     .classified-summary-strip {
       display: flex;
       flex-wrap: wrap;
@@ -152,7 +120,7 @@
     }
 
     .lite-top3-box {
-      margin-top: 10px;
+      margin-top: 8px;
       padding: 8px 10px;
       border-radius: 8px;
       background: #070c18;
@@ -163,21 +131,35 @@
       text-align: left;
     }
 
-    .lite-top3-row {
+    .classified-detail-list {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      flex-direction: column;
       gap: 6px;
-      margin-bottom: 6px;
+      margin-top: 6px;
     }
 
-    .lite-top3-row:last-child { margin-bottom: 0; }
-
-    .lite-badge {
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-weight: 700;
+    .classified-rank-card {
+      background: #0d1527;
+      border: 1px solid #283548;
+      border-radius: 8px;
+      padding: 7px 9px;
+      line-height: 1.45;
       font-size: 11px;
+    }
+
+    .classified-rank-card.top1 {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .classified-rank-card.top2 {
+      border-color: rgba(250, 204, 21, 0.55);
+      background: rgba(250, 204, 21, 0.08);
+    }
+
+    .classified-rank-card.top3 {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.08);
     }
 
     .textarea, .btn, .lineup-textarea {
@@ -309,6 +291,13 @@
       text-shadow: 0 0 8px rgba(248, 113, 113, 0.5);
     }
 
+    .runner-num-badge {
+      display: inline-block;
+      color: var(--accent);
+      font-weight: 900;
+      margin-right: 4px;
+    }
+
     .star-row-highlight {
       background: rgba(250, 204, 21, 0.06) !important;
     }
@@ -324,18 +313,6 @@
       cursor: pointer;
       margin-left: 5px;
       vertical-align: middle;
-    }
-
-    .remove-dist-col-btn {
-      background: rgba(248, 113, 113, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.5);
-      border-radius: 4px;
-      padding: 0 5px;
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-left: 4px;
     }
 
     tr.section-divider-row > td {
@@ -574,13 +551,13 @@
     <div class="box">
       <div class="head">
         <h1>الجدول الموحد — بيانات كل حصان وسجل سباقاته</h1>
-        <span class="meta" id="cmpMeta">0 حصان | تاريخ اليوم: - | مسافات الجدول: 0</span>
+        <span class="meta" id="cmpMeta">0 حصان | تاريخ اليوم: -</span>
       </div>
 
       <div class="top-grid">
         <div class="panel-card">
           <label class="card-label" for="todayDateInput">تاريخ اليوم (قبل المغادرة):</label>
-          <input id="todayDateInput" class="dist-input" type="text" placeholder="13/12/2026" />
+          <input id="todayDateInput" class="dist-input" type="text" placeholder="14/12/2026" />
           <div class="btns">
             <button type="button" id="setTodayNowBtn" class="btn">تحديث تاريخ اليوم</button>
           </div>
@@ -599,7 +576,7 @@
         <label class="card-label" for="todayLineupInput">مشاركو اليوم قبل المغادرة (الصق الأسماء برقم + الفارس):</label>
         <textarea id="todayLineupInput" class="lineup-textarea" placeholder="1 KILLWINING      B.LABATE&#10;2 AMERICAN STORM  M.BRUNELLI&#10;3 KOMET CHOP      A.CRASTUS"></textarea>
         <div class="btns" style="align-items:center;">
-          <button type="button" id="arrowClassifyBtn" class="arrow-sort-btn" title="تصنيف المشاركين بالنجوم الصفراء / عكس الترتيب">➔</button>
+          <button type="button" id="arrowClassifyBtn" class="arrow-sort-btn" title="تصنيف المشاركين حسب متوسط 400m الإجمالي / عكس الترتيب">➔</button>
           <button type="button" id="copyLineupShortBtn" class="btn ok">نسخ الخيول (أرقام + فارس مختصر)</button>
           <button type="button" id="clearLineupBtn" class="btn warn">إلغاء تصنيف السباق</button>
         </div>
@@ -607,20 +584,17 @@
 
       <div class="panel-card">
         <div class="head" style="margin-bottom:6px;">
-          <label class="card-label" style="margin:0;">مستطيل المسافات والتربة المدمج (أسرع 3 خيول بأرقامهم من المشاركين في 400m):</label>
+          <label class="card-label" style="margin:0;">تصنيف المشاركين قبل المغادرة (الأساس: متوسط 400m الإجمالي):</label>
           <div class="table-inline-controls">
-            <button type="button" id="toggleCompactFilterBtn" class="btn primary">➔ إخفاء المستطيل</button>
-            <button type="button" id="clearCompactFiltersBtn" class="btn warn">إلغاء التحديد</button>
+            <button type="button" id="toggleCompactFilterBtn" class="btn primary">➔ إخفاء التصنيف</button>
           </div>
         </div>
         <div id="compactFilterBody">
           <div id="classifiedHorsesSummaryStrip" class="classified-summary-strip">
             <span class="meta">الخيول المصنّفة (رقم الحصان/عدد السباقات): لا يوجد تصنيف حالياً.</span>
           </div>
-          <div class="dist-chips" id="presetDistanceChips"></div>
-          <div class="dist-chips" id="presetTerrainChips"></div>
           <div id="lineupTop3ResultBox" class="lite-top3-box">
-            <span class="meta">اختر مسافة أو نوع تربة لعرض أسرع 3 خيول بأرقامهم من المشاركين حسب متوسط 400m.</span>
+            <span class="meta">الصق قائمة المشاركين بأرقامهم واضغط السهم لعرض الترتيب حسب متوسط 400m الإجمالي (400m متوسط / عدد السباقات الإجمالي / متوسط DIFF / آخر 3 مسافات مع التربة).</span>
           </div>
         </div>
       </div>
@@ -632,7 +606,7 @@
         <span class="meta" id="saveStateMeta">ترحيل تلقائي + حفظ مستمر لكل حصان</span>
       </div>
 
-      <textarea id="pipeTextInput" class="textarea" placeholder="الصق السباقات مباشرة:&#10;MAI DIRE MAI 00:24.27 1200m 29/11/26 T.BACHELOT HERBE +00:03.65"></textarea>
+      <textarea id="pipeTextInput" class="textarea" placeholder="الصق السباقات مباشرة:&#10;MAI DIRE MAI 00:24.27 1200m 29/11/26 14h30 T.BACHELOT HERBE +00:03.65"></textarea>
 
       <div class="btns">
         <button type="button" id="appendAndClearTextBtn" class="btn primary">إضافة للجدول ومسح النص (للسباق التالي)</button>
@@ -658,7 +632,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v53): إصلاح عناوين الجدول وأزرار النسخ + تلوين MEYN DIF (أخضر للسالب / أحمر للموجب).</div>
+      <div class="msg" id="statusBar">جاهز (v56): تصنيف المشاركين بمتوسط 400m الإجمالي + أرقام المشاركين في الجدول + توحيد الفارس في سجل الخيول.</div>
     </div>
 
     <div class="box">
@@ -682,8 +656,11 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v53";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v56";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v55",
+        "galop_horse_unified_single_table_v54",
+        "galop_horse_unified_single_table_v53",
         "galop_horse_unified_single_table_v52",
         "galop_horse_unified_single_table_v51",
         "galop_horse_unified_single_table_v50",
@@ -736,32 +713,14 @@
         "galop_horse_unified_single_table_v3"
       ];
 
-      const PRESET_DISTANCES = [1200, 1300, 1400, 1500, 1600, 1800, 1900, 2000, 2100, 2400, 2800, 3000, 3200];
-      const PRESET_TERRAINS = [
-        "HERBE",
-        "SOUPLE",
-        "BON SOUPLE",
-        "TRES SOUPLE",
-        "LEGER",
-        "BON",
-        "LOURD",
-        "COLLANT",
-        "PSF",
-        "FIBRE",
-        "SABLE",
-        "GAZON",
-        "TURF"
-      ];
       const GROUND_WORDS_REGEX = /\b(?:TRES\s+SOUPLE|BON\s+SOUPLE|SOUPLE\s+LOURD|BON\s+LEGER|TRES\s+LEGER|PSF\s+STANDARD|HERBE|GAZON|PSF|SOUPLE|LEGER|BON|COLLANT|LOURD|FIBRE|SABLE|TURF|GRASS|TT)\b/gi;
       const DIFF_TIME_REGEX = /([+-]\s*\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,2})?|\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,2})?\s*-)/;
+      const DEPART_TIME_REGEX = /(?:^|[\s|])((?:[01]\d|2[0-3])\s*(?:h|:)\s*[0-5]\d(?:\s*(?:m|:)\s*[0-5]\d)?)(?=$|[\s|])/i;
 
       const todayDateInput = document.getElementById("todayDateInput");
       const setTodayNowBtn = document.getElementById("setTodayNowBtn");
       const classifiedHorsesSummaryStrip = document.getElementById("classifiedHorsesSummaryStrip");
-      const presetDistanceChips = document.getElementById("presetDistanceChips");
-      const presetTerrainChips = document.getElementById("presetTerrainChips");
       const toggleCompactFilterBtn = document.getElementById("toggleCompactFilterBtn");
-      const clearCompactFiltersBtn = document.getElementById("clearCompactFiltersBtn");
       const compactFilterBody = document.getElementById("compactFilterBody");
       const lineupTop3ResultBox = document.getElementById("lineupTop3ResultBox");
       const todayLineupInput = document.getElementById("todayLineupInput");
@@ -798,15 +757,13 @@
       const unifiedTableInfo = document.getElementById("unifiedTableInfo");
       const statusBar = document.getElementById("statusBar");
 
-      const COLS = ["name", "arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs", "terrain", "diffMoy"];
-      const RACE_COLS = ["arr", "s600", "dis", "date", "j", "jockey", "posPart", "crs", "terrain", "diffMoy"];
+      const COLS = ["name", "arr", "s600", "dis", "date", "departTime", "j", "jockey", "posPart", "crs", "terrain", "diffMoy"];
+      const RACE_COLS = ["arr", "s600", "dis", "date", "departTime", "j", "jockey", "posPart", "crs", "terrain", "diffMoy"];
 
       let rows = [];
       let openLogIds = {};
       let hiddenDayKeys = {};
       let showCompactFilterPanel = true;
-      let activeDistColumns = [];
-      let activeTerrains = [];
       let todayDateStr = "";
       let lineupTextStr = "";
       let todayLineupItems = [];
@@ -816,7 +773,7 @@
       let cmpSortAsc = true;
 
       function getUnifiedColspan() {
-        return 12 + activeDistColumns.length;
+        return 12;
       }
 
       function getCurrentFormattedDate() {
@@ -855,7 +812,7 @@
       function updateMeta() {
         const todayLabel = todayDateStr ? todayDateStr : "-";
         if (cmpMeta) {
-          cmpMeta.textContent = rows.length + " حصان | تاريخ اليوم: " + todayLabel + " | مسافات الجدول: " + activeDistColumns.length;
+          cmpMeta.textContent = rows.length + " حصان | تاريخ اليوم: " + todayLabel;
         }
         if (saveStateMeta) {
           saveStateMeta.textContent = rows.length + " حصان | محفوظ (" + formatTimeStamp() + ")";
@@ -864,15 +821,13 @@
 
       function buildPayload() {
         return {
-          version: "v53",
+          version: "v56",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
           lineupReverseOrder: lineupReverseOrder,
           todayDateStr: todayDateStr,
-          activeDistColumns: activeDistColumns,
           showCompactFilterPanel: showCompactFilterPanel,
-          activeTerrains: activeTerrains,
           manualCmpSort: manualCmpSort,
           rows: rows,
           openLogIds: openLogIds,
@@ -900,6 +855,35 @@
       function cleanVal(v) {
         const s = String(v ?? "").trim();
         return s ? s : "-";
+      }
+
+      function formatDepartTimeToken(rawStr) {
+        const s = String(rawStr ?? "").trim();
+        if (!s || s === "-") return "-";
+        const m = s.match(/((?:[01]\d|2[0-3])\s*(?:h|:)\s*[0-5]\d(?:\s*(?:m|:)\s*[0-5]\d)?)/i);
+        if (!m || !m[1]) return s;
+        const norm = m[1].replace(/\s+/g, "").replace(/:/g, "h").replace(/m$/i, "");
+        const parts = norm.split("h");
+        if (parts.length === 2) {
+          return parts[0].padStart(2, "0") + "h" + parts[1].padStart(2, "0");
+        }
+        if (parts.length === 3) {
+          return parts[0].padStart(2, "0") + "h" + parts[1].padStart(2, "0") + ":" + parts[2].padStart(2, "0");
+        }
+        return m[1].trim();
+      }
+
+      function extractDepartTimeToken(str) {
+        const m = String(str ?? "").match(DEPART_TIME_REGEX);
+        if (!m || !m[1]) return "-";
+        return formatDepartTimeToken(m[1]);
+      }
+
+      function stripDepartTimeTokens(str) {
+        return String(str ?? "")
+          .replace(DEPART_TIME_REGEX, " ")
+          .replace(/\s+/g, " ")
+          .trim();
       }
 
       function extractDiffTimeToken(str) {
@@ -1302,6 +1286,7 @@
             const rawCell = arraysByCol[col][i] !== undefined ? arraysByCol[col][i] : "-";
             if (col === "s600") item[col] = format400Display(rawCell);
             else if (col === "diffMoy") item[col] = formatDiffTimeDisplay(rawCell);
+            else if (col === "departTime") item[col] = formatDepartTimeToken(cleanVal(rawCell));
             else item[col] = cleanVal(rawCell);
           });
           if (item.terrain === "-" && item.crs !== "-") {
@@ -1554,93 +1539,6 @@
         return parts[0].slice(0, 3) + "." + parts[parts.length - 1];
       }
 
-      function toggleDistanceColumnInTable(distMeters) {
-        const m = parseInt(distMeters, 10);
-        if (!Number.isFinite(m) || m <= 0) return;
-        const idx = activeDistColumns.indexOf(m);
-        if (idx >= 0) {
-          activeDistColumns.splice(idx, 1);
-          saveState("تم إلغاء المسافة " + m + "m.", true);
-        } else {
-          activeDistColumns.push(m);
-          saveState("تم تحديد المسافة " + m + "m.", true);
-        }
-        renderAll();
-      }
-
-      function collectAvailableDistances() {
-        const set = new Set(PRESET_DISTANCES);
-        rows.forEach(function (r) {
-          getSortedRaceEntries(r).forEach(function (raceItem) {
-            const m = parseMeters(raceItem.dis);
-            if (m !== null) set.add(m);
-          });
-        });
-        return Array.from(set).sort(function (a, b) { return a - b; });
-      }
-
-      function renderDistancePickerChips() {
-        const allDists = collectAvailableDistances();
-        if (!presetDistanceChips) return;
-        presetDistanceChips.innerHTML = allDists.map(function (m) {
-          const isAdded = activeDistColumns.includes(m);
-          const activeCls = isAdded ? "dist-chip active" : "dist-chip";
-          const sign = isAdded ? "✓ " : "+ ";
-          return `<button type="button" class="${activeCls}" data-toggle-dist-col="${m}">${sign}${m}m</button>`;
-        }).join("");
-
-        presetDistanceChips.querySelectorAll("button[data-toggle-dist-col]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            const picked = parseInt(btn.getAttribute("data-toggle-dist-col"), 10);
-            toggleDistanceColumnInTable(picked);
-          });
-        });
-      }
-
-      function collectAvailableTerrains() {
-        const set = new Set(PRESET_TERRAINS);
-        rows.forEach(function (r) {
-          getSortedRaceEntries(r).forEach(function (raceItem) {
-            const t = cleanVal(raceItem.terrain);
-            if (t !== "-") set.add(t.toUpperCase());
-          });
-        });
-        return Array.from(set);
-      }
-
-      function toggleTerrainChip(terrainLabel) {
-        const norm = String(terrainLabel || "").trim().toUpperCase();
-        if (!norm) return;
-        const idx = activeTerrains.indexOf(norm);
-        if (idx >= 0) {
-          activeTerrains.splice(idx, 1);
-          saveState("تم إلغاء تحديد التربة (" + norm + ").", false);
-        } else {
-          activeTerrains.push(norm);
-          saveState("تم تحديد التربة (" + norm + ").", false);
-        }
-        renderTerrainPickerChips();
-        renderLineupTop3Box();
-        renderUnifiedTable();
-      }
-
-      function renderTerrainPickerChips() {
-        const allTerrains = collectAvailableTerrains();
-        if (!presetTerrainChips) return;
-        presetTerrainChips.innerHTML = allTerrains.map(function (t) {
-          const isActive = activeTerrains.includes(t);
-          const activeCls = isActive ? "dist-chip terrain-chip active" : "dist-chip terrain-chip";
-          const sign = isActive ? "✓ " : "";
-          return `<button type="button" class="${activeCls}" data-toggle-terrain="${escapeHtml(t)}">${sign}${escapeHtml(t)}</button>`;
-        }).join("");
-
-        presetTerrainChips.querySelectorAll("button[data-toggle-terrain]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            toggleTerrainChip(btn.getAttribute("data-toggle-terrain"));
-          });
-        });
-      }
-
       function renderClassifiedHorsesSummary() {
         if (!classifiedHorsesSummaryStrip) return;
         if (!todayLineupItems.length) {
@@ -1665,103 +1563,17 @@
         classifiedHorsesSummaryStrip.innerHTML = `<span class="meta">رقم الحصان/عدد السباقات:</span> ${pills}`;
       }
 
-      function computeFilteredHorse400Avg(horseRow, targetMeters, terrainsList) {
+      function computeHorse400TotalAvg(horseRow) {
         const sortedRaces = getSortedRaceEntries(horseRow);
         const secs = [];
         sortedRaces.forEach(function (raceItem) {
-          const dm = parseMeters(raceItem.dis);
           const sec = parseNum(raceItem.s600);
-          const trn = String(raceItem.terrain || "").toUpperCase();
-          if (sec === null || sec <= 0) return;
-          if (targetMeters !== null && dm !== targetMeters) return;
-          if (terrainsList.length && !terrainsList.some(function (t) { return trn.includes(t); })) return;
-          secs.push(sec);
+          if (sec !== null && sec > 0) secs.push(sec);
         });
-        if (!secs.length) return null;
-        return round2(secs.reduce(function (a, b) { return a + b; }, 0) / secs.length);
-      }
-
-      function renderTop3ChipsForLabel(labelText, candidates) {
-        if (!candidates.length) {
-          return `<div class="lite-top3-row"><span class="meta">${escapeHtml(labelText)}: لا توجد أوقات 400m للمشاركين.</span></div>`;
-        }
-        candidates.sort(function (a, b) { return a.avg - b.avg; });
-        const uniqueAvgs = [];
-        for (let i = 0; i < candidates.length; i++) {
-          if (!uniqueAvgs.includes(candidates[i].avg)) uniqueAvgs.push(candidates[i].avg);
-          if (uniqueAvgs.length >= 3) break;
-        }
-        const badgeClasses = ["s400-fast1", "s400-fast2", "s400-fast3"];
-        const chipsHtml = candidates.slice(0, 5).map(function (c) {
-          const rankIdx = uniqueAvgs.indexOf(c.avg);
-          const cls = rankIdx >= 0 ? badgeClasses[rankIdx] : "";
-          return `<span class="lite-badge ${cls}">#${c.num} ${escapeHtml(c.name)} (${c.avg})</span>`;
-        }).join(" ");
-
-        return `<div class="lite-top3-row"><span class="meta">${escapeHtml(labelText)}:</span> ${chipsHtml}</div>`;
-      }
-
-      function renderLineupTop3Box() {
-        if (!lineupTop3ResultBox) return;
-        if (!todayLineupItems.length) {
-          lineupTop3ResultBox.innerHTML = `<span class="meta">الصق قائمة المشاركين بأرقامهم ثم اختر مسافة أو نوع تربة لعرض أسرع 3 خيول بأرقامهم في متوسط 400m.</span>`;
-          return;
-        }
-
-        const blocks = [];
-        activeDistColumns.forEach(function (dm) {
-          const list = [];
-          todayLineupItems.forEach(function (item) {
-            const hRow = findHorseForLineupItem(item);
-            if (!hRow) return;
-            const avg = computeFilteredHorse400Avg(hRow, dm, activeTerrains);
-            if (avg !== null) list.push({ num: item.num, name: item.name, avg: avg });
-          });
-          const tSuffix = activeTerrains.length ? (" / " + activeTerrains.join(",")) : "";
-          blocks.push(renderTop3ChipsForLabel(dm + "m" + tSuffix, list));
-        });
-
-        if (!activeDistColumns.length && activeTerrains.length) {
-          const list = [];
-          todayLineupItems.forEach(function (item) {
-            const hRow = findHorseForLineupItem(item);
-            if (!hRow) return;
-            const avg = computeFilteredHorse400Avg(hRow, null, activeTerrains);
-            if (avg !== null) list.push({ num: item.num, name: item.name, avg: avg });
-          });
-          blocks.push(renderTop3ChipsForLabel("تربة " + activeTerrains.join(","), list));
-        }
-
-        if (!blocks.length) {
-          const list = [];
-          todayLineupItems.forEach(function (item) {
-            const hRow = findHorseForLineupItem(item);
-            if (!hRow) return;
-            const avg = computeFilteredHorse400Avg(hRow, null, []);
-            if (avg !== null) list.push({ num: item.num, name: item.name, avg: avg });
-          });
-          blocks.push(renderTop3ChipsForLabel("عام (كل المسافات)", list));
-        }
-
-        lineupTop3ResultBox.innerHTML = blocks.join("");
-      }
-
-      function computeHorseDistanceAvg(sortedRaces, targetMeters) {
-        const secs = [];
-        sortedRaces.forEach(function (raceItem) {
-          const dm = parseMeters(raceItem.dis);
-          const sec = parseNum(raceItem.s600);
-          if (dm === targetMeters && sec !== null && sec > 0) {
-            secs.push(sec);
-          }
-        });
-        if (!secs.length) {
-          return { label: "-", avgNum: null };
-        }
-        const avgVal = round2(secs.reduce(function (a, b) { return a + b; }, 0) / secs.length);
+        if (!secs.length) return { avg: null, count: 0 };
         return {
-          label: avgVal + "/" + secs.length,
-          avgNum: avgVal
+          avg: round2(secs.reduce(function (a, b) { return a + b; }, 0) / secs.length),
+          count: secs.length
         };
       }
 
@@ -1786,6 +1598,76 @@
         };
       }
 
+      function buildLastThreeDistTerrainLabel(sortedRaces) {
+        const last3 = sortedRaces.slice(0, 3);
+        if (!last3.length) return "-";
+        const parts = last3.map(function (raceItem) {
+          const disVal = cleanVal(raceItem.dis);
+          const trnVal = cleanVal(raceItem.terrain);
+          if (disVal === "-" && trnVal === "-") return "-";
+          if (trnVal !== "-" && disVal !== "-") return `${disVal} ${trnVal}`;
+          return disVal !== "-" ? disVal : trnVal;
+        }).filter(function (x) { return x !== "-"; });
+        return parts.length ? parts.join(" / ") : "-";
+      }
+
+      function renderLineupTop3Box() {
+        if (!lineupTop3ResultBox) return;
+        if (!todayLineupItems.length) {
+          lineupTop3ResultBox.innerHTML = `<span class="meta">الصق قائمة المشاركين بأرقامهم واضغط السهم لعرض التصنيف حسب متوسط 400m الإجمالي (400m متوسط / عدد السباقات الإجمالي / متوسط DIFF / آخر 3 مسافات مع التربة).</span>`;
+          return;
+        }
+
+        const ranked = todayLineupItems.map(function (item) {
+          const hRow = findHorseForLineupItem(item);
+          const sortedRaces = hRow ? getSortedRaceEntries(hRow) : [];
+          const totalRaces = sortedRaces.length;
+          const avgInfo = hRow ? computeHorse400TotalAvg(hRow) : { avg: null, count: 0 };
+          const diffInfo = hRow ? computeHorseDiffMoy(sortedRaces) : { label: "-", avgNum: null };
+          const last3DistTerrain = hRow ? buildLastThreeDistTerrainLabel(sortedRaces) : "-";
+
+          return {
+            num: item.num,
+            name: item.name,
+            avg400: avgInfo.avg,
+            totalRaces: totalRaces,
+            diffLabel: diffInfo.label,
+            diffNum: diffInfo.avgNum,
+            last3DistTerrain: last3DistTerrain
+          };
+        });
+
+        ranked.sort(function (a, b) {
+          if (a.avg400 === null && b.avg400 === null) return a.num - b.num;
+          if (a.avg400 === null) return 1;
+          if (b.avg400 === null) return -1;
+          if (a.avg400 !== b.avg400) return a.avg400 - b.avg400;
+          return a.num - b.num;
+        });
+
+        const uniqueAvgs = [];
+        for (let i = 0; i < ranked.length; i++) {
+          if (ranked[i].avg400 !== null && !uniqueAvgs.includes(ranked[i].avg400)) {
+            uniqueAvgs.push(ranked[i].avg400);
+          }
+          if (uniqueAvgs.length >= 3) break;
+        }
+
+        const cardsHtml = ranked.map(function (r, idx) {
+          const rankIdx = r.avg400 !== null ? uniqueAvgs.indexOf(r.avg400) : -1;
+          const cardCls = rankIdx === 0 ? "top1" : (rankIdx === 1 ? "top2" : (rankIdx === 2 ? "top3" : ""));
+          const avgDisplay = r.avg400 !== null ? String(r.avg400) : "-";
+          const diffCls = getDiffColorClass(r.diffLabel, r.diffNum);
+          const diffHtml = diffCls ? `<span class="${diffCls}">${escapeHtml(r.diffLabel)}</span>` : escapeHtml(r.diffLabel);
+
+          return `<div class="classified-rank-card ${cardCls}">
+            <div><strong>#${r.num} ${escapeHtml(r.name)}</strong> <span class="meta">(#${idx + 1})</span>: <strong>${escapeHtml(avgDisplay)}</strong> / <strong>${r.totalRaces}</strong> / ${diffHtml} / <span>${escapeHtml(r.last3DistTerrain)}</span></div>
+          </div>`;
+        }).join("");
+
+        lineupTop3ResultBox.innerHTML = `<div class="classified-detail-list">${cardsHtml}</div>`;
+      }
+
       function buildComparisonRow(r) {
         const sortedRaces = getSortedRaceEntries(r);
         const s400AllNums = [];
@@ -1801,6 +1683,7 @@
         const lineupMatch = findLineupMatchForHorseName(cleanHorseName);
         const isStarred = !!lineupMatch;
         const starOrder = lineupMatch ? lineupMatch.num : 999999;
+        const runnerNumPrefix = lineupMatch ? `<span class="runner-num-badge">#${lineupMatch.num}</span>` : "";
 
         const latestRace = sortedRaces.length ? sortedRaces[0] : null;
         const latestRawDate = latestRace ? cleanVal(latestRace.date) : "-";
@@ -1878,22 +1761,15 @@
           ? `${avg400Num} <span class="meta">/${s400AllNums.length}</span>`
           : "-";
 
-        const distColValues = {};
-        const distColNums = {};
-        activeDistColumns.forEach(function (dm) {
-          const res = computeHorseDistanceAvg(sortedRaces, dm);
-          distColValues["dist_" + dm] = res.label;
-          distColNums["dist_" + dm] = res.avgNum;
-        });
-
         const noteVal = cleanVal(r.note);
 
-        return Object.assign({
+        return {
           id: r.id,
+          runnerNum: lineupMatch ? lineupMatch.num : null,
           isStarred: isStarred,
           starOrder: starOrder,
           name: cleanHorseName,
-          name_html: `${goldStarHtml}${redStarHtml}${escapeHtml(cleanHorseName)}`,
+          name_html: `${goldStarHtml}${redStarHtml}${runnerNumPrefix}${escapeHtml(cleanHorseName)}`,
           jockey_col: jockeyColRaw,
           jockey_col_html: jockeyColHtml,
           jh_synonym: jhSynonymRaw,
@@ -1918,26 +1794,20 @@
           jh_rate: "-",
           bap: "-",
           note: noteVal
-        }, distColValues, { _distNums: distColNums });
+        };
       }
 
       function buildUnlistedRunnerRow(item) {
         const cleanName = sanitizeHorseName(item.name);
-        const extra = {};
-        const extraNums = {};
-        activeDistColumns.forEach(function (dm) {
-          extra["dist_" + dm] = "-";
-          extraNums["dist_" + dm] = null;
-        });
         const jShort = item.jockeyShort && item.jockeyShort !== "-" ? item.jockeyShort : "-";
-        return Object.assign({
+        return {
           id: "unlisted_" + item.num,
           runnerNum: item.num,
           isStarred: true,
           starOrder: item.num,
           isUnlisted: true,
           name: cleanName,
-          name_html: `<span class="gold-star">★</span>${escapeHtml(cleanName)}`,
+          name_html: `<span class="gold-star">★</span><span class="runner-num-badge">#${item.num}</span>${escapeHtml(cleanName)}`,
           jockey_col: jShort,
           jockey_col_html: escapeHtml(jShort),
           jh_synonym: "-",
@@ -1962,7 +1832,7 @@
           jh_rate: "-",
           bap: "-",
           note: "-"
-        }, extra, { _distNums: extraNums });
+        };
       }
 
       function isHeaderLine(parts) {
@@ -1997,14 +1867,15 @@
 
           const detectedTerrain = extractTerrainCode(s);
           const detectedDiffMoy = extractDiffTimeToken(s);
-          const sWithoutDiff = stripDiffTimeTokens(s);
+          const detectedDepartTime = extractDepartTimeToken(s);
+          const sCleanTokens = stripDepartTimeTokens(stripDiffTimeTokens(s));
 
-          const dateMatch = sWithoutDiff.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
+          const dateMatch = sCleanTokens.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
           if (!dateMatch) {
-            const disOnlyMatch = sWithoutDiff.match(/(\d{3,4})\s*m\b/i);
+            const disOnlyMatch = sCleanTokens.match(/(\d{3,4})\s*m\b/i);
             const disVal = disOnlyMatch ? (disOnlyMatch[1] + "m") : "-";
-            const beforeDisOnly = disOnlyMatch ? sWithoutDiff.slice(0, disOnlyMatch.index).trim() : sWithoutDiff;
-            const afterDisOnly = disOnlyMatch ? sWithoutDiff.slice(disOnlyMatch.index + disOnlyMatch[0].length).trim() : "";
+            const beforeDisOnly = disOnlyMatch ? sCleanTokens.slice(0, disOnlyMatch.index).trim() : sCleanTokens;
+            const afterDisOnly = disOnlyMatch ? sCleanTokens.slice(disOnlyMatch.index + disOnlyMatch[0].length).trim() : "";
 
             const toksBefore = stripGroundWords(beforeDisOnly).split(/\s+/).filter(Boolean);
             const toksAfter = stripGroundWords(afterDisOnly).split(/\s+/).filter(Boolean);
@@ -2036,7 +1907,7 @@
             nameToksO = allToks.slice(0, idxEnd);
 
             const nOnly = sanitizeHorseName(nameToksO.join(" "));
-            if (nOnly === "-" || (arro === "-" && s400o === "-" && detectedDiffMoy === "-")) return null;
+            if (nOnly === "-" || (arro === "-" && s400o === "-" && detectedDiffMoy === "-" && detectedDepartTime === "-")) return null;
 
             return {
               name: nOnly,
@@ -2044,6 +1915,7 @@
               s600: cleanVal(s400o),
               dis: cleanVal(disVal),
               date: "-",
+              departTime: cleanVal(detectedDepartTime),
               j: "-",
               jockey: "-",
               posPart: "-",
@@ -2054,8 +1926,8 @@
           }
 
           const date = dateMatch[1];
-          const beforeDate = sWithoutDiff.slice(0, dateMatch.index).trim();
-          const afterDate = sWithoutDiff.slice(dateMatch.index + dateMatch[0].length).trim();
+          const beforeDate = sCleanTokens.slice(0, dateMatch.index).trim();
+          const afterDate = sCleanTokens.slice(dateMatch.index + dateMatch[0].length).trim();
 
           const crsMatch = afterDate.match(/\b([A-Z]{2,4}\s*C\d{1,2}|C\d{1,2}|[A-Z]{2,4}|C\?)\b/i);
           const crs = crsMatch ? crsMatch[1].toUpperCase().replace(/\s+/g, " ").trim() : "-";
@@ -2110,6 +1982,7 @@
             s600: cleanVal(s400),
             dis: cleanVal(dis),
             date: cleanVal(date),
+            departTime: cleanVal(detectedDepartTime),
             j: cleanVal(j),
             jockey: cleanVal(jockey),
             posPart: cleanVal(posPart),
@@ -2254,20 +2127,23 @@
               row.s600 = format400Display(parts[4]);
               row.dis = cleanVal(parts[5]);
               row.date = cleanVal(parts[6]);
-              row.j = cleanVal(parts[7]);
-              row.jockey = cleanVal(parts[8]);
-              row.posPart = cleanVal(parts[9]);
-              row.crs = cleanVal(parts[10]);
-              row.terrain = cleanVal(parts[11] || extractTerrainCode(line));
-              row.diffMoy = formatDiffTimeDisplay(cleanVal(parts[12] || extractDiffTimeToken(line)));
+              row.departTime = formatDepartTimeToken(cleanVal(parts[7] || extractDepartTimeToken(line)));
+              row.j = cleanVal(parts[8]);
+              row.jockey = cleanVal(parts[9]);
+              row.posPart = cleanVal(parts[10]);
+              row.crs = cleanVal(parts[11]);
+              row.terrain = cleanVal(parts[12] || extractTerrainCode(line));
+              row.diffMoy = formatDiffTimeDisplay(cleanVal(parts[13] || extractDiffTimeToken(line)));
             } else {
               for (let c = 0; c < COLS.length; c++) {
                 const colName = COLS[c];
                 if (colName === "name") row[colName] = sanitizeHorseName(parts[c]);
                 else if (colName === "s600") row[colName] = format400Display(parts[c]);
                 else if (colName === "diffMoy") row[colName] = formatDiffTimeDisplay(cleanVal(parts[c]));
+                else if (colName === "departTime") row[colName] = formatDepartTimeToken(cleanVal(parts[c]));
                 else row[colName] = cleanVal(parts[c]);
               }
+              if (!row.departTime || row.departTime === "-") row.departTime = extractDepartTimeToken(line);
               if (!row.terrain || row.terrain === "-") row.terrain = extractTerrainCode(line);
               if (!row.diffMoy || row.diffMoy === "-") row.diffMoy = extractDiffTimeToken(line);
             }
@@ -2307,6 +2183,7 @@
             RACE_COLS.forEach(function (col) {
               if (col === "s600") fresh[col] = format400Display(incRow[col]);
               else if (col === "diffMoy") fresh[col] = formatDiffTimeDisplay(cleanVal(incRow[col]));
+              else if (col === "departTime") fresh[col] = formatDepartTimeToken(cleanVal(incRow[col]));
               else fresh[col] = cleanVal(incRow[col]);
             });
             sortHorseRacesByLatestDate(fresh);
@@ -2323,6 +2200,7 @@
               let valToAdd = incRow[col];
               if (col === "s600") valToAdd = format400Display(incRow[col]);
               else if (col === "diffMoy") valToAdd = formatDiffTimeDisplay(cleanVal(incRow[col]));
+              else if (col === "departTime") valToAdd = formatDepartTimeToken(cleanVal(incRow[col]));
               existing[col] = accumulateColumnValue(existing[col], valToAdd);
             });
             if (incRow.note && cleanVal(incRow.note) !== "-" && cleanVal(existing.note) === "-") {
@@ -2515,10 +2393,6 @@
 
       function renderTableHeader() {
         if (!unifiedTableHead) return;
-        const distHeaders = activeDistColumns.map(function (dm) {
-          const key = "dist_" + dm;
-          return `<th data-csort="${key}">400m ${dm}m <button type="button" class="remove-dist-col-btn" data-rem-dist="${dm}" title="إلغاء المسافة">✕</button> <span class="sep">|</span> ▲▼</th>`;
-        }).join("");
 
         unifiedTableHead.innerHTML = `<tr>
           <th data-csort="name">الاسم <span class="sep">|</span> ▲▼</th>
@@ -2527,7 +2401,6 @@
           <th data-csort="date_desc_short">تاريخ/CX <span class="sep">|</span> ▲▼</th>
           <th data-csort="mey_400_all">MYE 400 <span class="sep">|</span> ▲▼</th>
           <th data-csort="mey_diff">MYE DIFF <span class="sep">|</span> ▲▼</th>
-          ${distHeaders}
           <th data-csort="last_400_dist_j_days">400/DIS/JCK/أيام <span class="sep">|</span> ▲▼</th>
           <th data-csort="mye_400m_np">MYE 400 -/+/عدد <span class="sep">|</span> ▲▼</th>
           <th data-csort="mey_gan">MYE GAN/عدد <span class="sep">|</span> ▲▼</th>
@@ -2550,19 +2423,13 @@
             renderUnifiedTable();
           });
         });
-
-        unifiedTableHead.querySelectorAll("button[data-rem-dist]").forEach(function (btn) {
-          btn.addEventListener("click", function (ev) {
-            ev.stopPropagation();
-            const dm = parseInt(btn.getAttribute("data-rem-dist"), 10);
-            toggleDistanceColumnInTable(dm);
-          });
-        });
       }
 
       function renderHorseSubLogTable(orig) {
         const sortedEntries = getSortedRaceEntries(orig);
         const bodyRows = sortedEntries.map(function (raceItem, idx) {
+          const departVal = formatDepartTimeToken(cleanVal(raceItem.departTime));
+          const jockeyVal = cleanVal(raceItem.jockey);
           const trackVal = cleanVal(raceItem.crs);
           const terrainVal = cleanVal(raceItem.terrain);
           const diffMoyVal = formatDiffTimeDisplay(cleanVal(raceItem.diffMoy));
@@ -2576,8 +2443,9 @@
             <td>${escapeHtml(format400Display(raceItem.s600))}</td>
             <td>${escapeHtml(cleanVal(raceItem.dis))}</td>
             <td>${escapeHtml(cleanVal(raceItem.date))}</td>
+            <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="departTime" title="تعديل توقيت مغادرة السباق">${escapeHtml(departVal)}</span></td>
             <td>${escapeHtml(cleanVal(raceItem.j))}</td>
-            <td>${escapeHtml(cleanVal(raceItem.jockey))}</td>
+            <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="jockey" title="تعديل اسم الفارس">${escapeHtml(jockeyVal)}</span></td>
             <td>${escapeHtml(cleanVal(raceItem.posPart))}</td>
             <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="crs" title="تعديل المضمار">${escapeHtml(trackVal)}</span></td>
             <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="terrain" title="تعديل نوع التربة">${escapeHtml(terrainVal)}</span></td>
@@ -2587,7 +2455,7 @@
 
         return `<tr class="log-row"><td colspan="${getUnifiedColspan()}">
           <div class="sub-log-box">
-            <div class="sub-log-title">سجل سباقات ${escapeHtml(sanitizeHorseName(orig.name))} (الأحدث أولاً — ${sortedEntries.length} سباق | تعديل Track و Terrain و Diff Moy مباشرة)</div>
+            <div class="sub-log-title">سجل سباقات ${escapeHtml(sanitizeHorseName(orig.name))} (الأحدث أولاً — ${sortedEntries.length} سباق | تعديل Départ و Jockey و Track و Terrain و Diff Moy مباشرة)</div>
             <table class="sub-log-table">
               <thead>
                 <tr>
@@ -2595,8 +2463,9 @@
                   <th>400m</th>
                   <th>Dis</th>
                   <th>Date</th>
+                  <th>Départ (توقيت المغادرة)</th>
                   <th>J</th>
-                  <th>Jockey</th>
+                  <th>Jockey (الفارس)</th>
                   <th>Pos/Part</th>
                   <th>Track (مضمار)</th>
                   <th>Terrain (تربة)</th>
@@ -2631,6 +2500,8 @@
             let newVal = cleanVal(cell.textContent);
             if (field === "terrain" && newVal !== "-") newVal = newVal.toUpperCase();
             if (field === "crs" && newVal !== "-") newVal = newVal.toUpperCase();
+            if (field === "jockey" && newVal !== "-") newVal = stripGroundWords(newVal) || "-";
+            if (field === "departTime" && newVal !== "-") newVal = formatDepartTimeToken(newVal);
             if (field === "diffMoy" && newVal !== "-") {
               const extracted = extractDiffTimeToken(newVal);
               newVal = formatDiffTimeDisplay(extracted !== "-" ? extracted : newVal);
@@ -2645,7 +2516,7 @@
               "تم تحديث السجل لـ (" + horseRec.name + ") إلى (" + newVal + ").",
               false
             );
-            renderTerrainPickerChips();
+            renderClassifiedHorsesSummary();
             renderLineupTop3Box();
             renderUnifiedTable();
           });
@@ -2710,23 +2581,21 @@
         renderUnifiedTable();
       }
 
-      function renderRowHtml(cr, fastCol3Map, fastLast400Map, fastAvg400Map, fastDistMaps) {
-        const distKeys = activeDistColumns.map(function (dm) { return "dist_" + dm; });
+      function renderRowHtml(cr, fastCol3Map, fastLast400Map, fastAvg400Map) {
         const cCols = [
           "name",
           "jockey_col",
           "jh_synonym",
           "date_desc_short",
           "mey_400_all",
-          "mey_diff"
-        ].concat(distKeys).concat([
+          "mey_diff",
           "last_400_dist_j_days",
           "mye_400m_np",
           "mey_gan",
           "jh_rate",
           "bap",
           "note"
-        ]);
+        ];
 
         const isOpen = !!openLogIds[cr.id];
         const cells = cCols.map(function (k) {
@@ -2753,11 +2622,6 @@
             const innerDiff = diffCls ? `<span class="${diffCls}">${v}</span>` : v;
             return `<td>${innerDiff} <span class="sep">|</span></td>`;
           }
-          if (k.startsWith("dist_")) {
-            const dMap = fastDistMaps.get(k);
-            const clsD = dMap ? dMap.get(cr.id) : null;
-            return `<td>${clsD ? `<span class="${clsD}">${v}</span>` : v} <span class="sep">|</span></td>`;
-          }
           if (k === "last_400_dist_j_days") {
             const clsLast = fastLast400Map.get(cr.id);
             return `<td>${clsLast ? `<span class="${clsLast}">${v}</span>` : v} <span class="sep">|</span></td>`;
@@ -2781,30 +2645,17 @@
         return `<tr${rowCls}>${cells}</tr>${logDetail}`;
       }
 
-      function horseMatchesSelectedTerrains(horseRow) {
-        if (!activeTerrains.length) return true;
-        const entries = getSortedRaceEntries(horseRow);
-        return entries.some(function (raceItem) {
-          const t = String(raceItem.terrain || "").toUpperCase();
-          return activeTerrains.some(function (sel) {
-            return t.includes(sel);
-          });
-        });
-      }
-
       function renderUnifiedTable() {
         renderTableHeader();
         updateStarButtonsText();
         if (!unifiedTableBody) return;
-
-        const filteredRows = rows.filter(horseMatchesSelectedTerrains);
 
         let displayRows = [];
         const matchedRowIds = new Set();
 
         if (todayLineupItems.length) {
           let lineupBuilt = todayLineupItems.map(function (item) {
-            const matched = filteredRows.find(function (r) {
+            const matched = rows.find(function (r) {
               const rk = normalizeHorseKey(r.name);
               const rc = compactHorseKey(r.name);
               return rk === item.key || (item.compact.length >= 4 && rc === item.compact);
@@ -2814,20 +2665,24 @@
               const cr = buildComparisonRow(matched);
               cr.runnerNum = item.num;
               cr.isStarred = true;
+              cr.name_html = `<span class="gold-star">★</span>${cr.lastArrNum !== null && cr.lastArrNum > 100 ? '<span class="red-star">★</span>' : ""}<span class="runner-num-badge">#${item.num}</span>${escapeHtml(cr.name)}`;
               return cr;
             }
-            return activeTerrains.length ? null : buildUnlistedRunnerRow(item);
-          }).filter(Boolean);
+            return buildUnlistedRunnerRow(item);
+          });
 
           if (manualCmpSort) {
             lineupBuilt = sortGeneric(lineupBuilt, cmpSortKey, cmpSortAsc);
           } else {
             lineupBuilt.sort(function (a, b) {
+              const aa = a.avg_400_num !== null && a.avg_400_num !== undefined ? a.avg_400_num : 999999;
+              const bb = b.avg_400_num !== null && b.avg_400_num !== undefined ? b.avg_400_num : 999999;
+              if (aa !== bb) return lineupReverseOrder ? (bb - aa) : (aa - bb);
               return lineupReverseOrder ? (b.runnerNum - a.runnerNum) : (a.runnerNum - b.runnerNum);
             });
           }
 
-          const otherBuilt = filteredRows
+          const otherBuilt = rows
             .filter(function (r) { return !matchedRowIds.has(r.id); })
             .map(buildComparisonRow);
 
@@ -2841,7 +2696,7 @@
             }
           ]).concat(otherGrouped);
         } else {
-          const builtRows = filteredRows.map(buildComparisonRow);
+          const builtRows = rows.map(buildComparisonRow);
           displayRows = buildDayGroupedItems(builtRows);
         }
 
@@ -2865,14 +2720,6 @@
           return item.avg_400_num;
         });
 
-        const fastDistMaps = new Map();
-        activeDistColumns.forEach(function (dm) {
-          const key = "dist_" + dm;
-          fastDistMaps.set(key, getFast400Map(realDataRows, function (item) {
-            return item._distNums ? item._distNums[key] : null;
-          }));
-        });
-
         unifiedTableBody.innerHTML = displayRows.map(function (cr) {
           if (cr.isDivider) {
             return `<tr class="section-divider-row"><td colspan="${colspan}">${escapeHtml(cr.label)}</td></tr>`;
@@ -2889,12 +2736,11 @@
               </div>
             </td></tr>`;
           }
-          return renderRowHtml(cr, fastCol3Map, fastLast400Map, fastAvg400Map, fastDistMaps);
+          return renderRowHtml(cr, fastCol3Map, fastLast400Map, fastAvg400Map);
         }).join("");
 
         if (unifiedTableInfo) {
-          const terrainSuffix = activeTerrains.length ? (" | تربة: " + activeTerrains.join(",")) : "";
-          unifiedTableInfo.textContent = "إجمالي الخيول: " + filteredRows.length + "/" + rows.length + " | ★: " + todayLineupItems.length + terrainSuffix;
+          unifiedTableInfo.textContent = "إجمالي الخيول: " + rows.length + " | ★: " + todayLineupItems.length;
         }
 
         bindSubCellEditors(unifiedTableBody);
@@ -2946,11 +2792,9 @@
           compactFilterBody.style.display = showCompactFilterPanel ? "block" : "none";
         }
         if (toggleCompactFilterBtn) {
-          toggleCompactFilterBtn.textContent = showCompactFilterPanel ? "➔ إخفاء المستطيل" : "➔ إظهار المستطيل";
+          toggleCompactFilterBtn.textContent = showCompactFilterPanel ? "➔ إخفاء التصنيف" : "➔ إظهار التصنيف";
         }
         renderClassifiedHorsesSummary();
-        renderDistancePickerChips();
-        renderTerrainPickerChips();
         renderLineupTop3Box();
         renderUnifiedTable();
       }
@@ -2971,23 +2815,10 @@
           todayDateStr = obj.todayDateStr;
           if (todayDateInput) todayDateInput.value = todayDateStr;
         }
-        if (Array.isArray(obj.activeDistColumns)) {
-          activeDistColumns = obj.activeDistColumns
-            .map(function (x) { return parseInt(x, 10); })
-            .filter(function (n) { return Number.isFinite(n) && n > 0; });
-        } else if (typeof obj.targetDist === "string" && obj.targetDist.trim()) {
-          const parsedM = parseMeters(obj.targetDist);
-          if (parsedM !== null && !activeDistColumns.includes(parsedM)) {
-            activeDistColumns.push(parsedM);
-          }
-        }
         if (typeof obj.showCompactFilterPanel === "boolean") {
           showCompactFilterPanel = obj.showCompactFilterPanel;
         } else if (typeof obj.showDistancesPanel === "boolean") {
           showCompactFilterPanel = obj.showDistancesPanel;
-        }
-        if (Array.isArray(obj.activeTerrains)) {
-          activeTerrains = obj.activeTerrains.map(function (t) { return String(t || "").trim().toUpperCase(); }).filter(Boolean);
         }
         if (typeof obj.manualCmpSort === "boolean") {
           manualCmpSort = obj.manualCmpSort;
@@ -3055,7 +2886,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v53.", false);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v56.", false);
               return;
             }
           }
@@ -3079,8 +2910,6 @@
           rows = [];
           openLogIds = {};
           hiddenDayKeys = {};
-          activeDistColumns = [];
-          activeTerrains = [];
           applyParsedObjectToState(parsed);
           saveState("تم استبدال الجدول الموحد بالكامل من النسخة الاحتياطية (" + rows.length + " حصان).", true);
           renderAll();
@@ -3136,6 +2965,7 @@
             if (format400Display(raceItem.s600) !== "-") segs.push(format400Display(raceItem.s600));
             if (cleanVal(raceItem.dis) !== "-") segs.push(cleanVal(raceItem.dis));
             if (cleanVal(raceItem.date) !== "-") segs.push(cleanVal(raceItem.date));
+            if (formatDepartTimeToken(cleanVal(raceItem.departTime)) !== "-") segs.push(formatDepartTimeToken(cleanVal(raceItem.departTime)));
             if (cleanVal(raceItem.j) !== "-") segs.push(cleanVal(raceItem.j));
             if (cleanVal(raceItem.jockey) !== "-") segs.push(cleanVal(raceItem.jockey));
             if (cleanVal(raceItem.posPart) !== "-") segs.push(cleanVal(raceItem.posPart));
@@ -3267,7 +3097,7 @@
           }
           updateStarButtonsText();
           if (backupJsonBox) backupJsonBox.value = buildLineupShortCopyText();
-          saveState("★ تم تمييز " + todayLineupItems.length + " مشارك وتصنيفهم (" + (lineupReverseOrder ? "←" : "➔") + ").", false);
+          saveState("★ تم تصنيف " + todayLineupItems.length + " مشارك حسب متوسط 400m الإجمالي (" + (lineupReverseOrder ? "←" : "➔") + ").", false);
           renderAll();
           return;
         }
@@ -3317,7 +3147,7 @@
           }
           parsePreviewBox.style.display = "block";
           parsePreviewBox.textContent = parsed.map(function (p, idx) {
-            return (idx + 1) + ") " + p.name + " | ARR:" + p.arr + " | 400:" + p.s600 + " | DIS:" + p.dis + " | DATE:" + p.date + " | CRS:" + p.crs + " | TRN:" + p.terrain + " | DIFF:" + p.diffMoy;
+            return (idx + 1) + ") " + p.name + " | ARR:" + p.arr + " | 400:" + p.s600 + " | DIS:" + p.dis + " | DATE:" + p.date + " | DEP:" + p.departTime + " | JCK:" + p.jockey + " | CRS:" + p.crs + " | TRN:" + p.terrain + " | DIFF:" + p.diffMoy;
           }).join("\n");
         });
       }
@@ -3362,16 +3192,7 @@
       if (toggleCompactFilterBtn) {
         toggleCompactFilterBtn.addEventListener("click", function () {
           showCompactFilterPanel = !showCompactFilterPanel;
-          saveState(showCompactFilterPanel ? "تم إظهار المستطيل المدمج." : "تم إخفاء المستطيل المدمج.", false);
-          renderAll();
-        });
-      }
-
-      if (clearCompactFiltersBtn) {
-        clearCompactFiltersBtn.addEventListener("click", function () {
-          activeDistColumns = [];
-          activeTerrains = [];
-          saveState("تم إلغاء تحديد المسافات والتربة.", true);
+          saveState(showCompactFilterPanel ? "تم إظهار لوحة التصنيف." : "تم إخفاء لوحة التصنيف.", false);
           renderAll();
         });
       }
@@ -3489,8 +3310,6 @@
           rows = [];
           openLogIds = {};
           hiddenDayKeys = {};
-          activeDistColumns = [];
-          activeTerrains = [];
           todayLineupItems = [];
           lineupTextStr = "";
           lineupReverseOrder = false;
