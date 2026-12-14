@@ -411,6 +411,8 @@
     }
 
     .table-wrap {
+      display: block;
+      width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       border-radius: 10px;
@@ -419,7 +421,9 @@
     }
 
     table.data-table {
-      width: 100%;
+      display: table;
+      width: max-content;
+      min-width: 100%;
       border-collapse: collapse;
       direction: ltr;
       text-align: left;
@@ -427,11 +431,17 @@
       font-size: 12px;
     }
 
+    table.data-table > thead {
+      display: table-header-group;
+      visibility: visible;
+      opacity: 1;
+    }
+
     table.data-table > thead > tr > th {
-      background: var(--panel-2);
+      background: #172540;
       color: var(--accent);
       padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--accent);
       border-right: 1px solid #334155;
       white-space: nowrap;
       cursor: pointer;
@@ -507,6 +517,24 @@
       border-bottom: 1px solid #1e293b;
       border-right: 1px solid #1e293b;
       white-space: nowrap;
+    }
+
+    .diff-neg-green {
+      color: #34d399;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    .diff-pos-red {
+      color: #f87171;
+      font-weight: 700;
+      background: rgba(248, 113, 113, 0.16);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
     }
 
     .s400-fast1 {
@@ -630,7 +658,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v52): خانة فرق التوقيت (+xx:xx:xx / -xx:xx:xx) في سجل الحصان + متوسط فرق التوقيت (MYE DIFF) في الجدول الموحد.</div>
+      <div class="msg" id="statusBar">جاهز (v53): إصلاح عناوين الجدول وأزرار النسخ + تلوين MEYN DIF (أخضر للسالب / أحمر للموجب).</div>
     </div>
 
     <div class="box">
@@ -654,8 +682,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v52";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v53";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v52",
         "galop_horse_unified_single_table_v51",
         "galop_horse_unified_single_table_v50",
         "galop_horse_unified_single_table_v49",
@@ -835,7 +864,7 @@
 
       function buildPayload() {
         return {
-          version: "v52",
+          version: "v53",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -878,7 +907,7 @@
         if (!m || !m[1]) return "-";
         const raw = m[1].replace(/\s+/g, "").trim();
         if (raw.endsWith("-")) {
-          return raw.slice(0, -1) + "-";
+          return "-" + raw.slice(0, -1);
         }
         return raw;
       }
@@ -927,6 +956,26 @@
           totalSec = val;
         }
         return isNegative ? -totalSec : totalSec;
+      }
+
+      function formatDiffTimeDisplay(rawDiff) {
+        const s = String(rawDiff ?? "").trim();
+        if (!s || s === "-") return "-";
+        if (s.endsWith("-")) {
+          return "-" + s.slice(0, -1);
+        }
+        return s;
+      }
+
+      function getDiffColorClass(valStr, numVal) {
+        if (typeof numVal === "number" && Number.isFinite(numVal) && numVal !== 0) {
+          return numVal < 0 ? "diff-neg-green" : "diff-pos-red";
+        }
+        const s = String(valStr ?? "").trim();
+        if (!s || s === "-") return "";
+        if (s.startsWith("-") || s.endsWith("-")) return "diff-neg-green";
+        if (s.startsWith("+")) return "diff-pos-red";
+        return "";
       }
 
       function format400Display(raw400) {
@@ -1251,7 +1300,9 @@
           const item = { origIdx: i };
           RACE_COLS.forEach(function (col) {
             const rawCell = arraysByCol[col][i] !== undefined ? arraysByCol[col][i] : "-";
-            item[col] = col === "s600" ? format400Display(rawCell) : cleanVal(rawCell);
+            if (col === "s600") item[col] = format400Display(rawCell);
+            else if (col === "diffMoy") item[col] = formatDiffTimeDisplay(rawCell);
+            else item[col] = cleanVal(rawCell);
           });
           if (item.terrain === "-" && item.crs !== "-") {
             const inferredTerrain = extractTerrainCode(item.crs);
@@ -1717,7 +1768,7 @@
       function computeHorseDiffMoy(sortedRaces) {
         const diffSecs = [];
         sortedRaces.forEach(function (raceItem) {
-          const rawDiff = cleanVal(raceItem.diffMoy);
+          const rawDiff = formatDiffTimeDisplay(cleanVal(raceItem.diffMoy));
           if (rawDiff === "-") return;
           const sec = parseDiffTimeToSeconds(rawDiff);
           if (sec !== null && Number.isFinite(sec)) {
@@ -2208,12 +2259,13 @@
               row.posPart = cleanVal(parts[9]);
               row.crs = cleanVal(parts[10]);
               row.terrain = cleanVal(parts[11] || extractTerrainCode(line));
-              row.diffMoy = cleanVal(parts[12] || extractDiffTimeToken(line));
+              row.diffMoy = formatDiffTimeDisplay(cleanVal(parts[12] || extractDiffTimeToken(line)));
             } else {
               for (let c = 0; c < COLS.length; c++) {
                 const colName = COLS[c];
                 if (colName === "name") row[colName] = sanitizeHorseName(parts[c]);
                 else if (colName === "s600") row[colName] = format400Display(parts[c]);
+                else if (colName === "diffMoy") row[colName] = formatDiffTimeDisplay(cleanVal(parts[c]));
                 else row[colName] = cleanVal(parts[c]);
               }
               if (!row.terrain || row.terrain === "-") row.terrain = extractTerrainCode(line);
@@ -2253,7 +2305,9 @@
               note: cleanVal(incRow.note)
             };
             RACE_COLS.forEach(function (col) {
-              fresh[col] = col === "s600" ? format400Display(incRow[col]) : cleanVal(incRow[col]);
+              if (col === "s600") fresh[col] = format400Display(incRow[col]);
+              else if (col === "diffMoy") fresh[col] = formatDiffTimeDisplay(cleanVal(incRow[col]));
+              else fresh[col] = cleanVal(incRow[col]);
             });
             sortHorseRacesByLatestDate(fresh);
             rows.push(fresh);
@@ -2266,7 +2320,9 @@
               return;
             }
             RACE_COLS.forEach(function (col) {
-              const valToAdd = col === "s600" ? format400Display(incRow[col]) : incRow[col];
+              let valToAdd = incRow[col];
+              if (col === "s600") valToAdd = format400Display(incRow[col]);
+              else if (col === "diffMoy") valToAdd = formatDiffTimeDisplay(cleanVal(incRow[col]));
               existing[col] = accumulateColumnValue(existing[col], valToAdd);
             });
             if (incRow.note && cleanVal(incRow.note) !== "-" && cleanVal(existing.note) === "-") {
@@ -2509,7 +2565,12 @@
         const bodyRows = sortedEntries.map(function (raceItem, idx) {
           const trackVal = cleanVal(raceItem.crs);
           const terrainVal = cleanVal(raceItem.terrain);
-          const diffMoyVal = cleanVal(raceItem.diffMoy);
+          const diffMoyVal = formatDiffTimeDisplay(cleanVal(raceItem.diffMoy));
+          const diffCls = getDiffColorClass(diffMoyVal, parseDiffTimeToSeconds(diffMoyVal));
+          const diffHtml = diffCls
+            ? `<span class="${diffCls}">${escapeHtml(diffMoyVal)}</span>`
+            : escapeHtml(diffMoyVal);
+
           return `<tr>
             <td>${escapeHtml(cleanVal(raceItem.arr))}</td>
             <td>${escapeHtml(format400Display(raceItem.s600))}</td>
@@ -2520,7 +2581,7 @@
             <td>${escapeHtml(cleanVal(raceItem.posPart))}</td>
             <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="crs" title="تعديل المضمار">${escapeHtml(trackVal)}</span></td>
             <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="terrain" title="تعديل نوع التربة">${escapeHtml(terrainVal)}</span></td>
-            <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="diffMoy" title="تعديل فرق التوقيت (+xx:xx:xx / -xx:xx:xx)">${escapeHtml(diffMoyVal)}</span></td>
+            <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="diffMoy" title="تعديل فرق التوقيت (+xx:xx:xx / -xx:xx:xx)">${diffHtml}</span></td>
           </tr>`;
         }).join("");
 
@@ -2572,7 +2633,7 @@
             if (field === "crs" && newVal !== "-") newVal = newVal.toUpperCase();
             if (field === "diffMoy" && newVal !== "-") {
               const extracted = extractDiffTimeToken(newVal);
-              newVal = extracted !== "-" ? extracted : newVal;
+              newVal = formatDiffTimeDisplay(extracted !== "-" ? extracted : newVal);
             }
 
             entries[raceIdx][field] = newVal;
@@ -2686,6 +2747,11 @@
             const cls3 = fastCol3Map.get(cr.id);
             const inner3 = cls3 ? `<span class="${cls3}">${cr.mey_400_all_html}</span>` : cr.mey_400_all_html;
             return `<td>${inner3} <span class="sep">|</span></td>`;
+          }
+          if (k === "mey_diff") {
+            const diffCls = getDiffColorClass(cr.mey_diff, cr.mey_diff_num);
+            const innerDiff = diffCls ? `<span class="${diffCls}">${v}</span>` : v;
+            return `<td>${innerDiff} <span class="sep">|</span></td>`;
           }
           if (k.startsWith("dist_")) {
             const dMap = fastDistMaps.get(k);
@@ -2989,7 +3055,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v52.", false);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v53.", false);
               return;
             }
           }
@@ -3075,7 +3141,7 @@
             if (cleanVal(raceItem.posPart) !== "-") segs.push(cleanVal(raceItem.posPart));
             if (cleanVal(raceItem.crs) !== "-") segs.push(cleanVal(raceItem.crs));
             if (cleanVal(raceItem.terrain) !== "-") segs.push(cleanVal(raceItem.terrain));
-            if (cleanVal(raceItem.diffMoy) !== "-") segs.push(cleanVal(raceItem.diffMoy));
+            if (cleanVal(raceItem.diffMoy) !== "-") segs.push(formatDiffTimeDisplay(cleanVal(raceItem.diffMoy)));
             lines.push(segs.join(" "));
           });
         });
@@ -3096,12 +3162,42 @@
         }).join("\n");
       }
 
+      function fallbackExecCommandCopy(txt) {
+        try {
+          const tempTa = document.createElement("textarea");
+          tempTa.value = txt;
+          tempTa.setAttribute("readonly", "");
+          tempTa.style.position = "fixed";
+          tempTa.style.top = "0";
+          tempTa.style.left = "0";
+          tempTa.style.opacity = "0.01";
+          document.body.appendChild(tempTa);
+          tempTa.focus();
+          tempTa.select();
+          tempTa.setSelectionRange(0, tempTa.value.length);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(tempTa);
+          return !!ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
       function copyToClipboard(txt, doneMsg, isAlert) {
         if (!txt) return setStatus("لا يوجد محتوى للنسخ.");
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(function () { setStatus(doneMsg, !!isAlert); });
+        if (backupJsonBox) {
+          backupJsonBox.value = txt;
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(txt).then(function () {
+            setStatus(doneMsg, !!isAlert);
+          }).catch(function () {
+            const copied = fallbackExecCommandCopy(txt);
+            setStatus(copied ? doneMsg : (doneMsg + " (تم وضعه في مربع النسخ للنسخ اليدوي)"), !!isAlert);
+          });
         } else {
-          setStatus(doneMsg, !!isAlert);
+          const copied = fallbackExecCommandCopy(txt);
+          setStatus(copied ? doneMsg : (doneMsg + " (تم وضعه في مربع النسخ للنسخ اليدوي)"), !!isAlert);
         }
       }
 
@@ -3164,3 +3260,260 @@
           lineupTextStr = currentTxt;
           todayLineupItems = parsedList;
           manualCmpSort = false;
+          if (sameList) {
+            lineupReverseOrder = !lineupReverseOrder;
+          } else {
+            lineupReverseOrder = false;
+          }
+          updateStarButtonsText();
+          if (backupJsonBox) backupJsonBox.value = buildLineupShortCopyText();
+          saveState("★ تم تمييز " + todayLineupItems.length + " مشارك وتصنيفهم (" + (lineupReverseOrder ? "←" : "➔") + ").", false);
+          renderAll();
+          return;
+        }
+
+        if (todayLineupItems.length) {
+          lineupReverseOrder = !lineupReverseOrder;
+          manualCmpSort = false;
+          updateStarButtonsText();
+          saveState("★ تم عكس ترتيب المشاركين في الجدول (" + (lineupReverseOrder ? "←" : "➔") + ").", false);
+          renderUnifiedTable();
+          return;
+        }
+
+        setStatus("الصق أسماء المشاركين أولاً (برقم أو بدون رقم) ثم اضغط السهم ★ ➔.");
+      }
+
+      function handleClearLineupStars() {
+        lineupTextStr = "";
+        todayLineupItems = [];
+        lineupReverseOrder = false;
+        manualCmpSort = false;
+        updateStarButtonsText();
+        if (todayLineupInput) todayLineupInput.value = "";
+        saveState("تم إلغاء نجوم ★ وتصنيف مشاركي السباق.", false);
+        renderAll();
+      }
+
+      if (copyLineupShortBtn) {
+        copyLineupShortBtn.addEventListener("click", function () {
+          const txt = buildLineupShortCopyText();
+          if (!txt) {
+            return setStatus("الصق أسماء المشاركين أولاً لنسخها بالأرقام والفارس المختصر.");
+          }
+          if (backupJsonBox) backupJsonBox.value = txt;
+          copyToClipboard(txt, "تم نسخ أسماء الخيول بالأرقام والفارس المختصر.");
+        });
+      }
+
+      if (previewParseBtn && parsePreviewBox) {
+        previewParseBtn.addEventListener("click", function () {
+          const rawVal = pipeTextInput ? pipeTextInput.value : "";
+          const parsed = parsePipeLines(rawVal);
+          if (!parsed.length) {
+            parsePreviewBox.style.display = "block";
+            parsePreviewBox.textContent = "لم يتم استخراج أي سجل من النص الحالي.";
+            return;
+          }
+          parsePreviewBox.style.display = "block";
+          parsePreviewBox.textContent = parsed.map(function (p, idx) {
+            return (idx + 1) + ") " + p.name + " | ARR:" + p.arr + " | 400:" + p.s600 + " | DIS:" + p.dis + " | DATE:" + p.date + " | CRS:" + p.crs + " | TRN:" + p.terrain + " | DIFF:" + p.diffMoy;
+          }).join("\n");
+        });
+      }
+
+      if (sortAndPurgeDupesBtn) {
+        sortAndPurgeDupesBtn.addEventListener("click", purgeAllDuplicatesNow);
+      }
+
+      if (arrowClassifyBtn) {
+        arrowClassifyBtn.addEventListener("click", handleStarArrowTrigger);
+      }
+
+      if (tableStarSortBtn) {
+        tableStarSortBtn.addEventListener("click", handleStarArrowTrigger);
+      }
+
+      if (clearLineupBtn) {
+        clearLineupBtn.addEventListener("click", handleClearLineupStars);
+      }
+
+      if (tableClearStarBtn) {
+        tableClearStarBtn.addEventListener("click", handleClearLineupStars);
+      }
+
+      if (todayDateInput) {
+        todayDateInput.addEventListener("input", function () {
+          todayDateStr = todayDateInput.value.trim();
+          saveState("تم تحديث تاريخ اليوم وحفظه.", false);
+          renderUnifiedTable();
+        });
+      }
+
+      if (setTodayNowBtn) {
+        setTodayNowBtn.addEventListener("click", function () {
+          todayDateStr = getCurrentFormattedDate();
+          if (todayDateInput) todayDateInput.value = todayDateStr;
+          saveState("تم تحديث تاريخ اليوم إلى " + todayDateStr + " وحفظه.", false);
+          renderUnifiedTable();
+        });
+      }
+
+      if (toggleCompactFilterBtn) {
+        toggleCompactFilterBtn.addEventListener("click", function () {
+          showCompactFilterPanel = !showCompactFilterPanel;
+          saveState(showCompactFilterPanel ? "تم إظهار المستطيل المدمج." : "تم إخفاء المستطيل المدمج.", false);
+          renderAll();
+        });
+      }
+
+      if (clearCompactFiltersBtn) {
+        clearCompactFiltersBtn.addEventListener("click", function () {
+          activeDistColumns = [];
+          activeTerrains = [];
+          saveState("تم إلغاء تحديد المسافات والتربة.", true);
+          renderAll();
+        });
+      }
+
+      if (toggleAllLogsBtn) {
+        toggleAllLogsBtn.addEventListener("click", function () {
+          const anyOpen = rows.some(function (r) { return !!openLogIds[r.id]; });
+          openLogIds = {};
+          if (!anyOpen) {
+            rows.forEach(function (r) { openLogIds[r.id] = true; });
+          }
+          saveState(anyOpen ? "تم إخفاء سجلات كل الخيول." : "تم إظهار سجلات كل الخيول.", false);
+          renderUnifiedTable();
+        });
+      }
+
+      if (toggleAllDaysBtn) {
+        toggleAllDaysBtn.addEventListener("click", function () {
+          const allKeys = Array.from(new Set(rows.map(function (r) {
+            const dScore = parseDateScore(getLatestToken(r.date));
+            return dScore !== null ? String(dScore) : "nodate";
+          })));
+          if (!allKeys.length) return;
+          const anyHidden = allKeys.some(function (k) { return !!hiddenDayKeys[k]; });
+          hiddenDayKeys = {};
+          if (!anyHidden) {
+            allKeys.forEach(function (k) { hiddenDayKeys[k] = true; });
+          }
+          saveState(anyHidden ? "تم فتح جميع الأيام." : "تم طي جميع الأيام لتخفيف العرض.", false);
+          renderUnifiedTable();
+        });
+      }
+
+      if (appendAndClearTextBtn) {
+        appendAndClearTextBtn.addEventListener("click", function () { handleAppend(true); });
+      }
+
+      if (appendKeepTextBtn) {
+        appendKeepTextBtn.addEventListener("click", function () { handleAppend(false); });
+      }
+
+      if (clearTextOnlyBtn) {
+        clearTextOnlyBtn.addEventListener("click", function () {
+          if (pipeTextInput) pipeTextInput.value = "";
+          if (parsePreviewBox) {
+            parsePreviewBox.style.display = "none";
+            parsePreviewBox.textContent = "";
+          }
+          saveState("تم مسح خانة النص فقط وحفظ التغيير.", false);
+        });
+      }
+
+      if (downloadBackupBtn) {
+        downloadBackupBtn.addEventListener("click", downloadUnifiedBackupFile);
+      }
+
+      if (uploadBackupBtn && backupFileInput) {
+        uploadBackupBtn.addEventListener("click", function () {
+          backupFileInput.value = "";
+          backupFileInput.click();
+        });
+
+        backupFileInput.addEventListener("change", function () {
+          const file = backupFileInput.files && backupFileInput.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const content = String(ev.target && ev.target.result ? ev.target.result : "");
+            if (backupJsonBox) backupJsonBox.value = content;
+            importBackupJsonString(content, true);
+          };
+          reader.readAsText(file, "utf-8");
+        });
+      }
+
+      if (restoreMergeJsonBtn) {
+        restoreMergeJsonBtn.addEventListener("click", function () {
+          importBackupJsonString(backupJsonBox ? backupJsonBox.value : "", true);
+        });
+      }
+
+      if (restoreReplaceJsonBtn) {
+        restoreReplaceJsonBtn.addEventListener("click", function () {
+          importBackupJsonString(backupJsonBox ? backupJsonBox.value : "", false);
+        });
+      }
+
+      if (copyBackupJsonBtn) {
+        copyBackupJsonBtn.addEventListener("click", function () {
+          const jsonStr = JSON.stringify(buildPayload(), null, 2);
+          if (backupJsonBox) backupJsonBox.value = jsonStr;
+          copyWithDupeAlert(jsonStr, "تم نسخ نص النسخة الاحتياطية JSON بالكامل");
+        });
+      }
+
+      if (savePageNowBtn) {
+        savePageNowBtn.addEventListener("click", function () {
+          const easyTxt = buildEasyCopyText();
+          if (backupJsonBox) backupJsonBox.value = easyTxt;
+          saveState("تم حفظ جميع البيانات والتحديثات بنجاح (" + formatTimeStamp() + ").", false);
+          renderAll();
+        });
+      }
+
+      if (copyFullTableBtn) {
+        copyFullTableBtn.addEventListener("click", function () {
+          const text = buildEasyCopyText();
+          if (backupJsonBox) backupJsonBox.value = text;
+          copyWithDupeAlert(text, "تم نسخ السجل المنسق (" + rows.length + " حصان)");
+        });
+      }
+
+      if (clearTableBtn) {
+        clearTableBtn.addEventListener("click", function () {
+          rows = [];
+          openLogIds = {};
+          hiddenDayKeys = {};
+          activeDistColumns = [];
+          activeTerrains = [];
+          todayLineupItems = [];
+          lineupTextStr = "";
+          lineupReverseOrder = false;
+          updateStarButtonsText();
+          manualCmpSort = false;
+          if (pipeTextInput) pipeTextInput.value = "";
+          if (todayLineupInput) todayLineupInput.value = "";
+          if (backupJsonBox) backupJsonBox.value = "";
+          if (parsePreviewBox) {
+            parsePreviewBox.style.display = "none";
+            parsePreviewBox.textContent = "";
+          }
+          saveState("تم مسح جميع البيانات وحفظ التغيير.", false);
+          renderAll();
+        });
+      }
+
+      loadState();
+      renderAll();
+      if (backupJsonBox && rows.length) {
+        backupJsonBox.value = buildEasyCopyText();
+      }
+    })();
+  </script>
+</body>
+</html>
