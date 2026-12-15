@@ -557,7 +557,7 @@
       <div class="top-grid">
         <div class="panel-card">
           <label class="card-label" for="todayDateInput">تاريخ اليوم (قبل المغادرة):</label>
-          <input id="todayDateInput" class="dist-input" type="text" placeholder="14/12/2026" />
+          <input id="todayDateInput" class="dist-input" type="text" placeholder="15/12/2026" />
           <div class="btns">
             <button type="button" id="setTodayNowBtn" class="btn">تحديث تاريخ اليوم</button>
           </div>
@@ -573,11 +573,11 @@
       </div>
 
       <div class="panel-card">
-        <label class="card-label" for="todayLineupInput">مشاركو اليوم قبل المغادرة (الصق الأسماء برقم + الفارس):</label>
-        <textarea id="todayLineupInput" class="lineup-textarea" placeholder="1 KILLWINING      B.LABATE&#10;2 AMERICAN STORM  M.BRUNELLI&#10;3 KOMET CHOP      A.CRASTUS"></textarea>
+        <label class="card-label" for="todayLineupInput">مشاركو اليوم قبل المغادرة (الصق قائمة المشاركين أو نص PMU مباشرة — يتم تفكيك الرقم والاسم والفارس والكوت تلقائياً):</label>
+        <textarea id="todayLineupInput" class="lineup-textarea" placeholder="1 IRBIS (H7)... LABATE BRY. ... 48.7--&#10;أو:&#10;1 KILLWINING      B.LABATE"></textarea>
         <div class="btns" style="align-items:center;">
           <button type="button" id="arrowClassifyBtn" class="arrow-sort-btn" title="تصنيف المشاركين حسب متوسط 400m الإجمالي / عكس الترتيب">➔</button>
-          <button type="button" id="copyLineupShortBtn" class="btn ok">نسخ الخيول (أرقام + فارس مختصر)</button>
+          <button type="button" id="copyLineupShortBtn" class="btn ok">نسخ الخيول (أرقام + فارس + cote)</button>
           <button type="button" id="clearLineupBtn" class="btn warn">إلغاء تصنيف السباق</button>
         </div>
       </div>
@@ -632,7 +632,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v56): تصنيف المشاركين بمتوسط 400m الإجمالي + أرقام المشاركين في الجدول + توحيد الفارس في سجل الخيول.</div>
+      <div class="msg" id="statusBar">جاهز (v56): تفكيك مباشر لنص المشاركين و Cotes + تصنيف بمتوسط 400m الإجمالي.</div>
     </div>
 
     <div class="box">
@@ -995,8 +995,9 @@
       function sanitizeHorseName(rawName) {
         const s = String(rawName ?? "").trim();
         if (!s || s === "-") return "-";
+        const withoutSexAge = s.replace(/\s*\([HFM]\d{1,2}\)\s*$/i, "").trim();
         const stripped = stripGroundWords(
-          s.replace(/^\s*[*★•#]?\s*\d{1,2}\s*(?:[\.\)\-–—:]|\s+(?=[A-Za-zÀ-ÿ\u0600-\u06FF]))\s*/, "")
+          withoutSexAge.replace(/^\s*[*★•#]?\s*\d{1,2}\s*(?:[\.\)\-–—:]|(?=[A-Za-zÀ-ÿ\u0600-\u06FF]))\s*/, "")
         );
         const finalName = stripTrailingFlags(stripped);
         return finalName || "-";
@@ -1051,8 +1052,49 @@
         return tokens.length ? tokens[tokens.length - 1] : "-";
       }
 
+      function extractCoteFromLineupText(textStr) {
+        const s = String(textStr || "").replace(/\uFFFC/g, " ").trim();
+        if (!s) return "-";
+        const afterDash = s.match(/--(\d{1,3}(?:[.,]\d{1,2}))(?:--|$)/);
+        if (afterDash && afterDash[1]) {
+          return afterDash[1].replace(",", ".");
+        }
+        const candidates = [];
+        const re = /(?:^|[^\d.])(\d{1,2}[.,]\d{1,2})(?:-{1,2}|$|\s)/g;
+        let m;
+        while ((m = re.exec(s)) !== null) {
+          const valStr = m[1].replace(",", ".");
+          const numVal = parseFloat(valStr);
+          if (Number.isFinite(numVal) && numVal > 1 && numVal < 300) {
+            candidates.push({ valStr: valStr, numVal: numVal, index: m.index });
+          }
+        }
+        if (!candidates.length) return "-";
+        const last = candidates[candidates.length - 1];
+        if (candidates.length >= 2 && last.numVal < 50 && !/kg/i.test(s.slice(Math.max(0, last.index - 6), last.index + 8))) {
+          return last.valStr;
+        }
+        return last.valStr;
+      }
+
+      function isRunnerStartLine(line) {
+        const cleanLine = String(line || "").replace(/\uFFFC/g, " ").trim();
+        return /^(\d{1,2})\s*([A-Za-zÀ-ÿ\u0600-\u06FF])/.test(cleanLine) &&
+          !/^(?:Pronostic|Partants|n°Cheval|R\d+C\d+)/i.test(cleanLine);
+      }
+
+      function isTrainerOrWeightLine(line) {
+        const cleanLine = String(line || "").replace(/\uFFFC/g, " ").trim();
+        return /\b\d{2,3}(?:[.,]\d)?\s*kg\b/i.test(cleanLine) || /\([S]\)/i.test(cleanLine);
+      }
+
+      function isMusicLine(line) {
+        const cleanLine = String(line || "").replace(/\uFFFC/g, " ").trim();
+        return /^(?:(?:\(\d{2}\))?[0-9A-Za-z]{1,2}p?){3,}$/i.test(cleanLine.replace(/\s+/g, ""));
+      }
+
       function parseLineupList(rawText) {
-        const rawStr = String(rawText || "").trim();
+        const rawStr = String(rawText || "").replace(/\uFFFC/g, " ").trim();
         if (!rawStr) return [];
 
         const lines = rawStr
@@ -1064,19 +1106,82 @@
         const seenKeys = new Set();
         let autoNum = 1;
 
+        const hasPmuStructuredBlock = lines.some(function (l) {
+          return /^(\d{1,2})\s*([A-Za-zÀ-ÿ\u0600-\u06FF]{2,})/.test(l) && !/^\d{1,2}\s+[A-Za-zÀ-ÿ]+\s+[A-Z]{1,3}\./.test(l);
+        });
+
+        if (hasPmuStructuredBlock) {
+          let i = 0;
+          while (i < lines.length) {
+            const line = lines[i];
+            const startMatch = line.match(/^(\d{1,2})\s*([A-Za-zÀ-ÿ\u0600-\u06FF].*)$/);
+            if (!startMatch) {
+              i++;
+              continue;
+            }
+
+            const num = parseInt(startMatch[1], 10);
+            const restOfStart = startMatch[2].trim();
+            const horsePartOnly = restOfStart.split(/\s*\([HFM]\d{1,2}\)/i)[0].trim();
+            const hName = sanitizeHorseName(horsePartOnly);
+            const key = normalizeHorseKey(hName);
+
+            let jockeyRaw = "-";
+            let coteVal = "-";
+
+            let j = i + 1;
+            while (j < lines.length && !isRunnerStartLine(lines[j])) {
+              const subLine = lines[j];
+              if (jockeyRaw === "-" && !isMusicLine(subLine) && !isTrainerOrWeightLine(subLine) && !/^\d+(?:[.,]\d+)?-{0,2}$/.test(subLine)) {
+                const jCand = subLine.replace(/\s*\([S]\)\s*/gi, " ").trim();
+                if (/^[A-Za-zÀ-ÿ.'\- ]{2,35}$/.test(jCand) && !/^\d/.test(jCand)) {
+                  jockeyRaw = jCand;
+                }
+              }
+              const cFound = extractCoteFromLineupText(subLine);
+              if (cFound !== "-") {
+                coteVal = cFound;
+              }
+              j++;
+            }
+
+            const inlineCote = extractCoteFromLineupText(restOfStart);
+            if (inlineCote !== "-") coteVal = inlineCote;
+
+            if (key && !seenKeys.has(key)) {
+              seenKeys.add(key);
+              list.push({
+                num: Number.isFinite(num) ? num : autoNum,
+                name: hName,
+                key: key,
+                compact: key.replace(/\s+/g, ""),
+                jockeyRaw: jockeyRaw,
+                jockeyShort: shortenJockey(jockeyRaw),
+                jockeyKey: normalizeJockeyKey(jockeyRaw),
+                cote: coteVal
+              });
+              autoNum++;
+            }
+            i = j;
+          }
+          if (list.length) return list;
+        }
+
         lines.forEach(function (line) {
           const mNum = line.match(/^\s*[*★•#]?\s*(\d{1,2})\s+(.*)$/);
           if (mNum) {
             const num = parseInt(mNum[1], 10);
             const afterNum = mNum[2].trim();
-            const hMatch = afterNum.match(/^([A-Za-zÀ-ÿ\u0600-\u06FF][A-Za-zÀ-ÿ\u0600-\u06FF'\-`]{1,22}(?:\s+[A-Za-zÀ-ÿ\u0600-\u06FF'\-`]{1,22}){0,2})(?=\s+\d|\s+[HMFM]\d|\s+[A-Z]{1,3}\.[A-Za-z]|$)/);
-            const rawHorse = hMatch ? hMatch[1] : afterNum.split(/\s+/).slice(0, 2).join(" ");
+            const coteVal = extractCoteFromLineupText(afterNum);
+            const afterNoCote = afterNum.replace(/(?:^|[^\d.])\d{1,2}[.,]\d{1,2}(?:-{1,2}|$|\s)/g, " ").trim();
+            const hMatch = afterNoCote.match(/^([A-Za-zÀ-ÿ\u0600-\u06FF][A-Za-zÀ-ÿ\u0600-\u06FF'\-`]{1,22}(?:\s+[A-Za-zÀ-ÿ\u0600-\u06FF'\-`]{1,22}){0,2})(?=\s+\d|\s+[HMFM]\d|\s+[A-Z]{1,3}\.[A-Za-z]|$)/);
+            const rawHorse = hMatch ? hMatch[1] : afterNoCote.split(/\s+/).slice(0, 2).join(" ");
             const hName = sanitizeHorseName(rawHorse);
             const key = normalizeHorseKey(hName);
             if (!key || seenKeys.has(key)) return;
             seenKeys.add(key);
 
-            const remainder = hMatch ? afterNum.slice(hMatch[0].length).trim() : afterNum;
+            const remainder = hMatch ? afterNoCote.slice(hMatch[0].length).trim() : afterNoCote;
             const jRaw = extractJockeyFromLineupLine(remainder, hName);
 
             list.push({
@@ -1086,13 +1191,15 @@
               compact: key.replace(/\s+/g, ""),
               jockeyRaw: jRaw,
               jockeyShort: shortenJockey(jRaw),
-              jockeyKey: normalizeJockeyKey(jRaw)
+              jockeyKey: normalizeJockeyKey(jRaw),
+              cote: coteVal
             });
             autoNum++;
             return;
           }
 
-          const hName = sanitizeHorseName(line);
+          const coteVal = extractCoteFromLineupText(line);
+          const hName = sanitizeHorseName(line.replace(/(?:^|[^\d.])\d{1,2}[.,]\d{1,2}(?:-{1,2}|$|\s)/g, " "));
           const key = normalizeHorseKey(hName);
           if (!key || seenKeys.has(key)) return;
           seenKeys.add(key);
@@ -1103,7 +1210,8 @@
             compact: key.replace(/\s+/g, ""),
             jockeyRaw: "-",
             jockeyShort: "-",
-            jockeyKey: ""
+            jockeyKey: "",
+            cote: coteVal
           });
           autoNum++;
         });
@@ -1557,7 +1665,8 @@
             item.jockeyKey === normalizeJockeyKey(latestJockeyRaw)
           );
           const starMark = isSameJh ? `<span class="deep-gold-star">★</span>` : "";
-          return `<span class="classified-pill ${isSameJh ? "same-jh" : ""}">${starMark}#${item.num}/${totalRaces} ${escapeHtml(item.name)}</span>`;
+          const coteTag = item.cote && item.cote !== "-" ? ` [${escapeHtml(item.cote)}]` : "";
+          return `<span class="classified-pill ${isSameJh ? "same-jh" : ""}">${starMark}#${item.num}/${totalRaces} ${escapeHtml(item.name)}${coteTag}</span>`;
         }).join(" ");
 
         classifiedHorsesSummaryStrip.innerHTML = `<span class="meta">رقم الحصان/عدد السباقات:</span> ${pills}`;
@@ -1629,6 +1738,7 @@
           return {
             num: item.num,
             name: item.name,
+            cote: item.cote || "-",
             avg400: avgInfo.avg,
             totalRaces: totalRaces,
             diffLabel: diffInfo.label,
@@ -1659,9 +1769,10 @@
           const avgDisplay = r.avg400 !== null ? String(r.avg400) : "-";
           const diffCls = getDiffColorClass(r.diffLabel, r.diffNum);
           const diffHtml = diffCls ? `<span class="${diffCls}">${escapeHtml(r.diffLabel)}</span>` : escapeHtml(r.diffLabel);
+          const coteSuffix = r.cote !== "-" ? ` <span class="meta">[Cote: ${escapeHtml(r.cote)}]</span>` : "";
 
           return `<div class="classified-rank-card ${cardCls}">
-            <div><strong>#${r.num} ${escapeHtml(r.name)}</strong> <span class="meta">(#${idx + 1})</span>: <strong>${escapeHtml(avgDisplay)}</strong> / <strong>${r.totalRaces}</strong> / ${diffHtml} / <span>${escapeHtml(r.last3DistTerrain)}</span></div>
+            <div><strong>#${r.num} ${escapeHtml(r.name)}</strong>${coteSuffix} <span class="meta">(#${idx + 1})</span>: <strong>${escapeHtml(avgDisplay)}</strong> / <strong>${r.totalRaces}</strong> / ${diffHtml} / <span>${escapeHtml(r.last3DistTerrain)}</span></div>
           </div>`;
         }).join("");
 
@@ -2985,10 +3096,11 @@
         return list.map(function (item) {
           const matchedHorse = findHorseForLineupItem(item);
           const latestRace = matchedHorse ? getSortedRaceEntries(matchedHorse)[0] : null;
-          const jShort = (item.jockeyShort && item.jockeyShort !== "-")
-            ? item.jockeyShort
-            : (latestRace ? shortenJockey(latestRace.jockey) : "-");
-          return `${item.num} ${item.name}${jShort !== "-" ? " (" + jShort + ")" : ""}`;
+          const jRaw = (item.jockeyRaw && item.jockeyRaw !== "-")
+            ? item.jockeyRaw
+            : (latestRace && latestRace.jockey && latestRace.jockey !== "-" ? latestRace.jockey : "-");
+          const cotePart = (item.cote && item.cote !== "-") ? ` ${item.cote}` : "";
+          return `${item.num} ${item.name}${jRaw !== "-" ? " " + jRaw : ""}${cotePart}`;
         }).join("\n");
       }
 
@@ -3075,7 +3187,7 @@
         }
       }
 
-      function handleStarArrowTrigger() {
+      function applyLineupFromInput(toggleOrderIfSame) {
         const currentTxt = todayLineupInput ? todayLineupInput.value.trim() : "";
         const parsedList = parseLineupList(currentTxt);
 
@@ -3090,17 +3202,22 @@
           lineupTextStr = currentTxt;
           todayLineupItems = parsedList;
           manualCmpSort = false;
-          if (sameList) {
+          if (sameList && toggleOrderIfSame) {
             lineupReverseOrder = !lineupReverseOrder;
-          } else {
+          } else if (!sameList) {
             lineupReverseOrder = false;
           }
           updateStarButtonsText();
           if (backupJsonBox) backupJsonBox.value = buildLineupShortCopyText();
-          saveState("★ تم تصنيف " + todayLineupItems.length + " مشارك حسب متوسط 400m الإجمالي (" + (lineupReverseOrder ? "←" : "➔") + ").", false);
+          saveState("★ تم تفكيك وتصنيف " + todayLineupItems.length + " مشارك تلقائياً (" + (lineupReverseOrder ? "←" : "➔") + ").", false);
           renderAll();
-          return;
+          return true;
         }
+        return false;
+      }
+
+      function handleStarArrowTrigger() {
+        if (applyLineupFromInput(true)) return;
 
         if (todayLineupItems.length) {
           lineupReverseOrder = !lineupReverseOrder;
@@ -3111,7 +3228,7 @@
           return;
         }
 
-        setStatus("الصق أسماء المشاركين أولاً (برقم أو بدون رقم) ثم اضغط السهم ★ ➔.");
+        setStatus("الصق أسماء المشاركين أولاً ثم اضغط السهم ★ ➔.");
       }
 
       function handleClearLineupStars() {
@@ -3125,14 +3242,22 @@
         renderAll();
       }
 
+      if (todayLineupInput) {
+        todayLineupInput.addEventListener("paste", function () {
+          setTimeout(function () {
+            applyLineupFromInput(false);
+          }, 30);
+        });
+      }
+
       if (copyLineupShortBtn) {
         copyLineupShortBtn.addEventListener("click", function () {
           const txt = buildLineupShortCopyText();
           if (!txt) {
-            return setStatus("الصق أسماء المشاركين أولاً لنسخها بالأرقام والفارس المختصر.");
+            return setStatus("الصق أسماء المشاركين أولاً لنسخها بالأرقام والفارس و Cotes.");
           }
           if (backupJsonBox) backupJsonBox.value = txt;
-          copyToClipboard(txt, "تم نسخ أسماء الخيول بالأرقام والفارس المختصر.");
+          copyToClipboard(txt, "تم نسخ قائمة الخيول بالأرقام والفارس و Cotes.");
         });
       }
 
