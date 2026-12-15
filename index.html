@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الجدول الموحد لمقارنة قوة الخيول وسجل كل حصان - v57</title>
+  <title>الجدول الموحد لمقارنة قوة الخيول وسجل كل حصان - v58</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -609,7 +609,7 @@
         <textarea id="todayLineupInput" class="lineup-textarea" placeholder="1IRBIS (H7)&#10;8p6p0p6p4p0p9p0p2p1p10&#10;LABATE BRY.&#10;S.LABATE (S)58.0 kg29------48.7--"></textarea>
         <div class="btns" style="align-items:center;">
           <button type="button" id="arrowClassifyBtn" class="arrow-sort-btn" title="تصنيف المشاركين وربطهم ببياناتك / عكس الترتيب">➔</button>
-          <button type="button" id="copyLineupShortBtn" class="btn ok">نسخ الخيول (السباق + أرقام + فارس + cote)</button>
+          <button type="button" id="copyLineupShortBtn" class="btn ok">نسخ الخيول (رقم + اسم + فارس + cote)</button>
           <button type="button" id="clearLineupBtn" class="btn warn">إلغاء تصنيف السباق</button>
         </div>
       </div>
@@ -664,7 +664,7 @@
         <button type="button" id="copyBackupJsonBtn" class="btn">نسخ نص JSON</button>
       </div>
 
-      <div class="msg" id="statusBar">جاهز (v57): لصق سباقات اليوم (Réunion / Course / رقم السباق / رقم الحصان / الاسم / الفارس / cote) + إظهار/إخفاء كل سباق.</div>
+      <div class="msg" id="statusBar">جاهز (v58): نسخ المشاركين دفعة واحدة يخرج (رقم الحصان | الاسم | الفارس | cote) فقط دون R أو Cx أو Réunion أو N° Course.</div>
     </div>
 
     <div class="box">
@@ -688,8 +688,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "galop_horse_unified_single_table_v57";
+      const STORAGE_KEY = "galop_horse_unified_single_table_v58";
       const LEGACY_KEYS = [
+        "galop_horse_unified_single_table_v57",
         "galop_horse_unified_single_table_v56",
         "galop_horse_unified_single_table_v55",
         "galop_horse_unified_single_table_v54",
@@ -858,7 +859,7 @@
 
       function buildPayload() {
         return {
-          version: "v57",
+          version: "v58",
           savedAt: new Date().toISOString(),
           text: pipeTextInput ? pipeTextInput.value : "",
           lineupText: lineupTextStr,
@@ -1200,7 +1201,7 @@
             return;
           }
 
-          const headerOnly = line.match(/^(?:Réunion|Reunion|Course|R\s*\d{1,2}(?:\s*[\/\-–—·\s]?\s*C\s*\d{1,2})?|C\s*\d{1,2}|السباق\s*\d{1,2})\s*:?$/i);
+          const headerOnly = line.match(/^(?:Réunion|Reunion|Course|N°\s*Course|R\s*\d{1,2}(?:\s*[\/\-–—·\s]?\s*C\s*\d{1,2})?|C\s*\d{1,2}|السباق\s*\d{1,2})\s*:?$/i);
           if (headerOnly) {
             flushPendingRunner();
             activeRace = normalizeReunionCourse(line) || activeRace;
@@ -1210,7 +1211,7 @@
 
           let working = line;
           let lineRace = "";
-          const rcPrefix = working.match(/^\s*(R\s*\d{1,2}\s*[\/\-–—·\s]?\s*C\s*\d{1,2}|C\s*\d{1,2}|R\s*\d{1,2})\s*(?:\||:|\/|-)?\s*/i);
+          const rcPrefix = working.match(/^\s*(?:Réunion|Reunion|N°\s*Course|Course)?\s*:?\s*(R\s*\d{1,2}\s*[\/\-–—·\s]?\s*C\s*\d{1,2}|C\s*\d{1,2}|R\s*\d{1,2})\s*(?:\||:|\/|-)?\s*/i);
           if (rcPrefix) {
             lineRace = normalizeReunionCourse(rcPrefix[1]);
             working = working.slice(rcPrefix[0].length).trim();
@@ -3201,7 +3202,7 @@
             if (!raw) continue;
             const parsed = JSON.parse(raw);
             if (applyParsedObjectToState(parsed)) {
-              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v57.", false);
+              saveState("تم تحميل السجلات (" + rows.length + " حصان) — v58.", false);
               return;
             }
           }
@@ -3301,12 +3302,13 @@
         return list.map(function (item) {
           const matchedHorse = findHorseForLineupItem(item);
           const latestRace = matchedHorse ? getSortedRaceEntries(matchedHorse)[0] : null;
+          const numLabel = Number.isFinite(item.num) ? String(item.num) : "-";
+          const nameLabel = cleanVal(item.name);
           const jLabel = (item.jockeyRaw && item.jockeyRaw !== "-")
             ? item.jockeyRaw
             : (latestRace && cleanVal(latestRace.jockey) !== "-" ? cleanVal(latestRace.jockey) : "-");
           const coteLabel = cleanVal(item.cote);
-          const rPrefix = item.raceCode ? (item.raceCode + " | ") : "";
-          return `${rPrefix}${item.num} ${item.name} | ${jLabel} | ${coteLabel}`;
+          return `${numLabel} | ${nameLabel} | ${jLabel} | ${coteLabel}`;
         }).join("\n");
       }
 
@@ -3458,10 +3460,10 @@
         copyLineupShortBtn.addEventListener("click", function () {
           const txt = buildLineupShortCopyText();
           if (!txt) {
-            return setStatus("الصق سباقات اليوم أولاً لنسخها بالسباق والأرقام والفارس و cote.");
+            return setStatus("الصق سباقات اليوم أولاً لنسخها (رقم الحصان + الاسم + الفارس + cote).");
           }
           if (backupJsonBox) backupJsonBox.value = txt;
-          copyToClipboard(txt, "تم نسخ سباقات اليوم (السباق + الأرقام + الفارس + cote).");
+          copyToClipboard(txt, "تم نسخ المشاركين (رقم الحصان | الاسم | الفارس | cote) فقط.");
         });
       }
 
