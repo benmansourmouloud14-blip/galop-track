@@ -547,4 +547,1233 @@
       const PAGE_SIZE = 100;
 
       const GROUND_WORDS_REGEX = /\b(?:TRES\s+SOUPLE|BON\s+SOUPLE|SOUPLE\s+LOURD|BON\s+LEGER|TRES\s+LEGER|PSF\s+STANDARD|HERBE|GAZON|PSF|SOUPLE|LEGER|BON|COLLANT|LOURD|FIBRE|SABLE|TURF|GRASS|TT)\b/gi;
-      const DIFF_TIME_
+      const DIFF_TIME_REGEX = /([+-]\s*\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,2})?|\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,2})?\s*-)/;
+      const DEPART_TIME_REGEX = /(?:^|[\s|])((?:[01]\d|2[0-3])\s*(?:h|:)\s*[0-5]\d(?:\s*(?:m|:)\s*[0-5]\d)?)(?=$|[\s|])/i;
+      const COURSE_CODE_REGEX = /\b(?:[A-Z]{2,4}\s*)?C\d{1,2}\b/i;
+
+      const todayDateInput = document.getElementById("todayDateInput");
+      const setTodayNowBtn = document.getElementById("setTodayNowBtn");
+      const todayLineupInput = document.getElementById("todayLineupInput");
+      const copyLineupFullDataBtn = document.getElementById("copyLineupFullDataBtn");
+      const lineupParticipantsBody = document.getElementById("lineupParticipantsBody");
+      const lineupTransferredCount = document.getElementById("lineupTransferredCount");
+      const arrowClassifyBtn = document.getElementById("arrowClassifyBtn");
+      const copyLineupShortBtn = document.getElementById("copyLineupShortBtn");
+      const clearLineupBtn = document.getElementById("clearLineupBtn");
+      const tableStarSortBtn = document.getElementById("tableStarSortBtn");
+      const tableClearStarBtn = document.getElementById("tableClearStarBtn");
+      const toggleAllLogsBtn = document.getElementById("toggleAllLogsBtn");
+      const toggleAllDaysBtn = document.getElementById("toggleAllDaysBtn");
+
+      const unifiedSearchInput = document.getElementById("unifiedSearchInput");
+      const pageFirstBtn = document.getElementById("pageFirstBtn");
+      const pagePrevBtn = document.getElementById("pagePrevBtn");
+      const pageNextBtn = document.getElementById("pageNextBtn");
+      const pageLastBtn = document.getElementById("pageLastBtn");
+      const pageIndicator = document.getElementById("pageIndicator");
+
+      const pipeTextInput = document.getElementById("pipeTextInput");
+      const appendAndClearTextBtn = document.getElementById("appendAndClearTextBtn");
+      const appendKeepTextBtn = document.getElementById("appendKeepTextBtn");
+      const previewParseBtn = document.getElementById("previewParseBtn");
+      const parsePreviewBox = document.getElementById("parsePreviewBox");
+      const clearTextOnlyBtn = document.getElementById("clearTextOnlyBtn");
+      const copyFullTableBtn = document.getElementById("copyFullTableBtn");
+      const sortAndPurgeDupesBtn = document.getElementById("sortAndPurgeDupesBtn");
+      const downloadBackupBtn = document.getElementById("downloadBackupBtn");
+      const uploadBackupBtn = document.getElementById("uploadBackupBtn");
+      const backupFileInput = document.getElementById("backupFileInput");
+      const backupJsonBox = document.getElementById("backupJsonBox");
+      const restoreMergeJsonBtn = document.getElementById("restoreMergeJsonBtn");
+      const restoreReplaceJsonBtn = document.getElementById("restoreReplaceJsonBtn");
+      const copyBackupJsonBtn = document.getElementById("copyBackupJsonBtn");
+      const savePageNowBtn = document.getElementById("savePageNowBtn");
+      const clearTableBtn = document.getElementById("clearTableBtn");
+
+      const unifiedTableHead = document.getElementById("unifiedTableHead");
+      const unifiedTableBody = document.getElementById("unifiedTableBody");
+      const cmpMeta = document.getElementById("cmpMeta");
+      const saveStateMeta = document.getElementById("saveStateMeta");
+      const unifiedTableInfo = document.getElementById("unifiedTableInfo");
+      const statusBar = document.getElementById("statusBar");
+
+      const COLS = ["name", "arr", "s600", "dis", "date", "departTime", "j", "jockey", "posPart", "crs", "terrain", "diffMoy"];
+      const RACE_COLS = ["arr", "s600", "dis", "date", "departTime", "j", "jockey", "posPart", "crs", "terrain", "diffMoy"];
+
+      let rows = [];
+      let openLogIds = {};
+      let openParticipantLogIds = {};
+      let hiddenDayKeys = {};
+      let todayDateStr = "";
+      let lineupTextStr = "";
+      let todayLineupItems = [];
+      let lineupReverseOrder = false;
+      let manualCmpSort = false;
+      let cmpSortKey = "name";
+      let cmpSortAsc = true;
+      let currentPage = 1;
+      let searchQuery = "";
+
+      let horseCacheMap = new Map();
+      let horseByIdMap = new Map();
+      let horseByKeyMap = new Map();
+      let horseByCompactMap = new Map();
+      let renderRafId = null;
+
+      function scrollToTargetSection(elementId) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        requestAnimationFrame(function () {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
+      function openIdb() {
+        return new Promise(function (resolve, reject) {
+          if (!("indexedDB" in window)) return reject(new Error("no-idb"));
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = function (e) {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = function (e) { resolve(e.target.result); };
+          req.onerror = function () { reject(req.error); };
+        });
+      }
+
+      function saveIdbPayload(payload) {
+        openIdb().then(function (db) {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(payload, IDB_KEY);
+        }).catch(function () {});
+      }
+
+      function loadIdbPayload() {
+        return openIdb().then(function (db) {
+          return new Promise(function (resolve) {
+            const tx = db.transaction(IDB_STORE, "readonly");
+            const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+            req.onsuccess = function () { resolve(req.result || null); };
+            req.onerror = function () { resolve(null); };
+          });
+        }).catch(function () { return null; });
+      }
+
+      function clearIdbPayload() {
+        openIdb().then(function (db) {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).clear();
+        }).catch(function () {});
+      }
+
+      function invalidateCaches() {
+        horseCacheMap.clear();
+        horseByIdMap.clear();
+        horseByKeyMap.clear();
+        horseByCompactMap.clear();
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
+          horseByIdMap.set(r.id, r);
+          const k = normalizeHorseKey(r.name);
+          const c = compactHorseKey(r.name);
+          if (k && !horseByKeyMap.has(k)) horseByKeyMap.set(k, r);
+          if (c && c.length >= 4 && !horseByCompactMap.has(c)) horseByCompactMap.set(c, r);
+        }
+      }
+
+      function parseEcartMetersValue(rawVal) {
+        const s = String(rawVal ?? "").trim();
+        if (!s || s === "-") return null;
+        const m = s.match(/([+-]?\d+(?:[.,]\d+)?)\s*m\b/i);
+        if (!m || !m[1]) return null;
+        const num = parseFloat(m[1].replace(",", "."));
+        return (!Number.isNaN(num) && Number.isFinite(num)) ? num : null;
+      }
+
+      function getHorseCache(horseRow) {
+        if (horseCacheMap.has(horseRow.id)) return horseCacheMap.get(horseRow.id);
+        const entries = inspectHorseRacesAndDupes(horseRow).uniqueEntries;
+        const secs = [];
+        const diffSecs = [];
+        const ecartNums = [];
+
+        for (let i = 0; i < entries.length; i++) {
+          const it = entries[i];
+          const sec = parseNum(it.s600);
+          if (sec !== null && sec > 0) secs.push(sec);
+
+          const rawDiff = formatDiffTimeDisplay(cleanVal(it.diffMoy));
+          if (rawDiff !== "-") {
+            const dSec = parseDiffTimeToSeconds(rawDiff);
+            if (dSec !== null && Number.isFinite(dSec)) diffSecs.push(dSec);
+          }
+
+          const eNum = parseEcartMetersValue(it.posPart);
+          if (eNum !== null) ecartNums.push(eNum);
+        }
+
+        const avg400 = secs.length ? round2(secs.reduce(function (a, b) { return a + b; }, 0) / secs.length) : null;
+
+        let diffInfo = { label: "-", avgNum: null };
+        if (diffSecs.length) {
+          const avgD = round2(diffSecs.reduce(function (a, b) { return a + b; }, 0) / diffSecs.length);
+          diffInfo = {
+            label: (avgD > 0 ? ("+" + avgD) : String(avgD)) + "/" + diffSecs.length,
+            avgNum: avgD
+          };
+        }
+
+        let ecartsMey = "-";
+        if (ecartNums.length) {
+          const avgE = round2(ecartNums.reduce(function (a, b) { return a + b; }, 0) / ecartNums.length);
+          ecartsMey = avgE.toFixed(2) + "m/" + ecartNums.length;
+        }
+
+        const cached = {
+          entries: entries,
+          s400Nums: secs,
+          avg400: avg400,
+          diffInfo: diffInfo,
+          ecartsMey: ecartsMey
+        };
+        horseCacheMap.set(horseRow.id, cached);
+        return cached;
+      }
+
+      function scheduleRenderAll() {
+        if (renderRafId) return;
+        renderRafId = requestAnimationFrame(function () {
+          renderRafId = null;
+          renderAllNow();
+        });
+      }
+
+      function getCurrentFormattedDate() {
+        const d = new Date();
+        return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+      }
+
+      function getFileDateStamp() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function formatTimeStamp() {
+        return new Date().toTimeString().slice(0, 8);
+      }
+
+      function setStatus(msg, isAlert) {
+        if (!statusBar) return;
+        statusBar.textContent = msg;
+        statusBar.className = isAlert ? "msg warn-alert" : "msg";
+      }
+
+      function updateStarButtonsText() {
+        const arrowIcon = lineupReverseOrder ? "←" : "➔";
+        if (arrowClassifyBtn) arrowClassifyBtn.textContent = arrowIcon;
+        if (tableStarSortBtn) tableStarSortBtn.textContent = "★ " + arrowIcon;
+      }
+
+      function updateMeta() {
+        const todayLabel = todayDateStr ? todayDateStr : "-";
+        if (cmpMeta) cmpMeta.textContent = rows.length + " حصان في الجدول الموحد | تاريخ اليوم: " + todayLabel;
+        if (saveStateMeta) saveStateMeta.textContent = rows.length + " حصان | محفوظ (" + formatTimeStamp() + ")";
+      }
+
+      function buildPayload() {
+        return {
+          version: "v56_fast_5k",
+          savedAt: new Date().toISOString(),
+          lineupText: lineupTextStr,
+          lineupReverseOrder: lineupReverseOrder,
+          todayDateStr: todayDateStr,
+          manualCmpSort: manualCmpSort,
+          rows: rows,
+          openLogIds: openLogIds,
+          openParticipantLogIds: openParticipantLogIds,
+          hiddenDayKeys: hiddenDayKeys,
+          cmpSortKey: cmpSortKey,
+          cmpSortAsc: cmpSortAsc
+        };
+      }
+
+      function saveState(reasonMsg, isAlert) {
+        const payload = buildPayload();
+        saveIdbPayload(payload);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {}
+        updateMeta();
+        if (reasonMsg) setStatus(reasonMsg, !!isAlert);
+      }
+
+      function stripCitationTags(str) {
+        return String(str ?? "").replace(/\]*\]/gi, " ");
+      }
+
+      function cleanVal(v) {
+        const s = stripCitationTags(v).trim();
+        return s ? s : "-";
+      }
+
+      function formatDepartTimeToken(rawStr) {
+        const s = cleanVal(rawStr);
+        if (!s || s === "-") return "-";
+        const m = s.match(/((?:[01]\d|2[0-3])\s*(?:h|:)\s*[0-5]\d(?:\s*(?:m|:)\s*[0-5]\d)?)/i);
+        if (!m || !m[1]) return s;
+        const norm = m[1].replace(/\s+/g, "").replace(/:/g, "h").replace(/m$/i, "");
+        const parts = norm.split("h");
+        if (parts.length === 2) return parts[0].padStart(2, "0") + "h" + parts[1].padStart(2, "0");
+        if (parts.length === 3) return parts[0].padStart(2, "0") + "h" + parts[1].padStart(2, "0") + ":" + parts[2].padStart(2, "0");
+        return m[1].trim();
+      }
+
+      function extractDepartTimeToken(str) {
+        const m = stripCitationTags(str).match(DEPART_TIME_REGEX);
+        return (m && m[1]) ? formatDepartTimeToken(m[1]) : "-";
+      }
+
+      function stripDepartTimeTokens(str) {
+        return stripCitationTags(str).replace(DEPART_TIME_REGEX, " ").replace(/\s+/g, " ").trim();
+      }
+
+      function extractDiffTimeToken(str) {
+        const m = stripCitationTags(str).match(DIFF_TIME_REGEX);
+        if (!m || !m[1]) return "-";
+        const raw = m[1].replace(/\s+/g, "").trim();
+        return raw.endsWith("-") ? ("-" + raw.slice(0, -1)) : raw;
+      }
+
+      function stripDiffTimeTokens(str) {
+        return stripCitationTags(str).replace(DIFF_TIME_REGEX, " ").replace(/\s+/g, " ").trim();
+      }
+
+      function parseDiffTimeToSeconds(diffStr) {
+        const s = String(diffStr ?? "").trim();
+        if (!s || s === "-") return null;
+        const m = s.match(/^([+-])?(\d{1,2}):([0-5]\d)(?::([0-5]\d))?(?:[.,](\d{1,2}))?$/);
+        if (!m) {
+          const num = parseFloat(s.replace(",", "."));
+          return (!Number.isNaN(num) && Number.isFinite(num)) ? num : null;
+        }
+        const sign = m[1] === "-" ? -1 : 1;
+        const hrsOrMins = parseInt(m[2], 10) || 0;
+        const minsOrSecs = parseInt(m[3], 10) || 0;
+        const secs = m[4] ? (parseInt(m[4], 10) || 0) : 0;
+        const frac = m[5] ? parseFloat("0." + m[5]) : 0;
+        const total = m[4]
+          ? (hrsOrMins * 3600 + minsOrSecs * 60 + secs + frac)
+          : (hrsOrMins * 60 + minsOrSecs + frac);
+        return round2(sign * total);
+      }
+
+      function formatDiffTimeDisplay(rawStr) {
+        const s = cleanVal(rawStr);
+        if (!s || s === "-") return "-";
+        const normalized = s.replace(/\s+/g, "").replace(/,/g, ".");
+        if (normalized.endsWith("-")) return "-" + normalized.slice(0, -1);
+        return normalized;
+      }
+
+      function parseNum(val) {
+        if (val === null || val === undefined) return null;
+        const str = String(val).replace(",", ".").trim();
+        if (!str || str === "-") return null;
+        const m = str.match(/-?\d+(?:\.\d+)?/);
+        if (!m) return null;
+        const n = parseFloat(m[0]);
+        return (!Number.isNaN(n) && Number.isFinite(n)) ? n : null;
+      }
+
+      function round2(n) {
+        return Math.round(n * 100) / 100;
+      }
+
+      function normalizeHorseKey(name) {
+        return stripCitationTags(name)
+          .toUpperCase()
+          .replace(/[^A-Z0-9\u0600-\u06FF]+/g, " ")
+          .trim();
+      }
+
+      function compactHorseKey(name) {
+        return stripCitationTags(name)
+          .toUpperCase()
+          .replace(/[^A-Z0-9\u0600-\u06FF]+/g, "");
+      }
+
+      function findMatchingHorseRow(horseName) {
+        const norm = normalizeHorseKey(horseName);
+        if (norm && horseByKeyMap.has(norm)) return horseByKeyMap.get(norm);
+        const comp = compactHorseKey(horseName);
+        if (comp && horseByCompactMap.has(comp)) return horseByCompactMap.get(comp);
+        return null;
+      }
+
+      function normalizeRaceEntry(entry) {
+        const e = entry || {};
+        return {
+          arr: cleanVal(e.arr),
+          s600: cleanVal(e.s600),
+          dis: cleanVal(e.dis),
+          date: cleanVal(e.date),
+          departTime: formatDepartTimeToken(e.departTime),
+          j: cleanVal(e.j),
+          jockey: cleanVal(e.jockey),
+          posPart: cleanVal(e.posPart),
+          crs: cleanVal(e.crs),
+          terrain: cleanVal(e.terrain),
+          diffMoy: formatDiffTimeDisplay(e.diffMoy)
+        };
+      }
+
+      function makeRaceSignature(it) {
+        return [
+          cleanVal(it.arr),
+          cleanVal(it.s600),
+          cleanVal(it.dis),
+          cleanVal(it.date),
+          formatDepartTimeToken(it.departTime),
+          cleanVal(it.jockey).toUpperCase(),
+          cleanVal(it.posPart).toUpperCase(),
+          cleanVal(it.crs).toUpperCase(),
+          cleanVal(it.terrain).toUpperCase(),
+          formatDiffTimeDisplay(it.diffMoy)
+        ].join("|");
+      }
+
+      function inspectHorseRacesAndDupes(horseRow) {
+        const rawList = Array.isArray(horseRow.races) ? horseRow.races : [];
+        const uniqueEntries = [];
+        const seen = new Set();
+        let dupesCount = 0;
+
+        for (let i = 0; i < rawList.length; i++) {
+          const normEntry = normalizeRaceEntry(rawList[i]);
+          const sig = makeRaceSignature(normEntry);
+          if (seen.has(sig)) {
+            dupesCount++;
+          } else {
+            seen.add(sig);
+            uniqueEntries.push(normEntry);
+          }
+        }
+        return { uniqueEntries: uniqueEntries, dupesCount: dupesCount };
+      }
+
+      function parseSingleLineToRace(lineStr) {
+        let s = stripCitationTags(lineStr).trim();
+        if (!s) return null;
+
+        const departTime = extractDepartTimeToken(s);
+        s = stripDepartTimeTokens(s);
+
+        const diffMoy = extractDiffTimeToken(s);
+        s = stripDiffTimeTokens(s);
+
+        let terrain = "-";
+        const gMatch = s.match(GROUND_WORDS_REGEX);
+        if (gMatch) {
+          terrain = gMatch[gMatch.length - 1].toUpperCase().replace(/\s+/g, " ").trim();
+          s = s.replace(GROUND_WORDS_REGEX, " ").replace(/\s+/g, " ").trim();
+        }
+
+        let crs = "-";
+        const cMatch = s.match(COURSE_CODE_REGEX);
+        if (cMatch) {
+          crs = cMatch[0].toUpperCase().replace(/\s+/g, " ").trim();
+          s = s.replace(COURSE_CODE_REGEX, " ").replace(/\s+/g, " ").trim();
+        }
+
+        let date = "-";
+        const dMatch = s.match(/\b\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?\b/);
+        if (dMatch) {
+          date = dMatch[0].trim();
+          s = s.replace(dMatch[0], " ").replace(/\s+/g, " ").trim();
+        }
+
+        let dis = "-";
+        const disMatch = s.match(/\b\d{3,4}\s*m\b/i);
+        if (disMatch) {
+          dis = disMatch[0].replace(/\s+/g, "").toLowerCase();
+          s = s.replace(disMatch[0], " ").replace(/\s+/g, " ").trim();
+        }
+
+        let s600 = "-";
+        const sMatch = s.match(/\b\d{1,2}:\d{2}(?:[.,]\d{1,2})?\b/);
+        if (sMatch) {
+          s600 = sMatch[0].replace(",", ".");
+          s = s.replace(sMatch[0], " ").replace(/\s+/g, " ").trim();
+        }
+
+        const tokens = s.split(/\s+/).filter(Boolean);
+        if (!tokens.length) return null;
+
+        let name = tokens[0].toUpperCase();
+        let idx = 1;
+        while (idx < tokens.length && /^[A-Z0-9\u0600-\u06FF'-]{2,}$/i.test(tokens[idx]) && !/^\d/.test(tokens[idx]) && !/^[A-Z]\.[A-Z]+/i.test(tokens[idx])) {
+          if (idx === 1 && tokens.length > 2 && /^[A-Z]\.[A-Z]+/i.test(tokens[1])) break;
+          name += " " + tokens[idx].toUpperCase();
+          idx++;
+        }
+
+        let arr = "-";
+        if (idx < tokens.length && /^(?:\d{1,2}(?:er|e|ème)?|NP|DAI|ARR|RET|T|D)$/i.test(tokens[idx])) {
+          arr = tokens[idx].toUpperCase();
+          idx++;
+        }
+
+        let jockey = "-";
+        const restTokens = tokens.slice(idx);
+        const jockeyIdx = restTokens.findIndex(function (t) {
+          return /^[A-Z]{1,3}\.[A-Z]{2,}/i.test(t) || /^[A-Z]{2,}\s+[A-Z]{2,}$/i.test(t);
+        });
+        if (jockeyIdx !== -1) {
+          jockey = restTokens[jockeyIdx].toUpperCase();
+          restTokens.splice(jockeyIdx, 1);
+        }
+
+        let j = "-";
+        const jIdx = restTokens.findIndex(function (t) {
+          return /^J\d+$/i.test(t) || /^C\d+$/i.test(t);
+        });
+        if (jIdx !== -1) {
+          j = restTokens[jIdx].toUpperCase();
+          restTokens.splice(jIdx, 1);
+        }
+
+        const posPart = restTokens.length ? restTokens.join(" ") : "-";
+
+        return {
+          name: name,
+          race: normalizeRaceEntry({
+            arr: arr,
+            s600: s600,
+            dis: dis,
+            date: date,
+            departTime: departTime,
+            j: j,
+            jockey: jockey,
+            posPart: posPart,
+            crs: crs,
+            terrain: terrain,
+            diffMoy: diffMoy
+          })
+        };
+      }
+
+      function parseMultilineRaces(rawText) {
+        const lines = String(rawText ?? "")
+          .split(/\r?\n/)
+          .map(function (l) { return l.trim(); })
+          .filter(Boolean);
+
+        const mergedLines = [];
+        for (let i = 0; i < lines.length; i++) {
+          const cur = lines[i];
+          const prev = mergedLines.length ? mergedLines[mergedLines.length - 1] : "";
+          const looksLikeContinuation =
+            prev &&
+            !/\b\d{3,4}\s*m\b/i.test(cur) &&
+            !/\b\d{1,2}:\d{2}(?:[.,]\d{1,2})?\b/.test(cur) &&
+            (GROUND_WORDS_REGEX.test(cur) || DIFF_TIME_REGEX.test(cur) || COURSE_CODE_REGEX.test(cur) || /^[A-Z]{1,3}\.[A-Z]{2,}/i.test(cur));
+          GROUND_WORDS_REGEX.lastIndex = 0;
+          DIFF_TIME_REGEX.lastIndex = 0;
+          COURSE_CODE_REGEX.lastIndex = 0;
+
+          if (looksLikeContinuation) {
+            mergedLines[mergedLines.length - 1] = prev + " " + cur;
+          } else {
+            mergedLines.push(cur);
+          }
+        }
+
+        const parsed = [];
+        for (let i = 0; i < mergedLines.length; i++) {
+          const item = parseSingleLineToRace(mergedLines[i]);
+          if (item && item.name) parsed.push(item);
+        }
+        return parsed;
+      }
+
+      function addParsedRacesToUnified(parsedItems) {
+        if (!Array.isArray(parsedItems) || !parsedItems.length) return { addedRaces: 0, newHorses: 0 };
+        let addedRaces = 0;
+        let newHorses = 0;
+
+        for (let i = 0; i < parsedItems.length; i++) {
+          const p = parsedItems[i];
+          let horseRow = findMatchingHorseRow(p.name);
+          if (!horseRow) {
+            horseRow = {
+              id: "h_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8),
+              name: p.name.toUpperCase(),
+              note: "",
+              races: []
+            };
+            rows.push(horseRow);
+            newHorses++;
+          }
+          if (!Array.isArray(horseRow.races)) horseRow.races = [];
+          horseRow.races.push(normalizeRaceEntry(p.race));
+          addedRaces++;
+        }
+
+        invalidateCaches();
+        return { addedRaces: addedRaces, newHorses: newHorses };
+      }
+
+      function parseLineupLines(text) {
+        const lines = String(text ?? "").split(/\r?\n/);
+        const items = [];
+        for (let i = 0; i < lines.length; i++) {
+          const rawLine = lines[i].trim();
+          if (!rawLine) continue;
+          const m = rawLine.match(/^(\d+)[\s.\)-]+(.+)$/);
+          const num = m ? m[1] : String(items.length + 1);
+          const rest = (m ? m[2] : rawLine).trim();
+
+          let horseName = rest;
+          let jockey = "-";
+          const jMatch = rest.match(/\s{2,}([A-Z]{1,3}\.[A-Z]{2,}.*)$/i) || rest.match(/\s+([A-Z]{1,3}\.[A-Z]{2,}(?:\s+[A-Z]{2,})?)$/i);
+          if (jMatch) {
+            jockey = jMatch[1].trim().toUpperCase();
+            horseName = rest.slice(0, jMatch.index).trim().toUpperCase();
+          } else {
+            horseName = horseName.toUpperCase();
+          }
+
+          const matchedRow = findMatchingHorseRow(horseName);
+          items.push({
+            num: num,
+            rawName: horseName,
+            jockey: jockey,
+            matchedRow: matchedRow || null
+          });
+        }
+        return items;
+      }
+
+      function renderLineupTable() {
+        todayLineupItems = parseLineupLines(lineupTextStr);
+        let matchedCount = 0;
+        for (let i = 0; i < todayLineupItems.length; i++) {
+          if (todayLineupItems[i].matchedRow) matchedCount++;
+        }
+
+        if (lineupTransferredCount) {
+          lineupTransferredCount.textContent =
+            todayLineupItems.length + " مشارك | بيانات منقولة تلقائياً من الجدول الموحد: " + matchedCount;
+        }
+
+        if (!todayLineupItems.length) {
+          lineupParticipantsBody.innerHTML =
+            '<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:12px;">الصق أسماء المشاركين في الأعلى لتنتقل بياناتهم تلقائياً من الجدول الموحد هنا.</td></tr>';
+          return;
+        }
+
+        const displayList = todayLineupItems.slice();
+        displayList.sort(function (a, b) {
+          const aAvg = a.matchedRow ? getHorseCache(a.matchedRow).avg400 : null;
+          const bAvg = b.matchedRow ? getHorseCache(b.matchedRow).avg400 : null;
+          if (aAvg !== null && bAvg !== null && aAvg !== bAvg) {
+            return lineupReverseOrder ? (bAvg - aAvg) : (aAvg - bAvg);
+          }
+          if (aAvg !== null && bAvg === null) return -1;
+          if (aAvg === null && bAvg !== null) return 1;
+          const numDiff = (parseInt(a.num, 10) || 0) - (parseInt(b.num, 10) || 0);
+          return lineupReverseOrder ? -numDiff : numDiff;
+        });
+
+        const htmlParts = [];
+        for (let i = 0; i < displayList.length; i++) {
+          const item = displayList[i];
+          const hRow = item.matchedRow;
+          const cache = hRow ? getHorseCache(hRow) : null;
+          const lastRace = (cache && cache.entries.length) ? cache.entries[0] : null;
+          const altJockey = (lastRace && lastRace.jockey && lastRace.jockey !== "-") ? lastRace.jockey : "-";
+          const dateCx = lastRace
+            ? (cleanVal(lastRace.date) + (lastRace.crs && lastRace.crs !== "-" ? (" / " + lastRace.crs) : ""))
+            : "-";
+          const mye400 = (cache && cache.avg400 !== null) ? cache.avg400.toFixed(2) : "-";
+          const myeDiff = (cache && cache.diffInfo.avgNum !== null)
+            ? ((cache.diffInfo.avgNum > 0 ? "+" : "") + cache.diffInfo.avgNum.toFixed(2))
+            : "-";
+          const ecartsMey = cache ? cache.ecartsMey : "-";
+          const summary4 = lastRace
+            ? [
+                cleanVal(lastRace.s600),
+                cleanVal(lastRace.dis),
+                cleanVal(lastRace.jockey),
+                todayDateStr || "-"
+              ].join(" / ")
+            : "-";
+          const countSummary = (cache && cache.s400Nums.length)
+            ? (cache.s400Nums.length + " سباقات")
+            : "-";
+          const noteVal = hRow ? cleanVal(hRow.note) : "-";
+          const isOpen = hRow ? !!openParticipantLogIds[hRow.id] : false;
+
+          htmlParts.push(
+            '<tr class="' + (hRow ? "star-row-highlight" : "") + '">' +
+              '<td><span class="runner-num-badge">' + escapeHtml(item.num) + '</span></td>' +
+              '<td>' +
+                (hRow
+                  ? '<button type="button" class="horse-toggle-btn" data-p-toggle="' + escapeHtml(hRow.id) + '"><span class="gold-star">★</span>' + escapeHtml(hRow.name) + '</button>'
+                  : escapeHtml(item.rawName)) +
+              '</td>' +
+              '<td>' + escapeHtml(item.jockey) + '</td>' +
+              '<td>' + escapeHtml(altJockey) + '</td>' +
+              '<td>' + escapeHtml(dateCx) + '</td>' +
+              '<td>' + escapeHtml(mye400) + '</td>' +
+              '<td>' + escapeHtml(myeDiff) + '</td>' +
+              '<td>' + escapeHtml(ecartsMey) + '</td>' +
+              '<td>' + escapeHtml(summary4) + '</td>' +
+              '<td>' + escapeHtml(countSummary) + '</td>' +
+              '<td>' + escapeHtml(noteVal === "-" ? "" : noteVal) + '</td>' +
+            '</tr>'
+          );
+
+          if (hRow && isOpen) {
+            htmlParts.push(buildSubLogRowHtml(hRow, cache.entries, 11));
+          }
+        }
+
+        lineupParticipantsBody.innerHTML = htmlParts.join("");
+      }
+
+      function buildSubLogRowHtml(hRow, entries, colSpan) {
+        const subRows = entries.map(function (it, idx) {
+          return (
+            "<tr>" +
+              "<td>" + (idx + 1) + "</td>" +
+              "<td>" + escapeHtml(it.arr) + "</td>" +
+              "<td>" + escapeHtml(it.s600) + "</td>" +
+              "<td>" + escapeHtml(it.dis) + "</td>" +
+              "<td>" + escapeHtml(it.date) + "</td>" +
+              "<td>" + escapeHtml(it.departTime) + "</td>" +
+              "<td>" + escapeHtml(it.j) + "</td>" +
+              "<td>" + escapeHtml(it.jockey) + "</td>" +
+              "<td>" + escapeHtml(it.posPart) + "</td>" +
+              "<td>" + escapeHtml(it.crs) + "</td>" +
+              "<td>" + escapeHtml(it.terrain) + "</td>" +
+              "<td>" + escapeHtml(it.diffMoy) + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+
+        return (
+          '<tr class="log-row"><td colspan="' + colSpan + '">' +
+            '<div class="sub-log-box">' +
+              '<div class="sub-log-title">سجل سباقات الحصان: ' + escapeHtml(hRow.name) + ' (' + entries.length + ')</div>' +
+              '<table class="sub-log-table">' +
+                '<thead><tr><th>#</th><th>ARR</th><th>400/600</th><th>DIS</th><th>DATE</th><th>DEP</th><th>J</th><th>JOCKEY</th><th>POS/ECART</th><th>CRS</th><th>TERRAIN</th><th>DIFF</th></tr></thead>' +
+                '<tbody>' + (subRows || '<tr><td colspan="12">لا توجد سباقات مسجلة</td></tr>') + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</td></tr>'
+        );
+      }
+
+      function getFilteredAndSortedUnifiedRows() {
+        const q = String(searchQuery || "").trim().toLowerCase();
+        const filtered = q
+          ? rows.filter(function (r) {
+              if ((r.name || "").toLowerCase().includes(q)) return true;
+              if ((r.note || "").toLowerCase().includes(q)) return true;
+              const list = Array.isArray(r.races) ? r.races : [];
+              for (let i = 0; i < list.length; i++) {
+                const it = list[i];
+                if (
+                  (it.jockey || "").toLowerCase().includes(q) ||
+                  (it.date || "").toLowerCase().includes(q) ||
+                  (it.crs || "").toLowerCase().includes(q)
+                ) return true;
+              }
+              return false;
+            })
+          : rows.slice();
+
+        filtered.sort(function (a, b) {
+          if (manualCmpSort) {
+            const aStar = todayLineupItems.some(function (x) { return x.matchedRow && x.matchedRow.id === a.id; }) ? 1 : 0;
+            const bStar = todayLineupItems.some(function (x) { return x.matchedRow && x.matchedRow.id === b.id; }) ? 1 : 0;
+            if (aStar !== bStar) return bStar - aStar;
+          }
+
+          if (cmpSortKey === "name") {
+            const valA = (a.name || "").toUpperCase();
+            const valB = (b.name || "").toUpperCase();
+            return cmpSortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+          }
+
+          const cacheA = getHorseCache(a);
+          const cacheB = getHorseCache(b);
+          const lastA = cacheA.entries[0] || {};
+          const lastB = cacheB.entries[0] || {};
+
+          if (cmpSortKey === "s600") {
+            const nA = cacheA.avg400 !== null ? cacheA.avg400 : 999999;
+            const nB = cacheB.avg400 !== null ? cacheB.avg400 : 999999;
+            return cmpSortAsc ? (nA - nB) : (nB - nA);
+          }
+
+          const valA = String(lastA[cmpSortKey] || "").toUpperCase();
+          const valB = String(lastB[cmpSortKey] || "").toUpperCase();
+          return cmpSortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+        });
+
+        return filtered;
+      }
+
+      function renderUnifiedTable() {
+        const filtered = getFilteredAndSortedUnifiedRows();
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        const startIdx = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+        if (unifiedTableInfo) unifiedTableInfo.textContent = "إجمالي الخيول: " + filtered.length;
+        if (pageIndicator) pageIndicator.textContent = "صفحة " + currentPage + " / " + totalPages + " (" + PAGE_SIZE + " خيل/صفحة)";
+        if (pageFirstBtn) pageFirstBtn.disabled = currentPage <= 1;
+        if (pagePrevBtn) pagePrevBtn.disabled = currentPage <= 1;
+        if (pageNextBtn) pageNextBtn.disabled = currentPage >= totalPages;
+        if (pageLastBtn) pageLastBtn.disabled = currentPage >= totalPages;
+
+        const headerLabels = {
+          name: "HORSE",
+          arr: "ARR",
+          s600: "400/600",
+          dis: "DIS",
+          date: "DATE",
+          departTime: "DEP",
+          j: "J",
+          jockey: "JOCKEY",
+          posPart: "POS/ECART",
+          crs: "CRS",
+          terrain: "TERRAIN",
+          diffMoy: "DIFF"
+        };
+
+        unifiedTableHead.innerHTML =
+          "<tr>" +
+            "<th># <span class=\"sep\">|</span></th>" +
+            COLS.map(function (col) {
+              const arrow = cmpSortKey === col ? (cmpSortAsc ? " ▲" : " ▼") : "";
+              return '<th data-sort-col="' + col + '">' + escapeHtml(headerLabels[col] || col) + arrow + ' <span class="sep">|</span></th>';
+            }).join("") +
+            "<th>سباقات <span class=\"sep\">|</span></th>" +
+          "</tr>";
+
+        if (!pageItems.length) {
+          unifiedTableBody.innerHTML =
+            '<tr><td colspan="14" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات في الجدول الموحد بعد. أضف سباقات من القسم الأول.</td></tr>';
+          return;
+        }
+
+        const bodyHtml = [];
+        for (let i = 0; i < pageItems.length; i++) {
+          const r = pageItems[i];
+          const cache = getHorseCache(r);
+          const last = cache.entries[0] || {};
+          const isOpen = !!openLogIds[r.id];
+
+          bodyHtml.push(
+            "<tr>" +
+              "<td>" + (startIdx + i + 1) + "</td>" +
+              '<td><button type="button" class="horse-toggle-btn" data-u-toggle="' + escapeHtml(r.id) + '">' + escapeHtml(r.name) + '</button></td>' +
+              RACE_COLS.map(function (c) {
+                return "<td>" + escapeHtml(cleanVal(last[c])) + "</td>";
+              }).join("") +
+              "<td>" + cache.entries.length + "</td>" +
+            "</tr>"
+          );
+
+          if (isOpen) {
+            bodyHtml.push(buildSubLogRowHtml(r, cache.entries, 14));
+          }
+        }
+
+        unifiedTableBody.innerHTML = bodyHtml.join("");
+      }
+
+      function renderAllNow() {
+        updateStarButtonsText();
+        updateMeta();
+        renderLineupTable();
+        renderUnifiedTable();
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function applyLoadedPayload(data) {
+        if (!data || typeof data !== "object") return false;
+        rows = Array.isArray(data.rows) ? data.rows : [];
+        openLogIds = (data.openLogIds && typeof data.openLogIds === "object") ? data.openLogIds : {};
+        openParticipantLogIds = (data.openParticipantLogIds && typeof data.openParticipantLogIds === "object") ? data.openParticipantLogIds : {};
+        hiddenDayKeys = (data.hiddenDayKeys && typeof data.hiddenDayKeys === "object") ? data.hiddenDayKeys : {};
+        todayDateStr = typeof data.todayDateStr === "string" ? data.todayDateStr : getCurrentFormattedDate();
+        lineupTextStr = typeof data.lineupText === "string" ? data.lineupText : "";
+        lineupReverseOrder = !!data.lineupReverseOrder;
+        manualCmpSort = !!data.manualCmpSort;
+        if (typeof data.cmpSortKey === "string") cmpSortKey = data.cmpSortKey;
+        if (typeof data.cmpSortAsc === "boolean") cmpSortAsc = data.cmpSortAsc;
+
+        if (todayDateInput) todayDateInput.value = todayDateStr;
+        if (todayLineupInput) todayLineupInput.value = lineupTextStr;
+
+        invalidateCaches();
+        renderAllNow();
+        return true;
+      }
+
+      function initStorageAndEvents() {
+        todayDateStr = getCurrentFormattedDate();
+        if (todayDateInput) todayDateInput.value = todayDateStr;
+
+        if (appendAndClearTextBtn) {
+          appendAndClearTextBtn.addEventListener("click", function () {
+            const parsed = parseMultilineRaces(pipeTextInput.value);
+            if (!parsed.length) return setStatus("لم يتم العثور على أسطر صالحة للإضافة.", true);
+            const res = addParsedRacesToUnified(parsed);
+            pipeTextInput.value = "";
+            saveState("تمت إضافة " + res.addedRaces + " سباق (" + res.newHorses + " حصان جديد) والانتقال إلى الجدول الموحد.");
+            renderAllNow();
+            scrollToTargetSection("unifiedMainBox");
+          });
+        }
+
+        if (appendKeepTextBtn) {
+          appendKeepTextBtn.addEventListener("click", function () {
+            const parsed = parseMultilineRaces(pipeTextInput.value);
+            if (!parsed.length) return setStatus("لم يتم العثور على أسطر صالحة للإضافة.", true);
+            const res = addParsedRacesToUnified(parsed);
+            saveState("تمت إضافة " + res.addedRaces + " سباق (" + res.newHorses + " حصان جديد) والانتقال إلى الجدول الموحد.");
+            renderAllNow();
+            scrollToTargetSection("unifiedMainBox");
+          });
+        }
+
+        if (previewParseBtn) {
+          previewParseBtn.addEventListener("click", function () {
+            const parsed = parseMultilineRaces(pipeTextInput.value);
+            if (!parsePreviewBox) return;
+            parsePreviewBox.style.display = "block";
+            parsePreviewBox.textContent = parsed.length
+              ? JSON.stringify(parsed, null, 2)
+              : "لا توجد أسطر قابلة للتفكيك.";
+          });
+        }
+
+        if (clearTextOnlyBtn) {
+          clearTextOnlyBtn.addEventListener("click", function () {
+            pipeTextInput.value = "";
+            if (parsePreviewBox) parsePreviewBox.style.display = "none";
+            setStatus("تم مسح خانة النص.");
+          });
+        }
+
+        if (copyFullTableBtn) {
+          copyFullTableBtn.addEventListener("click", function () {
+            const lines = [];
+            for (let i = 0; i < rows.length; i++) {
+              const r = rows[i];
+              const list = Array.isArray(r.races) ? r.races : [];
+              for (let j = 0; j < list.length; j++) {
+                const it = list[j];
+                lines.push([r.name, it.arr, it.s600, it.dis, it.date, it.departTime, it.j, it.jockey, it.posPart, it.crs, it.terrain, it.diffMoy].join(" | "));
+              }
+            }
+            const textOut = lines.join("\n");
+            if (backupJsonBox) backupJsonBox.value = textOut;
+            navigator.clipboard?.writeText(textOut).catch(function () {});
+            setStatus("تم نسخ السجل كاملاً (" + lines.length + " سطر).");
+          });
+        }
+
+        if (sortAndPurgeDupesBtn) {
+          sortAndPurgeDupesBtn.addEventListener("click", function () {
+            let removed = 0;
+            for (let i = 0; i < rows.length; i++) {
+              const info = inspectHorseRacesAndDupes(rows[i]);
+              removed += info.dupesCount;
+              rows[i].races = info.uniqueEntries;
+            }
+            rows.sort(function (a, b) { return (a.name || "").localeCompare(b.name || ""); });
+            invalidateCaches();
+            saveState("تم الفرز وحذف " + removed + " تكرار.");
+            renderAllNow();
+          });
+        }
+
+        if (downloadBackupBtn) {
+          downloadBackupBtn.addEventListener("click", function () {
+            const blob = new Blob([JSON.stringify(buildPayload(), null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "unified-horses-" + getFileDateStamp() + ".json";
+            a.click();
+            URL.revokeObjectURL(url);
+            setStatus("تم تحميل ملف النسخة الاحتياطية JSON.");
+          });
+        }
+
+        if (uploadBackupBtn && backupFileInput) {
+          uploadBackupBtn.addEventListener("click", function () { backupFileInput.click(); });
+          backupFileInput.addEventListener("change", function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function () {
+              try {
+                const parsed = JSON.parse(String(reader.result || "{}"));
+                applyLoadedPayload(parsed);
+                saveState("تم استيراد النسخة الاحتياطية بنجاح.");
+              } catch (err) {
+                setStatus("تعذر قراءة ملف JSON.", true);
+              }
+            };
+            reader.readAsText(file);
+          });
+        }
+
+        if (restoreMergeJsonBtn) {
+          restoreMergeJsonBtn.addEventListener("click", function () {
+            try {
+              const parsed = JSON.parse(backupJsonBox.value || "{}");
+              if (Array.isArray(parsed.rows)) {
+                for (let i = 0; i < parsed.rows.length; i++) {
+                  const inc = parsed.rows[i];
+                  if (!inc || !inc.name) continue;
+                  const target = findMatchingHorseRow(inc.name);
+                  if (target) {
+                    target.races = (target.races || []).concat(inc.races || []);
+                  } else {
+                    rows.push(inc);
+                  }
+                }
+                invalidateCaches();
+                saveState("تم دمج بيانات JSON مع الجدول الموحد.");
+                renderAllNow();
+                scrollToTargetSection("unifiedMainBox");
+              }
+            } catch (e) {
+              setStatus("نص JSON غير صالح للدمج.", true);
+            }
+          });
+        }
+
+        if (restoreReplaceJsonBtn) {
+          restoreReplaceJsonBtn.addEventListener("click", function () {
+            try {
+              const parsed = JSON.parse(backupJsonBox.value || "{}");
+              applyLoadedPayload(parsed);
+              saveState("تم استبدال الجدول بنص JSON.");
+              scrollToTargetSection("unifiedMainBox");
+            } catch (e) {
+              setStatus("نص JSON غير صالح للاستبدال.", true);
+            }
+          });
+        }
+
+        if (copyBackupJsonBtn) {
+          copyBackupJsonBtn.addEventListener("click", function () {
+            const txt = JSON.stringify(buildPayload(), null, 2);
+            if (backupJsonBox) backupJsonBox.value = txt;
+            navigator.clipboard?.writeText(txt).catch(function () {});
+            setStatus("تم نسخ نص JSON.");
+          });
+        }
+
+        if (savePageNowBtn) {
+          savePageNowBtn.addEventListener("click", function () {
+            saveState("تم حفظ جميع البيانات محلياً.");
+          });
+        }
+
+        if (clearTableBtn) {
+          clearTableBtn.addEventListener("click", function () {
+            rows = [];
+            openLogIds = {};
+            openParticipantLogIds = {};
+            invalidateCaches();
+            clearIdbPayload();
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            saveState("تم مسح جميع البيانات.", true);
+            renderAllNow();
+          });
+        }
+
+        if (setTodayNowBtn && todayDateInput) {
+          setTodayNowBtn.addEventListener("click", function () {
+            todayDateStr = (todayDateInput.value || "").trim() || getCurrentFormattedDate();
+            todayDateInput.value = todayDateStr;
+            saveState("تم تحديث تاريخ اليوم إلى: " + todayDateStr);
+            renderAllNow();
+          });
+        }
+
+        if (todayLineupInput) {
+          todayLineupInput.addEventListener("input", function () {
+            lineupTextStr = todayLineupInput.value;
+            renderLineupTable();
+            saveState("");
+          });
+        }
+
+        if (arrowClassifyBtn) {
+          arrowClassifyBtn.addEventListener("click", function () {
+            lineupReverseOrder = !lineupReverseOrder;
+            renderLineupTable();
+            saveState("");
+          });
+        }
+
+        if (copyLineupFullDataBtn) {
+          copyLineupFullDataBtn.addEventListener("click", function () {
+            const lines = todayLineupItems.map(function (it) {
+              const c = it.matchedRow ? getHorseCache(it.matchedRow) : null;
+              const avg = (c && c.avg400 !== null) ? c.avg400.toFixed(2) : "-";
+              const diff = (c && c.diffInfo.avgNum !== null) ? c.diffInfo.avgNum.toFixed(2) : "-";
+              return [it.num, it.rawName, it.jockey, "400:" + avg, "DIFF:" + diff].join(" | ");
+            }).join("\n");
+            if (backupJsonBox) backupJsonBox.value = lines;
+            navigator.clipboard?.writeText(lines).catch(function () {});
+            setStatus("تم نسخ جدول المشاركين ببياناتهم.");
+          });
+        }
+
+        if (copyLineupShortBtn) {
+          copyLineupShortBtn.addEventListener("click", function () {
+            const lines = todayLineupItems.map(function (it) {
+              return it.num + " " + it.rawName + " - " + it.jockey;
+            }).join("\n");
+            if (backupJsonBox) backupJsonBox.value = lines;
+            navigator.clipboard?.writeText(lines).catch(function () {});
+            setStatus("تم نسخ القائمة المختصرة للمشاركين.");
+          });
+        }
+
+        if (clearLineupBtn) {
+          clearLineupBtn.addEventListener("click", function () {
+            lineupTextStr = "";
+            if (todayLineupInput) todayLineupInput.value = "";
+            renderLineupTable();
+            saveState("تم مسح قائمة المشاركين.");
+          });
+        }
+
+        if (tableStarSortBtn) {
+          tableStarSortBtn.addEventListener("click", function () {
+            manualCmpSort = !manualCmpSort;
+            renderUnifiedTable();
+            saveState("");
+            scrollToTargetSection("unifiedMainBox");
+          });
+        }
+
+        if (tableClearStarBtn) {
+          tableClearStarBtn.addEventListener("click", function () {
+            manualCmpSort = false;
+            renderUnifiedTable();
+            saveState("");
+          });
+        }
+
+        if (unifiedSearchInput) {
+          unifiedSearchInput.addEventListener("input", function () {
+            searchQuery = unifiedSearchInput.value;
+            currentPage = 1;
+            renderUnifiedTable();
+          });
+        }
+
+        if (pageFirstBtn) pageFirstBtn.addEventListener("click", function () { currentPage = 1; renderUnifiedTable(); });
+        if (pagePrevBtn) pagePrevBtn.addEventListener("click", function () { currentPage = Math.max(1, currentPage - 1); renderUnifiedTable(); });
+        if (pageNextBtn) pageNextBtn.addEventListener("click", function () { currentPage++; renderUnifiedTable(); });
+        if (pageLastBtn) pageLastBtn.addEventListener("click", function () { currentPage = 999999; renderUnifiedTable(); });
+
+        if (unifiedTableHead) {
+          unifiedTableHead.addEventListener("click", function (e) {
+            const th = e.target.closest("th[data-sort-col]");
+            if (!th) return;
+            const col = th.getAttribute("data-sort-col");
+            if (cmpSortKey === col) {
+              cmpSortAsc = !cmpSortAsc;
+            } else {
+              cmpSortKey = col;
+              cmpSortAsc = true;
+            }
+            renderUnifiedTable();
+          });
+        }
+
+        if (unifiedTableBody) {
+          unifiedTableBody.addEventListener("click", function (e) {
+            const btn = e.target.closest("[data-u-toggle]");
+            if (!btn) return;
+            const id = btn.getAttribute("data-u-toggle");
+            openLogIds[id] = !openLogIds[id];
+            renderUnifiedTable();
+          });
+        }
+
+        if (lineupParticipantsBody) {
+          lineupParticipantsBody.addEventListener("click", function (e) {
+            const btn = e.target.closest("[data-p-toggle]");
+            if (!btn) return;
+            const id = btn.getAttribute("data-p-toggle");
+            openParticipantLogIds[id] = !openParticipantLogIds[id];
+            renderLineupTable();
+          });
+        }
+
+        if (toggleAllLogsBtn) {
+          toggleAllLogsBtn.addEventListener("click", function () {
+            const hasAny = Object.keys(openLogIds).some(function (k) { return openLogIds[k]; });
+            openLogIds = {};
+            if (!hasAny) {
+              for (let i = 0; i < rows.length; i++) openLogIds[rows[i].id] = true;
+            }
+            renderUnifiedTable();
+          });
+        }
+
+        if (toggleAllDaysBtn) {
+          toggleAllDaysBtn.addEventListener("click", function () {
+            renderAllNow();
+          });
+        }
+
+        loadIdbPayload().then(function (idbData) {
+          if (idbData && applyLoadedPayload(idbData)) {
+            setStatus("تم تحميل البيانات المحفوظة (" + rows.length + " حصان).");
+            return;
+          }
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw && applyLoadedPayload(JSON.parse(raw))) {
+              setStatus("تم تحميل البيانات من التخزين المحلي (" + rows.length + " حصان).");
+              return;
+            }
+          } catch (e) {}
+          renderAllNow();
+          setStatus("جاهز لإضافة السباقات والمشاركين.");
+        });
+      }
+
+      initStorageAndEvents();
+    })();
+  </script>
+</body>
+</html>
+
