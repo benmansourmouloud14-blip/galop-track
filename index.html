@@ -888,4 +888,520 @@
         const diffMoy = extractDiffTimeToken(s);
         const departTime = extractDepartTimeToken(s);
         const sClean = stripDepartTimeTokens(stripDiffTimeTokens(s));
-        const dateMatch = sClean.match(/(\d{
+        const dateMatch = sClean.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/);
+        if (!dateMatch) return null;
+
+        const date = dateMatch[1];
+        const beforeDate = sClean.slice(0, dateMatch.index).trim();
+        const afterDate = sClean.slice(dateMatch.index + dateMatch[0].length).trim();
+        const crsMatch = afterDate.match(COURSE_CODE_REGEX);
+        const crs = crsMatch ? crsMatch[0].toUpperCase().replace(/\s+/g, " ").trim() : "-";
+        const afterNoCrs = crsMatch ? afterDate.slice(crsMatch.index + crsMatch[0].length).trim() : afterDate;
+        const ecartMatch = afterNoCrs.match(/([+-]?\d+(?:[.,]\d+)?\s*m\b)/i);
+        const posMatch = afterNoCrs.match(/((?:\d{1,2}|-)\s*\/\s*(?:\d{1,2}|-))/);
+        const posPart = posMatch ? posMatch[1].replace(/\s+/g, "") : (ecartMatch ? ecartMatch[1].replace(/\s+/g, "") : "-");
+
+        const afterTokens = stripGroundWords(afterNoCrs.replace(/([+-]?\d+(?:[.,]\d+)?\s*m\b)/gi, " ").replace(/((?:\d{1,2}|-)\s*\/\s*(?:\d{1,2}|-))/g, " ")).split(/\s+/).filter(Boolean);
+        const j = afterTokens[0] || "-";
+        const jockey = afterTokens.length > 1 ? afterTokens.slice(1).join(" ") : "-";
+
+        const disMatch = beforeDate.match(/(\d{3,4})\s*m?\b/i);
+        const dis = disMatch ? (disMatch[1] + "m") : "-";
+        const beforeDis = disMatch ? beforeDate.slice(0, disMatch.index).trim() : beforeDate;
+        const toks = stripGroundWords(beforeDis).split(/\s+/).filter(Boolean);
+        let cur = toks.length, s400 = "-", arr = "-";
+        if (cur >= 1 && /^(?:-|\d{1,3}(?:[.,']\d{1,2})?)$/.test(toks[cur - 1])) { s400 = toks[cur - 1] === "-" ? "-" : format400Display(toks[cur - 1]); cur--; }
+        if (cur >= 1 && /^[+-]?\d+(?:[.,]\d+)?m$/i.test(toks[cur - 1])) cur--;
+        if (cur >= 1 && /^(?:\d{1,2}|-)$/.test(toks[cur - 1])) { arr = toks[cur - 1]; cur--; }
+        const name = sanitizeHorseName(toks.slice(0, cur).join(" ") || beforeDis);
+        if (name === "-") return null;
+        return { name: name, arr: cleanVal(arr), s600: cleanVal(s400), dis: cleanVal(dis), date: cleanVal(date), departTime: cleanVal(departTime), j: cleanVal(j), jockey: cleanVal(jockey), posPart: cleanVal(posPart), crs: cleanVal(crs), terrain: cleanVal(terrain), diffMoy: cleanVal(diffMoy) };
+      }
+
+      function parsePipeLines(text) {
+        const lines = stripCitationTags(text).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        const out = [];
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (line.includes("|")) {
+            const parts = line.split("|").map(function (p) { return p.trim(); });
+            if (parts.length >= 11) {
+              out.push({ name: sanitizeHorseName(parts[0]), arr: cleanVal(parts[3]), s600: format400Display(parts[4]), dis: cleanVal(parts[5]), date: cleanVal(parts[6]), departTime: formatDepartTimeToken(parts[7]), j: cleanVal(parts[8]), jockey: cleanVal(parts[9]), posPart: cleanVal(parts[10]), crs: cleanVal(parts[11]), terrain: cleanVal(parts[12] || extractTerrainCode(line)), diffMoy: formatDiffTimeDisplay(parts[13] || extractDiffTimeToken(line)) });
+            } else {
+              const row = {};
+              COLS.forEach(function (c, idx) { row[c] = c === "name" ? sanitizeHorseName(parts[idx]) : cleanVal(parts[idx]); });
+              if (row.name !== "-") out.push(row);
+            }
+          } else {
+            const p = parseFreeTextRow(line);
+            if (p) out.push(p);
+          }
+        }
+        return out;
+      }
+
+      function mergeIncomingRaces(incomingList) {
+        invalidateCaches();
+        let added = 0, updated = 0, dupes = 0;
+        for (let i = 0; i < incomingList.length; i++) {
+          const inc = incomingList[i];
+          const cleanName = sanitizeHorseName(inc.name);
+          if (cleanName === "-") continue;
+          const k = normalizeHorseKey(cleanName), c = compactHorseKey(cleanName);
+          let existing = horseByKeyMap.get(k) || (c.length >= 4 ? horseByCompactMap.get(c) : null);
+          const raceObj = {};
+          RACE_COLS.forEach(function (col) { raceObj[col] = cleanVal(inc[col]); });
+          const raceKey = buildRaceUniqueKey(raceObj);
+
+          if (!existing) {
+            existing = { id: "horse_" + Date.now() + "_" + i + "_" + Math.random().toString(36).slice(2, 6), name: cleanName, note: cleanVal(inc.note), _races: [raceObj] };
+            syncHorseRaces(existing, [raceObj]);
+            rows.push(existing);
+            if (k) horseByKeyMap.set(k, existing);
+            if (c.length >= 4) horseByCompactMap.set(c, existing);
+            added++;
+          } else {
+            const currentEntries = inspectHorseRacesAndDupes(existing).uniqueEntries;
+            if (currentEntries.some(function (e) { return buildRaceUniqueKey(e) === raceKey; })) { dupes++; continue; }
+            currentEntries.push(raceObj);
+            const deduped = inspectHorseRacesAndDupes(Object.assign({}, existing, { _races: currentEntries })).uniqueEntries;
+            syncHorseRaces(existing, deduped);
+            updated++;
+          }
+        }
+        invalidateCaches();
+        return { added: added, updated: updated, dupes: dupes };
+      }
+
+      function getFast400Map(list, fn) {
+        const entries = list.map(function (it) { return { id: it.id, sec: fn(it) }; }).filter(function (x) { return x.sec !== null && x.sec > 0; }).sort(function (a, b) { return a.sec - b.sec; });
+        const uniq = [];
+        entries.forEach(function (e) { if (!uniq.includes(e.sec) && uniq.length < 3) uniq.push(e.sec); });
+        const map = new Map();
+        entries.forEach(function (e) {
+          if (e.sec === uniq[0]) map.set(e.id, "s400-fast1");
+          else if (e.sec === uniq[1]) map.set(e.id, "s400-fast2");
+          else if (e.sec === uniq[2]) map.set(e.id, "s400-fast3");
+        });
+        return map;
+      }
+
+      function renderHorseSubLogTable(orig, colSpanCount) {
+        const entries = inspectHorseRacesAndDupes(orig).uniqueEntries;
+        const bodyRows = entries.map(function (it, idx) {
+          const diffCls = getDiffColorClass(it.diffMoy, parseDiffTimeToSeconds(it.diffMoy));
+          const diffHtml = diffCls ? `<span class="${diffCls}">${escapeHtml(it.diffMoy)}</span>` : escapeHtml(it.diffMoy);
+          return `<tr>
+            <td>${escapeHtml(it.arr)}</td>
+            <td>${escapeHtml(format400Display(it.s600))}</td>
+            <td>${escapeHtml(it.dis)}</td>
+            <td>${escapeHtml(it.date)}</td>
+            <td>${escapeHtml(formatDepartTimeToken(it.departTime))}</td>
+            <td>${escapeHtml(it.j)}</td>
+            <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="jockey">${escapeHtml(it.jockey)}</span></td>
+            <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="posPart">${escapeHtml(it.posPart)}</span></td>
+            <td>${escapeHtml(it.crs)}</td>
+            <td>${escapeHtml(it.terrain)}</td>
+            <td><span class="editable-subcell" contenteditable="true" data-sub-horse="${orig.id}" data-sub-idx="${idx}" data-sub-field="diffMoy">${diffHtml}</span></td>
+          </tr>`;
+        }).join("");
+        return `<tr class="log-row"><td colspan="${colSpanCount}"><div class="sub-log-box"><div class="sub-log-title">سجل سباقات ${escapeHtml(orig.name)} (${entries.length} سباق)</div><table class="sub-log-table"><thead><tr><th>ARR</th><th>400m</th><th>Dis</th><th>Date</th><th>Départ</th><th>J</th><th>Jockey</th><th>Pos/Part/Ecart</th><th>Track</th><th>Terrain</th><th>Diff Moy</th></tr></thead><tbody>${bodyRows}</tbody></table></div></td></tr>`;
+      }
+
+      function buildComparisonRow(r) {
+        const cache = getHorseCache(r);
+        const entries = cache.entries;
+        const latest = entries[0] || null;
+        const match = findLineupMatchForHorseName(r.name);
+        const latestDate = latest ? latest.date : "-";
+        const shortDate = formatShortDate(latestDate);
+        const crsCode = latest && latest.crs !== "-" ? (latest.crs.match(COURSE_CODE_REGEX)?.[0]?.toUpperCase() || latest.crs) : "";
+        const days = calcDaysBetween(latestDate, todayDateStr);
+        const jShort = latest ? shortenJockey(latest.jockey) : "-";
+        const curJ = match && match.jockeyShort !== "-" ? match.jockeyShort : "-";
+        const sameJ = !!(match && match.jockeyKey && latest && normalizeJockeyKey(latest.jockey) === match.jockeyKey);
+        const avg400 = cache.avg400;
+        const cnt400 = cache.s400Nums.length;
+        const lastSegs = [];
+        if (latest && format400Display(latest.s600) !== "-") lastSegs.push(format400Display(latest.s600));
+        if (latest && latest.dis !== "-") lastSegs.push(latest.dis.replace(/m$/i, ""));
+        if (jShort !== "-") lastSegs.push(jShort);
+        if (days !== null) lastSegs.push(days + "j");
+
+        return {
+          id: r.id,
+          runnerNum: match ? match.num : null,
+          isStarred: !!match,
+          name: r.name,
+          name_html: `${match ? '<span class="gold-star">★</span>' : ""}${days !== null && days > 100 ? '<span class="red-star">★</span>' : ""}${match ? `<span class="runner-num-badge">#${match.num}</span>` : ""}${escapeHtml(r.name)}`,
+          jockey_col: curJ !== "-" && jShort !== "-" && curJ !== jShort ? (curJ + " / " + jShort) : (curJ !== "-" ? curJ : jShort),
+          jockey_col_html: `${sameJ ? '<span class="deep-gold-star">★</span>' : ""}${escapeHtml(curJ !== "-" && jShort !== "-" && curJ !== jShort ? (curJ + " / " + jShort) : (curJ !== "-" ? curJ : jShort))}`,
+          jh_synonym: sameJ ? ("★ " + (curJ !== "-" ? curJ : jShort)) : "-",
+          jh_synonym_html: sameJ ? `${'<span class="deep-gold-star">★</span>'}${escapeHtml(curJ !== "-" ? curJ : jShort)}` : "-",
+          date_desc_short: shortDate === "-" ? (crsCode || "-") : (crsCode ? (shortDate + "/" + crsCode) : shortDate),
+          dateScoreVal: parseDateScore(latestDate) ?? -1,
+          crsNumVal: parseCourseOrderNum(crsCode),
+          lastArrNum: latest ? parsePosNum(latest.arr) : null,
+          raceBucketKey: (parseDateScore(latestDate) ?? "nodate") + "_" + (crsCode || "NORACE"),
+          dayGroupKey: String(parseDateScore(latestDate) ?? "nodate"),
+          dayGroupLabel: shortDate !== "-" ? shortDate : "بدون تاريخ",
+          mey_400_all: avg400 !== null ? (avg400 + "/" + cnt400) : "-",
+          mey_400_all_html: avg400 !== null ? `${avg400} <span class="meta">/${cnt400}</span>` : "-",
+          mey_diff: cache.diffInfo.label,
+          mey_diff_num: cache.diffInfo.avgNum,
+          ecarts_mey: cache.ecartsMey,
+          last_400_dist_j_days: lastSegs.join("/") || "-",
+          latest_s400_num: latest ? parseNum(latest.s600) : null,
+          avg_400_num: avg400,
+          mye_400m_np: avg400 !== null ? (avg400 + "/" + cnt400) : "-",
+          mye_400m_np_html: avg400 !== null ? `${avg400} <span class="meta">/${cnt400}</span>` : "-",
+          note: cleanVal(r.note)
+        };
+      }
+
+      function renderLineupParticipantsTable() {
+        if (!todayLineupItems.length) {
+          lineupParticipantsBody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:12px;">الصق أسماء المشاركين في الأعلى.</td></tr>`;
+          lineupTransferredCount.textContent = "0 مشارك | بيانات منقولة تلقائياً من الجدول الموحد: 0";
+          return;
+        }
+        let matchedCount = 0;
+        const list = todayLineupItems.map(function (item) {
+          const h = findHorseForLineupItem(item);
+          if (h) { matchedCount++; const cr = buildComparisonRow(h); cr.runnerNum = item.num; cr.matchedHorse = h; return cr; }
+          return { id: "unlisted_" + item.num, runnerNum: item.num, isStarred: true, name: item.name, name_html: `<span class="gold-star">★</span>#${item.num} ${escapeHtml(item.name)}`, jockey_col: item.jockeyShort, jockey_col_html: escapeHtml(item.jockeyShort), jh_synonym: "-", jh_synonym_html: "-", date_desc_short: "-", mey_400_all: "-", mey_400_all_html: "-", mey_diff: "-", mey_diff_num: null, ecarts_mey: "-", last_400_dist_j_days: "-", mye_400m_np: "-", mye_400m_np_html: "-", avg_400_num: null, latest_s400_num: null, note: "-", matchedHorse: null };
+        });
+
+        list.sort(function (a, b) {
+          const aa = a.avg_400_num ?? 999999, bb = b.avg_400_num ?? 999999;
+          if (aa !== bb) return lineupReverseOrder ? (bb - aa) : (aa - bb);
+          return lineupReverseOrder ? (b.runnerNum - a.runnerNum) : (a.runnerNum - b.runnerNum);
+        });
+
+        if (lineupSortModeLabel) lineupSortModeLabel.textContent = lineupReverseOrder ? "الترتيب: الأبطأ 400m (تنازلي)" : "الترتيب: الأسرع 400m (تصاعدي)";
+        const fastAvg = getFast400Map(list, function (x) { return x.avg_400_num; });
+
+        lineupParticipantsBody.innerHTML = list.map(function (cr) {
+          const isOpen = !!(cr.matchedHorse && openParticipantLogIds[cr.matchedHorse.id]);
+          const diffCls = getDiffColorClass(cr.mey_diff, cr.mey_diff_num);
+          const avgCls = fastAvg.get(cr.id) || "";
+          const nameCell = cr.matchedHorse ? `<td><button type="button" class="horse-toggle-btn" data-part-toggle="${cr.matchedHorse.id}">${isOpen ? "▾ " : "▸ "}${escapeHtml(cr.name)}</button> <span class="sep">|</span></td>` : `<td>${escapeHtml(cr.name)} <span class="meta">(غير موجود)</span> <span class="sep">|</span></td>`;
+          return `<tr class="star-row-highlight">
+            <td><strong>#${cr.runnerNum}</strong> <span class="sep">|</span></td>
+            ${nameCell}
+            <td>${cr.jockey_col_html} <span class="sep">|</span></td>
+            <td>${cr.jh_synonym_html} <span class="sep">|</span></td>
+            <td>${escapeHtml(cr.date_desc_short)} <span class="sep">|</span></td>
+            <td>${cr.mey_400_all_html} <span class="sep">|</span></td>
+            <td>${diffCls ? `<span class="${diffCls}">${escapeHtml(cr.mey_diff)}</span>` : escapeHtml(cr.mey_diff)} <span class="sep">|</span></td>
+            <td>${escapeHtml(cr.ecarts_mey)} <span class="sep">|</span></td>
+            <td>${escapeHtml(cr.last_400_dist_j_days)} <span class="sep">|</span></td>
+            <td>${avgCls ? `<span class="${avgCls}">${cr.mye_400m_np_html}</span>` : cr.mye_400m_np_html} <span class="sep">|</span></td>
+            <td>${escapeHtml(cr.note)} <span class="sep">|</span></td>
+          </tr>${cr.matchedHorse && isOpen ? renderHorseSubLogTable(cr.matchedHorse, 11) : ""}`;
+        }).join("");
+
+        lineupTransferredCount.textContent = list.length + " مشارك | بيانات منقولة تلقائياً من الجدول الموحد: " + matchedCount;
+      }
+
+      function renderUnifiedTable() {
+        if (!unifiedTableHead.dataset.bound) {
+          unifiedTableHead.dataset.bound = "1";
+          unifiedTableHead.innerHTML = `<tr>
+            <th data-csort="name">الاسم <span class="sep">|</span> ▲▼</th>
+            <th data-csort="jockey_col">الفارس <span class="sep">|</span> ▲▼</th>
+            <th data-csort="jh_synonym">فارس مرادف (J/H) <span class="sep">|</span> ▲▼</th>
+            <th data-csort="date_desc_short">تاريخ/CX <span class="sep">|</span> ▲▼</th>
+            <th data-csort="mey_400_all">MYE 400 <span class="sep">|</span> ▲▼</th>
+            <th data-csort="mey_diff">MYE DIFF <span class="sep">|</span> ▲▼</th>
+            <th data-csort="last_400_dist_j_days">400/DIS/JCK/أيام <span class="sep">|</span> ▲▼</th>
+            <th data-csort="mye_400m_np">MYE 400 -/+/عدد <span class="sep">|</span> ▲▼</th>
+            <th data-csort="note">ملاحظة <span class="sep">|</span> ▲▼</th>
+          </tr>`;
+          unifiedTableHead.addEventListener("click", function (ev) {
+            const th = ev.target.closest("th[data-csort]");
+            if (!th) return;
+            const k = th.getAttribute("data-csort");
+            if (cmpSortKey === k) cmpSortAsc = !cmpSortAsc;
+            else { cmpSortKey = k; cmpSortAsc = k !== "date_desc_short"; }
+            manualCmpSort = true;
+            currentPage = 1;
+            saveState("تم فرز الجدول الموحد حسب " + k);
+            renderUnifiedTable();
+          });
+        }
+
+        const arrow = lineupReverseOrder ? "←" : "➔";
+        arrowClassifyBtn.textContent = arrow;
+        tableStarSortBtn.textContent = "★ " + arrow;
+
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = q ? rows.filter(function (r) { return String(r.name + " " + r.jockey + " " + r.date + " " + r.crs).toLowerCase().includes(q); }) : rows;
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        currentPage = Math.min(Math.max(1, currentPage), totalPages);
+        pageIndicator.textContent = `صفحة ${currentPage} / ${totalPages} (${filtered.length} خيل)`;
+        pageFirstBtn.disabled = pagePrevBtn.disabled = currentPage <= 1;
+        pageNextBtn.disabled = pageLastBtn.disabled = currentPage >= totalPages;
+
+        const slice = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map(buildComparisonRow);
+        if (manualCmpSort) {
+          const dir = cmpSortAsc ? 1 : -1;
+          slice.sort(function (a, b) {
+            if (cmpSortKey === "mey_diff") return ((a.mey_diff_num ?? 9999) - (b.mey_diff_num ?? 9999)) * dir;
+            if (cmpSortKey === "date_desc_short") return (b.dateScoreVal - a.dateScoreVal) * dir;
+            return String(a[cmpSortKey] ?? "").localeCompare(String(b[cmpSortKey] ?? "")) * dir;
+          });
+        } else {
+          slice.sort(function (a, b) {
+            if (a.isStarred !== b.isStarred) return a.isStarred ? (lineupReverseOrder ? 1 : -1) : (lineupReverseOrder ? -1 : 1);
+            if (b.dateScoreVal !== a.dateScoreVal) return b.dateScoreVal - a.dateScoreVal;
+            return (a.lastArrNum ?? 999) - (b.lastArrNum ?? 999);
+          });
+        }
+
+        const fastAvg = getFast400Map(slice, function (x) { return x.avg_400_num; });
+        unifiedTableBody.innerHTML = slice.map(function (cr) {
+          const isOpen = !!openLogIds[cr.id];
+          const diffCls = getDiffColorClass(cr.mey_diff, cr.mey_diff_num);
+          const avgCls = fastAvg.get(cr.id) || "";
+          const orig = isOpen ? horseByIdMap.get(cr.id) : null;
+          return `<tr${cr.isStarred ? ' class="star-row-highlight"' : ""}>
+            <td><button type="button" class="horse-toggle-btn" data-toggle-id="${cr.id}">${isOpen ? "▾ " : "▸ "}${cr.name_html}</button> <span class="sep">|</span></td>
+            <td>${cr.jockey_col_html} <span class="sep">|</span></td>
+            <td>${cr.jh_synonym_html} <span class="sep">|</span></td>
+            <td>${escapeHtml(cr.date_desc_short)} <span class="sep">|</span></td>
+            <td>${cr.mey_400_all_html} <span class="sep">|</span></td>
+            <td>${diffCls ? `<span class="${diffCls}">${escapeHtml(cr.mey_diff)}</span>` : escapeHtml(cr.mey_diff)} <span class="sep">|</span></td>
+            <td>${escapeHtml(cr.last_400_dist_j_days)} <span class="sep">|</span></td>
+            <td>${avgCls ? `<span class="${avgCls}">${cr.mye_400m_np_html}</span>` : cr.mye_400m_np_html} <span class="sep">|</span></td>
+            <td><span class="editable-note" contenteditable="true" data-note-id="${cr.id}">${escapeHtml(cr.note)}</span><button type="button" class="mini-copy-btn" data-copy-note="${escapeHtml(cr.note)}">نسخ</button> <span class="sep">|</span></td>
+          </tr>${orig ? renderHorseSubLogTable(orig, 9) : ""}`;
+        }).join("");
+
+        unifiedTableInfo.textContent = `إجمالي الخيول في الجدول الموحد: ${rows.length} | ★: ${todayLineupItems.length}`;
+      }
+
+      function buildPayload() {
+        return { version: "v57", savedAt: new Date().toISOString(), lineupText: lineupTextStr, lineupReverseOrder: lineupReverseOrder, todayDateStr: todayDateStr, manualCmpSort: manualCmpSort, rows: rows, openLogIds: openLogIds, openParticipantLogIds: openParticipantLogIds, hiddenDayKeys: hiddenDayKeys, cmpSortKey: cmpSortKey, cmpSortAsc: cmpSortAsc };
+      }
+
+      function saveIdb(payload) {
+        if (!("indexedDB" in window)) return;
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function (e) { e.target.result.createObjectStore(IDB_STORE); };
+        req.onsuccess = function (e) { e.target.result.transaction(IDB_STORE, "readwrite").objectStore(IDB_STORE).put(payload, IDB_KEY); };
+      }
+
+      function saveState(msg, isAlert) {
+        const p = buildPayload();
+        saveIdb(p);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (e) {}
+        cmpMeta.textContent = `${rows.length} حصان في الجدول الموحد | تاريخ اليوم: ${todayDateStr || "-"}`;
+        saveStateMeta.textContent = `${rows.length} حصان | محفوظ (${formatTimeStamp()})`;
+        if (msg) setStatus(msg, !!isAlert);
+      }
+
+      function copyToClipboard(txt, msg) {
+        if (!txt) return setStatus("لا يوجد محتوى للنسخ.", true);
+        backupJsonBox.value = txt;
+        backupJsonBox.focus();
+        backupJsonBox.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {});
+        setStatus(msg, false);
+      }
+
+      function handleAppend(clearAfter) {
+        const parsed = parsePipeLines(pipeTextInput.value);
+        if (!parsed.length) return setStatus("لم يتم العثور على سطور صالحة للإضافة.", true);
+        const st = mergeIncomingRaces(parsed);
+        if (clearAfter) pipeTextInput.value = "";
+        saveState(`تمت إضافة ${st.added} وتحديث ${st.updated} في الجدول الموحد (مكرر مستبعد: ${st.dupes}).`, false);
+        renderLineupParticipantsTable();
+        renderUnifiedTable();
+      }
+
+      function triggerArrowSort() {
+        lineupTextStr = todayLineupInput.value.trim();
+        todayLineupItems = parseLineupList(lineupTextStr);
+        manualCmpSort = false;
+        lineupReverseOrder = !lineupReverseOrder;
+        currentPage = 1;
+        saveState(lineupReverseOrder ? "الترتيب: عكسي (←)" : "الترتيب: تصاعدي (➔)", false);
+        renderLineupParticipantsTable();
+        renderUnifiedTable();
+      }
+
+      appendAndClearTextBtn.addEventListener("click", function () { handleAppend(true); });
+      appendKeepTextBtn.addEventListener("click", function () { handleAppend(false); });
+      arrowClassifyBtn.addEventListener("click", triggerArrowSort);
+      tableStarSortBtn.addEventListener("click", triggerArrowSort);
+
+      todayLineupInput.addEventListener("input", function () {
+        lineupTextStr = todayLineupInput.value;
+        todayLineupItems = parseLineupList(lineupTextStr);
+        renderLineupParticipantsTable();
+        renderUnifiedTable();
+      });
+
+      copyLineupFullDataBtn.addEventListener("click", function () {
+        todayLineupItems = parseLineupList(todayLineupInput.value.trim());
+        if (!todayLineupItems.length) return setStatus("الصق أسماء المشاركين أولاً.", true);
+        const txt = todayLineupItems.map(function (it) {
+          const h = findHorseForLineupItem(it);
+          if (!h) return `#${it.num} ${it.name} | (غير موجود)`;
+          const cr = buildComparisonRow(h);
+          return `#${it.num} ${cr.name} | J:${cr.jockey_col} | CX:${cr.date_desc_short} | MYE400:${cr.mey_400_all} | DIFF:${cr.mey_diff} | ECARTS:${cr.ecarts_mey} | LAST:${cr.last_400_dist_j_days}`;
+        }).join("\n");
+        copyToClipboard(txt, "تم نسخ جدول المشاركين ببياناتهم.");
+      });
+
+      copyLineupShortBtn.addEventListener("click", function () {
+        todayLineupItems = parseLineupList(todayLineupInput.value.trim());
+        copyToClipboard(todayLineupItems.map(function (it) { return `${it.num} ${it.name} ${it.jockeyShort}`; }).join("\n"), "تم نسخ القائمة المختصرة.");
+      });
+
+      clearLineupBtn.addEventListener("click", function () {
+        lineupTextStr = ""; todayLineupItems = []; lineupReverseOrder = false; todayLineupInput.value = "";
+        saveState("تم مسح قائمة المشاركين.", false);
+        renderLineupParticipantsTable(); renderUnifiedTable();
+      });
+      tableClearStarBtn.addEventListener("click", function () { clearLineupBtn.click(); });
+
+      unifiedSearchInput.addEventListener("input", function () { searchQuery = unifiedSearchInput.value; currentPage = 1; renderUnifiedTable(); });
+      pageFirstBtn.addEventListener("click", function () { currentPage = 1; renderUnifiedTable(); });
+      pagePrevBtn.addEventListener("click", function () { currentPage--; renderUnifiedTable(); });
+      pageNextBtn.addEventListener("click", function () { currentPage++; renderUnifiedTable(); });
+      pageLastBtn.addEventListener("click", function () { currentPage = 999999; renderUnifiedTable(); });
+
+      lineupParticipantsBody.addEventListener("click", function (ev) {
+        const b = ev.target.closest("button[data-part-toggle]");
+        if (!b) return;
+        const id = b.getAttribute("data-part-toggle");
+        openParticipantLogIds[id] ? delete openParticipantLogIds[id] : (openParticipantLogIds[id] = true);
+        renderLineupParticipantsTable();
+      });
+
+      unifiedTableBody.addEventListener("click", function (ev) {
+        const b = ev.target.closest("button[data-toggle-id]");
+        if (b) {
+          const id = b.getAttribute("data-toggle-id");
+          openLogIds[id] ? delete openLogIds[id] : (openLogIds[id] = true);
+          renderUnifiedTable();
+          return;
+        }
+        const c = ev.target.closest("button[data-copy-note]");
+        if (c) copyToClipboard(c.getAttribute("data-copy-note") || "", "تم نسخ الملاحظة.");
+      });
+
+      unifiedTableBody.addEventListener("blur", function (ev) {
+        const t = ev.target;
+        if (t.dataset && t.dataset.noteId) {
+          const h = horseByIdMap.get(t.dataset.noteId);
+          if (h) { h.note = cleanVal(t.textContent); saveState("تم حفظ الملاحظة.", false); renderLineupParticipantsTable(); }
+        } else if (t.dataset && t.dataset.subHorse) {
+          const h = horseByIdMap.get(t.dataset.subHorse);
+          const idx = parseInt(t.dataset.subIdx, 10);
+          const field = t.dataset.subField;
+          if (h && Number.isFinite(idx) && field) {
+            const entries = inspectHorseRacesAndDupes(h).uniqueEntries;
+            if (entries[idx]) { entries[idx][field] = cleanVal(t.textContent); syncHorseRaces(h, entries); saveState("تم تحديث السجل.", false); renderLineupParticipantsTable(); renderUnifiedTable(); }
+          }
+        }
+      }, true);
+
+      setTodayNowBtn.addEventListener("click", function () { todayDateStr = getCurrentFormattedDate(); todayDateInput.value = todayDateStr; saveState("تم تحديث تاريخ اليوم.", false); renderLineupParticipantsTable(); renderUnifiedTable(); });
+      todayDateInput.addEventListener("change", function () { todayDateStr = todayDateInput.value.trim(); saveState("تم تحديث تاريخ اليوم.", false); renderLineupParticipantsTable(); renderUnifiedTable(); });
+      clearTextOnlyBtn.addEventListener("click", function () { pipeTextInput.value = ""; parsePreviewBox.style.display = "none"; });
+      previewParseBtn.addEventListener("click", function () {
+        const p = parsePipeLines(pipeTextInput.value);
+        parsePreviewBox.style.display = "block";
+        parsePreviewBox.textContent = p.map(function (x, i) { return `${i + 1}) ${x.name} | ARR:${x.arr} | 400:${x.s600} | DIS:${x.dis} | DATE:${x.date} | JCK:${x.jockey} | ECART:${x.posPart} | DIFF:${x.diffMoy}`; }).join("\n") || "لا توجد سجلات.";
+      });
+      sortAndPurgeDupesBtn.addEventListener("click", function () {
+        rows.forEach(function (r) { syncHorseRaces(r, inspectHorseRacesAndDupes(r).uniqueEntries); });
+        invalidateCaches();
+        saveState("تم فرز السجلات وحذف التكرار.", false);
+        renderLineupParticipantsTable(); renderUnifiedTable();
+      });
+      downloadBackupBtn.addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify(buildPayload(), null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = "galop_unified_backup.json"; a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        setStatus("تم تحميل النسخة الاحتياطية JSON.", false);
+      });
+      uploadBackupBtn.addEventListener("click", function () { backupFileInput.value = ""; backupFileInput.click(); });
+      backupFileInput.addEventListener("change", function () {
+        const f = backupFileInput.files && backupFileInput.files[0];
+        if (!f) return;
+        const fr = new FileReader();
+        fr.onload = function (e) {
+          try {
+            const p = JSON.parse(String(e.target.result || ""));
+            if (Array.isArray(p.rows)) p.rows.forEach(function (r) { inspectHorseRacesAndDupes(r).uniqueEntries.forEach(function (en) { mergeIncomingRaces([Object.assign({}, en, { name: r.name, note: r.note })]); }); });
+            saveState("تم استيراد النسخة الاحتياطية.", false); renderLineupParticipantsTable(); renderUnifiedTable();
+          } catch (err) { setStatus("ملف JSON غير صالح.", true); }
+        };
+        fr.readAsText(f, "utf-8");
+      });
+      copyBackupJsonBtn.addEventListener("click", function () { copyToClipboard(JSON.stringify(buildPayload()), "تم نسخ نص JSON."); });
+      restoreMergeJsonBtn.addEventListener("click", function () {
+        try {
+          const p = JSON.parse(backupJsonBox.value);
+          if (Array.isArray(p.rows)) p.rows.forEach(function (r) { inspectHorseRacesAndDupes(r).uniqueEntries.forEach(function (en) { mergeIncomingRaces([Object.assign({}, en, { name: r.name, note: r.note })]); }); });
+          saveState("تم دمج JSON.", false); renderLineupParticipantsTable(); renderUnifiedTable();
+        } catch (e) { setStatus("JSON غير صالح.", true); }
+      });
+      restoreReplaceJsonBtn.addEventListener("click", function () {
+        try {
+          const p = JSON.parse(backupJsonBox.value);
+          rows = Array.isArray(p.rows) ? p.rows : [];
+          lineupTextStr = p.lineupText || ""; todayLineupInput.value = lineupTextStr; todayLineupItems = parseLineupList(lineupTextStr);
+          invalidateCaches(); saveState("تم استبدال الجدول.", false); renderLineupParticipantsTable(); renderUnifiedTable();
+        } catch (e) { setStatus("JSON غير صالح.", true); }
+      });
+      savePageNowBtn.addEventListener("click", function () { saveState("تم حفظ البيانات الآن.", false); });
+      copyFullTableBtn.addEventListener("click", function () {
+        const lines = [];
+        rows.forEach(function (r) { inspectHorseRacesAndDupes(r).uniqueEntries.forEach(function (it) { lines.push(`${r.name} ${it.arr} ${it.s600} ${it.dis} ${it.date} ${it.departTime} ${it.j} ${it.jockey} ${it.posPart} ${it.crs} ${it.terrain} ${it.diffMoy}`); }); });
+        copyToClipboard(lines.join("\n"), "تم نسخ السجل كاملاً.");
+      });
+      clearTableBtn.addEventListener("click", function () {
+        rows = []; openLogIds = {}; openParticipantLogIds = {}; hiddenDayKeys = {}; todayLineupItems = []; lineupTextStr = ""; todayLineupInput.value = "";
+        invalidateCaches(); saveState("تم مسح جميع البيانات.", false); renderLineupParticipantsTable(); renderUnifiedTable();
+      });
+
+      (async function init() {
+        todayDateStr = getCurrentFormattedDate();
+        todayDateInput.value = todayDateStr;
+        let saved = null;
+        for (let i = 0; i < [STORAGE_KEY].concat(LEGACY_KEYS).length; i++) {
+          try {
+            const raw = localStorage.getItem([STORAGE_KEY].concat(LEGACY_KEYS)[i]);
+            if (raw) { const p = JSON.parse(raw); if (Array.isArray(p.rows) && (!saved || p.rows.length > saved.rows.length)) saved = p; }
+          } catch (e) {}
+        }
+        if (saved) {
+          rows = saved.rows;
+          lineupTextStr = saved.lineupText || "";
+          lineupReverseOrder = !!saved.lineupReverseOrder;
+          manualCmpSort = !!saved.manualCmpSort;
+          openLogIds = saved.openLogIds || {};
+          openParticipantLogIds = saved.openParticipantLogIds || {};
+          hiddenDayKeys = saved.hiddenDayKeys || {};
+          todayLineupInput.value = lineupTextStr;
+          todayLineupItems = parseLineupList(lineupTextStr);
+          invalidateCaches();
+          setStatus(`تمت استعادة ${rows.length} حصان مع الحفاظ على محاذاة السباقات.`, false);
+        } else {
+          setStatus("جاهز للاستخدام.", false);
+        }
+        saveState(null, false);
+        renderLineupParticipantsTable();
+        renderUnifiedTable();
+      })();
+    })();
+  </script>
+</body>
+</html>
