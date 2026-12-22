@@ -24,7 +24,7 @@
       color: var(--text);
       padding: 14px;
     }
-    .wrap { max-width: 1420px; margin: 0 auto; display: grid; gap: 14px; }
+    .wrap { max-width: 1460px; margin: 0 auto; display: grid; gap: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -82,7 +82,7 @@
       <div class="top">
         <div>
           <h1>Tracking V2 — Base Chevaux (FR)</h1>
-          <div class="muted">Import PDF local + Suivi SHA-256 + Audit + Comparaison avant course</div>
+          <div class="muted">Import PDF local + Suivi SHA-256 + Audit + Derniers 600m (Adj. 2000m) + Comparaison avant course</div>
         </div>
         <div class="actions">
           <label class="btn btn-primary">
@@ -138,6 +138,7 @@
           <button id="sortAvgVmaxBtn" class="btn" type="button">Moy. Vmax <span id="arrAvgVmax">↕</span></button>
           <button id="sortAvg200Btn" class="btn" type="button">Moy. 200m <span id="arrAvg200">↕</span></button>
           <button id="sortLast200Btn" class="btn" type="button">Dern. 200m <span id="arrLast200">↕</span></button>
+          <button id="sortAdj600Btn" class="btn" type="button">600m Adj. <span id="arrAdj600">↕</span></button>
           <button id="clearCompareBtn" class="btn" type="button">Vider</button>
         </div>
       </div>
@@ -154,6 +155,7 @@
               <th>Moy. Vmax</th>
               <th>Moy. Max 200m</th>
               <th>Dern. 200m / Dist / Jockey</th>
+              <th>Dern. 600m (Adj.)</th>
               <th>meil max200</th>
               <th>meil maxvitess</th>
             </tr>
@@ -209,7 +211,9 @@
               <th>Rang</th>
               <th>Jockey</th>
               <th>Temps officiel</th>
+              <th>Dern. 600m</th>
               <th>Max 200m</th>
+              <th>Dern. 200m</th>
               <th>Vmax</th>
               <th>race_uid</th>
             </tr>
@@ -290,6 +294,33 @@
         if (db !== da) return db.localeCompare(da);
         return (a.name || "").localeCompare(b.name || "", "fr");
       });
+    }
+
+    function parseTimeToSec(t) {
+      if (!t || typeof t !== "string") return Infinity;
+      const m = t.match(/(\d+):(\d+)\.(\d+)/);
+      if (!m) return Infinity;
+      return Number(m[1]) * 60 + Number(m[2]) + Number(m[3]) / 100;
+    }
+
+    function formatSecToMmSs(sec) {
+      if (!Number.isFinite(sec)) return "-";
+      const mins = Math.floor(sec / 60);
+      const rem = (sec % 60).toFixed(2).padStart(5, "0");
+      return `${String(mins).padStart(2, "0")}:${rem}`;
+    }
+
+    function parseDistanceMeters(distStr) {
+      const m = String(distStr || "").match(/(\d{3,4})/);
+      return m ? Number(m[1]) : null;
+    }
+
+    function getAdjusted600mSec(last600Str, distStr, refMeters = 2000) {
+      const sec = parseTimeToSec(last600Str);
+      const dist = parseDistanceMeters(distStr);
+      if (!Number.isFinite(sec) || !dist) return null;
+      const steps = (dist - refMeters) / 200;
+      return sec - steps * 0.12;
     }
 
     function daysSinceDateIso(dateIso) {
@@ -374,6 +405,28 @@
       return { track, race_code, distance, date: "-", date_iso: "-" };
     }
 
+    function parseExtraFinishMetrics(text) {
+      const direct600M = text.match(/Derniers\s*600m[^\d]{0,25}(\d{2}:\d{2}\.\d{2})/i);
+      let last600m = direct600M ? direct600M[1] : null;
+      let last200m = null;
+
+      const segBlock = text.match(/Temps du tronçon([\s\S]{0,450}?)(?:Vitesse moyenne|Nombre de foulées)/i);
+      if (segBlock) {
+        const times = segBlock[1].match(/\b\d{2}:\d{2}\.\d{2}\b/g);
+        if (times && times.length >= 2) {
+          last200m = times[times.length - 1];
+        }
+        if (!last600m && times && times.length >= 3) {
+          const last3 = times.slice(-3).map(parseTimeToSec);
+          if (last3.every(Number.isFinite)) {
+            last600m = formatSecToMmSs(last3[0] + last3[1] + last3[2]);
+          }
+        }
+      }
+
+      return { last_600m: last600m, last_200m: last200m };
+    }
+
     function parsePage(text, meta) {
       const nameM = text.match(/Cheval\s+([A-Z0-9' \-]+?)\s+Jockey/s);
       if (!nameM) return null;
@@ -386,6 +439,7 @@
 
       const fastSegM = text.match(/(?:Tronçon le plus rapide|200m les plus rapides)[^\d]{0,50}\d{2}:\d{2}\.\d{2}\s*(T\d+)/i);
       const vmaxSegM = text.match(/Vitesse maximale[^\d]{0,50}\d{2}[,.]\d{2}\s*(T\d+)/i);
+      const extra = parseExtraFinishMetrics(text);
 
       const name = nameM[1].replace(/\s+/g, " ").trim();
       const rank = rankM ? Number(rankM[1]) : null;
@@ -406,6 +460,8 @@
           rank,
           jockey: jockeyM ? jockeyM[1].replace(/\s+/g, " ").trim() : "-",
           official_time: timeM ? timeM[1] : "-",
+          last_600m: extra.last_600m || "-",
+          last_200m: extra.last_200m || "-",
           fastest_200m: fastM ? fastM[1] : "-",
           fastest_200m_seg: fastSegM ? fastSegM[1].toUpperCase() : "",
           max_speed: vmax,
@@ -438,21 +494,35 @@
         map.set(hk, { ...h, horse_key: hk, races: [...(h.races || [])] });
       }
       let added = 0;
+      let updated = 0;
       let dupes = 0;
       let missingFields = 0;
 
       for (const inc of incomingHorses || []) {
         const hk = inc.horse_key || normKey(inc.name);
         const cur = map.get(hk) || { horse_key: hk, name: inc.name, note: inc.note || "-", races: [] };
-        const seen = new Set(cur.races.map((r) => r.race_uid));
+        const byUid = new Map(cur.races.map((r) => [r.race_uid, r]));
+
         for (const r of inc.races || []) {
           if (r.rank == null || r.max_speed == null || r.official_time === "-") missingFields++;
-          if (seen.has(r.race_uid)) {
-            dupes++;
+          const existing = byUid.get(r.race_uid);
+          if (existing) {
+            let changed = false;
+            if ((!existing.last_600m || existing.last_600m === "-") && r.last_600m && r.last_600m !== "-") {
+              existing.last_600m = r.last_600m; changed = true;
+            }
+            if ((!existing.last_200m || existing.last_200m === "-") && r.last_200m && r.last_200m !== "-") {
+              existing.last_200m = r.last_200m; changed = true;
+            }
+            if (existing.horse_num == null && r.horse_num != null) {
+              existing.horse_num = r.horse_num; changed = true;
+            }
+            if (changed) updated++;
+            else dupes++;
             continue;
           }
           cur.races.push(r);
-          seen.add(r.race_uid);
+          byUid.set(r.race_uid, r);
           added++;
         }
         cur.races = sortRacesDesc(cur.races);
@@ -462,7 +532,7 @@
       state.horses = sortHorsesByLatestDate(Array.from(map.values()));
       state.dupes_skipped = (state.dupes_skipped || 0) + dupes;
       state.generated_at = new Date().toISOString().slice(0, 19);
-      return { added, dupes, missingFields };
+      return { added, updated, dupes, missingFields };
     }
 
     function formatRankOnly(race) {
@@ -493,20 +563,6 @@
     function formatMax200(race) {
       if (!race || !race.fastest_200m || race.fastest_200m === "-") return "-";
       return race.fastest_200m_seg ? `${race.fastest_200m} / ${race.fastest_200m_seg}` : race.fastest_200m;
-    }
-
-    function parseTimeToSec(t) {
-      if (!t || typeof t !== "string") return Infinity;
-      const m = t.match(/(\d+):(\d+)\.(\d+)/);
-      if (!m) return Infinity;
-      return Number(m[1]) * 60 + Number(m[2]) + Number(m[3]) / 100;
-    }
-
-    function formatSecToMmSs(sec) {
-      if (!Number.isFinite(sec)) return "-";
-      const mins = Math.floor(sec / 60);
-      const rem = (sec % 60).toFixed(2).padStart(5, "0");
-      return `${String(mins).padStart(2, "0")}:${rem}`;
     }
 
     function avg(nums) {
@@ -587,7 +643,7 @@
       if (!horse) {
         document.getElementById("racesTitle").textContent = "Historique du cheval";
         document.getElementById("raceUidPreview").textContent = "";
-        racesBody.innerHTML = `<tr><td colspan="11" class="muted">Sélectionnez un cheval.</td></tr>`;
+        racesBody.innerHTML = `<tr><td colspan="13" class="muted">Sélectionnez un cheval.</td></tr>`;
         return;
       }
       const races = sortRacesDesc(horse.races || []);
@@ -603,7 +659,9 @@
           <td>${formatRankOnly(r)}</td>
           <td>${r.jockey || "-"}</td>
           <td>${r.official_time || "-"}</td>
+          <td>${r.last_600m && r.last_600m !== "-" ? r.last_600m : "-"}</td>
           <td>${formatMax200(r)}</td>
+          <td>${r.last_200m && r.last_200m !== "-" ? r.last_200m : "-"}</td>
           <td>${r.max_speed ?? "-"}</td>
           <td class="muted">${r.race_uid || ""}</td>
         </tr>
@@ -660,6 +718,12 @@
           ? `${formatMax200(last)} / ${last.distance || "-"} / ${last.jockey || "-"}`
           : "-";
 
+        const last600 = last?.last_600m && last.last_600m !== "-" ? last.last_600m : null;
+        const adj600Sec = last600 ? getAdjusted600mSec(last600, last?.distance, 2000) : null;
+        const last600Display = last600
+          ? (adj600Sec != null ? `${last600} (${formatSecToMmSs(adj600Sec)})` : last600)
+          : "-";
+
         return {
           num: item.num,
           cheval: h?.name || item.cheval,
@@ -672,6 +736,8 @@
           avg200Sec,
           last200Sec,
           lastCombined,
+          adj600Sec: adj600Sec ?? Infinity,
+          last600Display,
           best200Label: best200Race ? formatMax200(best200Race) : "-",
           bestVmax
         };
@@ -680,7 +746,12 @@
 
     function getRankClasses(rows) {
       const ranked = rows
-        .map((r, i) => ({ i, metric: Number.isFinite(r.last200Sec) ? r.last200Sec : r.avg200Sec }))
+        .map((r, i) => ({
+          i,
+          metric: compareSort.key === "adj600"
+            ? r.adj600Sec
+            : Number.isFinite(r.last200Sec) ? r.last200Sec : r.avg200Sec
+        }))
         .filter((x) => Number.isFinite(x.metric))
         .sort((a, b) => a.metric - b.metric);
 
@@ -698,9 +769,11 @@
       const sorted = [...compareRows].sort((a, b) => {
         const va = key === "avgVmax" ? (a.avgVmax ?? -Infinity)
           : key === "avg200" ? (a.avg200Sec ?? Infinity)
+          : key === "adj600" ? (a.adj600Sec ?? Infinity)
           : (a.last200Sec ?? Infinity);
         const vb = key === "avgVmax" ? (b.avgVmax ?? -Infinity)
           : key === "avg200" ? (b.avg200Sec ?? Infinity)
+          : key === "adj600" ? (b.adj600Sec ?? Infinity)
           : (b.last200Sec ?? Infinity);
         return (va - vb) * factor;
       });
@@ -716,6 +789,7 @@
           <td>${r.avgVmax != null ? r.avgVmax.toFixed(2) : "-"}</td>
           <td>${formatSecToMmSs(r.avg200Sec)}</td>
           <td>${r.lastCombined}</td>
+          <td>${r.last600Display}</td>
           <td>${r.best200Label}</td>
           <td>${r.bestVmax != null ? r.bestVmax.toFixed(2) : "-"}</td>
         </tr>
@@ -724,6 +798,7 @@
       document.getElementById("arrAvgVmax").textContent = key === "avgVmax" ? (dir === "desc" ? "▼" : "▲") : "↕";
       document.getElementById("arrAvg200").textContent  = key === "avg200"  ? (dir === "asc"  ? "▲" : "▼") : "↕";
       document.getElementById("arrLast200").textContent = key === "last200" ? (dir === "asc"  ? "▲" : "▼") : "↕";
+      document.getElementById("arrAdj600").textContent  = key === "adj600"  ? (dir === "asc"  ? "▲" : "▼") : "↕";
     }
 
     function toggleCompareSort(key, defaultDir) {
@@ -782,7 +857,7 @@
       const res = mergeHorses(Array.from(map.values()));
       await saveDb();
       renderAll();
-      statusEl.textContent = `OK : ${ok} PDF traités, ${skippedFiles} ignorés (déjà suivis) — +${res.added} courses.`;
+      statusEl.textContent = `OK : ${ok} PDF traités, ${skippedFiles} ignorés — +${res.added} ajoutées, ${res.updated} enrichies (600m/200m).`;
       auditEl.textContent = `Audit : ${res.dupes} doublon(s) race_uid ignoré(s), ${res.missingFields} ligne(s) avec champ manquant.`;
       e.target.value = "";
     });
@@ -827,6 +902,7 @@
     document.getElementById("sortAvgVmaxBtn").addEventListener("click", () => toggleCompareSort("avgVmax", "desc"));
     document.getElementById("sortAvg200Btn").addEventListener("click", () => toggleCompareSort("avg200", "asc"));
     document.getElementById("sortLast200Btn").addEventListener("click", () => toggleCompareSort("last200", "asc"));
+    document.getElementById("sortAdj600Btn").addEventListener("click", () => toggleCompareSort("adj600", "asc"));
     document.getElementById("clearCompareBtn").addEventListener("click", () => {
       document.getElementById("bulkEntriesInput").value = "";
       document.getElementById("bulkCompareBody").innerHTML = "";
