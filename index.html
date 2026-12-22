@@ -24,7 +24,7 @@
       color: var(--text);
       padding: 14px;
     }
-    .wrap { max-width: 1280px; margin: 0 auto; display: grid; gap: 14px; }
+    .wrap { max-width: 1320px; margin: 0 auto; display: grid; gap: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -59,8 +59,8 @@
       background: var(--card-2); color: var(--text); padding: 9px 12px;
     }
     input[type="search"] { width: min(340px, 100%); }
-    textarea { width: 100%; min-height: 100px; font-family: inherit; }
-    .table-wrap { overflow-x: auto; max-height: 430px; }
+    textarea { width: 100%; min-height: 96px; font-family: inherit; }
+    .table-wrap { overflow-x: auto; max-height: 440px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     th { background: var(--card-2); color: #cbd5e1; position: sticky; top: 0; z-index: 1; }
@@ -68,8 +68,10 @@
     tr.selected { background: rgba(20, 184, 166, 0.22); }
     .pager { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
     .badge-warn { color: #fbbf24; font-weight: 600; }
-    .badge-ok { color: #34d399; font-weight: 600; }
     details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+    .rank-1 { background: rgba(16, 185, 129, 0.22); border-left: 4px solid #10b981; }
+    .rank-2 { background: rgba(245, 158, 11, 0.22); border-left: 4px solid #f59e0b; }
+    .rank-3 { background: rgba(59, 130, 246, 0.22); border-left: 4px solid #3b82f6; }
   </style>
 </head>
 <body>
@@ -78,7 +80,7 @@
       <div class="top">
         <div>
           <h1>Tracking V2 — Base Chevaux (FR)</h1>
-          <div class="muted">Import PDF local + Suivi des dates/fichiers + Audit + Comparaison avant course</div>
+          <div class="muted">Import PDF local + Suivi SHA-256 + Audit + Comparaison avant course</div>
         </div>
         <div class="actions">
           <label class="btn btn-primary">
@@ -129,15 +131,15 @@
     <div class="card">
       <div class="toolbar">
         <h2>Comparaison avant course (Lot complet)</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <button id="parseCompareBtn" class="btn btn-primary" type="button">Analyser &amp; Remplir</button>
+          <button id="sortAvgVmaxBtn" class="btn" type="button">Moy. Vmax <span id="arrAvgVmax">↕</span></button>
+          <button id="sortAvg200Btn" class="btn" type="button">Moy. 200m <span id="arrAvg200">↕</span></button>
+          <button id="sortLast200Btn" class="btn" type="button">Dern. 200m <span id="arrLast200">↕</span></button>
           <button id="clearCompareBtn" class="btn" type="button">Vider</button>
         </div>
       </div>
-      <textarea id="bulkEntriesInput" placeholder="Collez n°, cheval et jockey دفعة واحدة :
-4  ADVENTURA  L. BOISSEAU
-5  XTRAMOUR  A. LEMAITRE
-1  NICK BOUTIQUE  M. VELON"></textarea>
+      <textarea id="bulkEntriesInput" placeholder="4  ADVENTURA  L. BOISSEAU&#10;5  XTRAMOUR  A. LEMAITRE&#10;1  NICK BOUTIQUE  M. VELON"></textarea>
       <div class="table-wrap" style="margin-top:10px;">
         <table>
           <thead>
@@ -145,9 +147,11 @@
               <th>n°</th>
               <th>cheval</th>
               <th>jockey</th>
+              <th>Moy. Vmax</th>
+              <th>Moy. Max 200m</th>
+              <th>Dern. 200m / Dist / Jockey</th>
               <th>meil max200</th>
               <th>meil maxvitess</th>
-              <th>max200 dern course/dist</th>
             </tr>
           </thead>
           <tbody id="bulkCompareBody"></tbody>
@@ -193,6 +197,7 @@
         <table>
           <thead>
             <tr>
+              <th>N°</th>
               <th>Date</th>
               <th>Hippodrome</th>
               <th>Course</th>
@@ -216,6 +221,7 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs";
 
+    // محفوظ كما هو للحفاظ على بيانات الـ 860 حصاناً الحالية
     const DB_NAME = "tracking_v2_fr_tracked_db";
     const STORE_NAME = "state";
     const STATE_KEY = "main";
@@ -232,12 +238,14 @@
       version: "tracking_v2_fr_tracked",
       generated_at: "-",
       dupes_skipped: 0,
-      imported_files: {}, // key -> { name, size, lastModified, race_date, imported_at, races_count }
+      imported_files: {},
       horses: []
     };
 
     let selectedHorseKey = null;
     let currentPage = 1;
+    let compareRows = [];
+    let compareSort = { key: "avg200", dir: "asc" };
 
     const statusEl = document.getElementById("status");
     const auditEl = document.getElementById("audit");
@@ -321,6 +329,7 @@
       if (!nameM) return null;
       const jockeyM = text.match(/Jockey\s+(.+?)\s+Rang d'arrivée/s);
       const rankM = text.match(/Rang d'arrivée\s+(\d+)/);
+      const numM = text.match(/(?:Partant|N°|Numéro)\s*(\d{1,2})/i);
       const timeM = text.match(/Temps de parcours\s+(\d{2}:\d{2}\.\d{2})/);
       const fastM = text.match(/Tronçon le plus rapide\s+(\d{2}:\d{2}\.\d{2})/);
       const vmaxM = text.match(/Vitesse maximale\s+(\d{2}[,.]\d{2})/);
@@ -330,6 +339,7 @@
 
       const name = nameM[1].replace(/\s+/g, " ").trim();
       const rank = rankM ? Number(rankM[1]) : null;
+      const horse_num = numM ? Number(numM[1]) : null;
       const vmax = vmaxM ? Number(vmaxM[1].replace(",", ".")) : null;
 
       return {
@@ -337,6 +347,7 @@
         horse_key: normKey(name),
         race: {
           race_uid: `${meta.date_iso}|${meta.track}|${meta.race_code}|${meta.distance}|${rank}`,
+          horse_num,
           date: meta.date,
           date_iso: meta.date_iso,
           track: meta.track,
@@ -416,6 +427,18 @@
       return Number(m[1]) * 60 + Number(m[2]) + Number(m[3]) / 100;
     }
 
+    function formatSecToMmSs(sec) {
+      if (!Number.isFinite(sec)) return "-";
+      const mins = Math.floor(sec / 60);
+      const rem = (sec % 60).toFixed(2).padStart(5, "0");
+      return `${String(mins).padStart(2, "0")}:${rem}`;
+    }
+
+    function avg(nums) {
+      if (!nums.length) return null;
+      return nums.reduce((a, b) => a + b, 0) / nums.length;
+    }
+
     function hasIdenticalVmax(races) {
       const vals = (races || []).map((r) => r.max_speed).filter((v) => typeof v === "number");
       if (vals.length < 2) return "-";
@@ -488,7 +511,7 @@
       if (!horse) {
         document.getElementById("racesTitle").textContent = "Historique du cheval";
         document.getElementById("raceUidPreview").textContent = "";
-        racesBody.innerHTML = `<tr><td colspan="10" class="muted">Sélectionnez un cheval.</td></tr>`;
+        racesBody.innerHTML = `<tr><td colspan="11" class="muted">Sélectionnez un cheval.</td></tr>`;
         return;
       }
       const races = horse.races || [];
@@ -496,6 +519,7 @@
       document.getElementById("raceUidPreview").textContent = races[0]?.race_uid || "";
       racesBody.innerHTML = races.map((r) => `
         <tr>
+          <td>${r.horse_num ?? "-"}</td>
           <td>${r.date || "-"}</td>
           <td>${r.track || "-"}</td>
           <td>${r.race_code || "-"}</td>
@@ -528,38 +552,103 @@
       });
     }
 
-    function renderBulkComparison() {
+    function buildCompareRows() {
       const entries = parseBulkLines(document.getElementById("bulkEntriesInput").value);
       const index = new Map((state.horses || []).map((h) => [h.horse_key || normKey(h.name), h]));
-      document.getElementById("bulkCompareBody").innerHTML = entries.map((item) => {
+
+      compareRows = entries.map((item) => {
         const h = index.get(normKey(item.cheval));
         const races = Array.isArray(h?.races) ? h.races : [];
-        const jockeyDisplay = item.jockey || races[0]?.jockey || "-";
-        if (!races.length) {
-          return `<tr><td>${item.num}</td><td><strong>${item.cheval}</strong> <span class="badge-warn">(Nouveau)</span></td><td>${jockeyDisplay}</td><td>-</td><td>-</td><td>-</td></tr>`;
-        }
-        let best200Race = races[0];
-        let best200Sec = parseTimeToSec(races[0].fastest_200m);
+        const last = races[0] || null;
+        const jockey = item.jockey || last?.jockey || "-";
+
+        const speeds = races.map((r) => r.max_speed).filter((v) => typeof v === "number" && !Number.isNaN(v));
+        const secs200 = races.map((r) => parseTimeToSec(r.fastest_200m)).filter((s) => Number.isFinite(s));
+
+        const avgVmax = avg(speeds);
+        const avg200Sec = avg(secs200);
+        const bestVmax = speeds.length ? Math.max(...speeds) : null;
+
+        let best200Race = races[0] || null;
+        let best200Sec = best200Race ? parseTimeToSec(best200Race.fastest_200m) : Infinity;
         for (const r of races) {
           const s = parseTimeToSec(r.fastest_200m);
           if (s < best200Sec) { best200Sec = s; best200Race = r; }
         }
-        const speeds = races.map((r) => r.max_speed).filter((v) => typeof v === "number");
-        const bestVmax = speeds.length ? Math.max(...speeds).toFixed(2) : "-";
-        const last = races[0];
-        const last200 = formatMax200(last);
-        const lastCol = last200 === "-" ? "-" : `${last200} / ${last.distance || "-"}`;
-        return `
-          <tr>
-            <td>${item.num}</td>
-            <td><strong>${h.name}</strong></td>
-            <td>${jockeyDisplay}</td>
-            <td>${formatMax200(best200Race)}</td>
-            <td>${bestVmax}</td>
-            <td>${lastCol}</td>
-          </tr>
-        `;
-      }).join("");
+
+        const last200Sec = last ? parseTimeToSec(last.fastest_200m) : Infinity;
+        const lastCombined = last
+          ? `${formatMax200(last)} / ${last.distance || "-"} / ${last.jockey || "-"}`
+          : "-";
+
+        return {
+          num: item.num,
+          cheval: h?.name || item.cheval,
+          isKnown: races.length > 0,
+          jockey,
+          avgVmax,
+          avg200Sec,
+          last200Sec,
+          lastCombined,
+          best200Label: best200Race ? formatMax200(best200Race) : "-",
+          bestVmax
+        };
+      });
+    }
+
+    function getRankClasses(rows) {
+      const ranked = rows
+        .map((r, i) => ({ i, metric: Number.isFinite(r.last200Sec) ? r.last200Sec : r.avg200Sec }))
+        .filter((x) => Number.isFinite(x.metric))
+        .sort((a, b) => a.metric - b.metric);
+
+      const map = new Map();
+      if (ranked[0]) map.set(ranked[0].i, "rank-1");
+      if (ranked[1]) map.set(ranked[1].i, "rank-2");
+      if (ranked[2]) map.set(ranked[2].i, "rank-3");
+      return map;
+    }
+
+    function renderSortedComparison() {
+      const { key, dir } = compareSort;
+      const factor = dir === "asc" ? 1 : -1;
+
+      const sorted = [...compareRows].sort((a, b) => {
+        const va = key === "avgVmax" ? (a.avgVmax ?? -Infinity)
+          : key === "avg200" ? (a.avg200Sec ?? Infinity)
+          : (a.last200Sec ?? Infinity);
+        const vb = key === "avgVmax" ? (b.avgVmax ?? -Infinity)
+          : key === "avg200" ? (b.avg200Sec ?? Infinity)
+          : (b.last200Sec ?? Infinity);
+        return (va - vb) * factor;
+      });
+
+      const rankClasses = getRankClasses(sorted);
+      document.getElementById("bulkCompareBody").innerHTML = sorted.map((r, idx) => `
+        <tr class="${rankClasses.get(idx) || ""}">
+          <td>${r.num}</td>
+          <td><strong>${r.cheval}</strong>${r.isKnown ? "" : ' <span class="badge-warn">(Nouveau)</span>'}</td>
+          <td>${r.jockey}</td>
+          <td>${r.avgVmax != null ? r.avgVmax.toFixed(2) : "-"}</td>
+          <td>${formatSecToMmSs(r.avg200Sec)}</td>
+          <td>${r.lastCombined}</td>
+          <td>${r.best200Label}</td>
+          <td>${r.bestVmax != null ? r.bestVmax.toFixed(2) : "-"}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("arrAvgVmax").textContent = key === "avgVmax" ? (dir === "desc" ? "▼" : "▲") : "↕";
+      document.getElementById("arrAvg200").textContent  = key === "avg200"  ? (dir === "asc"  ? "▲" : "▼") : "↕";
+      document.getElementById("arrLast200").textContent = key === "last200" ? (dir === "asc"  ? "▲" : "▼") : "↕";
+    }
+
+    function toggleCompareSort(key, defaultDir) {
+      if (compareSort.key === key) {
+        compareSort.dir = compareSort.dir === "asc" ? "desc" : "asc";
+      } else {
+        compareSort = { key, dir: defaultDir };
+      }
+      renderSortedComparison();
     }
 
     document.getElementById("pdfInput").addEventListener("change", async (e) => {
@@ -647,11 +736,19 @@
       statusEl.textContent = "Base et journal des PDF effacés.";
     });
 
-    document.getElementById("parseCompareBtn").addEventListener("click", renderBulkComparison);
+    document.getElementById("parseCompareBtn").addEventListener("click", () => {
+      buildCompareRows();
+      renderSortedComparison();
+    });
+    document.getElementById("sortAvgVmaxBtn").addEventListener("click", () => toggleCompareSort("avgVmax", "desc"));
+    document.getElementById("sortAvg200Btn").addEventListener("click", () => toggleCompareSort("avg200", "asc"));
+    document.getElementById("sortLast200Btn").addEventListener("click", () => toggleCompareSort("last200", "asc"));
     document.getElementById("clearCompareBtn").addEventListener("click", () => {
       document.getElementById("bulkEntriesInput").value = "";
       document.getElementById("bulkCompareBody").innerHTML = "";
+      compareRows = [];
     });
+
     document.getElementById("prevPage").addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderAll(); } });
     document.getElementById("nextPage").addEventListener("click", () => { currentPage++; renderAll(); });
     searchInput.addEventListener("input", () => { currentPage = 1; renderAll(); });
