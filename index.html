@@ -1,65 +1,919 @@
-JEMAA EL FNA 00:25.50 1600m 14/10/26 M.GUYON HERBE +00:00.41 14:12 C5 -
-MAJESTIC PEARL 00:25.79 1600m 14/10/26 C.DEMURO HERBE +00:00.41 14:12 C5 0.47m
-PERIWINKLE 00:25.61 1600m 14/10/26 H.BOUTIN HERBE +00:00.41 14:12 C5 2.05m
-REGAL CHOP 00:25.60 1600m 14/10/26 A.DUQUESNOY HERBE +00:00.41 14:12 C5 13.67m
-COSMIC MALPIC 00:26.29 1600m 14/10/26 A.MADAMET HERBE +00:00.41 14:12 C5 15.50m
-DEESSE D'ARGENT 00:26.53 1600m 14/10/26 E.HARDOUIN HERBE +00:00.41 14:12 C5 17.72m
-RIVERHEIGHT 00:26.57 1600m 14/10/26 PC.BOUDOT HERBE +00:00.41 14:12 C5 19.47m
-PERKA FAL 00:26.92 1600m 14/10/26 L.BOISSEAU HERBE +00:00.41 14:12 C5 23.66m
-MIA RARE 00:27.36 1600m 14/10/26 A.POUCHIN HERBE +00:00.41 14:12 C5 32.45m
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قاعدة تتبع الخيول (tracking_v2 - نافذة 3 أشهر)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #131c31;
+      --panel-2: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #283548;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --danger: #f87171;
+      --gold: #facc15;
+    }
 
-NO SOLO 00:25.52 1600m 30/10/26 T.PICCONE HERBE +00:01.28 11:15 C1 -
-MAGIEL 00:25.31 1600m 30/10/26 J.CLAUDIC HERBE +00:01.28 11:15 C1 1.73m
-DO YOU SEA 00:25.60 1600m 30/10/26 A.ORANI HERBE +00:01.28 11:15 C1 5.42m
-SI NOIR 00:25.43 1600m 30/10/26 M.GRANDIN HERBE +00:01.28 11:15 C1 5.90m
-PERIWINKLE 00:25.24 1600m 30/10/26 F.VERON HERBE +00:01.28 11:15 C1 6.99m
-FEEL WELL 00:25.59 1600m 30/10/26 H.BESNIER HERBE +00:01.28 11:15 C1 8.15m
-JEMAA EL FNA 00:25.71 1600m 30/10/26 A.HAMELIN HERBE +00:01.28 11:15 C1 14.47m
-WOODSTARS 00:26.29 1600m 30/10/26 M.VELON HERBE +00:01.28 11:15 C1 16.83m
-LATZIA 00:26.23 1600m 30/10/26 D.PROVOST HERBE +00:01.28 11:15 C1 26.81m
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
 
-JEMAA EL FNA 00:22.74 1600m 08/12/26 A.HAMELIN GAZON -00:01.21 12:18 C2 -
-DIVO TWO TIMES 00:22.93 1600m 08/12/26 PC.BOUDOT GAZON -00:01.21 12:18 C2 0.84m
-COLOSAAL 00:23.48 1600m 08/12/26 T.TRULLIER GAZON -00:01.21 12:18 C2 5.43m
-VOLLT 00:23.70 1600m 08/12/26 A.MADAMET GAZON -00:01.21 12:18 C2 5.94m
-RUN LIWAY 00:23.65 1600m 08/12/26 D.PROVOST GAZON -00:01.21 12:18 C2 10.85m
-GHIRLANDA 00:23.24 1600m 08/12/26 C.CARBONI GAZON -00:01.21 12:18 C2 11.80m
-LAUGH IS ENOUGH 00:23.67 1600m 08/12/26 A.WERLE GAZON -00:01.21 12:18 C2 15.08m
-DREAMS CHOPE 00:24.39 1600m 08/12/26 N.M.LOPES DUARTE GAZON -00:01.21 12:18 C2 23.66m
-OROPENDOLA 00:27.32 1600m 08/12/26 M.PIEN GAZON -00:01.21 12:18 C2 55.78m
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+    }
 
-ASIMA 00:24.89 1600m 19/08/26 M.PROTTI HERBE +00:00.55 14:03 C5 -
-FEEL WELL 00:24.69 1600m 19/08/26 T.BACHELOT HERBE +00:00.55 14:03 C5 1.85m
-KRISS DE VALNOR 00:25.73 1600m 19/08/26 A.CRASTUS HERBE +00:00.55 14:03 C5 8.30m
-ROCKLINE 00:25.46 1600m 19/08/26 T.PICCONE HERBE +00:00.55 14:03 C5 12.75m
-DANCING EAGLE CEN 00:25.37 1600m 19/08/26 A.LEMAITRE HERBE +00:00.55 14:03 C5 13.19m
-EXTRAWELL 00:25.91 1600m 19/08/26 M.FAVRIAUX HERBE +00:00.55 14:03 C5 18.35m
-JEMAA EL FNA 00:25.32 1600m 19/08/26 M.GRANDIN HERBE +00:00.55 14:03 C5 20.27m
-DO YOU SEA 00:26.03 1600m 19/08/26 A.ORANI HERBE +00:00.55 14:03 C5 26.38m
-SAINTE ROMY 00:26.42 1600m 19/08/26 M.VELON HERBE +00:00.55 14:03 C5 28.22m
-ALL LUCKY 00:26.29 1600m 19/08/26 H.BOUTIN HERBE +00:00.55 14:03 C5 32.07m
-OREA DE ROMAY 00:26.27 1600m 19/08/26 N.ASTIER HERBE +00:00.55 14:03 C5 40.45m
-NAKAIA 00:26.45 1600m 19/08/26 S.PASQUIER HERBE +00:00.55 14:03 C5 43.90m
-EGLANTINE 00:27.99 1600m 19/08/26 T.TRULLIER HERBE +00:00.55 14:03 C5 50.74m
+    .wrap { max-width: 1920px; margin: 0 auto; }
 
-TAXXI 00:23.12 1600m 10/09/26 F.VALLE SKAR HERBE -00:00.54 14:30 C2 -
-APOPHENIE 00:23.38 1600m 10/09/26 M.GUYON HERBE -00:00.54 14:30 C2 0.35m
-FIRE BULLET 00:23.60 1600m 10/09/26 C.DEMURO HERBE -00:00.54 14:30 C2 1.22m
-GOLDEN RUN 00:23.53 1600m 10/09/26 A.MADAMET HERBE -00:00.54 14:30 C2 1.37m
-ASIMA 00:23.75 1600m 10/09/26 T.PICCONE HERBE -00:00.54 14:30 C2 6.57m
-GOOD BOY 00:23.66 1600m 10/09/26 PC.BOUDOT HERBE -00:00.54 14:30 C2 13.52m
-CALIDORA 00:26.90 1600m 10/09/26 A.POUCHIN HERBE -00:00.54 14:30 C2 52.90m
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
 
-ASIMA 00:25.62 1600m 14/10/26 M.PROTTI HERBE +00:00.53 14:53 C6 -
-CIAO BELLO 00:25.38 1600m 14/10/26 C.DEMURO HERBE +00:00.53 14:53 C6 0.47m
-SUNNY QUEEN 00:25.53 1600m 14/10/26 PC.BOUDOT HERBE +00:00.53 14:53 C6 1.40m
-APOPHENIE 00:26.04 1600m 14/10/26 M.GUYON HERBE +00:00.53 14:53 C6 5.14m
-VICTORSTRUNG 00:25.73 1600m 14/10/26 D.PROVOST HERBE +00:00.53 14:53 C6 11.95m
-IT'S ONLY LOVE 00:25.91 1600m 14/10/26 A.POUCHIN HERBE +00:00.53 14:53 C6 11.73m
-MAGIEL 00:26.25 1600m 14/10/26 C.SOUMILLON HERBE +00:00.53 14:53 C6 12.94m
-QUEEN LAGERTHA 00:26.91 1600m 14/10/26 A.DUQUESNOY HERBE +00:00.53 14:53 C6 16.51m
-GOLDEN RUN 00:27.60 1600m 14/10/26 A.MADAMET HERBE +00:00.53 14:53 C6 23.97m
-PICCOLO ANGELO 00:28.20 1600m 14/10/26 L.BOISSEAU HERBE +00:00.53 14:53 C6 35.67m
-```[cite: 40, 41, 42, 43, 45, 47]
+    .unified-box-border { border: 2px solid var(--accent); }
+    .participants-box-border { border: 2px solid var(--ok); }
 
-*(تم استبعاد صورتين مكررتين بالكامل: `Screenshot_2026-12-19-17-22-36-900` المكررة لسباق `Vichy 19/08/26 C5` و`Screenshot_2026-12-19-17-21-54-172` المكررة لسباق `Paris Longchamp 10/09/26 C2`.)*[cite: 44, 46]
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    h1 { margin: 0; font-size: 16px; color: var(--accent); }
+    h2 { margin: 0; font-size: 15px; color: var(--accent); }
+    .meta { font-size: 12px; color: var(--muted); }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .panel-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .input, .textarea, .btn {
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      background: #090f1d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-family: monospace;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+
+    .input { padding: 7px 10px; }
+    .textarea { min-height: 92px; padding: 9px; resize: vertical; }
+
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn.primary { background: var(--accent); color: #041824; border-color: var(--accent); }
+    .btn.ok { background: #10b981; color: #041b12; border-color: #10b981; }
+    .btn.warn { background: #1e293b; color: #fde68a; border-color: #eab308; }
+    .btn.danger { background: rgba(248, 113, 113, 0.15); color: #fca5a5; border-color: #ef4444; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .table-inline-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pager-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      background: #090f1d;
+      border: 1px solid #283548;
+      border-radius: 8px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 190px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: monospace;
+      font-size: 12px;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+
+    .table-wrap {
+      display: block;
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #090f1d;
+    }
+
+    table.data-table {
+      display: table;
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      direction: ltr;
+      text-align: left;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    table.data-table > thead > tr > th {
+      background: #172540;
+      color: var(--accent);
+      padding: 9px 10px;
+      border-bottom: 2px solid var(--accent);
+      border-right: 1px solid #334155;
+      white-space: nowrap;
+    }
+
+    table.data-table > tbody > tr > td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #334155;
+      white-space: nowrap;
+      background: #0d1527;
+    }
+
+    .horse-toggle-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+      text-align: left;
+    }
+
+    .gold-star { color: var(--gold); font-weight: 900; margin-right: 4px; }
+    .runner-badge { color: var(--accent); font-weight: 900; margin-right: 4px; }
+    .star-row { background: rgba(250, 204, 21, 0.06) !important; }
+    .sep { color: var(--accent); font-weight: 700; margin: 0 3px; }
+
+    .editable-note {
+      display: inline-block;
+      min-width: 56px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      outline: none;
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      background: #090f1d;
+    }
+
+    .log-row td { background: #070c18; padding: 8px 10px; }
+
+    .sub-log-box {
+      border: 1px solid #283548;
+      border-radius: 8px;
+      overflow-x: auto;
+      background: #090f1d;
+    }
+
+    .sub-log-title {
+      padding: 6px 10px;
+      background: #111b30;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 11px;
+      border-bottom: 1px solid #283548;
+      direction: rtl;
+      text-align: right;
+    }
+
+    table.sub-log-table {
+      display: table;
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      direction: ltr;
+      text-align: left;
+      font-family: monospace;
+      font-size: 11px;
+    }
+
+    table.sub-log-table th {
+      background: #131c31;
+      color: var(--accent);
+      padding: 6px 8px;
+      border-bottom: 1px solid #283548;
+      border-right: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+
+    table.sub-log-table td {
+      background: #090f1d;
+      color: #e2e8f0;
+      padding: 6px 8px;
+      border-bottom: 1px solid #1e293b;
+      border-right: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+
+    .diff-neg { color: #34d399; font-weight: 700; background: rgba(16, 185, 129, 0.16); padding: 2px 6px; border-radius: 5px; }
+    .diff-pos { color: #f87171; font-weight: 700; background: rgba(248, 113, 113, 0.16); padding: 2px 6px; border-radius: 5px; }
+    .msg { margin-top: 8px; font-size: 12px; color: var(--ok); }
+    .msg.warn { color: var(--gold); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="box">
+      <div class="head">
+        <h1>قاعدة تتبع الخيول (tracking_v2 — نافذة 3 أشهر)</h1>
+        <div class="table-inline-controls">
+          <a href="#participantsBox" class="btn ok">جدول المشاركين ↓</a>
+          <a href="#unifiedBox" class="btn primary">الجدول الموحد ↓</a>
+          <span class="meta" id="topMeta">0 حصان | 0 سباق</span>
+        </div>
+      </div>
+
+      <div class="top-grid">
+        <div class="panel-card">
+          <label class="card-label" for="todayDateInput">تاريخ اليوم المرجعي (لحساب الأيام ونافذة 90 يوماً):</label>
+          <input id="todayDateInput" class="input" type="text" placeholder="22/12/2026" />
+          <div class="btns">
+            <button type="button" id="setTodayBtn" class="btn">تحديث لتاريخ اليوم</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <label class="card-label">إدارة الملفات والنسخ (بدء نظيف من 0):</label>
+          <div class="btns" style="margin-top:0;">
+            <button type="button" id="importMultiJsonBtn" class="btn primary">استيراد ملفات JSON متعددة</button>
+            <button type="button" id="exportJsonBtn" class="btn ok">تصدير قاعدة JSON</button>
+            <button type="button" id="saveNowBtn" class="btn">حفظ الآن</button>
+            <button type="button" id="wipeAllBtn" class="btn danger">تصفير القاعدة (0)</button>
+          </div>
+          <input type="file" id="multiJsonInput" accept=".json,application/json" multiple style="display:none;" />
+        </div>
+      </div>
+
+      <div class="msg" id="statusBar">جاهز: استورد ملفات tracking_v2.json أو الصق JSON في الأسفل.</div>
+    </div>
+
+    <div class="box">
+      <div class="head">
+        <h2>1. استيراد / دمج JSON مباشر</h2>
+        <span class="meta" id="saveMeta">IndexedDB + LocalStorage</span>
+      </div>
+      <textarea id="jsonPasteInput" class="textarea" placeholder='الصق محتوى tracking_v2.json هنا ثم اضغط "دمج JSON"...'></textarea>
+      <div class="btns">
+        <button type="button" id="mergePasteJsonBtn" class="btn ok">دمج JSON</button>
+        <button type="button" id="replacePasteJsonBtn" class="btn warn">استبدال القاعدة بـ JSON</button>
+        <button type="button" id="clearPasteBtn" class="btn">مسح المربع</button>
+      </div>
+    </div>
+
+    <div class="box participants-box-border" id="participantsBox">
+      <div class="head">
+        <h2>2. جدول المشاركين قبل المغادرة / المقارنة</h2>
+        <div class="table-inline-controls">
+          <button type="button" id="flipOrderBtn" class="btn primary">عكس الترتيب ⇄</button>
+          <button type="button" id="copyParticipantsBtn" class="btn ok">نسخ المشاركين ببياناتهم</button>
+          <button type="button" id="clearLineupBtn" class="btn warn">مسح القائمة</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <label class="card-label" for="lineupInput">الصق أسماء مشاركي اليوم فقط (مثال: 1 LITTLE HAVANA):</label>
+        <textarea id="lineupInput" class="textarea" style="min-height:74px;" placeholder="1 LITTLE HAVANA&#10;2 MAESTRO CHOP"></textarea>
+      </div>
+
+      <div class="head" style="margin-bottom:6px;">
+        <span class="meta" id="lineupStats">0 مشارك | مطابق: 0</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th># <span class="sep">|</span></th>
+              <th>الحصان <span class="sep">|</span></th>
+              <th>الفارس (آخر سباق) <span class="sep">|</span></th>
+              <th>آخر سباق (3أ) <span class="sep">|</span></th>
+              <th>معدل 600m (3أ) <span class="sep">|</span></th>
+              <th>معدل الفارق (3أ) <span class="sep">|</span></th>
+              <th>آخر (600m/مسافة/فارس/أيام) <span class="sep">|</span></th>
+              <th>معدل 600m (-/+/عدد) <span class="sep">|</span></th>
+              <th>ملاحظة <span class="sep">|</span></th>
+            </tr>
+          </thead>
+          <tbody id="participantsBody">
+            <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:12px;">الصق أسماء المشاركين في الأعلى.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="box unified-box-border" id="unifiedBox">
+      <div class="head">
+        <h2>3. الجدول الموحد (نافذة المقارنة 90 يوماً — مع حفظ كل السباقات)</h2>
+        <span class="meta" id="unifiedStats">إجمالي الخيول: 0</span>
+      </div>
+
+      <div class="pager-bar">
+        <input type="text" id="searchInput" class="search-box" placeholder="بحث (اسم الحصان / الفارس / المضمار / التاريخ)..." />
+        <div class="table-inline-controls">
+          <button type="button" id="prevPageBtn" class="btn">السابق</button>
+          <span class="meta" id="pageLabel">صفحة 1 / 1</span>
+          <button type="button" id="nextPageBtn" class="btn">التالي</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>الحصان <span class="sep">|</span></th>
+              <th>الفارس (آخر سباق) <span class="sep">|</span></th>
+              <th>آخر سباق (3أ) <span class="sep">|</span></th>
+              <th>معدل 600m (3أ) <span class="sep">|</span></th>
+              <th>معدل الفارق (3أ) <span class="sep">|</span></th>
+              <th>آخر (600m/مسافة/فارس/أيام) <span class="sep">|</span></th>
+              <th>معدل 600m (-/+/عدد) <span class="sep">|</span></th>
+              <th>ملاحظة <span class="sep">|</span></th>
+            </tr>
+          </thead>
+          <tbody id="unifiedBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "galop_tracking_v2_local";
+      const IDB_NAME = "GalopTrackingV2DB";
+      const IDB_STORE = "db";
+      const IDB_KEY = "state";
+      const WINDOW_DAYS = 90;
+      const PAGE_SIZE = 100;
+
+      const el = (id) => document.getElementById(id);
+      const todayDateInput = el("todayDateInput");
+      const setTodayBtn = el("setTodayBtn");
+      const importMultiJsonBtn = el("importMultiJsonBtn");
+      const multiJsonInput = el("multiJsonInput");
+      const exportJsonBtn = el("exportJsonBtn");
+      const saveNowBtn = el("saveNowBtn");
+      const wipeAllBtn = el("wipeAllBtn");
+      const jsonPasteInput = el("jsonPasteInput");
+      const mergePasteJsonBtn = el("mergePasteJsonBtn");
+      const replacePasteJsonBtn = el("replacePasteJsonBtn");
+      const clearPasteBtn = el("clearPasteBtn");
+      const lineupInput = el("lineupInput");
+      const flipOrderBtn = el("flipOrderBtn");
+      const copyParticipantsBtn = el("copyParticipantsBtn");
+      const clearLineupBtn = el("clearLineupBtn");
+      const participantsBody = el("participantsBody");
+      const lineupStats = el("lineupStats");
+      const searchInput = el("searchInput");
+      const prevPageBtn = el("prevPageBtn");
+      const nextPageBtn = el("nextPageBtn");
+      const pageLabel = el("pageLabel");
+      const unifiedBody = el("unifiedBody");
+      const unifiedStats = el("unifiedStats");
+      const topMeta = el("topMeta");
+      const saveMeta = el("saveMeta");
+      const statusBar = el("statusBar");
+
+      let state = {
+        version: "tracking_v2",
+        todayDate: formatToday(),
+        lineupText: "",
+        reverseOrder: false,
+        horses: []
+      };
+
+      let openUnified = {};
+      let openParticipants = {};
+      let currentPage = 1;
+      let query = "";
+      let keyMap = new Map();
+      let compactMap = new Map();
+
+      function formatToday() {
+        const d = new Date();
+        return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+      }
+
+      function setStatus(msg, isWarn) {
+        statusBar.textContent = msg;
+        statusBar.className = isWarn ? "msg warn" : "msg";
+      }
+
+      function esc(v) {
+        return String(v ?? "-").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function normKey(name) {
+        return String(name || "")
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^A-Za-z0-9\s\-']/g, " ")
+          .replace(/\s+/g, " ").trim().toLowerCase();
+      }
+
+      function compactKey(name) {
+        return normKey(name).replace(/\s+/g, "");
+      }
+
+      function parseDate(dateStr) {
+        const m = String(dateStr || "").trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+        if (!m) return null;
+        const day = parseInt(m[1], 10), month = parseInt(m[2], 10);
+        let year = parseInt(m[3], 10);
+        if (year < 100) year += 2000;
+        if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+        return { day, month, year, utcMs: Date.UTC(year, month - 1, day) };
+      }
+
+      function toShortDate(dateStr) {
+        const p = parseDate(dateStr);
+        if (!p) return dateStr || "-";
+        return `${String(p.day).padStart(2, "0")}/${String(p.month).padStart(2, "0")}/${String(p.year).slice(-2)}`;
+      }
+
+      function daysSince(dateStr, refStr) {
+        const pr = parseDate(dateStr), pt = parseDate(refStr);
+        if (!pr || !pt) return null;
+        return Math.round((pt.utcMs - pr.utcMs) / 86400000);
+      }
+
+      function parseSec(timeStr) {
+        if (!timeStr || timeStr === "-") return null;
+        const parts = String(timeStr).trim().split(":").map((x) => parseFloat(x.replace(",", ".")));
+        if (parts.some((n) => !Number.isFinite(n))) return null;
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        return parts[0];
+      }
+
+      function parseGap(gapStr) {
+        if (!gapStr || gapStr === "-") return null;
+        const n = parseFloat(String(gapStr).replace(",", ".").replace(/m$/i, "").trim());
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function rebuildIndexes() {
+        keyMap.clear();
+        compactMap.clear();
+        for (const h of state.horses) {
+          const k = normKey(h.name);
+          const c = compactKey(h.name);
+          if (k && !keyMap.has(k)) keyMap.set(k, h);
+          if (c.length >= 4 && !compactMap.has(c)) compactMap.set(c, h);
+        }
+      }
+
+      function getWindowRaces(horse) {
+        const all = Array.isArray(horse.races) ? horse.races.slice() : [];
+        all.sort((a, b) => (parseDate(b.date)?.utcMs || 0) - (parseDate(a.date)?.utcMs || 0));
+        const ref = parseDate(state.todayDate);
+        if (!ref || !all.length) return { all, win: all };
+        const minMs = ref.utcMs - WINDOW_DAYS * 86400000;
+        const win = all.filter((r) => {
+          const p = parseDate(r.date);
+          return p && p.utcMs >= minMs && p.utcMs <= ref.utcMs;
+        });
+        return { all, win: win.length ? win : all.slice(0, 1) };
+      }
+
+      function computeMetrics(horse) {
+        const { all, win } = getWindowRaces(horse);
+        const latest = win[0] || all[0] || null;
+        const secs = win.map((r) => parseSec(r.last_600m !== "-" ? r.last_600m : r.fastest_200m)).filter((n) => n !== null);
+        const gaps = win.map((r) => parseGap(r.gap_vs_first)).filter((n) => n !== null);
+        const avgSec = secs.length ? (Math.round((secs.reduce((a, b) => a + b, 0) / secs.length) * 100) / 100) : null;
+        const avgGap = gaps.length ? (Math.round((gaps.reduce((a, b) => a + b, 0) / gaps.length) * 100) / 100) : null;
+        const days = latest ? daysSince(latest.date, state.todayDate) : null;
+        const lastMetric = latest ? (latest.last_600m !== "-" ? latest.last_600m : latest.fastest_200m) : "-";
+        const lastDis = latest ? String(latest.distance || "-").replace(/m$/i, "") : "-";
+        const lastJockey = latest ? (latest.jockey || "-") : "-";
+        const lastSummary = latest ? `${lastMetric}/${lastDis}/${lastJockey}/${days !== null ? days + "j" : "-"}` : "-";
+        const lastDateCrs = latest ? `${toShortDate(latest.date)}/${latest.race_code || "-"}` : "-";
+
+        return {
+          allCount: all.length,
+          winCount: win.length,
+          latest,
+          lastJockey,
+          lastDateCrs,
+          avgSec,
+          avgGap,
+          avgSecLabel: avgSec !== null ? `${avgSec} (${win.length}/${all.length})` : "-",
+          avgGapLabel: avgGap !== null ? `${avgGap > 0 ? "+" + avgGap : avgGap}/${gaps.length}` : "-",
+          lastSummary
+        };
+      }
+
+      function mergePayload(obj, replaceMode) {
+        if (!obj || typeof obj !== "object") return 0;
+        const incomingHorses = Array.isArray(obj.horses) ? obj.horses : [];
+        if (replaceMode) {
+          state.horses = [];
+          openUnified = {};
+          openParticipants = {};
+          rebuildIndexes();
+        }
+        let raceAdded = 0;
+        for (const h of incomingHorses) {
+          const name = String(h.name || "").trim();
+          const k = normKey(name);
+          if (!k) continue;
+          let target = keyMap.get(k) || compactMap.get(compactKey(name));
+          if (!target) {
+            target = { horse_key: k, name, note: h.note || "-", races: [] };
+            state.horses.push(target);
+            keyMap.set(k, target);
+            if (compactKey(name).length >= 4) compactMap.set(compactKey(name), target);
+          }
+          const uids = new Set((target.races || []).map((r) => r.race_uid || `${r.date}|${r.track}|${r.race_code}|${r.rank}`));
+          for (const r of (Array.isArray(h.races) ? h.races : [])) {
+            const uid = r.race_uid || `${r.date}|${r.track}|${r.race_code}|${r.rank}`;
+            if (!uids.has(uid)) {
+              target.races.push({ ...r, race_uid: uid });
+              uids.add(uid);
+              raceAdded++;
+            }
+          }
+        }
+        rebuildIndexes();
+        return raceAdded;
+      }
+
+      function openIdb() {
+        return new Promise((res, rej) => {
+          if (!("indexedDB" in window)) return rej(new Error("no-idb"));
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => e.target.result.createObjectStore(IDB_STORE);
+          req.onsuccess = (e) => res(e.target.result);
+          req.onerror = () => rej(req.error);
+        });
+      }
+
+      function persist(msg) {
+        saveIdb();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          setStatus("تم الحفظ في IndexedDB (localStorage ممتلئ).", true);
+        }
+        saveMeta.textContent = "محفوظ " + new Date().toTimeString().slice(0, 8);
+        if (msg) setStatus(msg, false);
+        updateTopMeta();
+      }
+
+      function saveIdb() {
+        openIdb().then((db) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(state, IDB_KEY);
+        }).catch(() => {});
+      }
+
+      async function loadInitial() {
+        todayDateInput.value = state.todayDate;
+        let loaded = null;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) loaded = JSON.parse(raw);
+        } catch (e) {}
+        try {
+          const db = await openIdb();
+          const idbVal = await new Promise((r) => {
+            const req = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(IDB_KEY);
+            req.onsuccess = () => r(req.result || null);
+            req.onerror = () => r(null);
+          });
+          if (idbVal && Array.isArray(idbVal.horses) && (!loaded || idbVal.horses.length > (loaded.horses?.length || 0))) {
+            loaded = idbVal;
+          }
+        } catch (e) {}
+
+        if (loaded && Array.isArray(loaded.horses)) {
+          state = { ...state, ...loaded, horses: loaded.horses };
+          todayDateInput.value = state.todayDate || formatToday();
+          lineupInput.value = state.lineupText || "";
+          rebuildIndexes();
+          setStatus(`تمت استعادة ${state.horses.length} حصان.`, false);
+        }
+        renderAll();
+      }
+
+      function parseLineup(raw) {
+        const lines = String(raw || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const out = [];
+        lines.forEach((line, i) => {
+          if (/^(?:HERBE|GAZON|PSF|C\d{1,2}|\d+(?:[.,]\d+)?m)$/i.test(line)) return;
+          const m = line.match(/^\s*[*#]?\s*(\d{1,2})\s+(.+)$/);
+          const num = m ? parseInt(m[1], 10) : (i + 1);
+          const name = (m ? m[2] : line)
+            .replace(/\s+(?:00:)?\d{1,2}:\d{2}.*$/g, "")
+            .replace(/\s+\d{3,4}m\b.*$/i, "")
+            .replace(/\s+\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}.*$/g, "")
+            .trim();
+          const k = normKey(name);
+          if (k) out.push({ num, name, k, c: compactKey(name) });
+        });
+        return out;
+      }
+
+      function findHorse(item) {
+        return keyMap.get(item.k) || (item.c.length >= 4 ? compactMap.get(item.c) : null) || null;
+      }
+
+      function renderSubLog(horse, colspan) {
+        const { all } = getWindowRaces(horse);
+        const rowsHtml = all.map((r, idx) => {
+          const gapNum = parseGap(r.gap_vs_first);
+          const gapCls = gapNum === null ? "" : (gapNum < 0 ? "diff-neg" : "diff-pos");
+          return `<tr>
+            <td>#${idx + 1}</td>
+            <td>${esc(r.date)}</td>
+            <td>${esc(r.track)}</td>
+            <td>${esc(r.race_code)}</td>
+            <td>${esc(r.distance)}</td>
+            <td>${esc(r.rank ?? "-")}</td>
+            <td>${esc(r.jockey)}</td>
+            <td>${esc(r.official_time)}</td>
+            <td>${esc(r.last_600m)}</td>
+            <td>${esc(r.fastest_200m)}</td>
+            <td>${esc(r.max_speed ?? "-")}</td>
+            <td>${gapCls ? `<span class="${gapCls}">${esc(r.gap_vs_first)}</span>` : esc(r.gap_vs_first)}</td>
+          </tr>`;
+        }).join("");
+        return `<tr class="log-row"><td colspan="${colspan}"><div class="sub-log-box">
+          <div class="sub-log-title">سجل ${esc(horse.name)} (الإجمالي: ${all.length} سباق)</div>
+          <table class="sub-log-table"><thead><tr>
+            <th>#</th><th>Date</th><th>Track</th><th>Race</th><th>Dis</th><th>Rank</th><th>Jockey</th><th>Time</th><th>600m</th><th>Best 200m</th><th>Vmax</th><th>vs 1er</th>
+          </tr></thead><tbody>${rowsHtml}</tbody></table>
+        </div></td></tr>`;
+      }
+
+      function renderParticipants() {
+        const items = parseLineup(state.lineupText);
+        if (!items.length) {
+          participantsBody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:12px;">الصق أسماء المشاركين في الأعلى.</td></tr>`;
+          lineupStats.textContent = "0 مشارك | مطابق: 0";
+          return;
+        }
+        let matched = 0;
+        const rowsData = items.map((it) => {
+          const h = findHorse(it);
+          if (h) matched++;
+          const m = h ? computeMetrics(h) : null;
+          return { it, h, m, sortVal: m && m.avgSec !== null ? m.avgSec : 999999 };
+        });
+        rowsData.sort((a, b) => state.reverseOrder ? (b.sortVal - a.sortVal) : (a.sortVal - b.sortVal));
+
+        participantsBody.innerHTML = rowsData.map(({ it, h, m }) => {
+          const isOpen = !!(h && openParticipants[h.horse_key]);
+          const nameCell = h
+            ? `<button type="button" class="horse-toggle-btn" data-part="${esc(h.horse_key)}">${isOpen ? "▾ " : "▸ "}<span class="gold-star">★</span><span class="runner-badge">#${it.num}</span>${esc(h.name)}</button>`
+            : `<span class="runner-badge">#${it.num}</span>${esc(it.name)} <span class="meta">(غير موجود)</span>`;
+          const gapCls = m && m.avgGap !== null ? (m.avgGap < 0 ? "diff-neg" : "diff-pos") : "";
+          const gapHtml = m ? (gapCls ? `<span class="${gapCls}">${esc(m.avgGapLabel)}</span>` : esc(m.avgGapLabel)) : "-";
+          const sub = (h && isOpen) ? renderSubLog(h, 9) : "";
+          return `<tr class="star-row">
+            <td><strong>#${it.num}</strong> <span class="sep">|</span></td>
+            <td>${nameCell} <span class="sep">|</span></td>
+            <td>${esc(m ? m.lastJockey : "-")} <span class="sep">|</span></td>
+            <td>${esc(m ? m.lastDateCrs : "-")} <span class="sep">|</span></td>
+            <td>${esc(m ? m.avgSecLabel : "-")} <span class="sep">|</span></td>
+            <td>${gapHtml} <span class="sep">|</span></td>
+            <td>${esc(m ? m.lastSummary : "-")} <span class="sep">|</span></td>
+            <td>${esc(m ? m.avgSecLabel : "-")} <span class="sep">|</span></td>
+            <td>${esc(h ? h.note : "-")} <span class="sep">|</span></td>
+          </tr>${sub}`;
+        }).join("");
+        lineupStats.textContent = `${items.length} مشارك | مطابق: ${matched}`;
+      }
+
+      function renderUnified() {
+        const q = query.trim().toLowerCase();
+        const filtered = q ? state.horses.filter((h) =>
+          String(h.name).toLowerCase().includes(q) ||
+          (h.races || []).some((r) =>
+            String(r.jockey || "").toLowerCase().includes(q) ||
+            String(r.track || "").toLowerCase().includes(q) ||
+            String(r.date || "").toLowerCase().includes(q)
+          )
+        ) : state.horses;
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        pageLabel.textContent = `صفحة ${currentPage} / ${totalPages} (${filtered.length})`;
+        prevPageBtn.disabled = currentPage <= 1;
+        nextPageBtn.disabled = currentPage >= totalPages;
+
+        const slice = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+        if (!slice.length) {
+          unifiedBody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">لا توجد بيانات.</td></tr>`;
+          unifiedStats.textContent = `إجمالي الخيول: ${state.horses.length}`;
+          return;
+        }
+
+        const lineupKeys = new Set(parseLineup(state.lineupText).map((x) => x.k));
+        unifiedBody.innerHTML = slice.map((h) => {
+          const m = computeMetrics(h);
+          const isOpen = !!openUnified[h.horse_key];
+          const starred = lineupKeys.has(normKey(h.name));
+          const gapCls = m.avgGap !== null ? (m.avgGap < 0 ? "diff-neg" : "diff-pos") : "";
+          const gapHtml = gapCls ? `<span class="${gapCls}">${esc(m.avgGapLabel)}</span>` : esc(m.avgGapLabel);
+          const sub = isOpen ? renderSubLog(h, 8) : "";
+          return `<tr class="${starred ? "star-row" : ""}">
+            <td><button type="button" class="horse-toggle-btn" data-uni="${esc(h.horse_key)}">${isOpen ? "▾ " : "▸ "}${starred ? '<span class="gold-star">★</span>' : ""}${esc(h.name)}</button> <span class="sep">|</span></td>
+            <td>${esc(m.lastJockey)} <span class="sep">|</span></td>
+            <td>${esc(m.lastDateCrs)} <span class="sep">|</span></td>
+            <td>${esc(m.avgSecLabel)} <span class="sep">|</span></td>
+            <td>${gapHtml} <span class="sep">|</span></td>
+            <td>${esc(m.lastSummary)} <span class="sep">|</span></td>
+            <td>${esc(m.avgSecLabel)} <span class="sep">|</span></td>
+            <td><span class="editable-note" contenteditable="true" data-note="${esc(h.horse_key)}">${esc(h.note)}</span> <span class="sep">|</span></td>
+          </tr>${sub}`;
+        }).join("");
+        unifiedStats.textContent = `إجمالي الخيول: ${state.horses.length}`;
+      }
+
+      function updateTopMeta() {
+        const totalRaces = state.horses.reduce((acc, h) => acc + (h.races?.length || 0), 0);
+        topMeta.textContent = `${state.horses.length} حصان | ${totalRaces} سباق | نافذة ${WINDOW_DAYS} يوم`;
+      }
+
+      function renderAll() {
+        updateTopMeta();
+        renderParticipants();
+        renderUnified();
+      }
+
+      // الأحداث
+      setTodayBtn.addEventListener("click", () => { state.todayDate = formatToday(); todayDateInput.value = state.todayDate; persist("تم تحديث التاريخ."); renderAll(); });
+      todayDateInput.addEventListener("change", () => { state.todayDate = todayDateInput.value.trim() || formatToday(); persist("تم حفظ التاريخ."); renderAll(); });
+
+      importMultiJsonBtn.addEventListener("click", () => { multiJsonInput.value = ""; multiJsonInput.click(); });
+      multiJsonInput.addEventListener("change", async () => {
+        const files = Array.from(multiJsonInput.files || []);
+        if (!files.length) return;
+        let added = 0;
+        for (const f of files) {
+          try {
+            const obj = JSON.parse(await f.text());
+            added += mergePayload(obj, false);
+          } catch (e) { setStatus(`خطأ في ملف ${f.name}`, true); }
+        }
+        persist(`تم استيراد ${files.length} ملف وإضافة ${added} سباق.`);
+        renderAll();
+      });
+
+      exportJsonBtn.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `tracking_v2_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      saveNowBtn.addEventListener("click", () => persist("تم الحفظ يدوياً."));
+
+      wipeAllBtn.addEventListener("click", () => {
+        state.horses = [];
+        openUnified = {};
+        openParticipants = {};
+        rebuildIndexes();
+        localStorage.removeItem(STORAGE_KEY);
+        openIdb().then((db) => db.transaction(IDB_STORE, "readwrite").objectStore(IDB_STORE).clear()).catch(() => {});
+        persist("تم تصفير القاعدة إلى 0.");
+        renderAll();
+      });
+
+      mergePasteJsonBtn.addEventListener("click", () => {
+        try {
+          const added = mergePayload(JSON.parse(jsonPasteInput.value), false);
+          persist(`تم دمج ${added} سباق جديد.`);
+          renderAll();
+        } catch (e) { setStatus("JSON غير صالح.", true); }
+      });
+
+      replacePasteJsonBtn.addEventListener("click", () => {
+        try {
+          const added = mergePayload(JSON.parse(jsonPasteInput.value), true);
+          persist(`تم استبدال القاعدة (${added} سباق).`);
+          renderAll();
+        } catch (e) { setStatus("JSON غير صالح.", true); }
+      });
+
+      clearPasteBtn.addEventListener("click", () => { jsonPasteInput.value = ""; });
+
+      lineupInput.addEventListener("input", () => { state.lineupText = lineupInput.value; persist(null); renderParticipants(); renderUnified(); });
+      flipOrderBtn.addEventListener("click", () => { state.reverseOrder = !state.reverseOrder; persist("تم عكس الترتيب."); renderParticipants(); });
+      clearLineupBtn.addEventListener("click", () => { state.lineupText = ""; lineupInput.value = ""; persist("تم مسح القائمة."); renderParticipants(); renderUnified(); });
+
+      copyParticipantsBtn.addEventListener("click", () => {
+        const items = parseLineup(state.lineupText);
+        const txt = items.map((it) => {
+          const h = findHorse(it);
+          if (!h) return `#${it.num} ${it.name} (غير موجود)`;
+          const m = computeMetrics(h);
+          return `#${it.num} ${h.name} | J:${m.lastJockey} | 3M:${m.avgSecLabel} | GAP:${m.avgGapLabel} | LAST:${m.lastSummary}`;
+        }).join("\n");
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        setStatus("تم نسخ جدول المشاركين ببياناتهم.", false);
+      });
+
+      searchInput.addEventListener("input", () => { query = searchInput.value; currentPage = 1; renderUnified(); });
+      prevPageBtn.addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderUnified(); } });
+      nextPageBtn.addEventListener("click", () => { currentPage++; renderUnified(); });
+
+      unifiedBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-uni]");
+        if (!btn) return;
+        const k = btn.getAttribute("data-uni");
+        openUnified[k] = !openUnified[k];
+        renderUnified();
+      });
+
+      unifiedBody.addEventListener("blur", (e) => {
+        const span = e.target.closest("[data-note]");
+        if (!span) return;
+        const h = keyMap.get(normKey(span.getAttribute("data-note"))) || state.horses.find((x) => x.horse_key === span.getAttribute("data-note"));
+        if (h) { h.note = span.textContent.trim() || "-"; persist("تم حفظ الملاحظة."); }
+      }, true);
+
+      participantsBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-part]");
+        if (!btn) return;
+        const k = btn.getAttribute("data-part");
+        openParticipants[k] = !openParticipants[k];
+        renderParticipants();
+      });
+
+      loadInitial();
+    })();
+  </script>
+</body>
+</html>
