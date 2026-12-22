@@ -24,7 +24,7 @@
       color: var(--text);
       padding: 14px;
     }
-    .wrap { max-width: 1460px; margin: 0 auto; display: grid; gap: 14px; }
+    .wrap { max-width: 1500px; margin: 0 auto; display: grid; gap: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -82,7 +82,7 @@
       <div class="top">
         <div>
           <h1>Tracking V2 — Base Chevaux (FR)</h1>
-          <div class="muted">Import PDF local + Suivi SHA-256 + Audit + Derniers 600m (Adj. 2000m) + Comparaison avant course</div>
+          <div class="muted">Import PDF local + Suivi SHA-256 + Audit + 600m / Moy. 600m + Comparaison avant course</div>
         </div>
         <div class="actions">
           <label class="btn btn-primary">
@@ -138,6 +138,7 @@
           <button id="sortAvgVmaxBtn" class="btn" type="button">Moy. Vmax <span id="arrAvgVmax">↕</span></button>
           <button id="sortAvg200Btn" class="btn" type="button">Moy. 200m <span id="arrAvg200">↕</span></button>
           <button id="sortLast200Btn" class="btn" type="button">Dern. 200m <span id="arrLast200">↕</span></button>
+          <button id="sortAvg600Btn" class="btn" type="button">Moy. 600m <span id="arrAvg600">↕</span></button>
           <button id="sortAdj600Btn" class="btn" type="button">600m Adj. <span id="arrAdj600">↕</span></button>
           <button id="clearCompareBtn" class="btn" type="button">Vider</button>
         </div>
@@ -154,6 +155,7 @@
               <th>J/H</th>
               <th>Moy. Vmax</th>
               <th>Moy. Max 200m</th>
+              <th>Moy. 600m</th>
               <th>Dern. 200m / Dist / Jockey</th>
               <th>Dern. 600m (Adj.)</th>
               <th>meil max200</th>
@@ -406,11 +408,11 @@
     }
 
     function parseExtraFinishMetrics(text) {
-      const direct600M = text.match(/Derniers\s*600m[^\d]{0,25}(\d{2}:\d{2}\.\d{2})/i);
+      const direct600M = text.match(/Derniers\s*600m[^\d]{0,30}(\d{2}:\d{2}\.\d{2})/i);
       let last600m = direct600M ? direct600M[1] : null;
       let last200m = null;
 
-      const segBlock = text.match(/Temps du tronçon([\s\S]{0,450}?)(?:Vitesse moyenne|Nombre de foulées)/i);
+      const segBlock = text.match(/Temps du tronçon([\s\S]{0,600}?)(?:Vitesse moyenne|Nombre de foulées)/i);
       if (segBlock) {
         const times = segBlock[1].match(/\b\d{2}:\d{2}\.\d{2}\b/g);
         if (times && times.length >= 2) {
@@ -701,9 +703,13 @@
 
         const speeds = races.map((r) => r.max_speed).filter((v) => typeof v === "number" && !Number.isNaN(v));
         const secs200 = races.map((r) => parseTimeToSec(r.fastest_200m)).filter((s) => Number.isFinite(s));
+        const secs600 = races
+          .map((r) => (r.last_600m && r.last_600m !== "-" ? parseTimeToSec(r.last_600m) : Infinity))
+          .filter((s) => Number.isFinite(s));
 
         const avgVmax = avg(speeds);
         const avg200Sec = avg(secs200);
+        const avg600Sec = avg(secs600);
         const bestVmax = speeds.length ? Math.max(...speeds) : null;
 
         let best200Race = races[0] || null;
@@ -734,6 +740,7 @@
           jhClass: jh.cls,
           avgVmax,
           avg200Sec,
+          avg600Sec: avg600Sec ?? Infinity,
           last200Sec,
           lastCombined,
           adj600Sec: adj600Sec ?? Infinity,
@@ -750,7 +757,9 @@
           i,
           metric: compareSort.key === "adj600"
             ? r.adj600Sec
-            : Number.isFinite(r.last200Sec) ? r.last200Sec : r.avg200Sec
+            : compareSort.key === "avg600"
+              ? r.avg600Sec
+              : Number.isFinite(r.last200Sec) ? r.last200Sec : r.avg200Sec
         }))
         .filter((x) => Number.isFinite(x.metric))
         .sort((a, b) => a.metric - b.metric);
@@ -769,10 +778,12 @@
       const sorted = [...compareRows].sort((a, b) => {
         const va = key === "avgVmax" ? (a.avgVmax ?? -Infinity)
           : key === "avg200" ? (a.avg200Sec ?? Infinity)
+          : key === "avg600" ? (a.avg600Sec ?? Infinity)
           : key === "adj600" ? (a.adj600Sec ?? Infinity)
           : (a.last200Sec ?? Infinity);
         const vb = key === "avgVmax" ? (b.avgVmax ?? -Infinity)
           : key === "avg200" ? (b.avg200Sec ?? Infinity)
+          : key === "avg600" ? (b.avg600Sec ?? Infinity)
           : key === "adj600" ? (b.adj600Sec ?? Infinity)
           : (b.last200Sec ?? Infinity);
         return (va - vb) * factor;
@@ -788,6 +799,7 @@
           <td class="${r.jhClass}">${r.jhText}</td>
           <td>${r.avgVmax != null ? r.avgVmax.toFixed(2) : "-"}</td>
           <td>${formatSecToMmSs(r.avg200Sec)}</td>
+          <td>${formatSecToMmSs(r.avg600Sec)}</td>
           <td>${r.lastCombined}</td>
           <td>${r.last600Display}</td>
           <td>${r.best200Label}</td>
@@ -798,6 +810,7 @@
       document.getElementById("arrAvgVmax").textContent = key === "avgVmax" ? (dir === "desc" ? "▼" : "▲") : "↕";
       document.getElementById("arrAvg200").textContent  = key === "avg200"  ? (dir === "asc"  ? "▲" : "▼") : "↕";
       document.getElementById("arrLast200").textContent = key === "last200" ? (dir === "asc"  ? "▲" : "▼") : "↕";
+      document.getElementById("arrAvg600").textContent  = key === "avg600"  ? (dir === "asc"  ? "▲" : "▼") : "↕";
       document.getElementById("arrAdj600").textContent  = key === "adj600"  ? (dir === "asc"  ? "▲" : "▼") : "↕";
     }
 
@@ -902,6 +915,7 @@
     document.getElementById("sortAvgVmaxBtn").addEventListener("click", () => toggleCompareSort("avgVmax", "desc"));
     document.getElementById("sortAvg200Btn").addEventListener("click", () => toggleCompareSort("avg200", "asc"));
     document.getElementById("sortLast200Btn").addEventListener("click", () => toggleCompareSort("last200", "asc"));
+    document.getElementById("sortAvg600Btn").addEventListener("click", () => toggleCompareSort("avg600", "asc"));
     document.getElementById("sortAdj600Btn").addEventListener("click", () => toggleCompareSort("adj600", "asc"));
     document.getElementById("clearCompareBtn").addEventListener("click", () => {
       document.getElementById("bulkEntriesInput").value = "";
