@@ -206,7 +206,7 @@
               <th>Hippodrome</th>
               <th>Course</th>
               <th>Distance</th>
-              <th>Rang / Partants</th>
+              <th>Rang</th>
               <th>Jockey</th>
               <th>Temps officiel</th>
               <th>Max 200m</th>
@@ -225,7 +225,6 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs";
 
-    // محفوظ كما هو للحفاظ على بيانات الـ 860 حصاناً الحالية
     const DB_NAME = "tracking_v2_fr_tracked_db";
     const STORE_NAME = "state";
     const STATE_KEY = "main";
@@ -293,6 +292,23 @@
       });
     }
 
+    function daysSinceDateIso(dateIso) {
+      if (!dateIso || dateIso === "-") return null;
+      const m = String(dateIso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return null;
+      const raceDate = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (Number.isNaN(raceDate.getTime())) return null;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.max(0, Math.round((today.getTime() - raceDate.getTime()) / 86400000));
+    }
+
+    function formatDaysBadge(days) {
+      if (days == null) return ' <span class="badge-warn">(Nouveau)</span>';
+      const color = days <= 21 ? "#34d399" : days <= 60 ? "#fbbf24" : "#f87171";
+      return ` <span style="color:${color};font-weight:700;font-size:12px;">(${days}j)</span>`;
+    }
+
     function openDb() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
@@ -346,18 +362,16 @@
       const dateM = text.match(
         /(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(\d{4})/i
       );
-      const fieldM = text.match(/(\d{1,2})\s+partants?/i);
       const track = trackM ? trackM[1].trim().toUpperCase() : "UNKNOWN";
       const race_code = raceM ? raceM[1].toUpperCase() : "-";
       const distance = raceM ? raceM[2] : "-";
-      const field_size = fieldM ? Number(fieldM[1]) : null;
       if (dateM) {
         const d = dateM[1].padStart(2, "0");
         const m = MONTHS_FR[dateM[2].toLowerCase()];
         const y = dateM[3];
-        return { track, race_code, distance, field_size, date: `${d}/${m}/${y.slice(-2)}`, date_iso: `${y}-${m}-${d}` };
+        return { track, race_code, distance, date: `${d}/${m}/${y.slice(-2)}`, date_iso: `${y}-${m}-${d}` };
       }
-      return { track, race_code, distance, field_size, date: "-", date_iso: "-" };
+      return { track, race_code, distance, date: "-", date_iso: "-" };
     }
 
     function parsePage(text, meta) {
@@ -384,7 +398,6 @@
         race: {
           race_uid: `${meta.date_iso}|${meta.track}|${meta.race_code}|${meta.distance}|${rank}`,
           horse_num,
-          field_size: meta.field_size ?? null,
           date: meta.date,
           date_iso: meta.date_iso,
           track: meta.track,
@@ -452,26 +465,29 @@
       return { added, dupes, missingFields };
     }
 
-    function formatRankRatio(race) {
+    function formatRankOnly(race) {
       if (race?.rank == null) return "-";
-      return race.field_size ? `${race.rank}/${race.field_size}` : String(race.rank);
+      return String(race.rank);
     }
 
     function formatLast6(races) {
-      const list = sortRacesDesc(races).slice(0, 6).map((r) => formatRankRatio(r)).filter((x) => x !== "-");
+      const list = sortRacesDesc(races)
+        .slice(0, 6)
+        .map((r) => formatRankOnly(r))
+        .filter((x) => x !== "-");
       return list.length ? list.join(" - ") : "-";
     }
 
     function formatJhLastRace(lastRace, currentJockey) {
       if (!lastRace || lastRace.rank == null) return { text: "-", cls: "" };
-      const ratio = formatRankRatio(lastRace);
+      const rankStr = formatRankOnly(lastRace);
       if (!currentJockey || !lastRace.jockey || lastRace.jockey === "-") {
-        return { text: ratio, cls: "" };
+        return { text: rankStr, cls: "" };
       }
       const same = normJockey(currentJockey) === normJockey(lastRace.jockey);
       return same
-        ? { text: `✓ ${ratio}`, cls: "jh-ok" }
-        : { text: `✗ ${ratio}`, cls: "jh-no" };
+        ? { text: `✓ ${rankStr}`, cls: "jh-ok" }
+        : { text: `✗ ${rankStr}`, cls: "jh-no" };
     }
 
     function formatMax200(race) {
@@ -584,7 +600,7 @@
           <td>${r.track || "-"}</td>
           <td>${r.race_code || "-"}</td>
           <td>${r.distance || "-"}</td>
-          <td>${formatRankRatio(r)}</td>
+          <td>${formatRankOnly(r)}</td>
           <td>${r.jockey || "-"}</td>
           <td>${r.official_time || "-"}</td>
           <td>${formatMax200(r)}</td>
@@ -623,6 +639,7 @@
         const jockey = item.jockey || last?.jockey || "-";
         const last6 = formatLast6(races);
         const jh = formatJhLastRace(last, item.jockey || last?.jockey);
+        const daysSinceLast = last ? daysSinceDateIso(last.date_iso) : null;
 
         const speeds = races.map((r) => r.max_speed).filter((v) => typeof v === "number" && !Number.isNaN(v));
         const secs200 = races.map((r) => parseTimeToSec(r.fastest_200m)).filter((s) => Number.isFinite(s));
@@ -646,7 +663,7 @@
         return {
           num: item.num,
           cheval: h?.name || item.cheval,
-          isKnown: races.length > 0,
+          daysSinceLast,
           jockey,
           last6,
           jhText: jh.text,
@@ -692,7 +709,7 @@
       document.getElementById("bulkCompareBody").innerHTML = sorted.map((r, idx) => `
         <tr class="${rankClasses.get(idx) || ""}">
           <td>${r.num}</td>
-          <td><strong>${r.cheval}</strong>${r.isKnown ? "" : ' <span class="badge-warn">(Nouveau)</span>'}</td>
+          <td><strong>${r.cheval}</strong>${formatDaysBadge(r.daysSinceLast)}</td>
           <td>${r.jockey}</td>
           <td>${r.last6}</td>
           <td class="${r.jhClass}">${r.jhText}</td>
@@ -739,34 +756,22 @@
           const pages = await extractPdfPages(f);
           if (!pages.length) continue;
           const meta = parseHeader(pages[0]);
-          const parsedItems = [];
-          let maxRankInFile = meta.field_size || 0;
-
+          let fileRaces = 0;
           for (const pText of pages.slice(1)) {
             const item = parsePage(pText, meta);
             if (!item) continue;
-            if (typeof item.race.rank === "number" && item.race.rank > maxRankInFile) {
-              maxRankInFile = item.race.rank;
-            }
-            parsedItems.push(item);
-          }
-
-          for (const item of parsedItems) {
-            if (!item.race.field_size && maxRankInFile > 0) {
-              item.race.field_size = maxRankInFile;
-            }
             const cur = map.get(item.horse_key) || { horse_key: item.horse_key, name: item.name, note: "-", races: [] };
             cur.races.push(item.race);
+            fileRaces++;
             map.set(item.horse_key, cur);
           }
-
           state.imported_files[hash] = {
             name: f.name,
             size: f.size,
             lastModified: f.lastModified,
             race_date: meta.date_iso,
             imported_at: new Date().toISOString().slice(0, 19),
-            races_count: parsedItems.length
+            races_count: fileRaces
           };
           ok++;
         } catch (err) {
