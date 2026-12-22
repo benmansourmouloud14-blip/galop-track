@@ -24,7 +24,7 @@
       color: var(--text);
       padding: 14px;
     }
-    .wrap { max-width: 1320px; margin: 0 auto; display: grid; gap: 14px; }
+    .wrap { max-width: 1420px; margin: 0 auto; display: grid; gap: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -68,6 +68,8 @@
     tr.selected { background: rgba(20, 184, 166, 0.22); }
     .pager { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
     .badge-warn { color: #fbbf24; font-weight: 600; }
+    .jh-ok { color: #34d399; font-weight: 700; }
+    .jh-no { color: #f87171; font-weight: 700; }
     details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
     .rank-1 { background: rgba(16, 185, 129, 0.22); border-left: 4px solid #10b981; }
     .rank-2 { background: rgba(245, 158, 11, 0.22); border-left: 4px solid #f59e0b; }
@@ -147,6 +149,8 @@
               <th>n°</th>
               <th>cheval</th>
               <th>jockey</th>
+              <th>6 dernières</th>
+              <th>J/H</th>
               <th>Moy. Vmax</th>
               <th>Moy. Max 200m</th>
               <th>Dern. 200m / Dist / Jockey</th>
@@ -161,7 +165,7 @@
 
     <div class="card">
       <div class="toolbar">
-        <h2>Base unifiée des chevaux</h2>
+        <h2>Base unifiée des chevaux (triée du plus récent)</h2>
         <input id="searchInput" type="search" placeholder="Rechercher cheval ou hippodrome..." />
       </div>
       <div class="table-wrap">
@@ -202,7 +206,7 @@
               <th>Hippodrome</th>
               <th>Course</th>
               <th>Distance</th>
-              <th>Rang</th>
+              <th>Rang / Partants</th>
               <th>Jockey</th>
               <th>Temps officiel</th>
               <th>Max 200m</th>
@@ -262,6 +266,33 @@
         .trim()
         .toLowerCase();
 
+    const normJockey = (j) =>
+      String(j || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/^(?:mme|m\.?|mr)\s+/i, "")
+        .replace(/[^a-zA-Z\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+
+    function sortRacesDesc(races) {
+      return [...(races || [])].sort((a, b) => {
+        const da = a.date_iso || "";
+        const db = b.date_iso || "";
+        if (db !== da) return db.localeCompare(da);
+        return (b.race_uid || "").localeCompare(a.race_uid || "");
+      });
+    }
+
+    function sortHorsesByLatestDate(horses) {
+      return [...(horses || [])].sort((a, b) => {
+        const da = sortRacesDesc(a.races)[0]?.date_iso || "";
+        const db = sortRacesDesc(b.races)[0]?.date_iso || "";
+        if (db !== da) return db.localeCompare(da);
+        return (a.name || "").localeCompare(b.name || "", "fr");
+      });
+    }
+
     function openDb() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
@@ -293,6 +324,9 @@
           if (req.result && Array.isArray(req.result.horses)) {
             Object.assign(state, req.result);
             state.imported_files = state.imported_files || {};
+            state.horses = sortHorsesByLatestDate(
+              state.horses.map((h) => ({ ...h, races: sortRacesDesc(h.races) }))
+            );
           }
           resolve();
         };
@@ -312,16 +346,18 @@
       const dateM = text.match(
         /(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(\d{4})/i
       );
+      const fieldM = text.match(/(\d{1,2})\s+partants?/i);
       const track = trackM ? trackM[1].trim().toUpperCase() : "UNKNOWN";
       const race_code = raceM ? raceM[1].toUpperCase() : "-";
       const distance = raceM ? raceM[2] : "-";
+      const field_size = fieldM ? Number(fieldM[1]) : null;
       if (dateM) {
         const d = dateM[1].padStart(2, "0");
         const m = MONTHS_FR[dateM[2].toLowerCase()];
         const y = dateM[3];
-        return { track, race_code, distance, date: `${d}/${m}/${y.slice(-2)}`, date_iso: `${y}-${m}-${d}` };
+        return { track, race_code, distance, field_size, date: `${d}/${m}/${y.slice(-2)}`, date_iso: `${y}-${m}-${d}` };
       }
-      return { track, race_code, distance, date: "-", date_iso: "-" };
+      return { track, race_code, distance, field_size, date: "-", date_iso: "-" };
     }
 
     function parsePage(text, meta) {
@@ -348,6 +384,7 @@
         race: {
           race_uid: `${meta.date_iso}|${meta.track}|${meta.race_code}|${meta.distance}|${rank}`,
           horse_num,
+          field_size: meta.field_size ?? null,
           date: meta.date,
           date_iso: meta.date_iso,
           track: meta.track,
@@ -405,14 +442,36 @@
           seen.add(r.race_uid);
           added++;
         }
-        cur.races.sort((a, b) => (b.date_iso || "").localeCompare(a.date_iso || ""));
+        cur.races = sortRacesDesc(cur.races);
         map.set(hk, cur);
       }
 
-      state.horses = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+      state.horses = sortHorsesByLatestDate(Array.from(map.values()));
       state.dupes_skipped = (state.dupes_skipped || 0) + dupes;
       state.generated_at = new Date().toISOString().slice(0, 19);
       return { added, dupes, missingFields };
+    }
+
+    function formatRankRatio(race) {
+      if (race?.rank == null) return "-";
+      return race.field_size ? `${race.rank}/${race.field_size}` : String(race.rank);
+    }
+
+    function formatLast6(races) {
+      const list = sortRacesDesc(races).slice(0, 6).map((r) => formatRankRatio(r)).filter((x) => x !== "-");
+      return list.length ? list.join(" - ") : "-";
+    }
+
+    function formatJhLastRace(lastRace, currentJockey) {
+      if (!lastRace || lastRace.rank == null) return { text: "-", cls: "" };
+      const ratio = formatRankRatio(lastRace);
+      if (!currentJockey || !lastRace.jockey || lastRace.jockey === "-") {
+        return { text: ratio, cls: "" };
+      }
+      const same = normJockey(currentJockey) === normJockey(lastRace.jockey);
+      return same
+        ? { text: `✓ ${ratio}`, cls: "jh-ok" }
+        : { text: `✗ ${ratio}`, cls: "jh-no" };
     }
 
     function formatMax200(race) {
@@ -447,7 +506,7 @@
 
     function renderFilesLog() {
       const rows = Object.values(state.imported_files || {})
-        .sort((a, b) => (b.imported_at || "").localeCompare(a.imported_at || ""));
+        .sort((a, b) => (b.race_date || b.imported_at || "").localeCompare(a.race_date || a.imported_at || ""));
       filesBody.innerHTML = rows.map((f) => `
         <tr>
           <td>${f.name}</td>
@@ -461,7 +520,8 @@
 
     function renderAll() {
       const q = searchInput.value.trim().toLowerCase();
-      const filtered = state.horses.filter((h) => {
+      const sortedHorses = sortHorsesByLatestDate(state.horses);
+      const filtered = sortedHorses.filter((h) => {
         if (!q) return true;
         return (h.name || "").toLowerCase().includes(q) ||
           (h.races || []).some((r) => (r.track || "").toLowerCase().includes(q));
@@ -481,7 +541,7 @@
       document.getElementById("pageInfo").textContent = `Page ${currentPage} / ${totalPages}`;
 
       horsesBody.innerHTML = pageItems.map((h, idx) => {
-        const races = h.races || [];
+        const races = sortRacesDesc(h.races || []);
         const last = races[0] || {};
         const speeds = races.map((r) => r.max_speed).filter((v) => typeof v === "number");
         const maxSpd = speeds.length ? Math.max(...speeds).toFixed(2) : "-";
@@ -514,7 +574,7 @@
         racesBody.innerHTML = `<tr><td colspan="11" class="muted">Sélectionnez un cheval.</td></tr>`;
         return;
       }
-      const races = horse.races || [];
+      const races = sortRacesDesc(horse.races || []);
       document.getElementById("racesTitle").textContent = `Historique : ${horse.name} (${races.length})`;
       document.getElementById("raceUidPreview").textContent = races[0]?.race_uid || "";
       racesBody.innerHTML = races.map((r) => `
@@ -524,7 +584,7 @@
           <td>${r.track || "-"}</td>
           <td>${r.race_code || "-"}</td>
           <td>${r.distance || "-"}</td>
-          <td>${r.rank ?? "-"}</td>
+          <td>${formatRankRatio(r)}</td>
           <td>${r.jockey || "-"}</td>
           <td>${r.official_time || "-"}</td>
           <td>${formatMax200(r)}</td>
@@ -558,9 +618,11 @@
 
       compareRows = entries.map((item) => {
         const h = index.get(normKey(item.cheval));
-        const races = Array.isArray(h?.races) ? h.races : [];
+        const races = sortRacesDesc(Array.isArray(h?.races) ? h.races : []);
         const last = races[0] || null;
         const jockey = item.jockey || last?.jockey || "-";
+        const last6 = formatLast6(races);
+        const jh = formatJhLastRace(last, item.jockey || last?.jockey);
 
         const speeds = races.map((r) => r.max_speed).filter((v) => typeof v === "number" && !Number.isNaN(v));
         const secs200 = races.map((r) => parseTimeToSec(r.fastest_200m)).filter((s) => Number.isFinite(s));
@@ -586,6 +648,9 @@
           cheval: h?.name || item.cheval,
           isKnown: races.length > 0,
           jockey,
+          last6,
+          jhText: jh.text,
+          jhClass: jh.cls,
           avgVmax,
           avg200Sec,
           last200Sec,
@@ -629,6 +694,8 @@
           <td>${r.num}</td>
           <td><strong>${r.cheval}</strong>${r.isKnown ? "" : ' <span class="badge-warn">(Nouveau)</span>'}</td>
           <td>${r.jockey}</td>
+          <td>${r.last6}</td>
+          <td class="${r.jhClass}">${r.jhText}</td>
           <td>${r.avgVmax != null ? r.avgVmax.toFixed(2) : "-"}</td>
           <td>${formatSecToMmSs(r.avg200Sec)}</td>
           <td>${r.lastCombined}</td>
@@ -672,22 +739,34 @@
           const pages = await extractPdfPages(f);
           if (!pages.length) continue;
           const meta = parseHeader(pages[0]);
-          let fileRaces = 0;
+          const parsedItems = [];
+          let maxRankInFile = meta.field_size || 0;
+
           for (const pText of pages.slice(1)) {
             const item = parsePage(pText, meta);
             if (!item) continue;
+            if (typeof item.race.rank === "number" && item.race.rank > maxRankInFile) {
+              maxRankInFile = item.race.rank;
+            }
+            parsedItems.push(item);
+          }
+
+          for (const item of parsedItems) {
+            if (!item.race.field_size && maxRankInFile > 0) {
+              item.race.field_size = maxRankInFile;
+            }
             const cur = map.get(item.horse_key) || { horse_key: item.horse_key, name: item.name, note: "-", races: [] };
             cur.races.push(item.race);
-            fileRaces++;
             map.set(item.horse_key, cur);
           }
+
           state.imported_files[hash] = {
             name: f.name,
             size: f.size,
             lastModified: f.lastModified,
             race_date: meta.date_iso,
             imported_at: new Date().toISOString().slice(0, 19),
-            races_count: fileRaces
+            races_count: parsedItems.length
           };
           ok++;
         } catch (err) {
