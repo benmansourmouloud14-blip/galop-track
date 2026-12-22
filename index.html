@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tracking V2 — استيراد PDF مباشر إلى الجداول</title>
+  <title>Tracking V2 — Suivi & Comparaison (FR)</title>
   <style>
     :root {
       --bg: #0b1220;
@@ -13,6 +13,7 @@
       --muted: #9fb0c7;
       --accent: #0f766e;
       --accent-2: #14b8a6;
+      --warn: #d97706;
       --danger: #b91c1c;
       --border: #263856;
     }
@@ -22,93 +23,52 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding: 14px;
     }
-    .wrap { max-width: 1150px; margin: 0 auto; display: grid; gap: 16px; }
+    .wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
+      padding: 14px;
     }
     .top {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
+      display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
     }
-    h1 { margin: 0; font-size: 20px; }
-    .muted { color: var(--muted); font-size: 13px; }
+    h1 { margin: 0; font-size: 19px; }
+    h2 { margin: 0; font-size: 16px; }
+    .muted { color: var(--muted); font-size: 12.5px; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .btn, label.btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2);
+      color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
     }
-    .btn-primary, label.btn-primary {
-      background: var(--accent);
-      border-color: var(--accent-2);
-      color: #fff;
-    }
+    .btn-primary, label.btn-primary { background: var(--accent); border-color: var(--accent-2); color: #fff; }
     .btn-danger { background: var(--danger); border-color: #ef4444; color: #fff; }
-    .dropzone {
-      border: 2px dashed #2e4a73;
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-      background: rgba(20, 184, 166, 0.05);
-      transition: 0.15s ease;
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .stat .num { font-size: 20px; font-weight: 700; color: var(--accent-2); }
+    .audit { margin-top: 8px; font-size: 12.5px; color: #fcd34d; min-height: 18px; }
+    .status { margin-top: 6px; font-size: 13px; color: #5eead4; min-height: 18px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    input[type="search"], textarea {
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); padding: 9px 12px;
     }
-    .dropzone.drag { border-color: var(--accent-2); background: rgba(20, 184, 166, 0.14); }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 10px;
-    }
-    .stat {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .stat .num { font-size: 22px; font-weight: 700; color: var(--accent-2); }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    input[type="search"] {
-      width: min(340px, 100%);
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-    }
-    .table-wrap { overflow-x: auto; }
+    input[type="search"] { width: min(340px, 100%); }
+    textarea { width: 100%; min-height: 92px; font-family: inherit; }
+    .table-wrap { overflow-x: auto; max-height: 440px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td {
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-      white-space: nowrap;
-    }
-    th { background: var(--card-2); color: #cbd5e1; position: sticky; top: 0; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: var(--card-2); color: #cbd5e1; position: sticky; top: 0; z-index: 1; }
     tr.clickable:hover { background: rgba(20, 184, 166, 0.12); cursor: pointer; }
     tr.selected { background: rgba(20, 184, 166, 0.22); }
-    .status { margin-top: 8px; font-size: 13px; color: #5eead4; min-height: 20px; }
+    .pager { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .badge-warn { color: #fbbf24; font-weight: 600; }
+    .badge-ok { color: #34d399; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -116,79 +76,109 @@
     <div class="card">
       <div class="top">
         <div>
-          <h1>Tracking V2 — تحويل PDF مباشرة إلى الجداول</h1>
-          <div class="muted">قراءة محلية في المتصفح (PDF.js) + حفظ تلقائي في IndexedDB</div>
+          <h1>Tracking V2 — Base Chevaux (FR)</h1>
+          <div class="muted">Import PDF local + Audit qualité + Comparaison avant course (5 000+ chevaux)</div>
         </div>
         <div class="actions">
           <label class="btn btn-primary">
-            <span>اختيار ملفات PDF</span>
+            <span>Importer PDF</span>
             <input id="pdfInput" type="file" accept=".pdf,application/pdf" multiple hidden />
           </label>
           <label class="btn">
-            <span>استيراد JSON</span>
+            <span>Importer JSON</span>
             <input id="jsonInput" type="file" accept=".json,application/json" multiple hidden />
           </label>
-          <button id="exportJsonBtn" class="btn" type="button">تصدير tracking_db.json</button>
-          <button id="clearBtn" class="btn btn-danger" type="button">مسح الكل</button>
+          <button id="exportJsonBtn" class="btn" type="button">Exporter JSON</button>
+          <button id="clearBtn" class="btn btn-danger" type="button">Tout effacer</button>
         </div>
       </div>
-
-      <div id="dropzone" class="dropzone" style="margin-top:12px;">
-        اسحب ملفات <strong>last_times</strong> PDF هنا أو اضغط <strong>اختيار ملفات PDF</strong> لتحديث الجداول فوراً.
-        <div id="status" class="status"></div>
-      </div>
+      <div id="status" class="status"></div>
+      <div id="audit" class="audit"></div>
     </div>
 
     <div class="stats">
-      <div class="stat"><div class="muted">عدد الخيول</div><div id="statHorses" class="num">0</div></div>
-      <div class="stat"><div class="muted">إجمالي المشاركات</div><div id="statRaces" class="num">0</div></div>
-      <div class="stat"><div class="muted">آخر تحديث</div><div id="statUpdated" class="num" style="font-size:15px;">-</div></div>
+      <div class="stat"><div class="muted">Chevaux</div><div id="statHorses" class="num">0</div></div>
+      <div class="stat"><div class="muted">Courses totales</div><div id="statRaces" class="num">0</div></div>
+      <div class="stat"><div class="muted">Doublons évités</div><div id="statDupes" class="num">0</div></div>
+      <div class="stat"><div class="muted">Dernière MAJ</div><div id="statUpdated" class="num" style="font-size:14px;">-</div></div>
     </div>
 
     <div class="card">
       <div class="toolbar">
-        <h2 style="margin:0;font-size:17px;">جدول الخيول</h2>
-        <input id="searchInput" type="search" placeholder="ابحث باسم الحصان أو المضمار..." />
+        <h2>Base unifiée des chevaux</h2>
+        <input id="searchInput" type="search" placeholder="Rechercher cheval ou hippodrome..." />
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>#</th>
-              <th>الحصان</th>
-              <th>عدد السباقات</th>
-              <th>آخر تاريخ</th>
-              <th>آخر مضمار</th>
-              <th>أفضل سرعة (km/h)</th>
-              <th>ملاحظة</th>
+              <th>Cheval</th>
+              <th>Courses</th>
+              <th>Dernière date</th>
+              <th>Hippodrome</th>
+              <th>Vmax max</th>
+              <th>Vmax identiques ?</th>
+              <th>Note</th>
             </tr>
           </thead>
           <tbody id="horsesBody"></tbody>
         </table>
       </div>
+      <div class="pager">
+        <button id="prevPage" class="btn" type="button">Précédent</button>
+        <span id="pageInfo" class="muted">Page 1 / 1</span>
+        <button id="nextPage" class="btn" type="button">Suivant</button>
+      </div>
     </div>
 
     <div class="card">
       <div class="toolbar">
-        <h2 id="racesTitle" style="margin:0;font-size:17px;">سباقات الحصان المحدد</h2>
+        <h2 id="racesTitle">Historique du cheval</h2>
         <span id="raceUidPreview" class="muted"></span>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>التاريخ</th>
-              <th>المضمار</th>
-              <th>الشوط</th>
-              <th>المسافة</th>
-              <th>الترتيب</th>
-              <th>الفارس</th>
-              <th>الزمن الرسمي</th>
-              <th>أسرع 200m</th>
-              <th>السرعة القصوى</th>
+              <th>Date</th>
+              <th>Hippodrome</th>
+              <th>Course</th>
+              <th>Distance</th>
+              <th>Rang</th>
+              <th>Jockey</th>
+              <th>Temps officiel</th>
+              <th>Max 200m</th>
+              <th>Vmax</th>
+              <th>race_uid</th>
             </tr>
           </thead>
           <tbody id="racesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h2>Comparaison avant course (Partants)</h2>
+        <button id="compareBtn" class="btn btn-primary" type="button">Comparer la liste</button>
+      </div>
+      <textarea id="fieldInput" placeholder="Collez un nom de cheval par ligne (ex: ZAKARIIA&#10;ADLAN SENORA)"></textarea>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Partant</th>
+              <th>Statut</th>
+              <th>Courses</th>
+              <th>Dernière date</th>
+              <th>Dernier rang</th>
+              <th>Dernier temps</th>
+              <th>Dernière Vmax</th>
+              <th>Meilleure Vmax</th>
+            </tr>
+          </thead>
+          <tbody id="compareBody"></tbody>
         </table>
       </div>
     </div>
@@ -199,9 +189,10 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs";
 
-    const DB_NAME = "tracking_v2_db";
+    const DB_NAME = "tracking_v2_fr_db";
     const STORE_NAME = "state";
     const STATE_KEY = "main";
+    const PAGE_SIZE = 50;
 
     const MONTHS_FR = {
       janvier: "01", février: "02", fevrier: "02", mars: "03",
@@ -211,25 +202,25 @@
     };
 
     const state = {
-      version: "tracking_v2",
+      version: "tracking_v2_fr",
       generated_at: "-",
-      window_days_default: 90,
+      dupes_skipped: 0,
       horses: []
     };
 
     let selectedHorseKey = null;
+    let currentPage = 1;
 
     const statusEl = document.getElementById("status");
+    const auditEl = document.getElementById("audit");
     const horsesBody = document.getElementById("horsesBody");
     const racesBody = document.getElementById("racesBody");
-    const racesTitle = document.getElementById("racesTitle");
-    const raceUidPreview = document.getElementById("raceUidPreview");
+    const compareBody = document.getElementById("compareBody");
     const searchInput = document.getElementById("searchInput");
-
-    const setStatus = (msg) => { statusEl.textContent = msg; };
 
     const normKey = (name) =>
       String(name || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-zA-Z0-9\s\-']/g, " ")
         .replace(/\s+/g, " ")
         .trim()
@@ -240,9 +231,7 @@
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME);
-          }
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -266,10 +255,7 @@
         const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
         req.onsuccess = () => {
           if (req.result && Array.isArray(req.result.horses)) {
-            state.version = req.result.version || "tracking_v2";
-            state.generated_at = req.result.generated_at || "-";
-            state.window_days_default = req.result.window_days_default || 90;
-            state.horses = req.result.horses;
+            Object.assign(state, req.result);
           }
           resolve();
         };
@@ -306,6 +292,7 @@
 
       const name = nameM[1].replace(/\s+/g, " ").trim();
       const rank = rankM ? Number(rankM[1]) : null;
+      const vmax = vmaxM ? Number(vmaxM[1].replace(",", ".")) : null;
       return {
         name,
         horse_key: normKey(name),
@@ -319,11 +306,8 @@
           rank,
           jockey: jockeyM ? jockeyM[1].replace(/\s+/g, " ").trim() : "-",
           official_time: timeM ? timeM[1] : "-",
-          metric: "600m",
-          last_600m: "-",
           fastest_200m: fastM ? fastM[1] : "-",
-          max_speed: vmaxM ? Number(vmaxM[1].replace(",", ".")) : null,
-          gap_vs_first: "-"
+          max_speed: vmax
         }
       };
     }
@@ -340,8 +324,7 @@
           if (Math.abs(dy) > 4) return dy;
           return (a.transform?.[4] ?? 0) - (b.transform?.[4] ?? 0);
         });
-        const text = items.map((it) => it.str).join(" ").replace(/\s+/g, " ").trim();
-        pages.push(text);
+        pages.push(items.map((it) => it.str).join(" ").replace(/\s+/g, " ").trim());
       }
       return pages;
     }
@@ -352,76 +335,96 @@
         const hk = h.horse_key || normKey(h.name);
         map.set(hk, { ...h, horse_key: hk, races: [...(h.races || [])] });
       }
-      let addedRaces = 0;
+      let added = 0;
+      let dupes = 0;
+      let missingFields = 0;
+
       for (const inc of incomingHorses || []) {
         const hk = inc.horse_key || normKey(inc.name);
         const cur = map.get(hk) || { horse_key: hk, name: inc.name, note: inc.note || "-", races: [] };
         const seen = new Set(cur.races.map((r) => r.race_uid));
         for (const r of inc.races || []) {
-          if (!seen.has(r.race_uid)) {
-            cur.races.push(r);
-            seen.add(r.race_uid);
-            addedRaces++;
+          if (r.rank == null || r.max_speed == null || r.official_time === "-") missingFields++;
+          if (seen.has(r.race_uid)) {
+            dupes++;
+            continue;
           }
+          cur.races.push(r);
+          seen.add(r.race_uid);
+          added++;
         }
         cur.races.sort((a, b) => (b.date_iso || "").localeCompare(a.date_iso || ""));
         map.set(hk, cur);
       }
-      state.horses = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+
+      state.horses = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+      state.dupes_skipped = (state.dupes_skipped || 0) + dupes;
       state.generated_at = new Date().toISOString().slice(0, 19);
-      return addedRaces;
+      return { added, dupes, missingFields };
+    }
+
+    function hasIdenticalVmax(races) {
+      const vals = (races || []).map((r) => r.max_speed).filter((v) => typeof v === "number");
+      if (vals.length < 2) return "-";
+      return new Set(vals).size < vals.length ? "Oui" : "Non";
     }
 
     function renderAll() {
       const q = searchInput.value.trim().toLowerCase();
       const filtered = state.horses.filter((h) => {
         if (!q) return true;
-        const inName = (h.name || "").toLowerCase().includes(q);
-        const inTracks = (h.races || []).some((r) => (r.track || "").toLowerCase().includes(q));
-        return inName || inTracks;
+        return (h.name || "").toLowerCase().includes(q) ||
+          (h.races || []).some((r) => (r.track || "").toLowerCase().includes(q));
       });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
 
       const totalRaces = state.horses.reduce((acc, h) => acc + (h.races?.length || 0), 0);
       document.getElementById("statHorses").textContent = String(state.horses.length);
       document.getElementById("statRaces").textContent = String(totalRaces);
+      document.getElementById("statDupes").textContent = String(state.dupes_skipped || 0);
       document.getElementById("statUpdated").textContent = state.generated_at || "-";
+      document.getElementById("pageInfo").textContent = `Page ${currentPage} / ${totalPages}`;
 
-      horsesBody.innerHTML = filtered.map((h, i) => {
+      horsesBody.innerHTML = pageItems.map((h, idx) => {
         const races = h.races || [];
         const last = races[0] || {};
-        const speeds = races.map((r) => r.max_speed).filter((v) => typeof v === "number" && !Number.isNaN(v));
+        const speeds = races.map((r) => r.max_speed).filter((v) => typeof v === "number");
         const maxSpd = speeds.length ? Math.max(...speeds).toFixed(2) : "-";
         const sel = h.horse_key === selectedHorseKey ? "selected" : "";
+        const same = hasIdenticalVmax(races);
         return `
           <tr class="clickable ${sel}" data-hk="${h.horse_key}">
-            <td>${i + 1}</td>
+            <td>${start + idx + 1}</td>
             <td><strong>${h.name}</strong></td>
             <td>${races.length}</td>
             <td>${last.date || "-"}</td>
             <td>${last.track || "-"}</td>
             <td>${maxSpd}</td>
+            <td class="${same === "Oui" ? "badge-warn" : ""}">${same}</td>
             <td>${h.note || "-"}</td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="7" class="muted" style="text-align:center;">لا توجد بيانات بعد — اختر ملفات PDF للبدء.</td></tr>`;
+      }).join("") || `<tr><td colspan="8" class="muted">Aucune donnée.</td></tr>`;
 
-      if (!selectedHorseKey && filtered[0]) {
-        selectedHorseKey = filtered[0].horse_key;
-      }
+      if (!selectedHorseKey && filtered[0]) selectedHorseKey = filtered[0].horse_key;
       renderRaces();
     }
 
     function renderRaces() {
       const horse = state.horses.find((h) => h.horse_key === selectedHorseKey);
       if (!horse) {
-        racesTitle.textContent = "سباقات الحصان المحدد";
-        raceUidPreview.textContent = "";
-        racesBody.innerHTML = `<tr><td colspan="9" class="muted" style="text-align:center;">اختر حصاناً من الجدول أعلاه.</td></tr>`;
+        document.getElementById("racesTitle").textContent = "Historique du cheval";
+        document.getElementById("raceUidPreview").textContent = "";
+        racesBody.innerHTML = `<tr><td colspan="10" class="muted">Sélectionnez un cheval.</td></tr>`;
         return;
       }
       const races = horse.races || [];
-      racesTitle.textContent = `سباقات: ${horse.name} (${races.length})`;
-      raceUidPreview.textContent = races[0]?.race_uid || "";
+      document.getElementById("racesTitle").textContent = `Historique : ${horse.name} (${races.length})`;
+      document.getElementById("raceUidPreview").textContent = races[0]?.race_uid || "";
       racesBody.innerHTML = races.map((r) => `
         <tr>
           <td>${r.date || "-"}</td>
@@ -433,103 +436,112 @@
           <td>${r.official_time || "-"}</td>
           <td>${r.fastest_200m || "-"}</td>
           <td>${r.max_speed ?? "-"}</td>
+          <td class="muted">${r.race_uid || ""}</td>
         </tr>
-      `).join("") || `<tr><td colspan="9" class="muted" style="text-align:center;">لا توجد سباقات مسجلة.</td></tr>`;
+      `).join("");
     }
 
-    async function handlePdfFiles(files) {
-      const pdfs = Array.from(files || []).filter((f) => f.name.toLowerCase().endsWith(".pdf") || f.type === "application/pdf");
-      if (!pdfs.length) return;
-
-      const parsedHorsesMap = new Map();
-      let okFiles = 0;
-
-      for (let i = 0; i < pdfs.length; i++) {
-        const f = pdfs[i];
-        setStatus(`جاري تحليل ${i + 1}/${pdfs.length}: ${f.name}...`);
-        try {
-          const pages = await extractPdfPages(f);
-          if (!pages.length) continue;
-          const meta = parseHeader(pages[0]);
-          for (const pageText of pages.slice(1)) {
-            const item = parsePage(pageText, meta);
-            if (!item) continue;
-            const cur = parsedHorsesMap.get(item.horse_key) || {
-              horse_key: item.horse_key,
-              name: item.name,
-              note: "-",
-              races: []
-            };
-            cur.races.push(item.race);
-            parsedHorsesMap.set(item.horse_key, cur);
-          }
-          okFiles++;
-        } catch (err) {
-          console.error(f.name, err);
-          setStatus(`خطأ في ${f.name}: ${err.message}`);
+    function renderComparison() {
+      const lines = document.getElementById("fieldInput").value
+        .split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      const index = new Map(state.horses.map((h) => [h.horse_key, h]));
+      compareBody.innerHTML = lines.map((raw) => {
+        const h = index.get(normKey(raw));
+        if (!h || !h.races?.length) {
+          return `<tr><td>${raw}</td><td class="badge-warn">Nouveau / Absent</td><td>0</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`;
         }
-      }
-
-      const added = mergeHorses(Array.from(parsedHorsesMap.values()));
-      await saveDb();
-      renderAll();
-      setStatus(`تم تحديث الجداول: ${okFiles}/${pdfs.length} ملف PDF — أُضيفت ${added} مشاركة جديدة.`);
+        const last = h.races[0];
+        const speeds = h.races.map((r) => r.max_speed).filter((v) => typeof v === "number");
+        const best = speeds.length ? Math.max(...speeds).toFixed(2) : "-";
+        return `
+          <tr>
+            <td><strong>${h.name}</strong></td>
+            <td class="badge-ok">Connu</td>
+            <td>${h.races.length}</td>
+            <td>${last.date || "-"}</td>
+            <td>${last.rank ?? "-"}</td>
+            <td>${last.official_time || "-"}</td>
+            <td>${last.max_speed ?? "-"}</td>
+            <td>${best}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     document.getElementById("pdfInput").addEventListener("change", async (e) => {
-      await handlePdfFiles(e.target.files);
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const map = new Map();
+      let ok = 0;
+      for (let i = 0; i < files.length; i++) {
+        statusEl.textContent = `Lecture ${i + 1}/${files.length} : ${files[i].name}...`;
+        try {
+          const pages = await extractPdfPages(files[i]);
+          if (!pages.length) continue;
+          const meta = parseHeader(pages[0]);
+          for (const pText of pages.slice(1)) {
+            const item = parsePage(pText, meta);
+            if (!item) continue;
+            const cur = map.get(item.horse_key) || { horse_key: item.horse_key, name: item.name, note: "-", races: [] };
+            cur.races.push(item.race);
+            map.set(item.horse_key, cur);
+          }
+          ok++;
+        } catch (err) {
+          auditEl.textContent = `Erreur sur ${files[i].name} : ${err.message}`;
+        }
+      }
+      const res = mergeHorses(Array.from(map.values()));
+      await saveDb();
+      renderAll();
+      statusEl.textContent = `OK : ${ok}/${files.length} PDF — +${res.added} courses ajoutées.`;
+      auditEl.textContent = `Audit : ${res.dupes} doublon(s) ignoré(s), ${res.missingFields} ligne(s) avec champ manquant.`;
       e.target.value = "";
     });
 
     document.getElementById("jsonInput").addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
       let added = 0;
-      for (const f of files) {
+      for (const f of Array.from(e.target.files || [])) {
         const data = JSON.parse(await f.text());
-        if (Array.isArray(data.horses)) added += mergeHorses(data.horses);
+        if (Array.isArray(data.horses)) added += mergeHorses(data.horses).added;
       }
       await saveDb();
       renderAll();
-      setStatus(`تم استيراد JSON وإضافة ${added} مشاركة جديدة.`);
+      statusEl.textContent = `JSON importé (+${added} courses).`;
       e.target.value = "";
     });
 
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "tracking_db.json";
+      a.href = URL.createObjectURL(blob);
+      a.download = "tracking_db_fr.json";
       a.click();
-      URL.revokeObjectURL(url);
     });
 
     document.getElementById("clearBtn").addEventListener("click", async () => {
       state.horses = [];
+      state.dupes_skipped = 0;
       selectedHorseKey = null;
       await saveDb();
       renderAll();
-      setStatus("تم مسح جميع البيانات.");
+      statusEl.textContent = "Base effacée.";
     });
+
+    document.getElementById("prevPage").addEventListener("click", () => {
+      if (currentPage > 1) { currentPage--; renderAll(); }
+    });
+    document.getElementById("nextPage").addEventListener("click", () => {
+      currentPage++; renderAll();
+    });
+    document.getElementById("compareBtn").addEventListener("click", renderComparison);
+    searchInput.addEventListener("input", () => { currentPage = 1; renderAll(); });
 
     horsesBody.addEventListener("click", (e) => {
       const tr = e.target.closest("tr[data-hk]");
       if (!tr) return;
       selectedHorseKey = tr.dataset.hk;
       renderAll();
-    });
-
-    searchInput.addEventListener("input", renderAll);
-
-    const dropzone = document.getElementById("dropzone");
-    ["dragenter", "dragover"].forEach((ev) =>
-      dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("drag"); })
-    );
-    ["dragleave", "drop"].forEach((ev) =>
-      dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("drag"); })
-    );
-    dropzone.addEventListener("drop", async (e) => {
-      await handlePdfFiles(e.dataTransfer?.files);
     });
 
     await loadDb();
