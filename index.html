@@ -1,30 +1,669 @@
-<div class="card">
-  <div class="toolbar">
-    <h2>Comparaison avant course (Lot complet)</h2>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button id="parseCompareBtn" class="btn btn-primary" type="button">Analyser &amp; Remplir</button>
-      <button id="clearCompareBtn" class="btn" type="button">Vider</button>
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tracking V2 — Import PDF, Audit & Comparaison (FR)</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #111b2e;
+      --card-2: #16233b;
+      --text: #e5edf7;
+      --muted: #9fb0c7;
+      --accent: #0f766e;
+      --accent-2: #14b8a6;
+      --danger: #b91c1c;
+      --border: #263856;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; display: grid; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .top {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
+    }
+    h1 { margin: 0; font-size: 19px; }
+    h2 { margin: 0; font-size: 16px; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn, label.btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-2);
+      color: var(--text); font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn-primary, label.btn-primary { background: var(--accent); border-color: var(--accent-2); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: #ef4444; color: #fff; }
+    .check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .stat .num { font-size: 20px; font-weight: 700; color: var(--accent-2); }
+    .status { margin-top: 8px; font-size: 13px; color: #5eead4; min-height: 18px; }
+    .audit { margin-top: 4px; font-size: 12.5px; color: #fcd34d; min-height: 18px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    input[type="search"], textarea {
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); padding: 9px 12px;
+    }
+    input[type="search"] { width: min(340px, 100%); }
+    textarea { width: 100%; min-height: 100px; font-family: inherit; }
+    .table-wrap { overflow-x: auto; max-height: 430px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: var(--card-2); color: #cbd5e1; position: sticky; top: 0; z-index: 1; }
+    tr.clickable:hover { background: rgba(20, 184, 166, 0.12); cursor: pointer; }
+    tr.selected { background: rgba(20, 184, 166, 0.22); }
+    .pager { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .badge-warn { color: #fbbf24; font-weight: 600; }
+    .badge-ok { color: #34d399; font-weight: 600; }
+    details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <div>
+          <h1>Tracking V2 — Base Chevaux (FR)</h1>
+          <div class="muted">Import PDF local + Suivi des dates/fichiers + Audit + Comparaison avant course</div>
+        </div>
+        <div class="actions">
+          <label class="btn btn-primary">
+            <span>Importer PDF</span>
+            <input id="pdfInput" type="file" accept=".pdf,application/pdf" multiple hidden />
+          </label>
+          <label class="check">
+            <input id="forceReimport" type="checkbox" />
+            <span>Forcer ré-import</span>
+          </label>
+          <label class="btn">
+            <span>Importer JSON</span>
+            <input id="jsonInput" type="file" accept=".json,application/json" multiple hidden />
+          </label>
+          <button id="exportJsonBtn" class="btn" type="button">Exporter JSON</button>
+          <button id="clearBtn" class="btn btn-danger" type="button">Tout effacer</button>
+        </div>
+      </div>
+      <div id="status" class="status"></div>
+      <div id="audit" class="audit"></div>
+      <details style="margin-top:8px;">
+        <summary>Journal des PDF importés (suivi date / anti-doublon)</summary>
+        <div class="table-wrap" style="margin-top:8px;max-height:200px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Fichier</th>
+                <th>Taille</th>
+                <th>Date PDF</th>
+                <th>Importé le</th>
+                <th>Courses</th>
+              </tr>
+            </thead>
+            <tbody id="filesBody"></tbody>
+          </table>
+        </div>
+      </details>
     </div>
-  </div>
 
-  <textarea id="bulkEntriesInput" placeholder="Collez la liste دفعة واحدة :
+    <div class="stats">
+      <div class="stat"><div class="muted">Chevaux</div><div id="statHorses" class="num">0</div></div>
+      <div class="stat"><div class="muted">Courses totales</div><div id="statRaces" class="num">0</div></div>
+      <div class="stat"><div class="muted">Doublons évités</div><div id="statDupes" class="num">0</div></div>
+      <div class="stat"><div class="muted">PDF suivis</div><div id="statFiles" class="num">0</div></div>
+      <div class="stat"><div class="muted">Dernière MAJ</div><div id="statUpdated" class="num" style="font-size:14px;">-</div></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h2>Comparaison avant course (Lot complet)</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="parseCompareBtn" class="btn btn-primary" type="button">Analyser &amp; Remplir</button>
+          <button id="clearCompareBtn" class="btn" type="button">Vider</button>
+        </div>
+      </div>
+      <textarea id="bulkEntriesInput" placeholder="Collez n°, cheval et jockey دفعة واحدة :
 4  ADVENTURA  L. BOISSEAU
 5  XTRAMOUR  A. LEMAITRE
 1  NICK BOUTIQUE  M. VELON"></textarea>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table>
+          <thead>
+            <tr>
+              <th>n°</th>
+              <th>cheval</th>
+              <th>jockey</th>
+              <th>meil max200</th>
+              <th>meil maxvitess</th>
+              <th>max200 dern course/dist</th>
+            </tr>
+          </thead>
+          <tbody id="bulkCompareBody"></tbody>
+        </table>
+      </div>
+    </div>
 
-  <div class="table-wrap" style="margin-top:10px;">
-    <table>
-      <thead>
-        <tr>
-          <th>n°</th>
-          <th>cheval</th>
-          <th>jockey</th>
-          <th>meil max200</th>
-          <th>meil maxvitess</th>
-          <th>max200 dern course/dist</th>
-        </tr>
-      </thead>
-      <tbody id="bulkCompareBody"></tbody>
-    </table>
+    <div class="card">
+      <div class="toolbar">
+        <h2>Base unifiée des chevaux</h2>
+        <input id="searchInput" type="search" placeholder="Rechercher cheval ou hippodrome..." />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Cheval</th>
+              <th>Courses</th>
+              <th>Dernière date</th>
+              <th>Hippodrome</th>
+              <th>Vmax max</th>
+              <th>Vmax identiques ?</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody id="horsesBody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button id="prevPage" class="btn" type="button">Précédent</button>
+        <span id="pageInfo" class="muted">Page 1 / 1</span>
+        <button id="nextPage" class="btn" type="button">Suivant</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h2 id="racesTitle">Historique du cheval</h2>
+        <span id="raceUidPreview" class="muted"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Hippodrome</th>
+              <th>Course</th>
+              <th>Distance</th>
+              <th>Rang</th>
+              <th>Jockey</th>
+              <th>Temps officiel</th>
+              <th>Max 200m</th>
+              <th>Vmax</th>
+              <th>race_uid</th>
+            </tr>
+          </thead>
+          <tbody id="racesBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
-</div>
+
+  <script type="module">
+    import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs";
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs";
+
+    const DB_NAME = "tracking_v2_fr_tracked_db";
+    const STORE_NAME = "state";
+    const STATE_KEY = "main";
+    const PAGE_SIZE = 50;
+
+    const MONTHS_FR = {
+      janvier: "01", février: "02", fevrier: "02", mars: "03",
+      avril: "04", mai: "05", juin: "06", juillet: "07",
+      août: "08", aout: "08", septembre: "09", octobre: "10",
+      novembre: "11", décembre: "12", decembre: "12"
+    };
+
+    const state = {
+      version: "tracking_v2_fr_tracked",
+      generated_at: "-",
+      dupes_skipped: 0,
+      imported_files: {}, // key -> { name, size, lastModified, race_date, imported_at, races_count }
+      horses: []
+    };
+
+    let selectedHorseKey = null;
+    let currentPage = 1;
+
+    const statusEl = document.getElementById("status");
+    const auditEl = document.getElementById("audit");
+    const filesBody = document.getElementById("filesBody");
+    const horsesBody = document.getElementById("horsesBody");
+    const racesBody = document.getElementById("racesBody");
+    const searchInput = document.getElementById("searchInput");
+
+    const normKey = (name) =>
+      String(name || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9\s\-']/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveDb() {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(structuredClone(state), STATE_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadDb() {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
+        req.onsuccess = () => {
+          if (req.result && Array.isArray(req.result.horses)) {
+            Object.assign(state, req.result);
+            state.imported_files = state.imported_files || {};
+          }
+          resolve();
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function sha256Hex(file) {
+      const buf = await file.arrayBuffer();
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function parseHeader(text) {
+      const trackM = text.match(/Statistiques Tracking\s+([A-ZÀ-ÿ\- ]+?)\s+C\d+/);
+      const raceM = text.match(/(C\d+)\s*-\s*.*?\s*-\s*(\d{3,4}m)/);
+      const dateM = text.match(
+        /(\d{1,2})\s+(janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+(\d{4})/i
+      );
+      const track = trackM ? trackM[1].trim().toUpperCase() : "UNKNOWN";
+      const race_code = raceM ? raceM[1].toUpperCase() : "-";
+      const distance = raceM ? raceM[2] : "-";
+      if (dateM) {
+        const d = dateM[1].padStart(2, "0");
+        const m = MONTHS_FR[dateM[2].toLowerCase()];
+        const y = dateM[3];
+        return { track, race_code, distance, date: `${d}/${m}/${y.slice(-2)}`, date_iso: `${y}-${m}-${d}` };
+      }
+      return { track, race_code, distance, date: "-", date_iso: "-" };
+    }
+
+    function parsePage(text, meta) {
+      const nameM = text.match(/Cheval\s+([A-Z0-9' \-]+?)\s+Jockey/s);
+      if (!nameM) return null;
+      const jockeyM = text.match(/Jockey\s+(.+?)\s+Rang d'arrivée/s);
+      const rankM = text.match(/Rang d'arrivée\s+(\d+)/);
+      const timeM = text.match(/Temps de parcours\s+(\d{2}:\d{2}\.\d{2})/);
+      const fastM = text.match(/Tronçon le plus rapide\s+(\d{2}:\d{2}\.\d{2})/);
+      const vmaxM = text.match(/Vitesse maximale\s+(\d{2}[,.]\d{2})/);
+
+      const fastSegM = text.match(/(?:Tronçon le plus rapide|200m les plus rapides)[^\d]{0,50}\d{2}:\d{2}\.\d{2}\s*(T\d+)/i);
+      const vmaxSegM = text.match(/Vitesse maximale[^\d]{0,50}\d{2}[,.]\d{2}\s*(T\d+)/i);
+
+      const name = nameM[1].replace(/\s+/g, " ").trim();
+      const rank = rankM ? Number(rankM[1]) : null;
+      const vmax = vmaxM ? Number(vmaxM[1].replace(",", ".")) : null;
+
+      return {
+        name,
+        horse_key: normKey(name),
+        race: {
+          race_uid: `${meta.date_iso}|${meta.track}|${meta.race_code}|${meta.distance}|${rank}`,
+          date: meta.date,
+          date_iso: meta.date_iso,
+          track: meta.track,
+          race_code: meta.race_code,
+          distance: meta.distance,
+          rank,
+          jockey: jockeyM ? jockeyM[1].replace(/\s+/g, " ").trim() : "-",
+          official_time: timeM ? timeM[1] : "-",
+          fastest_200m: fastM ? fastM[1] : "-",
+          fastest_200m_seg: fastSegM ? fastSegM[1].toUpperCase() : "",
+          max_speed: vmax,
+          max_speed_seg: vmaxSegM ? vmaxSegM[1].toUpperCase() : ""
+        }
+      };
+    }
+
+    async function extractPdfPages(file) {
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const pages = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const items = [...content.items].sort((a, b) => {
+          const dy = (b.transform?.[5] ?? 0) - (a.transform?.[5] ?? 0);
+          if (Math.abs(dy) > 4) return dy;
+          return (a.transform?.[4] ?? 0) - (b.transform?.[4] ?? 0);
+        });
+        pages.push(items.map((it) => it.str).join(" ").replace(/\s+/g, " ").trim());
+      }
+      return pages;
+    }
+
+    function mergeHorses(incomingHorses) {
+      const map = new Map();
+      for (const h of state.horses) {
+        const hk = h.horse_key || normKey(h.name);
+        map.set(hk, { ...h, horse_key: hk, races: [...(h.races || [])] });
+      }
+      let added = 0;
+      let dupes = 0;
+      let missingFields = 0;
+
+      for (const inc of incomingHorses || []) {
+        const hk = inc.horse_key || normKey(inc.name);
+        const cur = map.get(hk) || { horse_key: hk, name: inc.name, note: inc.note || "-", races: [] };
+        const seen = new Set(cur.races.map((r) => r.race_uid));
+        for (const r of inc.races || []) {
+          if (r.rank == null || r.max_speed == null || r.official_time === "-") missingFields++;
+          if (seen.has(r.race_uid)) {
+            dupes++;
+            continue;
+          }
+          cur.races.push(r);
+          seen.add(r.race_uid);
+          added++;
+        }
+        cur.races.sort((a, b) => (b.date_iso || "").localeCompare(a.date_iso || ""));
+        map.set(hk, cur);
+      }
+
+      state.horses = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+      state.dupes_skipped = (state.dupes_skipped || 0) + dupes;
+      state.generated_at = new Date().toISOString().slice(0, 19);
+      return { added, dupes, missingFields };
+    }
+
+    function formatMax200(race) {
+      if (!race || !race.fastest_200m || race.fastest_200m === "-") return "-";
+      return race.fastest_200m_seg ? `${race.fastest_200m} / ${race.fastest_200m_seg}` : race.fastest_200m;
+    }
+
+    function parseTimeToSec(t) {
+      if (!t || typeof t !== "string") return Infinity;
+      const m = t.match(/(\d+):(\d+)\.(\d+)/);
+      if (!m) return Infinity;
+      return Number(m[1]) * 60 + Number(m[2]) + Number(m[3]) / 100;
+    }
+
+    function hasIdenticalVmax(races) {
+      const vals = (races || []).map((r) => r.max_speed).filter((v) => typeof v === "number");
+      if (vals.length < 2) return "-";
+      return new Set(vals).size < vals.length ? "Oui" : "Non";
+    }
+
+    function renderFilesLog() {
+      const rows = Object.values(state.imported_files || {})
+        .sort((a, b) => (b.imported_at || "").localeCompare(a.imported_at || ""));
+      filesBody.innerHTML = rows.map((f) => `
+        <tr>
+          <td>${f.name}</td>
+          <td>${Math.round((f.size || 0) / 1024)} KB</td>
+          <td>${f.race_date || "-"}</td>
+          <td>${f.imported_at || "-"}</td>
+          <td>${f.races_count ?? 0}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="muted">Aucun PDF suivi.</td></tr>`;
+    }
+
+    function renderAll() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = state.horses.filter((h) => {
+        if (!q) return true;
+        return (h.name || "").toLowerCase().includes(q) ||
+          (h.races || []).some((r) => (r.track || "").toLowerCase().includes(q));
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+      const totalRaces = state.horses.reduce((acc, h) => acc + (h.races?.length || 0), 0);
+      document.getElementById("statHorses").textContent = String(state.horses.length);
+      document.getElementById("statRaces").textContent = String(totalRaces);
+      document.getElementById("statDupes").textContent = String(state.dupes_skipped || 0);
+      document.getElementById("statFiles").textContent = String(Object.keys(state.imported_files || {}).length);
+      document.getElementById("statUpdated").textContent = state.generated_at || "-";
+      document.getElementById("pageInfo").textContent = `Page ${currentPage} / ${totalPages}`;
+
+      horsesBody.innerHTML = pageItems.map((h, idx) => {
+        const races = h.races || [];
+        const last = races[0] || {};
+        const speeds = races.map((r) => r.max_speed).filter((v) => typeof v === "number");
+        const maxSpd = speeds.length ? Math.max(...speeds).toFixed(2) : "-";
+        const sel = h.horse_key === selectedHorseKey ? "selected" : "";
+        const same = hasIdenticalVmax(races);
+        return `
+          <tr class="clickable ${sel}" data-hk="${h.horse_key}">
+            <td>${start + idx + 1}</td>
+            <td><strong>${h.name}</strong></td>
+            <td>${races.length}</td>
+            <td>${last.date || "-"}</td>
+            <td>${last.track || "-"}</td>
+            <td>${maxSpd}</td>
+            <td class="${same === "Oui" ? "badge-warn" : ""}">${same}</td>
+            <td>${h.note || "-"}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8" class="muted">Aucune donnée.</td></tr>`;
+
+      if (!selectedHorseKey && filtered[0]) selectedHorseKey = filtered[0].horse_key;
+      renderRaces();
+      renderFilesLog();
+    }
+
+    function renderRaces() {
+      const horse = state.horses.find((h) => h.horse_key === selectedHorseKey);
+      if (!horse) {
+        document.getElementById("racesTitle").textContent = "Historique du cheval";
+        document.getElementById("raceUidPreview").textContent = "";
+        racesBody.innerHTML = `<tr><td colspan="10" class="muted">Sélectionnez un cheval.</td></tr>`;
+        return;
+      }
+      const races = horse.races || [];
+      document.getElementById("racesTitle").textContent = `Historique : ${horse.name} (${races.length})`;
+      document.getElementById("raceUidPreview").textContent = races[0]?.race_uid || "";
+      racesBody.innerHTML = races.map((r) => `
+        <tr>
+          <td>${r.date || "-"}</td>
+          <td>${r.track || "-"}</td>
+          <td>${r.race_code || "-"}</td>
+          <td>${r.distance || "-"}</td>
+          <td>${r.rank ?? "-"}</td>
+          <td>${r.jockey || "-"}</td>
+          <td>${r.official_time || "-"}</td>
+          <td>${formatMax200(r)}</td>
+          <td>${r.max_speed ?? "-"}</td>
+          <td class="muted">${r.race_uid || ""}</td>
+        </tr>
+      `).join("");
+    }
+
+    function parseBulkLines(rawText) {
+      return String(rawText || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((line, i) => {
+        const clean = line.replace(/\s+/g, " ");
+        const m = clean.match(/^(\d{1,2})[\s.\-–|:\t]+([A-ZÀ-ÿ0-9' \-]+?)(?:\s{2,}|\s*[-–|]\s*|\s*\(([^)]+)\)|\s+(?=[A-Z]\.\s*[A-ZÀ-ÿ]+|Mme\s+|M\.\s+))(.*)$/i);
+        if (m) {
+          return {
+            num: m[1],
+            cheval: (m[2] || "").replace(/[()]/g, "").trim(),
+            jockey: (m[3] || m[4] || "").replace(/[()\-–|]/g, "").trim()
+          };
+        }
+        const numOnly = clean.match(/^(\d{1,2})\s+(.+)$/);
+        return numOnly
+          ? { num: numOnly[1], cheval: numOnly[2].trim(), jockey: "" }
+          : { num: String(i + 1), cheval: clean, jockey: "" };
+      });
+    }
+
+    function renderBulkComparison() {
+      const entries = parseBulkLines(document.getElementById("bulkEntriesInput").value);
+      const index = new Map((state.horses || []).map((h) => [h.horse_key || normKey(h.name), h]));
+      document.getElementById("bulkCompareBody").innerHTML = entries.map((item) => {
+        const h = index.get(normKey(item.cheval));
+        const races = Array.isArray(h?.races) ? h.races : [];
+        const jockeyDisplay = item.jockey || races[0]?.jockey || "-";
+        if (!races.length) {
+          return `<tr><td>${item.num}</td><td><strong>${item.cheval}</strong> <span class="badge-warn">(Nouveau)</span></td><td>${jockeyDisplay}</td><td>-</td><td>-</td><td>-</td></tr>`;
+        }
+        let best200Race = races[0];
+        let best200Sec = parseTimeToSec(races[0].fastest_200m);
+        for (const r of races) {
+          const s = parseTimeToSec(r.fastest_200m);
+          if (s < best200Sec) { best200Sec = s; best200Race = r; }
+        }
+        const speeds = races.map((r) => r.max_speed).filter((v) => typeof v === "number");
+        const bestVmax = speeds.length ? Math.max(...speeds).toFixed(2) : "-";
+        const last = races[0];
+        const last200 = formatMax200(last);
+        const lastCol = last200 === "-" ? "-" : `${last200} / ${last.distance || "-"}`;
+        return `
+          <tr>
+            <td>${item.num}</td>
+            <td><strong>${h.name}</strong></td>
+            <td>${jockeyDisplay}</td>
+            <td>${formatMax200(best200Race)}</td>
+            <td>${bestVmax}</td>
+            <td>${lastCol}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("pdfInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const force = document.getElementById("forceReimport").checked;
+
+      const map = new Map();
+      let ok = 0;
+      let skippedFiles = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        statusEl.textContent = `Vérification ${i + 1}/${files.length} : ${f.name}...`;
+        try {
+          const hash = await sha256Hex(f);
+          if (!force && state.imported_files[hash]) {
+            skippedFiles++;
+            continue;
+          }
+          const pages = await extractPdfPages(f);
+          if (!pages.length) continue;
+          const meta = parseHeader(pages[0]);
+          let fileRaces = 0;
+          for (const pText of pages.slice(1)) {
+            const item = parsePage(pText, meta);
+            if (!item) continue;
+            const cur = map.get(item.horse_key) || { horse_key: item.horse_key, name: item.name, note: "-", races: [] };
+            cur.races.push(item.race);
+            fileRaces++;
+            map.set(item.horse_key, cur);
+          }
+          state.imported_files[hash] = {
+            name: f.name,
+            size: f.size,
+            lastModified: f.lastModified,
+            race_date: meta.date_iso,
+            imported_at: new Date().toISOString().slice(0, 19),
+            races_count: fileRaces
+          };
+          ok++;
+        } catch (err) {
+          auditEl.textContent = `Erreur sur ${f.name} : ${err.message}`;
+        }
+      }
+
+      const res = mergeHorses(Array.from(map.values()));
+      await saveDb();
+      renderAll();
+      statusEl.textContent = `OK : ${ok} PDF traités, ${skippedFiles} ignorés (déjà suivis) — +${res.added} courses.`;
+      auditEl.textContent = `Audit : ${res.dupes} doublon(s) race_uid ignoré(s), ${res.missingFields} ligne(s) avec champ manquant.`;
+      e.target.value = "";
+    });
+
+    document.getElementById("jsonInput").addEventListener("change", async (e) => {
+      let added = 0;
+      for (const f of Array.from(e.target.files || [])) {
+        const data = JSON.parse(await f.text());
+        if (Array.isArray(data.horses)) added += mergeHorses(data.horses).added;
+        if (data.imported_files && typeof data.imported_files === "object") {
+          state.imported_files = { ...data.imported_files, ...state.imported_files };
+        }
+      }
+      await saveDb();
+      renderAll();
+      statusEl.textContent = `JSON importé (+${added} courses).`;
+      e.target.value = "";
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "tracking_db_fr_tracked.json";
+      a.click();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", async () => {
+      state.horses = [];
+      state.imported_files = {};
+      state.dupes_skipped = 0;
+      selectedHorseKey = null;
+      await saveDb();
+      renderAll();
+      statusEl.textContent = "Base et journal des PDF effacés.";
+    });
+
+    document.getElementById("parseCompareBtn").addEventListener("click", renderBulkComparison);
+    document.getElementById("clearCompareBtn").addEventListener("click", () => {
+      document.getElementById("bulkEntriesInput").value = "";
+      document.getElementById("bulkCompareBody").innerHTML = "";
+    });
+    document.getElementById("prevPage").addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderAll(); } });
+    document.getElementById("nextPage").addEventListener("click", () => { currentPage++; renderAll(); });
+    searchInput.addEventListener("input", () => { currentPage = 1; renderAll(); });
+    horsesBody.addEventListener("click", (e) => {
+      const tr = e.target.closest("tr[data-hk]");
+      if (!tr) return;
+      selectedHorseKey = tr.dataset.hk;
+      renderAll();
+    });
+
+    await loadDb();
+    renderAll();
+  </script>
+</body>
+</html>
