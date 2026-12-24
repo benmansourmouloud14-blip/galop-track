@@ -151,11 +151,11 @@
               <th>n°</th>
               <th>cheval</th>
               <th>jockey</th>
-              <th>Jockey %</th>
+              <th>Jockey % / Courses</th>
               <th>entraîneur</th>
-              <th>Entraîneur %</th>
+              <th>Entraîneur % / Courses</th>
               <th>6 dernières</th>
-              <th>J/H %</th>
+              <th>J/H % / Courses</th>
               <th>T5 / ARR</th>
               <th>Moy. Vmax</th>
               <th>Moy. Max 200m</th>
@@ -277,20 +277,34 @@
         .trim()
         .toLowerCase();
 
-    function personKeyStrict(raw) {
-      const cleaned = String(raw || "")
+    function personKeyUnified(raw) {
+      let s = String(raw || "")
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .toUpperCase()
-        .replace(/([A-Z]{1,3})\.([A-Z])/g, "$1. $2")
+        .replace(/&/g, " ")
         .replace(/\b(MME|MLLE|MR|M)\b\.?/g, " ")
+        .replace(/([A-Z]{1,3})\.([A-Z])/g, "$1. $2")
         .replace(/[^A-Z\s]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
-      if (!cleaned || cleaned === "-") return "";
-      const parts = cleaned.split(" ");
-      const last = parts[parts.length - 1] || "";
-      const init = parts.length > 1 && parts[0].length === 1 ? parts[0] : "";
-      return `${last}|${init}`;
+      if (!s || s === "-") return "";
+
+      const parts = s.split(" ").filter(Boolean);
+      const surnameParts = parts.filter((p, idx) => !(p.length === 1 && idx < parts.length - 1));
+      return (surnameParts.length ? surnameParts : parts).join(" ");
+    }
+
+    function dedupePersonLabel(raw) {
+      const s = String(raw || "").replace(/\s+/g, " ").trim();
+      if (!s || s === "-") return "-";
+      const parts = s.split(/\s+/);
+      const uniqueParts = [];
+      for (const p of parts) {
+        const pn = personKeyUnified(p);
+        if (pn && uniqueParts.some((u) => personKeyUnified(u) === pn && u.length >= p.length)) continue;
+        uniqueParts.push(p);
+      }
+      return uniqueParts.join(" ") || "-";
     }
 
     function splitJockeyTrainerInput(rawRest) {
@@ -299,7 +313,7 @@
 
       if (/[|/]/.test(s)) {
         const [j, t] = s.split(/[|/]/).map((x) => x.trim());
-        return { jockey: j || "-", trainer: t || "-" };
+        return { jockey: dedupePersonLabel(j), trainer: dedupePersonLabel(t) };
       }
 
       const tokens = s.split(" ");
@@ -312,11 +326,11 @@
       }
       if (secondIdx > 0) {
         return {
-          jockey: tokens.slice(0, secondIdx).join(" ").trim() || "-",
-          trainer: tokens.slice(secondIdx).join(" ").trim() || "-"
+          jockey: dedupePersonLabel(tokens.slice(0, secondIdx).join(" ")),
+          trainer: dedupePersonLabel(tokens.slice(secondIdx).join(" "))
         };
       }
-      return { jockey: s, trainer: "-" };
+      return { jockey: dedupePersonLabel(s), trainer: "-" };
     }
 
     function parseBulkLines(raw) {
@@ -537,8 +551,8 @@
           distance: meta.distance,
           rank,
           pos_t5: posM ? Number(posM[1].trim().split(/\s+/)[4]) : null,
-          jockey: jockeyM ? jockeyM[1].replace(/\s+/g, " ").trim() : "-",
-          trainer: trainerM ? trainerM[1].replace(/\s+/g, " ").trim() : "-",
+          jockey: jockeyM ? dedupePersonLabel(jockeyM[1]) : "-",
+          trainer: trainerM ? dedupePersonLabel(trainerM[1]) : "-",
           official_time: timeM ? timeM[1] : "-",
           last_600m: extra.last_600m || "-",
           last_200m: extra.last_200m || "-",
@@ -630,7 +644,7 @@
       const trainerStats = new Map();
 
       const addStat = (map, rawName, rank) => {
-        const k = personKeyStrict(rawName);
+        const k = personKeyUnified(rawName);
         if (!k || typeof rank !== "number" || rank <= 0) return;
         const cur = map.get(k) || { wins: 0, total: 0 };
         cur.total += 1;
@@ -647,27 +661,27 @@
       return { jockeyStats, trainerStats };
     }
 
-    function formatRateCell(stat) {
+    function formatRateWithCount(stat) {
       if (!stat || !stat.total) return "-";
       const pct = ((stat.wins / stat.total) * 100).toFixed(1);
       return `${pct}% (${stat.wins}/${stat.total})`;
     }
 
     function computeHorseJockeyPairStats(horse, currentJockey) {
-      const targetK = personKeyStrict(currentJockey);
+      const targetK = personKeyUnified(currentJockey);
       const races = sortRacesDesc(horse?.races || []).filter((r) => typeof r.rank === "number" && r.rank > 0);
       const last = races[0] || null;
 
       if (!targetK || !races.length) return { text: "-", cls: "" };
 
-      const pairRaces = races.filter((r) => personKeyStrict(r.jockey) === targetK);
+      const pairRaces = races.filter((r) => personKeyUnified(r.jockey) === targetK);
       if (!pairRaces.length) {
         return { text: `✗ 0.0% (0/${races.length})`, cls: "jh-no" };
       }
 
       const wins = pairRaces.filter((r) => r.rank === 1).length;
       const pct = ((wins / pairRaces.length) * 100).toFixed(1);
-      const sameLast = last ? personKeyStrict(last.jockey) === targetK : false;
+      const sameLast = last ? personKeyUnified(last.jockey) === targetK : false;
 
       return {
         text: `${sameLast ? "✓" : "≠"} ${pct}% (${wins}/${pairRaces.length})`,
@@ -769,8 +783,8 @@
           <td>${r.race_code || "-"}</td>
           <td>${r.distance || "-"}</td>
           <td>${formatRankOnly(r)}</td>
-          <td>${r.jockey || "-"}</td>
-          <td>${r.trainer || "-"}</td>
+          <td>${dedupePersonLabel(r.jockey)}</td>
+          <td>${dedupePersonLabel(r.trainer)}</td>
           <td>${r.official_time || "-"}</td>
           <td>${r.last_600m && r.last_600m !== "-" ? r.last_600m : "-"}</td>
           <td>${formatMax200(r)}</td>
@@ -791,11 +805,11 @@
         const races = sortRacesDesc(Array.isArray(h?.races) ? h.races : []);
         const last = races[0] || null;
 
-        const jockey = item.jockey !== "-" ? item.jockey : (last?.jockey || "-");
-        const trainer = item.trainer !== "-" ? item.trainer : (last?.trainer || "-");
+        const jockey = dedupePersonLabel(item.jockey !== "-" ? item.jockey : (last?.jockey || "-"));
+        const trainer = dedupePersonLabel(item.trainer !== "-" ? item.trainer : (last?.trainer || "-"));
 
-        const jockeyPct = formatRateCell(jockeyStats.get(personKeyStrict(jockey)));
-        const trainerPct = formatRateCell(trainerStats.get(personKeyStrict(trainer)));
+        const jockeyPct = formatRateWithCount(jockeyStats.get(personKeyUnified(jockey)));
+        const trainerPct = formatRateWithCount(trainerStats.get(personKeyUnified(trainer)));
 
         const last6 = formatLast6(races);
         const jhPair = computeHorseJockeyPairStats(h, jockey);
@@ -821,7 +835,7 @@
 
         const last200Sec = last ? parseTimeToSec(last.fastest_200m) : Infinity;
         const lastCombined = last
-          ? `${formatMax200(last)} / ${last.distance || "-"} / ${last.jockey || "-"}`
+          ? `${formatMax200(last)} / ${last.distance || "-"} / ${dedupePersonLabel(last.jockey)}`
           : "-";
 
         const last600 = last?.last_600m && last.last_600m !== "-" ? last.last_600m : null;
