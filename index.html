@@ -82,7 +82,7 @@
       <div class="top">
         <div>
           <h1>Tracking V2 — Base Chevaux (FR)</h1>
-          <div class="muted">Import PDF local + Suivi SHA-256 + Audit + 600m / Moy. 600m + Comparaison avant course</div>
+          <div class="muted">Import PDF local + Suivi SHA-256 + Audit + 600m / Moy. 600m + Comparaison avant course (J/H corrigé)</div>
         </div>
         <div class="actions">
           <label class="btn btn-primary">
@@ -153,6 +153,7 @@
               <th>jockey</th>
               <th>6 dernières</th>
               <th>J/H</th>
+              <th>T5 / ARR</th>
               <th>Moy. Vmax</th>
               <th>Moy. Max 200m</th>
               <th>Moy. 600m</th>
@@ -235,6 +236,7 @@
     const STORE_NAME = "state";
     const STATE_KEY = "main";
     const PAGE_SIZE = 50;
+    const INIT = /^(?:[A-ZÀ-Ÿ]{1,3}\.|[A-Z]&[A-Z]\.|MME|MLLE)/i;
 
     const MONTHS_FR = {
       janvier: "01", février: "02", fevrier: "02", mars: "03",
@@ -271,14 +273,41 @@
         .trim()
         .toLowerCase();
 
-    const normJockey = (j) =>
-      String(j || "")
+    // فصل الفارس عن المدرب بدقة (مثال: M.PROTTI T.SPEICHER -> M.PROTTI)
+    function splitJockeyAndTrainer(rawJockey) {
+      const s = String(rawJockey || "").replace(/\s+/g, " ").trim();
+      if (!s || s === "-") return { jockey: "-", trainer: "" };
+      const parts = s.split(/\s+(?=(?:[A-ZÀ-ÿ]{1,3}\.|MME|MLLE)\s*[A-ZÀ-ÿ])/i);
+      return {
+        jockey: (parts[0] || s).trim(),
+        trainer: (parts[1] || "").trim()
+      };
+    }
+
+    // تحليل توكن الفارس (الحرف الأول + اللقب)
+    function jockeyTokens(j) {
+      const cleaned = String(j || "")
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-        .replace(/^(?:mme|m\.?|mr)\s+/i, "")
-        .replace(/[^a-zA-Z\s]/g, " ")
+        .toUpperCase()
+        .replace(/\b(MME|MLLE|MR|M)\b\.?/g, " ")
+        .replace(/[^A-Z\s]/g, " ")
         .replace(/\s+/g, " ")
-        .trim()
-        .toLowerCase();
+        .trim();
+      if (!cleaned) return { initial: "", last: "", full: "" };
+      const parts = cleaned.split(" ");
+      const initial = parts.length > 1 && parts[0].length === 1 ? parts[0] : "";
+      const last = parts[parts.length - 1] || "";
+      return { initial, last, full: cleaned };
+    }
+
+    function isSameJockey(currentJockey, lastJockey) {
+      const a = jockeyTokens(splitJockeyAndTrainer(currentJockey).jockey);
+      const b = jockeyTokens(splitJockeyAndTrainer(lastJockey).jockey);
+      if (!a.last || !b.last) return false;
+      if (a.full === b.full) return true;
+      if (a.last === b.last && (!a.initial || !b.initial || a.initial === b.initial)) return true;
+      return false;
+    }
 
     function sortRacesDesc(races) {
       return [...(races || [])].sort((a, b) => {
@@ -415,9 +444,7 @@
       const segBlock = text.match(/Temps du tronçon([\s\S]{0,600}?)(?:Vitesse moyenne|Nombre de foulées)/i);
       if (segBlock) {
         const times = segBlock[1].match(/\b\d{2}:\d{2}\.\d{2}\b/g);
-        if (times && times.length >= 2) {
-          last200m = times[times.length - 1];
-        }
+        if (times && times.length >= 2) last200m = times[times.length - 1];
         if (!last600m && times && times.length >= 3) {
           const last3 = times.slice(-3).map(parseTimeToSec);
           if (last3.every(Number.isFinite)) {
@@ -425,7 +452,6 @@
           }
         }
       }
-
       return { last_600m: last600m, last_200m: last200m };
     }
 
@@ -441,6 +467,7 @@
 
       const fastSegM = text.match(/(?:Tronçon le plus rapide|200m les plus rapides)[^\d]{0,50}\d{2}:\d{2}\.\d{2}\s*(T\d+)/i);
       const vmaxSegM = text.match(/Vitesse maximale[^\d]{0,50}\d{2}[,.]\d{2}\s*(T\d+)/i);
+      const posM = text.match(/(?:Position|Classement|Place)[^\d]{0,40}((?:\d{1,2}\s+){4}\d{1,2})/i);
       const extra = parseExtraFinishMetrics(text);
 
       const name = nameM[1].replace(/\s+/g, " ").trim();
@@ -460,6 +487,7 @@
           race_code: meta.race_code,
           distance: meta.distance,
           rank,
+          pos_t5: posM ? Number(posM[1].trim().split(/\s+/)[4]) : null,
           jockey: jockeyM ? jockeyM[1].replace(/\s+/g, " ").trim() : "-",
           official_time: timeM ? timeM[1] : "-",
           last_600m: extra.last_600m || "-",
@@ -495,10 +523,7 @@
         const hk = h.horse_key || normKey(h.name);
         map.set(hk, { ...h, horse_key: hk, races: [...(h.races || [])] });
       }
-      let added = 0;
-      let updated = 0;
-      let dupes = 0;
-      let missingFields = 0;
+      let added = 0, updated = 0, dupes = 0, missingFields = 0;
 
       for (const inc of incomingHorses || []) {
         const hk = inc.horse_key || normKey(inc.name);
@@ -519,6 +544,9 @@
             if (existing.horse_num == null && r.horse_num != null) {
               existing.horse_num = r.horse_num; changed = true;
             }
+            if (existing.pos_t5 == null && r.pos_t5 != null) {
+              existing.pos_t5 = r.pos_t5; changed = true;
+            }
             if (changed) updated++;
             else dupes++;
             continue;
@@ -537,29 +565,19 @@
       return { added, updated, dupes, missingFields };
     }
 
-    function formatRankOnly(race) {
-      if (race?.rank == null) return "-";
-      return String(race.rank);
-    }
+    const formatRankOnly = (race) => (race?.rank == null ? "-" : String(race.rank));
 
     function formatLast6(races) {
-      const list = sortRacesDesc(races)
-        .slice(0, 6)
-        .map((r) => formatRankOnly(r))
-        .filter((x) => x !== "-");
+      const list = sortRacesDesc(races).slice(0, 6).map(formatRankOnly).filter((x) => x !== "-");
       return list.length ? list.join(" - ") : "-";
     }
 
     function formatJhLastRace(lastRace, currentJockey) {
       if (!lastRace || lastRace.rank == null) return { text: "-", cls: "" };
       const rankStr = formatRankOnly(lastRace);
-      if (!currentJockey || !lastRace.jockey || lastRace.jockey === "-") {
-        return { text: rankStr, cls: "" };
-      }
-      const same = normJockey(currentJockey) === normJockey(lastRace.jockey);
-      return same
-        ? { text: `✓ ${rankStr}`, cls: "jh-ok" }
-        : { text: `✗ ${rankStr}`, cls: "jh-no" };
+      if (!currentJockey || !lastRace.jockey || lastRace.jockey === "-") return { text: rankStr, cls: "" };
+      const same = isSameJockey(currentJockey, lastRace.jockey);
+      return same ? { text: `✓ ${rankStr}`, cls: "jh-ok" } : { text: `✗ ${rankStr}`, cls: "jh-no" };
     }
 
     function formatMax200(race) {
@@ -567,10 +585,7 @@
       return race.fastest_200m_seg ? `${race.fastest_200m} / ${race.fastest_200m_seg}` : race.fastest_200m;
     }
 
-    function avg(nums) {
-      if (!nums.length) return null;
-      return nums.reduce((a, b) => a + b, 0) / nums.length;
-    }
+    const avg = (nums) => (nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null);
 
     function hasIdenticalVmax(races) {
       const vals = (races || []).map((r) => r.max_speed).filter((v) => typeof v === "number");
@@ -670,21 +685,16 @@
       `).join("");
     }
 
-    function parseBulkLines(rawText) {
-      return String(rawText || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((line, i) => {
-        const clean = line.replace(/\s+/g, " ");
-        const m = clean.match(/^(\d{1,2})[\s.\-–|:\t]+([A-ZÀ-ÿ0-9' \-]+?)(?:\s{2,}|\s*[-–|]\s*|\s*\(([^)]+)\)|\s+(?=[A-Z]\.\s*[A-ZÀ-ÿ]+|Mme\s+|M\.\s+))(.*)$/i);
-        if (m) {
-          return {
-            num: m[1],
-            cheval: (m[2] || "").replace(/[()]/g, "").trim(),
-            jockey: (m[3] || m[4] || "").replace(/[()\-–|]/g, "").trim()
-          };
-        }
-        const numOnly = clean.match(/^(\d{1,2})\s+(.+)$/);
-        return numOnly
-          ? { num: numOnly[1], cheval: numOnly[2].trim(), jockey: "" }
-          : { num: String(i + 1), cheval: clean, jockey: "" };
+    function parseBulkLines(raw) {
+      return String(raw || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((line, i) => {
+        const t = line.replace(/\s+/g, " ").split(" ");
+        const num = /^\d{1,2}$/.test(t[0]) ? t.shift() : String(i + 1);
+        const s = t.findIndex((x) => INIT.test(x));
+        if (s < 0) return { num, cheval: t.join(" "), jockey: "" };
+        const cheval = t.slice(0, s).join(" ").trim();
+        const rest = t.slice(s).join(" ").trim();
+        const { jockey } = splitJockeyAndTrainer(rest);
+        return { num, cheval, jockey };
       });
     }
 
@@ -696,9 +706,9 @@
         const h = index.get(normKey(item.cheval));
         const races = sortRacesDesc(Array.isArray(h?.races) ? h.races : []);
         const last = races[0] || null;
-        const jockey = item.jockey || last?.jockey || "-";
+        const jockey = splitJockeyAndTrainer(item.jockey || last?.jockey).jockey || "-";
         const last6 = formatLast6(races);
-        const jh = formatJhLastRace(last, item.jockey || last?.jockey);
+        const jh = formatJhLastRace(last, jockey);
         const daysSinceLast = last ? daysSinceDateIso(last.date_iso) : null;
 
         const speeds = races.map((r) => r.max_speed).filter((v) => typeof v === "number" && !Number.isNaN(v));
@@ -738,6 +748,7 @@
           last6,
           jhText: jh.text,
           jhClass: jh.cls,
+          t5Arr: `${last?.pos_t5 ?? "-"} / ${last?.rank ?? "-"}`,
           avgVmax,
           avg200Sec,
           avg600Sec: avg600Sec ?? Infinity,
@@ -752,23 +763,12 @@
     }
 
     function getRankClasses(rows) {
-      const ranked = rows
-        .map((r, i) => ({
-          i,
-          metric: compareSort.key === "adj600"
-            ? r.adj600Sec
-            : compareSort.key === "avg600"
-              ? r.avg600Sec
-              : Number.isFinite(r.last200Sec) ? r.last200Sec : r.avg200Sec
-        }))
-        .filter((x) => Number.isFinite(x.metric))
-        .sort((a, b) => a.metric - b.metric);
-
-      const map = new Map();
-      if (ranked[0]) map.set(ranked[0].i, "rank-1");
-      if (ranked[1]) map.set(ranked[1].i, "rank-2");
-      if (ranked[2]) map.set(ranked[2].i, "rank-3");
-      return map;
+      const k = compareSort.key;
+      const val = (r) => k === "avgVmax" ? (r.avgVmax == null ? NaN : -r.avgVmax)
+        : ({ avg200: r.avg200Sec, avg600: r.avg600Sec, adj600: r.adj600Sec, last200: r.last200Sec })[k];
+      const best = rows.map((r, i) => [val(r), i]).filter((x) => Number.isFinite(x[0]))
+        .sort((a, b) => a[0] - b[0]).slice(0, 3);
+      return new Map(best.map((x, n) => [x[1], "rank-" + (n + 1)]));
     }
 
     function renderSortedComparison() {
@@ -797,6 +797,7 @@
           <td>${r.jockey}</td>
           <td>${r.last6}</td>
           <td class="${r.jhClass}">${r.jhText}</td>
+          <td>${r.t5Arr}</td>
           <td>${r.avgVmax != null ? r.avgVmax.toFixed(2) : "-"}</td>
           <td>${formatSecToMmSs(r.avg200Sec)}</td>
           <td>${formatSecToMmSs(r.avg600Sec)}</td>
@@ -815,11 +816,9 @@
     }
 
     function toggleCompareSort(key, defaultDir) {
-      if (compareSort.key === key) {
-        compareSort.dir = compareSort.dir === "asc" ? "desc" : "asc";
-      } else {
-        compareSort = { key, dir: defaultDir };
-      }
+      compareSort = compareSort.key === key
+        ? { key, dir: compareSort.dir === "asc" ? "desc" : "asc" }
+        : { key, dir: defaultDir };
       renderSortedComparison();
     }
 
@@ -829,18 +828,14 @@
       const force = document.getElementById("forceReimport").checked;
 
       const map = new Map();
-      let ok = 0;
-      let skippedFiles = 0;
+      let ok = 0, skippedFiles = 0;
 
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
         statusEl.textContent = `Vérification ${i + 1}/${files.length} : ${f.name}...`;
         try {
           const hash = await sha256Hex(f);
-          if (!force && state.imported_files[hash]) {
-            skippedFiles++;
-            continue;
-          }
+          if (!force && state.imported_files[hash]) { skippedFiles++; continue; }
           const pages = await extractPdfPages(f);
           if (!pages.length) continue;
           const meta = parseHeader(pages[0]);
@@ -854,12 +849,8 @@
             map.set(item.horse_key, cur);
           }
           state.imported_files[hash] = {
-            name: f.name,
-            size: f.size,
-            lastModified: f.lastModified,
-            race_date: meta.date_iso,
-            imported_at: new Date().toISOString().slice(0, 19),
-            races_count: fileRaces
+            name: f.name, size: f.size, lastModified: f.lastModified,
+            race_date: meta.date_iso, imported_at: new Date().toISOString().slice(0, 19), races_count: fileRaces
           };
           ok++;
         } catch (err) {
@@ -908,10 +899,7 @@
       statusEl.textContent = "Base et journal des PDF effacés.";
     });
 
-    document.getElementById("parseCompareBtn").addEventListener("click", () => {
-      buildCompareRows();
-      renderSortedComparison();
-    });
+    document.getElementById("parseCompareBtn").addEventListener("click", () => { buildCompareRows(); renderSortedComparison(); });
     document.getElementById("sortAvgVmaxBtn").addEventListener("click", () => toggleCompareSort("avgVmax", "desc"));
     document.getElementById("sortAvg200Btn").addEventListener("click", () => toggleCompareSort("avg200", "asc"));
     document.getElementById("sortLast200Btn").addEventListener("click", () => toggleCompareSort("last200", "asc"));
