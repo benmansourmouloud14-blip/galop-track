@@ -24,7 +24,7 @@
       color: var(--text);
       padding: 14px;
     }
-    .wrap { max-width: 1500px; margin: 0 auto; display: grid; gap: 14px; }
+    .wrap { max-width: 1650px; margin: 0 auto; display: grid; gap: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -82,7 +82,7 @@
       <div class="top">
         <div>
           <h1>Tracking V2 — Base Chevaux (FR)</h1>
-          <div class="muted">Import PDF local + Suivi SHA-256 + Audit + 600m / Moy. 600m + Comparaison avant course (J/H corrigé)</div>
+          <div class="muted">Import PDF local + Suivi SHA-256 + Audit + Jockey % / Entraîneur % / J/H % réels</div>
         </div>
         <div class="actions">
           <label class="btn btn-primary">
@@ -143,7 +143,7 @@
           <button id="clearCompareBtn" class="btn" type="button">Vider</button>
         </div>
       </div>
-      <textarea id="bulkEntriesInput" placeholder="4  ADVENTURA  L. BOISSEAU&#10;5  XTRAMOUR  A. LEMAITRE&#10;1  NICK BOUTIQUE  M. VELON"></textarea>
+      <textarea id="bulkEntriesInput" placeholder="4  ADVENTURA  L. BOISSEAU  J. REYNIER&#10;5  XTRAMOUR  A. LEMAITRE | H. PANTALL&#10;1  NICK BOUTIQUE  M. VELON"></textarea>
       <div class="table-wrap" style="margin-top:10px;">
         <table>
           <thead>
@@ -151,8 +151,11 @@
               <th>n°</th>
               <th>cheval</th>
               <th>jockey</th>
+              <th>Jockey %</th>
+              <th>entraîneur</th>
+              <th>Entraîneur %</th>
               <th>6 dernières</th>
-              <th>J/H</th>
+              <th>J/H %</th>
               <th>T5 / ARR</th>
               <th>Moy. Vmax</th>
               <th>Moy. Max 200m</th>
@@ -213,6 +216,7 @@
               <th>Distance</th>
               <th>Rang</th>
               <th>Jockey</th>
+              <th>Entraîneur</th>
               <th>Temps officiel</th>
               <th>Dern. 600m</th>
               <th>Max 200m</th>
@@ -236,7 +240,7 @@
     const STORE_NAME = "state";
     const STATE_KEY = "main";
     const PAGE_SIZE = 50;
-    const INIT = /^(?:[A-ZÀ-Ÿ]{1,3}\.|[A-Z]&[A-Z]\.|MME|MLLE)/i;
+    const INIT_RE = /^(?:[A-ZÀ-Ÿ]{1,3}\.|[A-Z]&[A-Z]\.|MME|MLLE|MR)$/i;
 
     const MONTHS_FR = {
       janvier: "01", février: "02", fevrier: "02", mars: "03",
@@ -273,40 +277,61 @@
         .trim()
         .toLowerCase();
 
-    // فصل الفارس عن المدرب بدقة (مثال: M.PROTTI T.SPEICHER -> M.PROTTI)
-    function splitJockeyAndTrainer(rawJockey) {
-      const s = String(rawJockey || "").replace(/\s+/g, " ").trim();
-      if (!s || s === "-") return { jockey: "-", trainer: "" };
-      const parts = s.split(/\s+(?=(?:[A-ZÀ-ÿ]{1,3}\.|MME|MLLE)\s*[A-ZÀ-ÿ])/i);
-      return {
-        jockey: (parts[0] || s).trim(),
-        trainer: (parts[1] || "").trim()
-      };
-    }
-
-    // تحليل توكن الفارس (الحرف الأول + اللقب)
-    function jockeyTokens(j) {
-      const cleaned = String(j || "")
+    function personKeyStrict(raw) {
+      const cleaned = String(raw || "")
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .toUpperCase()
         .replace(/\b(MME|MLLE|MR|M)\b\.?/g, " ")
         .replace(/[^A-Z\s]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
-      if (!cleaned) return { initial: "", last: "", full: "" };
+      if (!cleaned || cleaned === "-") return "";
       const parts = cleaned.split(" ");
-      const initial = parts.length > 1 && parts[0].length === 1 ? parts[0] : "";
       const last = parts[parts.length - 1] || "";
-      return { initial, last, full: cleaned };
+      const init = parts.length > 1 && parts[0].length === 1 ? parts[0] : "";
+      return `${last}|${init}`;
     }
 
-    function isSameJockey(currentJockey, lastJockey) {
-      const a = jockeyTokens(splitJockeyAndTrainer(currentJockey).jockey);
-      const b = jockeyTokens(splitJockeyAndTrainer(lastJockey).jockey);
-      if (!a.last || !b.last) return false;
-      if (a.full === b.full) return true;
-      if (a.last === b.last && (!a.initial || !b.initial || a.initial === b.initial)) return true;
-      return false;
+    function splitJockeyTrainerInput(rawRest) {
+      const s = String(rawRest || "").replace(/\s+/g, " ").trim();
+      if (!s || s === "-") return { jockey: "-", trainer: "-" };
+
+      if (/[|/]/.test(s)) {
+        const [j, t] = s.split(/[|/]/).map((x) => x.trim());
+        return { jockey: j || "-", trainer: t || "-" };
+      }
+
+      const tokens = s.split(" ");
+      let secondIdx = -1;
+      for (let i = 1; i < tokens.length; i++) {
+        if (INIT_RE.test(tokens[i])) {
+          secondIdx = i;
+          break;
+        }
+      }
+      if (secondIdx > 0) {
+        return {
+          jockey: tokens.slice(0, secondIdx).join(" ").trim() || "-",
+          trainer: tokens.slice(secondIdx).join(" ").trim() || "-"
+        };
+      }
+      return { jockey: s, trainer: "-" };
+    }
+
+    function parseBulkLines(raw) {
+      return String(raw || "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .map((line, i) => {
+          const t = line.replace(/\s+/g, " ").split(" ");
+          const num = /^\d{1,2}$/.test(t[0]) ? t.shift() : String(i + 1);
+          const s = t.findIndex((x) => INIT_RE.test(x));
+          if (s < 0) return { num, cheval: t.join(" ").trim(), jockey: "-", trainer: "-" };
+          const cheval = t.slice(0, s).join(" ").trim();
+          const { jockey, trainer } = splitJockeyTrainerInput(t.slice(s).join(" "));
+          return { num, cheval, jockey, trainer };
+        });
     }
 
     function sortRacesDesc(races) {
@@ -459,6 +484,7 @@
       const nameM = text.match(/Cheval\s+([A-Z0-9' \-]+?)\s+Jockey/s);
       if (!nameM) return null;
       const jockeyM = text.match(/Jockey\s+(.+?)\s+Rang d'arrivée/s);
+      const trainerM = text.match(/Entra[îi]neur\s+(.+?)(?=\s+(?:Propri[ée]taire|Rang d'arriv[ée]e|Temps de parcours|$))/i);
       const rankM = text.match(/Rang d'arrivée\s+(\d+)/);
       const numM = text.match(/(?:Partant|N°|Numéro)\s*(\d{1,2})/i);
       const timeM = text.match(/Temps de parcours\s+(\d{2}:\d{2}\.\d{2})/);
@@ -489,6 +515,7 @@
           rank,
           pos_t5: posM ? Number(posM[1].trim().split(/\s+/)[4]) : null,
           jockey: jockeyM ? jockeyM[1].replace(/\s+/g, " ").trim() : "-",
+          trainer: trainerM ? trainerM[1].replace(/\s+/g, " ").trim() : "-",
           official_time: timeM ? timeM[1] : "-",
           last_600m: extra.last_600m || "-",
           last_200m: extra.last_200m || "-",
@@ -547,6 +574,9 @@
             if (existing.pos_t5 == null && r.pos_t5 != null) {
               existing.pos_t5 = r.pos_t5; changed = true;
             }
+            if ((!existing.trainer || existing.trainer === "-") && r.trainer && r.trainer !== "-") {
+              existing.trainer = r.trainer; changed = true;
+            }
             if (changed) updated++;
             else dupes++;
             continue;
@@ -572,12 +602,59 @@
       return list.length ? list.join(" - ") : "-";
     }
 
-    function formatJhLastRace(lastRace, currentJockey) {
-      if (!lastRace || lastRace.rank == null) return { text: "-", cls: "" };
-      const rankStr = formatRankOnly(lastRace);
-      if (!currentJockey || !lastRace.jockey || lastRace.jockey === "-") return { text: rankStr, cls: "" };
-      const same = isSameJockey(currentJockey, lastRace.jockey);
-      return same ? { text: `✓ ${rankStr}`, cls: "jh-ok" } : { text: `✗ ${rankStr}`, cls: "jh-no" };
+    function buildPersonStatsFromDb(horses) {
+      const jockeyStats = new Map();
+      const trainerStats = new Map();
+
+      const addStat = (map, rawName, rank) => {
+        const k = personKeyStrict(rawName);
+        if (!k || typeof rank !== "number" || rank <= 0) return;
+        const cur = map.get(k) || { wins: 0, total: 0 };
+        cur.total += 1;
+        if (rank === 1) cur.wins += 1;
+        map.set(k, cur);
+      };
+
+      for (const h of horses || []) {
+        for (const r of h.races || []) {
+          if (r.jockey && r.jockey !== "-") addStat(jockeyStats, r.jockey, r.rank);
+          if (r.trainer && r.trainer !== "-") addStat(trainerStats, r.trainer, r.rank);
+        }
+      }
+      return { jockeyStats, trainerStats };
+    }
+
+    function formatRateCell(stat) {
+      if (!stat || !stat.total) return "-";
+      const pct = ((stat.wins / stat.total) * 100).toFixed(1);
+      return `${pct}% (${stat.wins}/${stat.total})`;
+    }
+
+    function computeHorseJockeyPairStats(horse, currentJockey) {
+      const targetK = personKeyStrict(currentJockey);
+      const races = sortRacesDesc(horse?.races || []).filter((r) => typeof r.rank === "number" && r.rank > 0);
+      const last = races[0] || null;
+
+      if (!targetK || !races.length) {
+        return { text: "-", cls: "" };
+      }
+
+      const pairRaces = races.filter((r) => personKeyStrict(r.jockey) === targetK);
+      if (!pairRaces.length) {
+        return {
+          text: `✗ 0.0% (0/${races.length})`,
+          cls: "jh-no"
+        };
+      }
+
+      const wins = pairRaces.filter((r) => r.rank === 1).length;
+      const pct = ((wins / pairRaces.length) * 100).toFixed(1);
+      const sameLast = last ? personKeyStrict(last.jockey) === targetK : false;
+
+      return {
+        text: `${sameLast ? "✓" : "≠"} ${pct}% (${wins}/${pairRaces.length})`,
+        cls: sameLast ? "jh-ok" : "badge-warn"
+      };
     }
 
     function formatMax200(race) {
@@ -660,7 +737,7 @@
       if (!horse) {
         document.getElementById("racesTitle").textContent = "Historique du cheval";
         document.getElementById("raceUidPreview").textContent = "";
-        racesBody.innerHTML = `<tr><td colspan="13" class="muted">Sélectionnez un cheval.</td></tr>`;
+        racesBody.innerHTML = `<tr><td colspan="14" class="muted">Sélectionnez un cheval.</td></tr>`;
         return;
       }
       const races = sortRacesDesc(horse.races || []);
@@ -675,6 +752,7 @@
           <td>${r.distance || "-"}</td>
           <td>${formatRankOnly(r)}</td>
           <td>${r.jockey || "-"}</td>
+          <td>${r.trainer || "-"}</td>
           <td>${r.official_time || "-"}</td>
           <td>${r.last_600m && r.last_600m !== "-" ? r.last_600m : "-"}</td>
           <td>${formatMax200(r)}</td>
@@ -685,30 +763,24 @@
       `).join("");
     }
 
-    function parseBulkLines(raw) {
-      return String(raw || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((line, i) => {
-        const t = line.replace(/\s+/g, " ").split(" ");
-        const num = /^\d{1,2}$/.test(t[0]) ? t.shift() : String(i + 1);
-        const s = t.findIndex((x) => INIT.test(x));
-        if (s < 0) return { num, cheval: t.join(" "), jockey: "" };
-        const cheval = t.slice(0, s).join(" ").trim();
-        const rest = t.slice(s).join(" ").trim();
-        const { jockey } = splitJockeyAndTrainer(rest);
-        return { num, cheval, jockey };
-      });
-    }
-
     function buildCompareRows() {
       const entries = parseBulkLines(document.getElementById("bulkEntriesInput").value);
       const index = new Map((state.horses || []).map((h) => [h.horse_key || normKey(h.name), h]));
+      const { jockeyStats, trainerStats } = buildPersonStatsFromDb(state.horses);
 
       compareRows = entries.map((item) => {
         const h = index.get(normKey(item.cheval));
         const races = sortRacesDesc(Array.isArray(h?.races) ? h.races : []);
         const last = races[0] || null;
-        const jockey = splitJockeyAndTrainer(item.jockey || last?.jockey).jockey || "-";
+
+        const jockey = item.jockey !== "-" ? item.jockey : (last?.jockey || "-");
+        const trainer = item.trainer !== "-" ? item.trainer : (last?.trainer || "-");
+
+        const jockeyPct = formatRateCell(jockeyStats.get(personKeyStrict(jockey)));
+        const trainerPct = formatRateCell(trainerStats.get(personKeyStrict(trainer)));
+
         const last6 = formatLast6(races);
-        const jh = formatJhLastRace(last, jockey);
+        const jhPair = computeHorseJockeyPairStats(h, jockey);
         const daysSinceLast = last ? daysSinceDateIso(last.date_iso) : null;
 
         const speeds = races.map((r) => r.max_speed).filter((v) => typeof v === "number" && !Number.isNaN(v));
@@ -745,9 +817,12 @@
           cheval: h?.name || item.cheval,
           daysSinceLast,
           jockey,
+          jockeyPct,
+          trainer,
+          trainerPct,
           last6,
-          jhText: jh.text,
-          jhClass: jh.cls,
+          jhText: jhPair.text,
+          jhClass: jhPair.cls,
           t5Arr: `${last?.pos_t5 ?? "-"} / ${last?.rank ?? "-"}`,
           avgVmax,
           avg200Sec,
@@ -795,6 +870,9 @@
           <td>${r.num}</td>
           <td><strong>${r.cheval}</strong>${formatDaysBadge(r.daysSinceLast)}</td>
           <td>${r.jockey}</td>
+          <td>${r.jockeyPct}</td>
+          <td>${r.trainer}</td>
+          <td>${r.trainerPct}</td>
           <td>${r.last6}</td>
           <td class="${r.jhClass}">${r.jhText}</td>
           <td>${r.t5Arr}</td>
@@ -861,7 +939,7 @@
       const res = mergeHorses(Array.from(map.values()));
       await saveDb();
       renderAll();
-      statusEl.textContent = `OK : ${ok} PDF traités, ${skippedFiles} ignorés — +${res.added} ajoutées, ${res.updated} enrichies (600m/200m).`;
+      statusEl.textContent = `OK : ${ok} PDF traités, ${skippedFiles} ignorés — +${res.added} ajoutées, ${res.updated} enrichies.`;
       auditEl.textContent = `Audit : ${res.dupes} doublon(s) race_uid ignoré(s), ${res.missingFields} ligne(s) avec champ manquant.`;
       e.target.value = "";
     });
